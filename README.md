@@ -4,10 +4,20 @@ PC 전용 마우스 리듬·탄막 게임 **《루루 인 비트》** Unity 프�
 
 ## 최신 기획 및 제작 기준
 
-- **[통합 제작 명세서 — 단일 최신 기준](Docs/MASTER_PRODUCTION_SPEC_20261128.md)**
-- [저장소 작업 지침](AGENTS.md)
+- **[2026-11-30 최신 제작 기준 인덱스](Docs/AI/PRODUCTION_INDEX_20261130.md)** — 화면별 기획, 아트, UI, 모션, 사운드, 채보·탄막, QA
+- [최신 변경 확정표](Docs/AI/MASTER_DELTA_20261130.md)
+- [UI/UX 세부 명세](Docs/AI/UI_UX_MICRO_SPEC_20261130.md)
+- [11월 28일 통합 제작 명세서 — 변경되지 않은 기준](Docs/MASTER_PRODUCTION_SPEC_20261128.md)
+- [저장소 작업 지침](AGENTS.md) · [Claude 작업 지침](CLAUDE.md)
 
-현재 범위는 게임 기획 보완이다. 이미지·UI·일러스트·리소스 제작과 Unity 적용은 사용자 요청 전까지 보류한다. 이전 문서의 규칙이 통합 명세와 다르면 통합 명세 및 최신 사용자 지시를 따른다. 이전 도면과 작업표는 이력이며 확정 화면이 아니다.
+최신 사용자 지시 → 11/30 변경 확정표와 세부 명세의 확정 항목 → 11/28 통합 명세 중 변경되지 않은 내용 순으로 적용한다. 기존 문서 및 도면은 이력이며 확정 화면이 아니다. 제작은 사용자 요청 범위 내에서 재개하고 정상 기능 및 원본을 보존한다.
+
+주요 제작 문서:
+- [이미지별 제작 요구서](Docs/AI/IMAGE_PRODUCTION.md) · [아트·UI·모션 실행 지침](Docs/AI/ART_UI_MOTION_WORKFLOW.md)
+- [전곡 공통 채보·탄막 설계](Docs/AI/CHART_BULLET_DESIGN.md) · [신규 곡 제작 카드](Docs/AI/SONG_CHART_PRODUCTION_TEMPLATE.md)
+- [AI 오류·변경 통제](Docs/AI/AI_FAILURE_AND_CHANGE_CONTROL.md) · [QA 검수 명세](Docs/AI/QA_ACCEPTANCE.md)
+
+튜토리얼 전용 곡 Lv.1, 시작의 박동 Lv.4 일반곡. 데모 일반곡 6곡은 현재 수록 범위이며 확장 상한이 아니다. 제작 명세 등록은 원화 제작·Unity 구현·실행 QA 완료를 뜻하지 않는다.
 
 ## 이전 아트/UI 설계 기록
 
