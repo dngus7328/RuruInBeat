@@ -1,0 +1,73 @@
+using System;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+
+// This project uses an Editor test asmdef, so resolve the gameplay assembly
+// through reflection, consistently with MouseModeResultFlowEditModeTests.
+public sealed class RuruFlowPolishEditModeTests
+{
+    private static Type RuntimeType(string name)
+    {
+        Type type = Type.GetType(name + ", Assembly-CSharp");
+        Assert.IsNotNull(type, name);
+        return type;
+    }
+
+    [Test]
+    public void ReturningFromGameplayPreservesLastBrowsedChart()
+    {
+        Type state = RuntimeType("MouseModeSongSelection");
+        Type chartType = RuntimeType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartAsset");
+        PropertyInfo current = state.GetProperty("CurrentChart");
+        PropertyInfo remembered = state.GetProperty("LastBrowsedChart");
+        Assert.IsNotNull(current);
+        Assert.IsNotNull(remembered);
+        object oldCurrent = current.GetValue(null);
+        object oldRemembered = remembered.GetValue(null);
+        var first = ScriptableObject.CreateInstance(chartType);
+        var second = ScriptableObject.CreateInstance(chartType);
+        try
+        {
+            MethodInfo choose = state.GetMethod("Choose");
+            MethodInfo browse = state.GetMethod("RememberBrowse");
+            choose.Invoke(null, new object[] { first });
+            Assert.AreSame(first, current.GetValue(null));
+            Assert.AreSame(first, remembered.GetValue(null));
+            choose.Invoke(null, new object[] { null });
+            Assert.IsNull(current.GetValue(null));
+            Assert.AreSame(first, remembered.GetValue(null));
+            browse.Invoke(null, new object[] { second });
+            Assert.IsNull(current.GetValue(null), "Browsing must not set the active play chart.");
+            Assert.AreSame(second, remembered.GetValue(null));
+            browse.Invoke(null, new object[] { null });
+            Assert.AreSame(second, remembered.GetValue(null), "Empty search must not erase selection.");
+        }
+        finally
+        {
+            current.GetSetMethod(true).Invoke(null, new object[] { oldCurrent });
+            remembered.GetSetMethod(true).Invoke(null, new object[] { oldRemembered });
+            UnityEngine.Object.DestroyImmediate(first);
+            UnityEngine.Object.DestroyImmediate(second);
+        }
+    }
+
+    [TestCase(-1)]
+    [TestCase(0)]
+    [TestCase(599999)]
+    public void FailedScoresCannotCreateClearRecords(int score)
+    {
+        // An inactive host avoids running SaveManager.Awake or loading real saves.
+        var host = new GameObject("RuruPolishSaveTest");
+        host.SetActive(false);
+        try
+        {
+            Type type = RuntimeType("SaveManager");
+            Component manager = host.AddComponent(type);
+            MethodInfo record = type.GetMethod("RecordClearedSong");
+            Assert.IsFalse((bool)record.Invoke(manager,
+                new object[] { "__RuruPolish_Invalid_Test__", score, 100 }));
+        }
+        finally { UnityEngine.Object.DestroyImmediate(host); }
+    }
+}

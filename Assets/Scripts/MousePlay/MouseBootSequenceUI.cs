@@ -140,6 +140,9 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
 
     private IEnumerator PowerOnRoutine()
     {
+        // Do not play the opening animation underneath the fading loading UI.
+        while (SceneLoadingTransition.IsLoading || !Application.isFocused)
+            yield return null;
         SetOpening(0f);
         SetLineAlpha(centerLineImage, 0f);
         SetLineAlpha(topEdgeImage, 0f);

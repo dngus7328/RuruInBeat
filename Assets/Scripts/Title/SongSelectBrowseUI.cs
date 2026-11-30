@@ -221,6 +221,29 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         }
     }
 
+    public bool MountPreviewPreference(Button button)
+    {
+        if (button == null || filterPanel == null) return false;
+        var rt = button.transform as RectTransform;
+        if (rt == null) return false;
+        rt.SetParent(filterPanel, false);
+        rt.anchorMin = new Vector2(.335f, .065f);
+        rt.anchorMax = new Vector2(.705f, .170f);
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+        rt.localScale = Vector3.one;
+        rt.localRotation = Quaternion.identity;
+        var label = button.GetComponentInChildren<TMP_Text>(true);
+        if (label != null)
+        {
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 16f;
+            label.fontSizeMax = 22f;
+            label.alignment = TextAlignmentOptions.Center;
+        }
+        button.gameObject.SetActive(true);
+        return true;
+    }
+
     private void BuildFilterPanel()
     {
         // A docked right-hand drawer temporarily replaces the selected

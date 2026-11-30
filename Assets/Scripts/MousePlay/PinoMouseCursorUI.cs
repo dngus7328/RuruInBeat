@@ -201,6 +201,7 @@ public class PinoMouseCursorUI : MonoBehaviour
 
     private void Update()
     {
+        if (SceneLoadingTransition.IsLoading) return;
         if (Application.isFocused != hasFocus)
             HandleFocusChange(Application.isFocused);
 
@@ -302,7 +303,7 @@ public class PinoMouseCursorUI : MonoBehaviour
     /// <summary>ESC or Resume button. Starts a real-time 3-2-1-GO countdown.</summary>
     public void ResumeGame()
     {
-        if (pauseState != PauseState.Manual)
+        if (pauseState != PauseState.Manual || SceneLoadingTransition.IsLoading)
             return;
 
         StartResumeCountdown();
@@ -631,6 +632,11 @@ public class PinoMouseCursorUI : MonoBehaviour
         if (!gameplayActive && !chartCountdownActive)
             return;
 
+        // A tutorial checkpoint already owns the frozen global clock.
+        // Never acquire a second pause while its dialogue is open.
+        if (!gameplayActive && (Time.timeScale <= 0f || AudioListener.pause))
+            return;
+
         BeginPause(PauseState.FocusLost);
     }
 
@@ -854,7 +860,8 @@ public class PinoMouseCursorUI : MonoBehaviour
     private void ApplyCursorState()
     {
         bool playing = isActiveAndEnabled && CanControlGameplay() &&
-            pauseState == PauseState.None && hasFocus;
+            pauseState == PauseState.None && hasFocus &&
+            !SceneLoadingTransition.IsLoading;
 
         CursorLockMode target = playing
             ? CursorLockMode.Locked
