@@ -255,35 +255,22 @@ public sealed class MouseRuntimeRulesEditModeTests
             BindingFlags.Public | BindingFlags.Instance));
     }
 
-    [TestCase(11f, 12f, 15f, false)]
-    [TestCase(12f, 12f, 15f, false)]
-    [TestCase(13f, 12f, 15f, false)]
-    [TestCase(16f, 12f, 15f, true)]
-    [TestCase(27f, 12f, 15f, true)]
-    [TestCase(30f, 12f, 15f, false)]
-    public void GrazeRewardsRequireSafeClosePasses(
-        float distance, float radius, float bonus, bool expected)
-    {
-        Type director = Resolve("MouseModeBulletDirector");
-        bool actual = (bool)Call(director, "InGrazeBand",
-            distance, radius, bonus);
-        Assert.AreEqual(expected, actual);
-    }
-
-    [TestCase(900000, 0, 0, 900000)]
-    [TestCase(900000, 0, 5, 905000)]
-    [TestCase(900000, 1, 5, 895000)]
-    [TestCase(950000, 0, 40, 975000)]
-    [TestCase(999999, 0, 40, 999999)]
-    [TestCase(1000000, 0, 40, 1000000)]
-    [TestCase(1000000, 1, 40, 999999)]
-    public void SafeDodgesRewardScoreButCannotForgeAnSSRank(
-        int baseScore, int hits, int grazes, int expected)
+    [TestCase(900000, 0, 900000)]
+    [TestCase(900000, 1, 890000)]
+    [TestCase(950000, 3, 920000)]
+    [TestCase(999999, 0, 999999)]
+    [TestCase(1000000, 0, 1000000)]
+    [TestCase(1000000, 1, 990000)]
+    [TestCase(5000, 1, 0)]
+    [TestCase(1000000, int.MaxValue, 0)]
+    public void RhythmScoreIsReducedOnlyByHits(
+        int baseScore, int hits, int expected)
     {
         Type director = Resolve("MouseModeBulletDirector");
         int actual = (int)Call(director, "CalculateBattleScore",
-            baseScore, hits, grazes);
+            baseScore, hits);
         Assert.AreEqual(expected, actual);
+        Assert.IsNull(director.GetProperty("GrazeCount"));
     }
 
     [Test]

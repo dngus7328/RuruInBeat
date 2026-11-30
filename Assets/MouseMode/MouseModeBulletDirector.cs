@@ -54,12 +54,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     [SerializeField, Range(4f, 32f)] private float pinoHitRadius = 9f;
     [SerializeField, Range(0.1f, 2.5f)] private float hitInvulnerabilitySeconds = 1.35f;
 
-    [Header("탄막 회피 보상: GRAZE")]
-    [Tooltip("탄환에 닿지 않고 가깝게 스치면 안정화가 회복됩니다.")]
-    [SerializeField] private bool enableGrazeRewards = true;
-    [SerializeField, Range(1, 6)] private int grazeRecovery = 2;
-    [SerializeField, Range(0.2f, 0.8f)] private float grazeCooldownSeconds = 0.35f;
-
     [Header("BOSS 안정화 (선택)")]
     [SerializeField] private Image stabilityFill;
     [SerializeField] private Color stabilityNormalColor = new Color32(157,222,201,255);
@@ -95,28 +89,23 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
 
     public int Stability { get; private set; } = 100;
     public int HitCount { get; private set; }
-    public int GrazeCount { get; private set; }
     public bool ShouldFailAtSongEnd { get { return enableStabilityFailure && Stability <= 0; } }
     public int FinalScore
     {
         get
         {
             int baseScore = chartPlayer != null ? chartPlayer.Score : 0;
-            return CalculateBattleScore(baseScore, HitCount, GrazeCount);
+            return CalculateBattleScore(baseScore, HitCount);
         }
     }
 
-    // Grazing makes close dodges worth mastering instead of turning every
-    // enemy attack into an obstacle that can only lower the final score.
-    // It must never promote imperfect rhythm judgement to SS (1,000,000).
-    public static int CalculateBattleScore(int baseScore, int hitCount, int grazeCount)
+    // Rhythm earns score; taking damage costs score. Safe movement
+    // has no independent score or recovery bonus.
+    public static int CalculateBattleScore(int baseScore, int hitCount)
     {
         int clean = Mathf.Clamp(baseScore, 0, 1000000);
-        int damage = Mathf.Max(0, hitCount) * 10000;
-        int dodgeBonus = Mathf.Min(25000, Mathf.Max(0, grazeCount) * 1000);
-        int adjusted = Mathf.Clamp(clean - damage + dodgeBonus, 0, 1000000);
-        return clean == 1000000 && hitCount == 0
-            ? 1000000 : Mathf.Min(999999, adjusted);
+        long damage = (long)Mathf.Max(0, hitCount) * 10000L;
+        return (int)Math.Max(0L, clean - damage);
     }
 
     // Laser and burst are REAL chart events. They are stored in the existing
@@ -316,7 +305,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public Vector2 lastPosition;
         public bool hasLastPosition;
         public bool hitPino;
-        public bool grazed;
     }
 
     [Header("Enemy01 early barrage warning")]
@@ -352,9 +340,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private bool scheduleBuilt;
     private bool failed;
     private bool pendingRhythmFailure;
-    private double lastGrazeTime = double.NegativeInfinity;
-    private TMP_Text grazeLabel;
-    private float grazeLabelUntil;
     private bool fallbackGaugeCreated;
     private RectTransform runtimeGaugeRoot;
     private double lastSongSeconds = double.NaN;
@@ -1164,7 +1149,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public MouseModeChartData musicalChart;
         public float musicalLaunchBeat;
         public bool hitPino;
-        public bool grazed;
         public bool burstFragment;
     }
 
@@ -1616,10 +1600,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 if (failed) return;
                 // A hit does not erase the projectile: keep flying.
             }
-            else if (!shot.hitPino && !shot.grazed && pino != null &&
-                InGrazeBand(proximity, r, size * .60f) &&
-                RegisterGraze(now))
-                shot.grazed = true;
             shot.lastPosition = current;
             shot.hasLastPosition = true;
             // 진입 전의 화면 밖 위치를 "퇴장"으로 오인해 바로 삭제하지 않습니다.
@@ -1951,9 +1931,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 return;
             }
             // A critical gauge must not cut off the music mid-song.
-            // PERFECT and near-miss grazes can recover before results.
+            // PERFECT judgements can recover stability before results.
         }
-        UpdateGrazeLabel();
         if (pino == null || !pino.gameObject.activeInHierarchy) ResolvePinoInScene();
         if (PlayerIsRunning()) BuildScheduleIfNeeded();
         double now = GetChartSeconds();
@@ -2083,10 +2062,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 RegisterHit(now);
                 if (failed) break;
             }
-            else if (!shot.hitPino && !shot.grazed && pino != null &&
-                InGrazeBand(proximity, combined, VisibleBulletSize() * .60f) &&
-                RegisterGraze(now))
-                shot.grazed = true;
             if (y < -bulletLayer.rect.height * .5f - VisibleBulletSize() * .5f)
             {
                 DestroyShot(shot);
@@ -2844,7 +2819,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         if (stabilityFill == null) return;
         fallbackGaugeCreated = stabilityFill.type != Image.Type.Filled;
         runtimeGaugeRoot = root;
-        EnsureGrazeLabel();
         UpdateStabilityVisual();
     }
 
@@ -2885,59 +2859,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             Stability <= 50 ? stabilityCautionColor : stabilityNormalColor;
     }
 
-    // Only safe close passes count. Awards are also rate-limited across shots.
-    public static bool InGrazeBand(float distance, float hitRadius,
-        float outerBonus)
-    {
-        return distance > hitRadius + 2f &&
-               distance <= hitRadius + Math.Max(4f, outerBonus);
-    }
-
-    private bool RegisterGraze(double now)
-    {
-        if (!enableGrazeRewards || now < invulnerableUntil ||
-            now - lastGrazeTime < grazeCooldownSeconds)
-            return false;
-
-        lastGrazeTime = now;
-        GrazeCount++;
-        Stability = Mathf.Clamp(Stability + grazeRecovery, 0, 100);
-        UpdateStabilityVisual();
-        EnsureGrazeLabel();
-        if (grazeLabel != null)
-        {
-            grazeLabel.text = "GRAZE  +" + grazeRecovery;
-            grazeLabel.color = new Color(.77f, .71f, .91f, 1f);
-            grazeLabel.gameObject.SetActive(true);
-            grazeLabelUntil = Time.unscaledTime + .62f;
-        }
-        return true;
-    }
-
-    private void EnsureGrazeLabel()
-    {
-        if (grazeLabel != null || runtimeGaugeRoot == null) return;
-        var existing = runtimeGaugeRoot.Find("GrazeFeedback");
-        grazeLabel = existing != null ? existing.GetComponent<TMP_Text>() :
-            RuruConsoleUI.Text(runtimeGaugeRoot,"GrazeFeedback","",.64f,-.90f,1,-.05f,17,RuruConsoleUI.Mint,TextAlignmentOptions.MidlineRight);
-        if (grazeLabel == null) return;
-        grazeLabel.gameObject.SetActive(false);
-    }
-
-    private void UpdateGrazeLabel()
-    {
-        if (grazeLabel == null || !grazeLabel.gameObject.activeSelf) return;
-        float remaining = grazeLabelUntil - Time.unscaledTime;
-        if (remaining <= 0f)
-        {
-            grazeLabel.gameObject.SetActive(false);
-            return;
-        }
-        Color color = grazeLabel.color;
-        color.a = Mathf.Clamp01(remaining / .32f);
-        grazeLabel.color = color;
-    }
-
     private void ResetSession()
     {
         ClearShots();
@@ -2945,10 +2866,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         scheduledChart = null;
         Stability = 100;
         HitCount = 0;
-        GrazeCount = 0;
-        lastGrazeTime = double.NegativeInfinity;
-        grazeLabelUntil = 0f;
-        if (grazeLabel != null) grazeLabel.gameObject.SetActive(false);
         invulnerableUntil = double.NegativeInfinity;
         hasPreviousPinoLocal = false;
         pendingRhythmFailure = false;
