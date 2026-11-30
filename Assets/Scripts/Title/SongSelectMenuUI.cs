@@ -415,11 +415,19 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(footnote!=null){var ft=footnote.GetComponent<TMP_Text>();if(ft!=null){ft.color=RuruConsoleUI.Muted;ft.alignment=TextAlignmentOptions.MidlineLeft;ft.fontSize=23;ft.fontSizeMax=23;}}
         if(footnote!=null) footnote.gameObject.SetActive(true);
         Place(backButton!=null ? backButton.transform as RectTransform:null,.054f,.908f,.129f,.963f);
-        // The jacket, not another decorative emblem, identifies the track.
+        // Preserve the inspector path for earlier editable-layout captures.
+        var emblem=DeckImage(transform,"PinoWingMark",.916f,.897f,.965f,.961f,wing);
+        emblem.gameObject.SetActive(false);
         // Song selection is a music library, not a copy of the playfield casing.
         // Floating record artwork, without an enclosing rectangular card.
         // Thin lavender mat and offset shadow echo the original illustration outlines.
-        // Keep the authored cover art without a second ornamental frame.
+        // Keep the previous Inspector objects inactive; they no longer draw.
+        var shade=RuruConsoleUI.Strip(detail,"JacketShadow",.016f,.337f,.570f,.934f,Color.clear);
+        shade.transform.SetAsFirstSibling();
+        shade.gameObject.SetActive(false);
+        var mat=RuruConsoleUI.Strip(detail,"JacketMat",0,.355f,.557f,.955f,Color.clear);
+        mat.transform.SetSiblingIndex(shade.transform.GetSiblingIndex()+1);
+        mat.gameObject.SetActive(false);
         RuruConsoleUI.Strip(detail,"MetadataRule",.604f,.550f,1,.553f,RuruConsoleUI.Lilac);
         RuruConsoleUI.Strip(detail,"RecordRule",0,.160f,1,.162f,new Color32(135,112,169,255));
         selectedSongLevelCaption=RuruConsoleUI.Text(detail,"LevelCaption","LEVEL",.61f,.825f,.99f,.91f,29,RuruConsoleUI.Lilac);

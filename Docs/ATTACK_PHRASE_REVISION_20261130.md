@@ -10,3 +10,5 @@ Preserves authored note times, note types, wheel paths, tempos, special attacks,
 - MabatakiNoSenritsu_MOUSE: 7 extended events, 11 added phrases.
 
 Song select: remove extra emblem, decorative jacket frame, reduce row/card decoration, use existing jackets and compact action typography. Existing layout capture paths for removed decorative children may need refresh. No image assets generated or edited.
+
+Pop'n Dash: five existing fan/pendulum/aim/pulse cues are explicitly widened without changing their release time or base pellets. The nominal added count is 62 projectiles (12 + 18 + 10 + 10 + 12), before runtime stage culling. The older decorative UI elements remain inactive with their original Inspector paths, for captured layout compatibility.

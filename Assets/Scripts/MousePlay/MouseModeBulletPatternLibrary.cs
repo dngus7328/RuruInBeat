@@ -818,11 +818,49 @@ public static class MouseModeBulletPatternLibrary
                 float choice = ((i * 73 + 19) % 101) / 101f;
                 if (choice >= density) s.RemoveAt(i);
             }
+        AppendPopFanWings(s, encoded, id);
         AppendMusicalReply(s, encoded, id);
         AppendAttackPhrases(s, encoded, id);
         return s;
     }
 
+
+    // Explicitly marked Pop'n Dash accents extend the outer wings of an
+    // existing fan at the same musical release time. They do not create new
+    // attack markers or insert unrelated, randomly timed projectiles.
+    private static void AppendPopFanWings(List<Pellet> shots, string encoded, string id)
+    {
+        if (GetParameter(encoded,"fanwide",0f) < .5f) return;
+        if (id != "pop_twinfan" && id != "pop_echo" &&
+            id != "pop_pendulum" && id != "pop_aim" && id != "pop_pulse")
+            return;
+        int originalCount = shots.Count;
+        float spread = Mathf.Clamp(GetParameter(encoded,"spread",1f),.7f,1.7f);
+        float increment = (id=="pop_echo" ? 15f : id=="pop_pulse" ? 12.5f : 12f)*spread;
+        // Find the two angular boundaries for each source and release.
+        // Base pellets remain identical and in their original order.
+        for (int i=0;i<originalCount;i++)
+        {
+            Pellet anchor=shots[i];
+            bool first=true;
+            float min=anchor.angle,max=anchor.angle;
+            Pellet lower=anchor,upper=anchor;
+            for (int j=0;j<originalCount;j++)
+            {
+                Pellet p=shots[j];
+                if (Mathf.Abs(p.atBeat-anchor.atBeat)>.0001f ||
+                    (p.origin-anchor.origin).sqrMagnitude>.0000001f) continue;
+                if(j<i) first=false;
+                if(p.angle<min){min=p.angle;lower=p;}
+                if(p.angle>max){max=p.angle;upper=p;}
+            }
+            if(!first || max-min<1f) continue;
+            lower.angle-=increment;
+            upper.angle+=increment;
+            shots.Add(lower);
+            shots.Add(upper);
+        }
+    }
 
     // Optional, explicitly authored attack phrases. Unlike density scaling,
     // the next phrase uses a different recognizable dodge gesture.

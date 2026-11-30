@@ -29,6 +29,20 @@ public sealed class MouseAttackPhraseEditModeTests
         Assert.AreEqual(first,extendedFirst,.051f);
     }
 
+    [TestCase("pop_twinfan",12)]
+    [TestCase("pop_echo",12)]
+    [TestCase("pop_pendulum",18)]
+    [TestCase("pop_aim",10)]
+    [TestCase("pop_pulse",10)]
+    public void WidePopFansPreserveAllBasePellets(string id,int extra)
+    {
+        var gen=Method("Generate");
+        var a=(IList)gen.Invoke(null,new object[]{id});
+        var b=(IList)gen.Invoke(null,new object[]{id+"|fanwide=1"});
+        Assert.AreEqual(a.Count+extra,b.Count);
+        for(int i=0;i<a.Count;i++)Assert.AreEqual(a[i],b[i]);
+    }
+
     [TestCase("boot_gate")]
     [TestCase("mix_gate")]
     [TestCase("fh_gate")]
