@@ -19,6 +19,7 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
         public double lastShotAt;
         public double disappearAt;
         public float sourceX;
+        public double[] volleyTimes;
     }
 
     [Header("Sprite sheet: 4 columns x 3 rows")]
@@ -32,6 +33,10 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
     [SerializeField, Min(1f)] private float idleFPS = 6f;
     [SerializeField] private bool idlePingPong = true;
     [SerializeField, Range(0.05f, 0.45f)] private float fadeSeconds = 0.20f;
+    [Header("Actual firing response")]
+    [SerializeField, Range(.05f,.3f)] private float chargeSeconds = .13f;
+    [SerializeField, Range(.06f,.3f)] private float recoilSeconds = .16f;
+    [SerializeField, Range(0f,.18f)] private float recoilScale = .09f;
 
     private sealed class ScheduledEnemy
     {
@@ -208,13 +213,21 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
                 ((cue.disappearAt - songSeconds) / fadeSeconds));
             float alpha = Mathf.Min(fadeIn, fadeOut);
 
-            // A small attack recoil, then the enemy floats until the final
-            // shot has left its source, and disappears shortly afterwards.
-            float recoil = songSeconds < cue.fireAt ||
-                songSeconds > cue.lastShotAt + .16d ? 0f :
-                Mathf.Clamp01(1f - (float)
-                    (songSeconds - cue.fireAt) / .20f);
-            rect.localScale = Vector3.one * (1f + recoil * .07f);
+            // Every real volley has a brief anticipation and recoil.
+            // No independent oscillator or fake firing timer.
+            float charge = 0f, recoil = 0f;
+            if(cue.volleyTimes != null)
+                foreach(double fire in cue.volleyTimes)
+                {
+                    double dt = songSeconds-fire;
+                    if(dt < 0d && dt >= -chargeSeconds)
+                        charge=Mathf.Max(charge,1f+(float)dt/chargeSeconds);
+                    else if(dt >= 0d && dt < recoilSeconds)
+                        recoil=Mathf.Max(recoil,1f-(float)dt/recoilSeconds);
+                    else if(dt < -chargeSeconds) break;
+                }
+            rect.localScale = new Vector3(1f-charge*.045f+recoil*recoilScale,
+                1f+charge*.035f-recoil*recoilScale*.5f,1f);
             view.image.color = new Color(1f, 1f, 1f, alpha);
             view.image.enabled = alpha > .001f;
             view.wasVisible = true;
