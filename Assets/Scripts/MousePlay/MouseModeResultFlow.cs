@@ -166,7 +166,10 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             ? selection.data.songId : null;
         SaveManager save = SaveManager.Instance;
         bool newBest = !failed && save != null &&
-            save.RecordClearedSong(songId, score, chartPlayer.MaxCombo);
+            save.RecordClearedSong(songId, score, chartPlayer.MaxCombo,
+                bulletDirector != null ? bulletDirector.Stability : -1,
+                perfect, great, good, miss, hitCount, chartPlayer.EmptyClickCount,
+                chartPlayer.AccuracyPercent, elapsed);
         int bestScore = save != null ? save.GetBestScore(songId) : score;
 
         if (songLabel != null)
