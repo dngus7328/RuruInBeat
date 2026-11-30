@@ -227,7 +227,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             string[] values={chartPlayer.MaxCombo.ToString("N0"),hitCount.ToString("N0"),
                 chartPlayer.EmptyClickCount.ToString("N0"),chartPlayer.AccuracyPercent.ToString("0.0")+"%",
                 bestScore.ToString("N0"),FormatTime(elapsed)};
-            for(int i=0;i<values.Length;i++) detailValues[i].text=values[i];
+            for(int i=0;i<values.Length && i<detailValues.Length;i++)
+                if(detailValues[i]!=null) detailValues[i].text=values[i];
         }
         if(scoreFill!=null)
         {
@@ -331,7 +332,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             judgmentValues[i]=RuruConsoleUI.Text(cell,"Value","0",.07f,.06f,.93f,.64f,53,paper,center,true);
         }
         string[] details={"MAX COMBO","피격","헛클릭","정확도","최고 기록"};
-        int[] stableIds={0,1,3,4,5};
+        int[] stableIds={0,1,2,3,4};
         detailValues=new TMP_Text[6];
         for(int i=0;i<details.Length;i++)
         {
