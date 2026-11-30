@@ -269,6 +269,7 @@ public static class MouseModeBulletPatternLibrary
         id = encoded.Split('|')[0];
         var custom = FindCustom(id);
         if (custom != null) return custom.Build();
+        if (UsesChoreography(encoded)) return GenerateChoreography(encoded);
         var s = new List<Pellet>(220);
         const float v = .112f;
         switch (id)
@@ -824,6 +825,96 @@ public static class MouseModeBulletPatternLibrary
         return s;
     }
 
+
+
+    // Song-authored v2 gestures use one visible emitter. The target lanes
+    // are at the same lower-field reference line used by the existing audit.
+    // Travel time is selected per cue from its tempo, not per frame.
+    public static bool UsesChoreography(string encoded)
+    {
+        return GetParameter(encoded,"choreo",0f) >= .5f &&
+            !string.IsNullOrEmpty(encoded) && !encoded.Split('|')[0].Contains("gate");
+    }
+
+    public const float ChoreographySourceY = .18f;
+    public static float ChoreographySourceX(string encoded)
+    {
+        return Mathf.Clamp(GetParameter(encoded,"source",.5f),.30f,.70f);
+    }
+
+    private static List<Pellet> GenerateChoreography(string encoded)
+    {
+        var result = new List<Pellet>(64);
+        int shape = Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"shape",0f)),0,4);
+        int waves = Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"waves",4f)),2,9);
+        int lanes = Mathf.RoundToInt(GetParameter(encoded,"lanes",7f)) >= 9 ? 9 : 7;
+        bool mirror = GetParameter(encoded,"flip",0f) >= .5f;
+        float cadence = Mathf.Clamp(GetParameter(encoded,"cadence",1.5f),1f,4f);
+        float flight = Mathf.Clamp(GetParameter(encoded,"flight",4f),3f,9f);
+        float sourceX = ChoreographySourceX(encoded);
+        int last = lanes-1;
+        for (int wave=0;wave<waves;wave++)
+        {
+            float beat = wave*cadence;
+            int gapStart;
+            int center;
+            switch(shape)
+            {
+                case 0: // Alternate a wide opening, then return.
+                    gapStart = (wave/2)%2==0 ? 1 : last-3;
+                    center = -1;
+                    break;
+                case 1: // Sweep one cluster across the field and back.
+                    int span = last-2;
+                    int sweep = (wave*2)%(span*2);
+                    center = 1+(sweep<=span?sweep:span*2-sweep);
+                    gapStart = -1;
+                    break;
+                case 2: // Closing wings, then a center answer.
+                    center = -1;
+                    gapStart = -1;
+                    break;
+                case 3: // Left/right call-and-response fans.
+                    center = wave%2==0 ? 1 : last-1;
+                    gapStart = -1;
+                    break;
+                default: // A slowly moving open fan, not random scatter.
+                    int route = wave%(2*(last-2));
+                    gapStart = route<=last-2 ? route : 2*(last-2)-route;
+                    center = -1;
+                    break;
+            }
+
+            for(int lane=0;lane<lanes;lane++)
+            {
+                bool fire;
+                if(shape==2)
+                {
+                    int distance = Mathf.Min(lane,last-lane);
+                    fire = wave%3==2 ? Mathf.Abs(lane-last/2)<=1 :
+                        (wave%3==0 ? distance<=1 : distance==1 || distance==2);
+                }
+                else if(center>=0)
+                    fire = Mathf.Abs(lane-center) <= (lanes==9?2:1);
+                else
+                    fire = lane<gapStart || lane>=gapStart+3;
+
+                if(!fire)continue;
+                int targetLane=mirror ? last-lane : lane;
+                float targetX=.09f+.82f*targetLane/last;
+                // Reference aspect ratio 2:1. Every pellet in a volley
+                // reaches the lower-field line together; the gaps are
+                // deliberate rather than produced by overlapping speeds.
+                float dx=(targetX-sourceX)*2f;
+                float dy=-(.72f-ChoreographySourceY);
+                float speed=Mathf.Sqrt(dx*dx+dy*dy)/flight;
+                float angle=Mathf.Atan2(dy,dx)*Mathf.Rad2Deg;
+                Add(result,beat,sourceX,ChoreographySourceY,angle,speed,
+                    shape==2?2:shape==4?1:0,flight*2.2f);
+            }
+        }
+        return result;
+    }
 
     // Explicitly marked Pop'n Dash accents extend the outer wings of an
     // existing fan at the same musical release time. They do not create new

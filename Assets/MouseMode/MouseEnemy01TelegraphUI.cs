@@ -20,6 +20,8 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
         public double disappearAt;
         public float sourceX;
         public double[] volleyTimes;
+        public bool fixedSource;
+        public float sourceY;
     }
 
     [Header("Sprite sheet: 4 columns x 3 rows")]
@@ -178,7 +180,9 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
                     -horizontalLimit, horizontalLimit) :
                 leftmost + gap * i;
 
-            if (!view.wasVisible)
+            if (active.cue.fixedSource)
+                targetX = (active.cue.sourceX-.5f)*width;
+            if (!view.wasVisible || active.cue.fixedSource)
                 view.previousX = targetX;
             else
                 view.previousX = Mathf.Lerp(
@@ -195,7 +199,9 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
 
             RectTransform rect = view.transform;
             rect.sizeDelta = new Vector2(size, size);
-            rect.anchoredPosition = new Vector2(finalX, baselineY + bob);
+            rect.anchoredPosition = active.cue.fixedSource
+                ? new Vector2(targetX,(.5f-active.cue.sourceY)*height)
+                : new Vector2(finalX, baselineY + bob);
 
             // 6 FPS ping-pong playback, like Pino's idle animation.
             int length = frames.Count;
