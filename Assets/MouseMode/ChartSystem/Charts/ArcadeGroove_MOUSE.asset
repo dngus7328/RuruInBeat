@@ -1938,27 +1938,27 @@ MonoBehaviour:
     - beat: 12
       patternId: mix_echo|choreo=1|shape=3|waves=6|lanes=9|cadence=2|flight=4.75|source=0.34|flip=0
     - beat: 30
-      patternId: mix_sweep|choreo=1|shape=1|waves=6|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1
+      patternId: mix_sweep|choreo=1|shape=1|waves=6|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1|gesture=1
     - beat: 51.29335
       patternId: mix_arc|choreo=1|shape=0|waves=4|lanes=7|cadence=2|flight=4.75|source=0.5|flip=0
     - beat: 82
-      patternId: mix_cross|choreo=1|shape=2|waves=4|lanes=7|cadence=2|flight=4.75|source=0.5|flip=1
+      patternId: mix_cross|choreo=1|shape=2|waves=4|lanes=7|cadence=2|flight=4.75|source=0.5|flip=1|gesture=3
     - beat: 114.3184
-      patternId: mix_ribbon|choreo=1|shape=4|waves=4|lanes=7|cadence=2|flight=4.75|source=0.5|flip=0
+      patternId: mix_ribbon|choreo=1|shape=4|waves=4|lanes=7|cadence=2|flight=4.75|source=0.5|flip=0|gesture=2
     - beat: 140
       patternId: basic
     - beat: 165.10947
       patternId: rain|x=0.50|drift=0.00|rows=4|gap=7|style=0|warning=1.80|duration=3.50
     - beat: 177.85065
-      patternId: mix_comet|choreo=1|shape=2|waves=6|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1
+      patternId: mix_comet|choreo=1|shape=2|waves=6|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1|gesture=4
     - beat: 214.29398
       patternId: rain|x=0.50|drift=0.00|rows=4|gap=7|style=1|warning=1.80|duration=3.50
     - beat: 226.76057
       patternId: mix_cross|choreo=1|shape=2|waves=5|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1
     - beat: 239.26793
-      patternId: mix_echo|choreo=1|shape=3|waves=6|lanes=9|cadence=2|flight=4.75|source=0.34|flip=0
+      patternId: mix_echo|choreo=1|shape=3|waves=6|lanes=9|cadence=2|flight=4.75|source=0.34|flip=0|gesture=3
     - beat: 260
-      patternId: mix_sweep|choreo=1|shape=1|waves=6|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1
+      patternId: mix_sweep|choreo=1|shape=1|waves=6|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1|gesture=1
     - beat: 283.30423
       patternId: mix_gate|spread=1.15
     - beat: 296.32123
@@ -1968,4 +1968,4 @@ MonoBehaviour:
     - beat: 334
       patternId: mix_arc|choreo=1|shape=0|waves=4|lanes=7|cadence=2|flight=4.75|source=0.5|flip=1
     - beat: 362.81937
-      patternId: mix_ribbon|choreo=1|shape=4|waves=4|lanes=7|cadence=2|flight=4.75|source=0.5|flip=0
+      patternId: mix_ribbon|choreo=1|shape=4|waves=4|lanes=7|cadence=2|flight=4.75|source=0.5|flip=0|gesture=2

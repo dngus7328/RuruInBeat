@@ -1281,7 +1281,7 @@ MonoBehaviour:
     - beat: 76
       patternId: boot_pulse|choreo=1|shape=0|waves=4|lanes=7|cadence=1.5|flight=4|source=0.5|flip=0
     - beat: 88
-      patternId: boot_answer|choreo=1|shape=3|waves=4|lanes=7|cadence=1.5|flight=4|source=0.66|flip=1
+      patternId: boot_answer|choreo=1|shape=3|waves=4|lanes=7|cadence=1.5|flight=4|source=0.66|flip=1|gesture=3
     - beat: 100
       patternId: boot_gate
     - beat: 116
@@ -1293,7 +1293,7 @@ MonoBehaviour:
     - beat: 156
       patternId: boot_gate
     - beat: 168
-      patternId: boot_sync|choreo=1|shape=1|waves=4|lanes=7|cadence=1.5|flight=4.25|source=0.5|flip=1
+      patternId: boot_sync|choreo=1|shape=1|waves=4|lanes=7|cadence=1.5|flight=4.25|source=0.5|flip=1|gesture=1
     - beat: 180
       patternId: boot_pulse|choreo=1|shape=0|waves=3|lanes=7|cadence=1.5|flight=4.25|source=0.5|flip=0
     - beat: 196
@@ -1305,8 +1305,8 @@ MonoBehaviour:
     - beat: 236
       patternId: boot_pulse|choreo=1|shape=0|waves=4|lanes=7|cadence=1.75|flight=4.25|source=0.5|flip=0
     - beat: 248
-      patternId: boot_answer|choreo=1|shape=3|waves=3|lanes=7|cadence=1.75|flight=4.25|source=0.66|flip=1
+      patternId: boot_answer|choreo=1|shape=3|waves=3|lanes=7|cadence=1.75|flight=4.25|source=0.66|flip=1|gesture=3
     - beat: 260
-      patternId: mix_comet|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.25|source=0.5|flip=0
+      patternId: mix_comet|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.25|source=0.5|flip=0|gesture=1
     - beat: 272
       patternId: boot_sync|choreo=1|shape=1|waves=3|lanes=7|cadence=1.75|flight=4.25|source=0.5|flip=1

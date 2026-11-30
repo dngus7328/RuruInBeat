@@ -1337,13 +1337,13 @@ MonoBehaviour:
     - beat: 12
       patternId: mix_echo|choreo=1|shape=3|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.34|flip=0
     - beat: 32
-      patternId: mix_sweep|choreo=1|shape=1|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1
+      patternId: mix_sweep|choreo=1|shape=1|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1|gesture=1
     - beat: 50.85556
       patternId: mix_arc|choreo=1|shape=0|waves=3|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=0
     - beat: 74
       patternId: mix_echo|choreo=1|shape=3|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.66|flip=1
     - beat: 95.799484
-      patternId: mix_cross|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=0
+      patternId: mix_cross|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=0|gesture=3
     - beat: 122
       patternId: basic
     - beat: 151.21475
@@ -1353,12 +1353,12 @@ MonoBehaviour:
     - beat: 198.31102
       patternId: rain|x=0.50|drift=0.00|rows=4|gap=7|style=0|warning=1.80|duration=3.50
     - beat: 210.09607
-      patternId: mix_ribbon|choreo=1|shape=4|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1
+      patternId: mix_ribbon|choreo=1|shape=4|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1|gesture=2
     - beat: 236.83925
       patternId: mix_cross|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=0
     - beat: 248.35576
-      patternId: mix_comet|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1
+      patternId: mix_comet|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1|gesture=2
     - beat: 262
       patternId: mix_echo|choreo=1|shape=3|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.34|flip=0
     - beat: 277.97205
-      patternId: mix_sweep|choreo=1|shape=1|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1
+      patternId: mix_sweep|choreo=1|shape=1|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1|gesture=1
