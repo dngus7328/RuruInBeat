@@ -26,6 +26,17 @@ public sealed class RuruUILayoutElement : MonoBehaviour
     [SerializeField, HideInInspector] private FontStyles fontStyle;
     [SerializeField, HideInInspector] private ColorBlock buttonColors;
     [SerializeField, HideInInspector] private Selectable.Transition buttonTransition;
+    [SerializeField, HideInInspector] private bool hasGraphicState, graphicEnabled;
+    [SerializeField, HideInInspector] private bool hasActiveState, activeState;
+    [SerializeField, HideInInspector] private TextOverflowModes overflow;
+    [SerializeField, HideInInspector] private float characterSpacing;
+    [SerializeField, HideInInspector] private Vector4 textMargin;
+    [SerializeField, HideInInspector] private Font legacyFont;
+    [SerializeField, HideInInspector] private int legacyFontSize;
+    [SerializeField, HideInInspector] private TextAnchor legacyAlignment;
+    [SerializeField, HideInInspector] private FontStyle legacyFontStyle;
+    [SerializeField, HideInInspector] private Texture rawTexture;
+    [SerializeField, HideInInspector] private Rect rawUv;
     public string TargetPath => targetPath;
 
     public static string PathOf(Transform t)
@@ -47,13 +58,20 @@ public sealed class RuruUILayoutElement : MonoBehaviour
     public void CaptureBaseline(string path)
     {
         targetPath=path;
+        hasActiveState=true; activeState=gameObject.activeSelf;
+        var graphic=GetComponent<Graphic>();
+        hasGraphicState=graphic!=null; if(graphic!=null)graphicEnabled=graphic.enabled;
+        var legacy=GetComponent<Text>();
+        if(legacy!=null){legacyFont=legacy.font;legacyFontSize=legacy.fontSize;legacyAlignment=legacy.alignment;legacyFontStyle=legacy.fontStyle;label=legacy.text;textColor=legacy.color;}
+        var raw=GetComponent<RawImage>();
+        if(raw!=null){rawTexture=raw.texture;rawUv=raw.uvRect;graphicColor=raw.color;}
         var rt=(RectTransform)transform;
         anchorMin=rt.anchorMin; anchorMax=rt.anchorMax; pivot=rt.pivot;
         size=rt.sizeDelta;position=rt.anchoredPosition3D;scale=rt.localScale;rotation=rt.localEulerAngles;
         var image=GetComponent<Image>();
         if(image!=null){graphicColor=image.color;sprite=image.sprite;imageType=image.type;preserveAspect=image.preserveAspect;}
         var text=GetComponent<TMP_Text>();
-        if(text!=null){textColor=text.color;font=text.font;label=text.text;fontSize=text.fontSize;fontMin=text.fontSizeMin;fontMax=text.fontSizeMax;autoSize=text.enableAutoSizing;wordWrap=text.enableWordWrapping;alignment=text.alignment;fontStyle=text.fontStyle;}
+        if(text!=null){textColor=text.color;font=text.font;label=text.text;fontSize=text.fontSize;fontMin=text.fontSizeMin;fontMax=text.fontSizeMax;autoSize=text.enableAutoSizing;wordWrap=text.enableWordWrapping;alignment=text.alignment;fontStyle=text.fontStyle;overflow=text.overflowMode;characterSpacing=text.characterSpacing;textMargin=text.margin;}
         var button=GetComponent<Button>();
         if(button!=null){buttonColors=button.colors;buttonTransition=button.transition;}
     }
@@ -61,6 +79,13 @@ public sealed class RuruUILayoutElement : MonoBehaviour
     public void PreserveEditedBaseline(RuruUILayoutElement previous)
     {
         if(previous==null)return;
+        if(previous.hasActiveState&&previous.gameObject.activeSelf!=previous.activeState){hasActiveState=true;activeState=previous.activeState;}
+        var previousGraphic=previous.GetComponent<Graphic>();
+        if(previous.hasGraphicState&&previousGraphic!=null&&previousGraphic.enabled!=previous.graphicEnabled){hasGraphicState=true;graphicEnabled=previous.graphicEnabled;}
+        var lt=previous.GetComponent<Text>();
+        if(lt!=null){if(lt.font!=previous.legacyFont)legacyFont=previous.legacyFont;if(lt.fontSize!=previous.legacyFontSize)legacyFontSize=previous.legacyFontSize;if(lt.alignment!=previous.legacyAlignment)legacyAlignment=previous.legacyAlignment;if(lt.fontStyle!=previous.legacyFontStyle)legacyFontStyle=previous.legacyFontStyle;if(lt.text!=previous.label)label=previous.label;if(lt.color!=previous.textColor)textColor=previous.textColor;}
+        var raw=previous.GetComponent<RawImage>();
+        if(raw!=null){if(raw.texture!=previous.rawTexture)rawTexture=previous.rawTexture;if(raw.uvRect!=previous.rawUv)rawUv=previous.rawUv;if(raw.color!=previous.graphicColor)graphicColor=previous.graphicColor;}
         var design=(RectTransform)previous.transform;
         if(design.anchorMin!=previous.anchorMin)anchorMin=previous.anchorMin;
         if(design.anchorMax!=previous.anchorMax)anchorMax=previous.anchorMax;
@@ -83,6 +108,9 @@ public sealed class RuruUILayoutElement : MonoBehaviour
             if(t.enableWordWrapping!=previous.wordWrap)wordWrap=previous.wordWrap;
             if(t.alignment!=previous.alignment)alignment=previous.alignment;
             if(t.fontStyle!=previous.fontStyle)fontStyle=previous.fontStyle;
+            if(t.overflowMode!=previous.overflow)overflow=previous.overflow;
+            if(!Mathf.Approximately(t.characterSpacing,previous.characterSpacing))characterSpacing=previous.characterSpacing;
+            if(t.margin!=previous.textMargin)textMargin=previous.textMargin;
         }
         var b=previous.GetComponent<Button>();
         if(b!=null){if(!b.colors.Equals(previous.buttonColors))buttonColors=previous.buttonColors;if(b.transition!=previous.buttonTransition)buttonTransition=previous.buttonTransition;}
@@ -102,6 +130,13 @@ public sealed class RuruUILayoutElement : MonoBehaviour
         if(design.localScale!=scale)rt.localScale=design.localScale;
         if(design.localEulerAngles!=rotation)rt.localEulerAngles=design.localEulerAngles;
         if(layoutOnly)return;
+        var graphic=GetComponent<Graphic>(); var targetGraphic=rt.GetComponent<Graphic>();
+        if(hasGraphicState&&graphic!=null&&targetGraphic!=null&&graphic.enabled!=graphicEnabled)targetGraphic.enabled=graphic.enabled;
+        // Do not change active state here: menus and other transient objects own visibility.
+        var sl=GetComponent<Text>();var dl=rt.GetComponent<Text>();
+        if(sl!=null&&dl!=null){if(sl.font!=legacyFont)dl.font=sl.font;if(sl.fontSize!=legacyFontSize)dl.fontSize=sl.fontSize;if(sl.alignment!=legacyAlignment)dl.alignment=sl.alignment;if(sl.fontStyle!=legacyFontStyle)dl.fontStyle=sl.fontStyle;if(sl.text!=label)dl.text=sl.text;if(sl.color!=textColor)dl.color=sl.color;}
+        var sr=GetComponent<RawImage>();var dr=rt.GetComponent<RawImage>();
+        if(sr!=null&&dr!=null){if(sr.texture!=rawTexture)dr.texture=sr.texture;if(sr.uvRect!=rawUv)dr.uvRect=sr.uvRect;if(sr.color!=graphicColor)dr.color=sr.color;}
         var src=GetComponent<Image>();var dst=rt.GetComponent<Image>();
         if(src!=null&&dst!=null){
             if(src.color!=graphicColor)dst.color=src.color;
@@ -121,6 +156,9 @@ public sealed class RuruUILayoutElement : MonoBehaviour
             if(st.enableWordWrapping!=wordWrap)dt.enableWordWrapping=st.enableWordWrapping;
             if(st.alignment!=alignment)dt.alignment=st.alignment;
             if(st.fontStyle!=fontStyle)dt.fontStyle=st.fontStyle;
+            if(st.overflowMode!=overflow)dt.overflowMode=st.overflowMode;
+            if(!Mathf.Approximately(st.characterSpacing,characterSpacing))dt.characterSpacing=st.characterSpacing;
+            if(st.margin!=textMargin)dt.margin=st.margin;
         }
         var sb=GetComponent<Button>();var db=rt.GetComponent<Button>();
         if(sb!=null&&db!=null){
@@ -154,7 +192,8 @@ public static class RuruEditableUILayout
     public static void Apply(RectTransform rect,bool layoutOnly=false)
     {
         if(!Application.isPlaying||rect==null||!rect.gameObject.scene.IsValid())return;
-        var map=Load(rect.gameObject.scene.name);
+        string key=rect.root.name=="SceneLoadingTransition"?"Loading":rect.gameObject.scene.name;
+        var map=Load(key);
         if(map.Count>0&&map.TryGetValue(RuruUILayoutElement.PathOf(rect),out var item))
             item.ApplyTo(rect,layoutOnly);
     }

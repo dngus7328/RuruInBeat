@@ -62,8 +62,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
 
     [Header("BOSS 안정화 (선택)")]
     [SerializeField] private Image stabilityFill;
-    private TMP_Text stabilityStatusLabel;
-    private TMP_Text stabilityPercentLabel;
+    [SerializeField] private Color stabilityNormalColor = new Color32(157,222,201,255);
+    [SerializeField] private Color stabilityCautionColor = new Color32(243,209,140,255);
+    [SerializeField] private Color stabilityDangerColor = new Color32(239,113,133,255);
     [SerializeField, Range(1, 100)] private int damagePerHit = 12;
     [SerializeField] private GameObject failurePanel;
 
@@ -2805,27 +2806,23 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         Transform hud = canvas.transform.Find("HUDLayer");
         if (hud == null) return;
         RectTransform strip = MouseGameplayScoreComboHUD.GetOrCreateReadoutRoot(hud);
-        RectTransform root = RuruConsoleUI.Region(strip,"Stability_Runtime",.340f,.12f,.609f,.89f);
-        var emblem = RuruConsoleUI.Region(root,"StabilityWing",0,.53f,.11f,1).gameObject.AddComponent<Image>();
-        emblem.sprite=Resources.Load<Sprite>("RuruArt/UI/PinoWingMark");
-        emblem.preserveAspect=true; emblem.raycastTarget=false;
-        emblem.color=RuruConsoleUI.Lilac;
-        stabilityStatusLabel = RuruConsoleUI.Text(root,"StabilityStatus_Runtime","안정화",.13f,.52f,.60f,.99f,28,RuruConsoleUI.Paper);
-        stabilityPercentLabel = RuruConsoleUI.Text(root,"StabilityPercent","100%",.58f,.50f,1,1,38,RuruConsoleUI.Paper,TextAlignmentOptions.MidlineRight);
-        var border = RuruConsoleUI.Region(root,"Stability_Frame",0,.15f,1,.43f).gameObject.AddComponent<Image>();
-        border.sprite=Resources.Load<Sprite>("RuruArt/UI/Stability_Frame"); border.raycastTarget=false;
-        var track = RuruConsoleUI.Strip(border.transform,"Stability_Track",.008f,.18f,.992f,.82f,new Color32(28,23,39,255));
-        stabilityFill = RuruConsoleUI.Strip(track.transform,"Stability_Fill",0,0,1,1,RuruConsoleUI.Lilac);
-        stabilityFill.sprite=Resources.Load<Sprite>("RuruArt/UI/Stability_Fill");
-        if(stabilityFill.sprite != null)
+        RectTransform root = strip.Find("Stability_Runtime") as RectTransform;
+        if (root == null)
         {
-            stabilityFill.type=Image.Type.Filled;
-            stabilityFill.fillMethod=Image.FillMethod.Horizontal;
-            stabilityFill.fillOrigin=(int)Image.OriginHorizontal.Left;
-            fallbackGaugeCreated=false;
+            root = RuruConsoleUI.Region(strip,"Stability_Runtime",.31f,.34f,.67f,.66f);
+            var border = RuruConsoleUI.Strip(root,"Stability_Frame",0,0,1,1,new Color32(97,84,117,255));
+            var track = RuruConsoleUI.Strip(border.transform,"Stability_Track",0,0,1,1,new Color32(31,26,43,255));
+            track.rectTransform.sizeDelta = new Vector2(-8,-6);
+            stabilityFill = RuruConsoleUI.Strip(track.transform,"Stability_Fill",0,0,1,1,stabilityNormalColor);
         }
-        else fallbackGaugeCreated=true;
-        runtimeGaugeRoot=root;
+        else
+        {
+            var fill = root.Find("Stability_Frame/Stability_Track/Stability_Fill");
+            if (fill != null) stabilityFill = fill.GetComponent<Image>();
+        }
+        if (stabilityFill == null) return;
+        fallbackGaugeCreated = stabilityFill.type != Image.Type.Filled;
+        runtimeGaugeRoot = root;
         EnsureGrazeLabel();
         UpdateStabilityVisual();
     }
@@ -2852,47 +2849,19 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private void UpdateStabilityVisual()
     {
         if (stabilityFill == null) return;
-        if (stabilityStatusLabel != null)
-        {
-            string condition = Stability <= 25 ? "위험" :
-                Stability <= 50 ? "주의" : "정상";
-            stabilityStatusLabel.text = Stability <= 50 ? "안정화 · " + condition : "안정화";
-            if (stabilityPercentLabel != null)
-            {
-                stabilityPercentLabel.text = Stability.ToString() + "%";
-                stabilityPercentLabel.color = Stability <= 25 ? RuruConsoleUI.Rose : RuruConsoleUI.Paper;
-            }
-            stabilityStatusLabel.color = Stability <= 25
-                ? new Color(1f,.65f,.75f,1f)
-                : new Color(.96f,.92f,1f,1f);
-        }
         float amount = Mathf.Clamp01(Stability / 100f);
         if (fallbackGaugeCreated)
         {
             RectTransform fillRect = stabilityFill.rectTransform;
-            // Fill left-to-right, keeping the inset proportional to the
-            // width so the bar does not invert at very low stability.
             fillRect.anchorMin = Vector2.zero;
             fillRect.anchorMax = new Vector2(amount, 1f);
-            fillRect.offsetMin = new Vector2(4f, 4f);
-            fillRect.offsetMax = new Vector2(-4f * amount, -4f);
-            stabilityFill.enabled = amount > 0f;
-            stabilityFill.color = Stability <= 25
-                ? new Color(.95f, .41f, .42f, 1f)
-                : Stability <= 50
-                    ? new Color(.97f, .73f, .43f, 1f)
-                    : new Color(.70f, .64f, .88f, 1f);
+            fillRect.offsetMin = fillRect.offsetMax = Vector2.zero;
         }
         else if (stabilityFill.type == Image.Type.Filled)
-        {
             stabilityFill.fillAmount = amount;
-            stabilityFill.enabled = amount > 0f;
-            stabilityFill.color = Stability <= 25
-                ? new Color(1f, .67f, .76f, 1f)
-                : Stability <= 50
-                    ? new Color(1f, .88f, .87f, 1f)
-                    : Color.white;
-        }
+        stabilityFill.enabled = amount > 0f;
+        stabilityFill.color = Stability <= 25 ? stabilityDangerColor :
+            Stability <= 50 ? stabilityCautionColor : stabilityNormalColor;
     }
 
     // Only safe close passes count. Awards are also rate-limited across shots.
@@ -2927,7 +2896,10 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private void EnsureGrazeLabel()
     {
         if (grazeLabel != null || runtimeGaugeRoot == null) return;
-        grazeLabel=RuruConsoleUI.Text(runtimeGaugeRoot,"GrazeFeedback","",.45f,0,1,.22f,15,RuruConsoleUI.Mint,TextAlignmentOptions.MidlineRight);
+        var existing = runtimeGaugeRoot.Find("GrazeFeedback");
+        grazeLabel = existing != null ? existing.GetComponent<TMP_Text>() :
+            RuruConsoleUI.Text(runtimeGaugeRoot,"GrazeFeedback","",.64f,-.90f,1,-.05f,17,RuruConsoleUI.Mint,TextAlignmentOptions.MidlineRight);
+        if (grazeLabel == null) return;
         grazeLabel.gameObject.SetActive(false);
     }
 

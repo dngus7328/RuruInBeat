@@ -17,6 +17,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
         [Header("폰트")]
         [SerializeField]
         private TMP_FontAsset countdownFont;
+        [SerializeField] private Vector2 visualSize = new Vector2(650f,170f);
+        [SerializeField] private Vector2 visualOffset = Vector2.zero;
 
         [Header("시작 문구")]
         [SerializeField]
@@ -161,12 +163,12 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 Vector2.zero;
 
             visual.sizeDelta =
-                new Vector2(650f, 170f);
+                visualSize;
 
             label =
                 obj.GetComponent<TextMeshProUGUI>();
 
-            label.font = RuruConsoleUI.Font();
+            label.font = countdownFont != null ? countdownFont : RuruConsoleUI.Font();
 
             label.fontStyle = FontStyles.Bold;
             label.enableAutoSizing = false;
@@ -312,7 +314,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 Vector3.one * scale;
 
             visual.anchoredPosition =
-                new Vector2(0f, y);
+                visualOffset + new Vector2(0f, y);
 
             group.alpha =
                 Mathf.Clamp01(opacity);

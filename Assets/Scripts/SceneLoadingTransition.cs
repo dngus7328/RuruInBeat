@@ -38,19 +38,29 @@ public sealed class SceneLoadingTransition : MonoBehaviour
             return false;
         }
 
-        if (current == null)
-        {
-            // Screen Space Overlay must be a root Canvas, not a child
-            // under an ordinary Transform.
-            GameObject root = new GameObject("SceneLoadingTransition",
-                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler),
-                typeof(GraphicRaycaster), typeof(CanvasGroup));
-            current = root.AddComponent<SceneLoadingTransition>();
-        }
+        EnsureInstance();
 
         current.running = current.StartCoroutine(current.ChangeScene(sceneName));
         return true;
     }
+
+    private static void EnsureInstance()
+    {
+        if (current != null) return;
+        GameObject root = new GameObject("SceneLoadingTransition",
+            typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler),
+            typeof(GraphicRaycaster), typeof(CanvasGroup));
+        current = root.AddComponent<SceneLoadingTransition>();
+    }
+
+#if UNITY_EDITOR
+    public static Canvas PrepareLayoutForEditor()
+    {
+        if (!Application.isPlaying) return null;
+        EnsureInstance();
+        return current.loadingCanvas;
+    }
+#endif
 
     private void Awake()
     {
@@ -95,6 +105,8 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         progressText=RuruConsoleUI.Text(panel,"LoadingPercent","00%",.76f,.56f,1,.91f,24,RuruConsoleUI.Mint,TextAlignmentOptions.MidlineRight,true);
         var track=RuruConsoleUI.Strip(panel,"LoadingTrack",0,.36f,1,.46101f,new Color32(93,79,120,255)).rectTransform;
         barFill=RuruConsoleUI.Strip(track,"LoadingFill",0,0,0,1,RuruConsoleUI.Lilac).rectTransform;
+        foreach (var rt in GetComponentsInChildren<RectTransform>(true))
+            RuruEditableUILayout.Apply(rt);
         loadingCanvas.enabled = false;
     }
 
