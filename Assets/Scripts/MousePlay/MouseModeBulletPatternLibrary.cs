@@ -818,8 +818,129 @@ public static class MouseModeBulletPatternLibrary
                 float choice = ((i * 73 + 19) % 101) / 101f;
                 if (choice >= density) s.RemoveAt(i);
             }
+        AppendPopFanWings(s, encoded, id);
         AppendMusicalReply(s, encoded, id);
+        AppendAttackPhrases(s, encoded, id);
         return s;
+    }
+
+
+    // Explicitly marked Pop'n Dash accents extend the outer wings of an
+    // existing fan at the same musical release time. They do not create new
+    // attack markers or insert unrelated, randomly timed projectiles.
+    private static void AppendPopFanWings(List<Pellet> shots, string encoded, string id)
+    {
+        if (GetParameter(encoded,"fanwide",0f) < .5f) return;
+        if (id != "pop_twinfan" && id != "pop_echo" &&
+            id != "pop_pendulum" && id != "pop_aim" && id != "pop_pulse")
+            return;
+        int originalCount = shots.Count;
+        float spread = Mathf.Clamp(GetParameter(encoded,"spread",1f),.7f,1.7f);
+        float increment = (id=="pop_echo" ? 15f : id=="pop_pulse" ? 12.5f : 12f)*spread;
+        // Find the two angular boundaries for each source and release.
+        // Base pellets remain identical and in their original order.
+        for (int i=0;i<originalCount;i++)
+        {
+            Pellet anchor=shots[i];
+            bool first=true;
+            float min=anchor.angle,max=anchor.angle;
+            Pellet lower=anchor,upper=anchor;
+            for (int j=0;j<originalCount;j++)
+            {
+                Pellet p=shots[j];
+                if (Mathf.Abs(p.atBeat-anchor.atBeat)>.0001f ||
+                    (p.origin-anchor.origin).sqrMagnitude>.0000001f) continue;
+                if(j<i) first=false;
+                if(p.angle<min){min=p.angle;lower=p;}
+                if(p.angle>max){max=p.angle;upper=p;}
+            }
+            if(!first || max-min<1f) continue;
+            lower.angle-=increment;
+            upper.angle+=increment;
+            shots.Add(lower);
+            shots.Add(upper);
+        }
+    }
+
+    // Optional, explicitly authored attack phrases. Unlike density scaling,
+    // the next phrase uses a different recognizable dodge gesture.
+    // Gate geometry, base projectiles, existing replies and note data are
+    // unchanged. Generate is shared by runtime and the chart editor.
+    private static void AppendAttackPhrases(List<Pellet> shots, string encoded, string id)
+    {
+        int count = Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"encore",0f)),0,2);
+        if (count == 0 || shots.Count == 0) return;
+        string first, second;
+        switch (id)
+        {
+            case "boot_pulse": first="boot_answer"; second="boot_sync"; break;
+            case "boot_answer": first="boot_sync"; second="boot_pulse"; break;
+            case "boot_sync": first="boot_answer"; second="boot_pulse"; break;
+            case "mix_arc": first="mix_cross"; second="mix_sweep"; break;
+            case "mix_cross": first="mix_echo"; second="mix_arc"; break;
+            case "mix_echo": first="mix_arc"; second="mix_ribbon"; break;
+            case "mix_sweep": first="mix_arc"; second="mix_cross"; break;
+            case "mix_ribbon": first="mix_sweep"; second="mix_arc"; break;
+            case "mix_comet": first="mix_arc"; second="mix_echo"; break;
+            case "pop_twinfan": first="pop_echo"; second="pop_pendulum"; break;
+            case "pop_echo": first="pop_twinfan"; second="pop_pulse"; break;
+            case "pop_pendulum": first="pop_twinfan"; second="pop_ribbon"; break;
+            case "pop_ribbon": first="pop_aim"; second="pop_twinfan"; break;
+            case "pop_pinwheel": first="pop_pulse"; second="pop_echo"; break;
+            case "pop_aim": first="pop_twinfan"; second="pop_echo"; break;
+            case "pop_pulse": first="pop_echo"; second="pop_twinfan"; break;
+            case "pop_seedflower": first="pop_twinfan"; second="pop_echo"; break;
+            case "fh_beat": first="fh_curtain"; second="fh_cross"; break;
+            case "fh_curtain": first="fh_sweep"; second="fh_beat"; break;
+            case "fh_cross": first="fh_beat"; second="fh_curtain"; break;
+            case "fh_sweep": first="fh_cross"; second="fh_curtain"; break;
+            case "fh_orbit": first="fh_beat"; second="fh_cross"; break;
+            case "fh_comet": first="fh_cross"; second="fh_sweep"; break;
+            case "fh_finale": first="fh_beat"; second="fh_curtain"; break;
+            default: return;
+        }
+        float at = Mathf.Clamp(GetParameter(encoded,"encoreat",8f),6f,16f);
+        float step = Mathf.Clamp(GetParameter(encoded,"encorestep",8f),6f,16f);
+        bool impactAligned = AlignDanger(id);
+        // The base phrase is already present. Compute its first actual risk
+        // arrival without recursing into Generate(encoded) on this same ID.
+        float baseLead = impactAligned ? FirstRiskOf(shots) : 0f;
+        for (int phrase = 0; phrase < count; phrase++)
+        {
+            string response = phrase == 0 ? first : second;
+            // Generate a clean motif, with no recursive encore parameter.
+            List<Pellet> part = Generate(response);
+            float responseLead = impactAligned ? FirstRiskOf(part) : 0f;
+            float offset = Mathf.Max(0f,baseLead+at+phrase*step-responseLead);
+            bool mirror = ((phrase + Mathf.RoundToInt(GetParameter(encoded,"encoreside",0f))) & 1) != 0;
+            foreach (Pellet source in part)
+            {
+                Pellet pellet = source;
+                pellet.atBeat += offset;
+                if (mirror)
+                {
+                    pellet.origin.x = 1f - pellet.origin.x;
+                    pellet.angle = 180f - pellet.angle;
+                    pellet.turnDegrees = -pellet.turnDegrees;
+                    pellet.wave = -pellet.wave;
+                }
+                shots.Add(pellet);
+            }
+        }
+    }
+
+    private static float FirstRiskOf(List<Pellet> shots)
+    {
+        float first = float.PositiveInfinity;
+        foreach (Pellet shot in shots)
+            for (int i=0;i<=Mathf.CeilToInt(shot.lifeBeats/.05f);i++)
+            {
+                float t = Mathf.Min(shot.lifeBeats,i*.05f);
+                if (Position(shot,t,900f,450f).y > -99f) continue;
+                first = Mathf.Min(first,shot.atBeat+t);
+                break;
+            }
+        return float.IsInfinity(first) ? 0f : first;
     }
 
     // Optional authored second phrase. A reply is timed by its arrival at

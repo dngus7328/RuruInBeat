@@ -1179,11 +1179,11 @@ MonoBehaviour:
       path: []
     attacks:
     - beat: 20
-      patternId: pop_twinfan
+      patternId: pop_twinfan|fanwide=1
     - beat: 30.5
       patternId: pop_echo
     - beat: 41.5
-      patternId: pop_pendulum|reply=2|replyat=7.5|replystep=2|replyspeed=0.2058|replyside=1
+      patternId: pop_pendulum|reply=2|replyat=7.5|replystep=2|replyspeed=0.2058|replyside=1|fanwide=1
     - beat: 54.75
       patternId: laser|x=0.40|angle=0|width=0.038|warning=2.3|duration=1.2
     - beat: 66.5
@@ -1191,9 +1191,9 @@ MonoBehaviour:
     - beat: 79.5
       patternId: pop_pinwheel|aimreply=2.50000
     - beat: 92.5
-      patternId: pop_aim|reply=3|replyat=8.5|replystep=2|replyspeed=0.2058|replyside=1
+      patternId: pop_aim|reply=3|replyat=8.5|replystep=2|replyspeed=0.2058|replyside=1|fanwide=1
     - beat: 104
-      patternId: pop_pulse|reply=2|replyat=8|replystep=2|replyspeed=0.2058|replyside=-1
+      patternId: pop_pulse|reply=2|replyat=8|replystep=2|replyspeed=0.2058|replyside=-1|fanwide=1
     - beat: 116.25
       patternId: pop_seedflower
     - beat: 128.5
@@ -1205,7 +1205,7 @@ MonoBehaviour:
     - beat: 161.5
       patternId: mix_ribbon|spread=1.18
     - beat: 173.5
-      patternId: pop_twinfan|reply=3|replyat=9.5|replystep=2|replyspeed=0.2058|replyside=-1|aimreply=1.50000
+      patternId: pop_twinfan|reply=3|replyat=9.5|replystep=2|replyspeed=0.2058|replyside=-1|aimreply=1.50000|fanwide=1
     - beat: 185.25
       patternId: mix_comet|spread=1.20
     - beat: 197.5

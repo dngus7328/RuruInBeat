@@ -380,10 +380,10 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             background.color=new Color32(34,26,48,255);
             background.transform.SetAsFirstSibling();
             selectedSongBackdrop=DeckImage(background.transform,"SelectedSongBackdrop",0,0,1,1,null);
-            selectedSongBackdrop.color=new Color(.60f,.48f,.72f,.55f);
+            selectedSongBackdrop.color=new Color(1f,1f,1f,.36f);
             RuruConsoleUI.Strip(background.transform,"LeftScrim",0,0,.535f,1,new Color32(27,20,42,165));
             RuruConsoleUI.Strip(background.transform,"BrowseSurface",.535f,0,1,1,new Color32(31,24,46,248));
-            RuruConsoleUI.Strip(background.transform,"CompositionDivider",.534f,0,.536f,1,new Color32(144,119,184,210));
+            RuruConsoleUI.Strip(background.transform,"CompositionDivider",.534f,0,.535f,1,new Color32(144,119,184,70));
         }
         foreach(Transform child in transform)
             if(child.name.StartsWith("Arcade_",StringComparison.Ordinal) || (child.name=="BottomRule" || child.name=="HeaderRule" || child.name=="TopRule"))
@@ -415,15 +415,19 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(footnote!=null){var ft=footnote.GetComponent<TMP_Text>();if(ft!=null){ft.color=RuruConsoleUI.Muted;ft.alignment=TextAlignmentOptions.MidlineLeft;ft.fontSize=23;ft.fontSizeMax=23;}}
         if(footnote!=null) footnote.gameObject.SetActive(true);
         Place(backButton!=null ? backButton.transform as RectTransform:null,.054f,.908f,.129f,.963f);
+        // Preserve the inspector path for earlier editable-layout captures.
         var emblem=DeckImage(transform,"PinoWingMark",.916f,.897f,.965f,.961f,wing);
-        emblem.preserveAspect=true;emblem.color=RuruConsoleUI.Lilac;
+        emblem.gameObject.SetActive(false);
         // Song selection is a music library, not a copy of the playfield casing.
         // Floating record artwork, without an enclosing rectangular card.
         // Thin lavender mat and offset shadow echo the original illustration outlines.
-        var shade=RuruConsoleUI.Strip(detail,"JacketShadow",.016f,.337f,.570f,.934f,new Color32(14,9,25,145));
+        // Keep the previous Inspector objects inactive; they no longer draw.
+        var shade=RuruConsoleUI.Strip(detail,"JacketShadow",.016f,.337f,.570f,.934f,Color.clear);
         shade.transform.SetAsFirstSibling();
-        var mat=RuruConsoleUI.Strip(detail,"JacketMat",0,.355f,.557f,.955f,new Color32(214,192,237,255));
+        shade.gameObject.SetActive(false);
+        var mat=RuruConsoleUI.Strip(detail,"JacketMat",0,.355f,.557f,.955f,Color.clear);
         mat.transform.SetSiblingIndex(shade.transform.GetSiblingIndex()+1);
+        mat.gameObject.SetActive(false);
         RuruConsoleUI.Strip(detail,"MetadataRule",.604f,.550f,1,.553f,RuruConsoleUI.Lilac);
         RuruConsoleUI.Strip(detail,"RecordRule",0,.160f,1,.162f,new Color32(135,112,169,255));
         selectedSongLevelCaption=RuruConsoleUI.Text(detail,"LevelCaption","LEVEL",.61f,.825f,.99f,.91f,29,RuruConsoleUI.Lilac);
@@ -550,14 +554,15 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private static void StyleDeckButton(Button button,bool primary)
     {
         var old=button.targetGraphic;
-        var art=RuruConsoleUI.Frame(button.transform,"BeatDeckKey",0,0,1,1,primary?RuruConsoleUI.MainKey:RuruConsoleUI.AltKey);
+        var art=RuruConsoleUI.Strip(button.transform,"BeatDeckKey",0,0,1,1,
+            primary?new Color32(252,234,226,255):new Color32(56,44,72,220));
         art.transform.SetAsFirstSibling();art.raycastTarget=true;
         if(old!=null) old.color=Color.clear;
         button.targetGraphic=art;
         foreach(var t in button.GetComponentsInChildren<TMP_Text>(true))
         {
             t.color=primary?RuruConsoleUI.Ink:RuruConsoleUI.Paper;
-            t.font=RuruConsoleUI.Font();t.enableAutoSizing=true;t.fontSizeMin=20;t.fontSizeMax=primary?38:27;
+            t.font=RuruConsoleUI.Font();t.enableAutoSizing=true;t.fontSizeMin=20;t.fontSizeMax=primary?28:22;
         }
     }
 
@@ -1013,8 +1018,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             if(cartridgeFaces!=null && slot<cartridgeFaces.Length && cartridgeFaces[slot]!=null)
             {
                 bool current=valid && index==selectedIndex;
-                cartridgeFaces[slot].sprite=current?cartridgeActive:null;
-                cartridgeFaces[slot].color=current?Color.white:new Color32(51,41,73,175);
+                // A quiet flat selection surface rather than repeated faux cartridges.
+                cartridgeFaces[slot].sprite=null;
+                cartridgeFaces[slot].color=current?new Color32(252,234,226,255):new Color32(38,31,49,85);
                 if(selectedRowMarks!=null && selectedRowMarks[slot]!=null)
                     selectedRowMarks[slot].enabled=current;
                 Color ink=current?RuruConsoleUI.Ink:RuruConsoleUI.Paper;

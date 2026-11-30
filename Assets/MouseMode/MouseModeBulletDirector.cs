@@ -2281,6 +2281,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         double warningAt = double.PositiveInfinity;
         double firstFire = double.PositiveInfinity;
         double lastFire = double.NegativeInfinity;
+        var volleyTimes = new List<double>();
 
         // Warning time comes from the existing bullet schedule.
         // Exit uses LAST RELEASE, not the shot lifetime: bullets can remain
@@ -2292,6 +2293,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 Math.Min(shot.warningStart, shot.launchTime));
             firstFire = Math.Min(firstFire, shot.launchTime);
             lastFire = Math.Max(lastFire, shot.launchTime);
+            volleyTimes.Add(shot.launchTime);
         }
         for (int i = advancedStart; i < advancedShots.Count; i++)
         {
@@ -2299,6 +2301,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             warningAt = Math.Min(warningAt, shot.launch);
             firstFire = Math.Min(firstFire, shot.launch);
             lastFire = Math.Max(lastFire, shot.launch);
+            volleyTimes.Add(shot.launch);
         }
         for (int i = specialStart; i < specialAttacks.Count; i++)
         {
@@ -2310,6 +2313,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             double last = attack.spec.kind == AttackKind.Laser ?
                 attack.fireEnd : attack.fireStart;
             lastFire = Math.Max(lastFire, last);
+            volleyTimes.Add(attack.fireStart);
         }
         for (int i = rainStart; i < rainCues.Count; i++)
         {
@@ -2327,8 +2331,16 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             double.IsInfinity(firstFire) || double.IsInfinity(lastFire))
             return;
 
+        volleyTimes.Sort();
+        // Several pellets fired in the same frame are one visible attack.
+        var pulses = new List<double>();
+        foreach(double time in volleyTimes)
+            if(pulses.Count==0 || time-pulses[pulses.Count-1]>.035d)
+                pulses.Add(time);
+
         output.Add(new MouseEnemy01TelegraphUI.Cue
         {
+            volleyTimes = pulses.ToArray(),
             appearAt = Math.Max(0d, warningAt - enemyLeadBeforeWarning),
             fireAt = firstFire,
             lastShotAt = lastFire,

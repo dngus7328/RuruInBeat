@@ -1273,11 +1273,11 @@ MonoBehaviour:
     - beat: 20
       patternId: boot_pulse
     - beat: 32
-      patternId: boot_answer|tracking=0
+      patternId: boot_answer|tracking=0|encore=1|encoreat=6|encorestep=8|encoreside=1
     - beat: 48
       patternId: boot_gate
     - beat: 60
-      patternId: boot_sync
+      patternId: boot_sync|encore=1|encoreat=6|encorestep=8|encoreside=1
     - beat: 76
       patternId: boot_pulse|reply=1|replyat=5|replystep=0|replyspeed=0.152|replyside=1|tracking=0
     - beat: 88
@@ -1289,7 +1289,7 @@ MonoBehaviour:
     - beat: 128
       patternId: boot_pulse|tracking=0
     - beat: 140
-      patternId: mix_arc|spread=1.15|density=0.82
+      patternId: mix_arc|spread=1.15|density=0.82|encore=1|encoreat=6|encorestep=8|encoreside=1
     - beat: 156
       patternId: boot_gate
     - beat: 168
