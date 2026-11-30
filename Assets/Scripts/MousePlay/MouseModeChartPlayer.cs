@@ -118,11 +118,11 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         [Tooltip("롱노트 중간 입력을 서로 다른 구간으로 구분할 간격(초).")]
         [SerializeField, Range(0.35f, 0.90f)]
-        private float wheelMiddleSegmentSeconds = 0.60f;
+        private float wheelMiddleSegmentSeconds = 0.45f;
 
-        [Tooltip("중간 휠 입력을 요구하는 구간의 최소 비율. EASY에서도 지나치게 엄격하지 않도록 기본값은 0.40.")]
+        [Tooltip("롱노트 중간의 서로 다른 시간 구간에 실제 휠 입력이 들어와야 합니다.")]
         [SerializeField, Range(0.20f, 0.85f)]
-        private float wheelMiddleRequiredRatio = 0.40f;
+        private float wheelMiddleRequiredRatio = 0.60f;
 
         [Tooltip("중간 입력이 부족하면 종료 판정을 GOOD 이하로 조절합니다. 강제 MISS는 사용하지 않습니다.")]
         [SerializeField] private bool softenWheelEndWhenUnderplayed = true;
@@ -211,6 +211,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
             public readonly List<RailPiece> rails =
                 new List<RailPiece>();
+            public readonly List<Image> wheelBeatMarks = new List<Image>();
 
             public List<Vector2> uiPath;
 
@@ -1525,9 +1526,10 @@ namespace LuluInBeat.MouseMode.ChartSystem
             if (target == null) return false;
 
             int count = GetWheelMiddleSegmentCount(target);
-            double elapsed = seconds - target.hitTime;
-            double duration = Math.Max(0.001d, target.endTime - target.hitTime);
-            int index = WheelCoverageSegment((float)(elapsed / duration), count);
+            double middleStart = target.hitTime + goodWindow;
+            double middleEnd = target.endTime - wheelEndScrollBufferSeconds;
+            int index = WheelCoverageSegment(
+                (float)((seconds-middleStart)/Math.Max(.001d,middleEnd-middleStart)), count);
             int bit = 1 << index;
             if ((target.wheelMiddleMask & bit) == 0)
             {
@@ -1557,10 +1559,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         private int GetWheelMiddleSegmentCount(ActiveNote note)
         {
-            double duration = Math.Max(0d, note.endTime - note.hitTime);
-            return Mathf.Clamp(
-                Mathf.FloorToInt((float)Math.Max(0d, duration - 0.25d) /
-                    Mathf.Max(0.35f, wheelMiddleSegmentSeconds)), 1, 16);
+            double duration = Math.Max(0d, note.endTime-note.hitTime-goodWindow-wheelEndScrollBufferSeconds);
+            return Mathf.Clamp(Mathf.CeilToInt((float)duration /
+                Mathf.Max(.35f,wheelMiddleSegmentSeconds)),1,24);
         }
 
         // The note's end is 0ms. A discrete wheel tick just before the
@@ -2425,6 +2426,25 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 AddRailLine(note, right[i - 1], right[i], railColor, endProgress);
             }
 
+            // One flat marker per input window, on the same rounded path.
+            // A marker illuminates only when its own scroll window was played.
+            if (requireWheelMiddleInput && note.endTime-note.hitTime >= .95d)
+            {
+                int count=GetWheelMiddleSegmentCount(note);
+                double duration=Math.Max(.001d,note.endTime-note.hitTime);
+                double middle=Math.Max(0d,duration-goodWindow-wheelEndScrollBufferSeconds);
+                for(int i=0;i<count;i++)
+                {
+                    float p=(float)((goodWindow+middle*(i+.5d)/count)/duration);
+                    var mark=AddImage(note.wheelGuideGroup.transform,"WheelBeat_"+i,
+                        circleSprite,new Color(.95f,.77f,.43f,.65f),9f);
+                    mark.anchoredPosition=GetWheelPositionByDistance(points,p);
+                    mark.SetAsLastSibling();
+                    note.wheelBeatMarks.Add(mark.GetComponent<Image>());
+                    note.pathParts.Add(mark.gameObject);
+                }
+            }
+
             // Intentionally NO lines across the start/end: those short closing
             // strokes made short and curved paths appear triangular. The moving
             // wheel head and existing END circle are the endpoints instead.
@@ -2600,6 +2620,18 @@ namespace LuluInBeat.MouseMode.ChartSystem
             }
 
             int coverageSegments = GetWheelMiddleSegmentCount(note);
+            double duration=Math.Max(.001d,note.endTime-note.hitTime);
+            double middle=Math.Max(.001d,duration-goodWindow-wheelEndScrollBufferSeconds);
+            for(int i=0;i<note.wheelBeatMarks.Count;i++)
+            {
+                var mark=note.wheelBeatMarks[i];
+                if(mark==null)continue;
+                bool played=(note.wheelMiddleMask & (1<<i))!=0;
+                bool passed=progress >= (goodWindow+middle*(i+1d)/coverageSegments)/duration;
+                mark.color=played ? new Color(1f,.94f,.70f,.95f) :
+                    passed ? new Color(.45f,.39f,.48f,.48f) :
+                    new Color(.95f,.77f,.43f,.65f);
+            }
             foreach (RailPiece piece in note.rails)
             {
                 if (piece.image == null)
@@ -2611,7 +2643,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 if (piece.endProgress > 0f && piece.endProgress <= progress)
                 {
                     int segment = WheelCoverageSegment(
-                        Mathf.Max(0f, piece.endProgress - 0.0001f), coverageSegments);
+                        (float)((piece.endProgress*duration-goodWindow)/middle), coverageSegments);
                     bool covered = (note.wheelMiddleMask & (1 << segment)) != 0;
                     c.a *= covered ? 0.52f : 0.16f;
                 }

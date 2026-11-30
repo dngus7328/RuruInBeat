@@ -230,8 +230,8 @@ MonoBehaviour:
   showOldTapRing: 1
   wheelEndScrollBufferSeconds: 0.15
   requireWheelMiddleInput: 1
-  wheelMiddleSegmentSeconds: 0.6
-  wheelMiddleRequiredRatio: 0.4
+  wheelMiddleSegmentSeconds: 0.45
+  wheelMiddleRequiredRatio: 0.6
   softenWheelEndWhenUnderplayed: 1
   showCompactHitPulse: 1
   useDistinctJudgementEffects: 1
