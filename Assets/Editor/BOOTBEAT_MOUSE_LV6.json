@@ -2334,11 +2334,11 @@
   "attacks": [
     {
       "beat": 20,
-      "patternId": "boot_pulse|choreo=1|shape=0|waves=4|lanes=7|cadence=1.5|flight=4|source=0.5|flip=0"
+      "patternId": "boot_pulse|choreo=1|phrase=1|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.36|flip=0"
     },
     {
       "beat": 32,
-      "patternId": "boot_answer|choreo=1|shape=3|waves=4|lanes=7|cadence=1.5|flight=4|source=0.66|flip=1"
+      "patternId": "boot_answer|choreo=1|phrase=2|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1"
     },
     {
       "beat": 48,
@@ -2346,15 +2346,15 @@
     },
     {
       "beat": 60,
-      "patternId": "boot_sync|choreo=1|shape=1|waves=4|lanes=7|cadence=1.5|flight=4|source=0.5|flip=1"
+      "patternId": "boot_sync|choreo=1|phrase=3|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.36|flip=1"
     },
     {
       "beat": 76,
-      "patternId": "boot_pulse|choreo=1|shape=0|waves=4|lanes=7|cadence=1.5|flight=4|source=0.5|flip=0"
+      "patternId": "boot_pulse|choreo=1|phrase=1|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.64|flip=0"
     },
     {
       "beat": 88,
-      "patternId": "boot_answer|choreo=1|shape=3|waves=4|lanes=7|cadence=1.5|flight=4|source=0.66|flip=1|gesture=3"
+      "patternId": "boot_answer|choreo=1|phrase=2|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1"
     },
     {
       "beat": 100,
@@ -2362,15 +2362,15 @@
     },
     {
       "beat": 116,
-      "patternId": "boot_sync|choreo=1|shape=1|waves=3|lanes=7|cadence=1.5|flight=4.25|source=0.5|flip=1"
+      "patternId": "boot_sync|choreo=1|phrase=4|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1"
     },
     {
       "beat": 128,
-      "patternId": "boot_pulse|choreo=1|shape=0|waves=4|lanes=7|cadence=1.5|flight=4.25|source=0.5|flip=0"
+      "patternId": "boot_pulse|choreo=1|phrase=1|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=0"
     },
     {
       "beat": 140,
-      "patternId": "mix_arc|choreo=1|shape=0|waves=4|lanes=7|cadence=1.5|flight=4.25|source=0.5|flip=1"
+      "patternId": "mix_arc|choreo=1|phrase=2|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1"
     },
     {
       "beat": 156,
@@ -2378,15 +2378,15 @@
     },
     {
       "beat": 168,
-      "patternId": "boot_sync|choreo=1|shape=1|waves=4|lanes=7|cadence=1.5|flight=4.25|source=0.5|flip=1|gesture=1"
+      "patternId": "boot_sync|choreo=1|phrase=3|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1"
     },
     {
       "beat": 180,
-      "patternId": "boot_pulse|choreo=1|shape=0|waves=3|lanes=7|cadence=1.5|flight=4.25|source=0.5|flip=0"
+      "patternId": "boot_pulse|choreo=1|phrase=1|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.36|flip=0"
     },
     {
       "beat": 196,
-      "patternId": "boot_answer|choreo=1|shape=3|waves=4|lanes=7|cadence=1.5|flight=4.25|source=0.66|flip=1"
+      "patternId": "boot_answer|choreo=1|phrase=4|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1"
     },
     {
       "beat": 208,
@@ -2394,23 +2394,23 @@
     },
     {
       "beat": 220,
-      "patternId": "boot_sync|choreo=1|shape=1|waves=4|lanes=7|cadence=1.75|flight=4.25|source=0.5|flip=1"
+      "patternId": "boot_sync|choreo=1|phrase=3|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.36|flip=1"
     },
     {
       "beat": 236,
-      "patternId": "boot_pulse|choreo=1|shape=0|waves=4|lanes=7|cadence=1.75|flight=4.25|source=0.5|flip=0"
+      "patternId": "boot_pulse|choreo=1|phrase=2|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=0"
     },
     {
       "beat": 248,
-      "patternId": "boot_answer|choreo=1|shape=3|waves=3|lanes=7|cadence=1.75|flight=4.25|source=0.66|flip=1|gesture=3"
+      "patternId": "boot_answer|choreo=1|phrase=4|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1"
     },
     {
       "beat": 260,
-      "patternId": "mix_comet|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.25|source=0.5|flip=0|gesture=1"
+      "patternId": "mix_comet|choreo=1|phrase=1|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.36|flip=0"
     },
     {
       "beat": 272,
-      "patternId": "boot_sync|choreo=1|shape=1|waves=3|lanes=7|cadence=1.75|flight=4.25|source=0.5|flip=1"
+      "patternId": "boot_sync|choreo=1|phrase=3|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.64|flip=1"
     }
   ],
   "tempoChanges": [

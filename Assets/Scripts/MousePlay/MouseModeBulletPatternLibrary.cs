@@ -851,6 +851,8 @@ public static class MouseModeBulletPatternLibrary
 
     private static List<Pellet> GenerateChoreography(string encoded)
     {
+        if (GetParameter(encoded,"phrase",0f) >= .5f)
+            return GenerateMusicalPhrase(encoded);
         var result = new List<Pellet>(64);
         int shape = Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"shape",0f)),0,4);
         int waves = Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"waves",4f)),2,9);
@@ -1012,6 +1014,126 @@ public static class MouseModeBulletPatternLibrary
             }
         }
         return NormalizeChoreography(result);
+    }
+
+
+    // Musical attacks are complete multi-volley phrases. The angular gaps
+    // move continuously, rather than using synchronized fixed landing lanes.
+    // Each release starts at the virus. No homing or surprise lower-field spawn.
+    private static List<Pellet> GenerateMusicalPhrase(string encoded)
+    {
+        var result=new List<Pellet>(160);
+        int phrase=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"phrase",1f)),1,6);
+        int waves=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"waves",5f)),2,12);
+        int spokes=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"spokes",11f)),7,17);
+        float cadence=Mathf.Clamp(GetParameter(encoded,"cadence",1.5f),.75f,4f);
+        float flight=Mathf.Clamp(GetParameter(encoded,"flight",4f),3f,9f);
+        float x=ChoreographySourceX(encoded), y=ChoreographySourceY;
+        float flip=GetParameter(encoded,"flip",0f)>.5f?-1f:1f;
+        float v=.54f/flight, life=flight*2.9f;
+        float left=Mathf.Atan2(-.54f,2f*(.035f-x))*Mathf.Rad2Deg;
+        float right=Mathf.Atan2(-.54f,2f*(.965f-x))*Mathf.Rad2Deg;
+        float opening=spokes<=9?.22f:spokes<=11?.19f:.17f;
+        for(int row=0;row<waves;row++)
+        {
+            float time=row*cadence;
+            float gap=.5f+flip*.28f*Mathf.Sin(row*.70f-.9f);
+            switch(phrase)
+            {
+                case 1: // Rotating open arc: read the opening and follow it.
+                    PhraseArc(result,time,x,y,left,right,spokes,gap,opening,
+                        v*(row%2==0?1f:1.06f),row%2,life);
+                    break;
+                case 2: // Petal pairs: outside wings close, then an inside answer.
+                    if(row%3!=2)
+                    {
+                        float center=.23f+flip*.08f*Mathf.Sin(row*.8f);
+                        PhraseCluster(result,time,x,y,left,right,center,
+                            spokes>=13?5:3,11f,v*.94f,0,life,.035f*flip,.6f/flight);
+                        PhraseCluster(result,time,x,y,left,right,1f-center,
+                            spokes>=13?5:3,11f,v*1.04f,1,life,-.035f*flip,.6f/flight);
+                    }
+                    else
+                        PhraseCluster(result,time,x,y,left,right,.5f+flip*.10f,
+                            spokes>=13?5:3,13f,v*1.10f,2,life,0f,0f);
+                    break;
+                case 3: // Braid: alternating narrow streams traverse the field.
+                    for(int tick=0;tick<3;tick++)
+                    {
+                        float at=time+Mathf.Round(cadence*tick/3f*4f)*.25f;
+                        float u=.5f+flip*.37f*Mathf.Sin((row*3+tick)*.47f-.8f);
+                        PhraseCluster(result,at,x,y,left,right,u,spokes>=13?3:2,
+                            9f,v*1.02f,0,life,.038f*flip,.65f/flight);
+                        if(spokes>=13 && tick%2==0)
+                            PhraseCluster(result,at,x,y,left,right,1f-u,2,
+                                11f,v*.89f,1,life,-.038f*flip,.65f/flight);
+                    }
+                    break;
+                case 4: // Call / answer: slow arc followed by a faster accent.
+                    PhraseArc(result,time,x,y,left,right,spokes,gap,opening+.03f,
+                        v*.93f,0,life);
+                    if(row%2==0)
+                        PhraseCluster(result,time+Mathf.Round(cadence*.5f*4f)*.25f,
+                            x,y,left,right,1f-gap,spokes>=13?4:3,12f,v*1.19f,2,life,0f,0f);
+                    break;
+                case 5: // Cascade: staggered speed layers, with a consistent escape side.
+                    if(row%2==0)
+                        PhraseArc(result,time,x,y,left,right,spokes,gap,opening+.025f,
+                            v*.94f,1,life);
+                    else
+                        for(int tick=0;tick<3;tick++)
+                        {
+                            float at=time+Mathf.Round(cadence*tick/3f*4f)*.25f;
+                            float u=Mathf.Clamp01(1f-gap+flip*(tick-1)*.14f);
+                            PhraseCluster(result,at,x,y,left,right,u,spokes>=13?3:2,
+                                12f,v*1.13f,2,life,.027f*flip,.5f/flight);
+                        }
+                    break;
+                default: // Finale: a wide opening changes into a fast crossing braid.
+                    if(row<waves/2)
+                        PhraseArc(result,time,x,y,left,right,spokes,gap,opening,
+                            v*(row%2==0?.96f:1.08f),row%2,life);
+                    else
+                    {
+                        for(int tick=0;tick<3;tick++)
+                        {
+                            float at=time+Mathf.Round(cadence*tick/3f*4f)*.25f;
+                            float u=.5f+flip*.36f*Mathf.Sin((row*3+tick)*.52f);
+                            PhraseCluster(result,at,x,y,left,right,u,3,
+                                10f,v*1.07f,2,life,.025f*flip,.58f/flight);
+                            if(tick==1)
+                                PhraseCluster(result,at,x,y,left,right,1f-u,2,
+                                    12f,v*.91f,1,life,-.025f*flip,.58f/flight);
+                        }
+                    }
+                    break;
+            }
+        }
+        return NormalizeChoreography(result);
+    }
+
+    private static void PhraseArc(List<Pellet> result,float at,float x,float y,
+        float left,float right,int count,float gap,float opening,float speed,
+        int color,float life)
+    {
+        for(int i=0;i<count;i++)
+        {
+            float u=(float)i/(count-1);
+            if(Mathf.Abs(u-gap)<opening)continue;
+            Add(result,at,x,y,Mathf.Lerp(left,right,u),speed,color,life);
+        }
+    }
+
+    private static void PhraseCluster(List<Pellet> result,float at,float x,float y,
+        float left,float right,float center,int count,float step,float speed,
+        int color,float life,float curve,float cycles)
+    {
+        float axis=Mathf.Lerp(left,right,Mathf.Clamp01(center));
+        for(int i=0;i<count;i++)
+        {
+            float angle=Mathf.Clamp(axis+(i-(count-1)*.5f)*step,left-6f,right+6f);
+            Add(result,at,x,y,angle,speed,color,life,0f,curve,cycles,0f);
+        }
     }
 
     // Explicitly marked Pop'n Dash accents extend the outer wings of an

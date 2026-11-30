@@ -1814,40 +1814,40 @@ MonoBehaviour:
       path: []
     attacks:
     - beat: 20
-      patternId: pop_twinfan|choreo=1|shape=0|waves=4|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=0
-    - beat: 30.5
-      patternId: pop_echo|choreo=1|shape=3|waves=3|lanes=7|cadence=1.25|flight=3.25|source=0.66|flip=1|gesture=3
-    - beat: 41.5
-      patternId: pop_pendulum|choreo=1|shape=1|waves=5|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=0|gesture=1
+      patternId: pop_twinfan|choreo=1|phrase=1|waves=3|spokes=9|cadence=1.25|flight=3.5|source=0.36|flip=0
+    - beat: 30
+      patternId: pop_echo|choreo=1|phrase=4|waves=5|spokes=11|cadence=1.25|flight=3.5|source=0.5|flip=1
+    - beat: 42
+      patternId: pop_pendulum|choreo=1|phrase=3|waves=5|spokes=11|cadence=1.25|flight=3.5|source=0.5|flip=0
     - beat: 54.75
       patternId: laser|x=0.40|angle=0|width=0.038|warning=3.0|duration=1.2
     - beat: 66.5
       patternId: pop_gate
     - beat: 79.5
-      patternId: pop_pinwheel|choreo=1|shape=4|waves=3|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=1|gesture=5
-    - beat: 92.5
-      patternId: pop_aim|choreo=1|shape=3|waves=5|lanes=7|cadence=1.25|flight=3.25|source=0.34|flip=0
-    - beat: 104
-      patternId: pop_pulse|choreo=1|shape=0|waves=5|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=1|gesture=3
-    - beat: 116.25
-      patternId: pop_seedflower|choreo=1|shape=2|waves=3|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=0
-    - beat: 128.5
-      patternId: pop_ribbon|choreo=1|shape=4|waves=3|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=1|gesture=2
+      patternId: pop_pinwheel|choreo=1|phrase=5|waves=5|spokes=11|cadence=1.25|flight=3.5|source=0.5|flip=1
+    - beat: 92
+      patternId: pop_aim|choreo=1|phrase=2|waves=4|spokes=9|cadence=1.25|flight=3.5|source=0.5|flip=0
+    - beat: 103
+      patternId: pop_pulse|choreo=1|phrase=4|waves=6|spokes=11|cadence=1.25|flight=3.5|source=0.5|flip=1
+    - beat: 116
+      patternId: pop_seedflower|choreo=1|phrase=2|waves=4|spokes=9|cadence=1.25|flight=3.5|source=0.5|flip=0
+    - beat: 129
+      patternId: pop_ribbon|choreo=1|phrase=3|waves=4|spokes=9|cadence=1.25|flight=3.5|source=0.36|flip=1
     - beat: 140
       patternId: burst|x=0.58|y=0.40|radius=0.35|count=12|warning=3.0|duration=2.1
     - beat: 151.25
       patternId: pop_gate
-    - beat: 161.5
-      patternId: mix_ribbon|choreo=1|shape=4|waves=3|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=0|gesture=2
-    - beat: 173.5
-      patternId: pop_twinfan|choreo=1|shape=0|waves=3|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=1
-    - beat: 185.25
-      patternId: mix_comet|choreo=1|shape=2|waves=5|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=0|gesture=6
+    - beat: 161
+      patternId: mix_ribbon|choreo=1|phrase=3|waves=4|spokes=9|cadence=1.25|flight=3.5|source=0.36|flip=0
+    - beat: 172.75
+      patternId: pop_twinfan|choreo=1|phrase=1|waves=5|spokes=11|cadence=1.25|flight=3.5|source=0.64|flip=1
+    - beat: 185
+      patternId: mix_comet|choreo=1|phrase=4|waves=4|spokes=9|cadence=1.25|flight=3.5|source=0.5|flip=0
     - beat: 197.5
       patternId: rain|x=0.50|drift=0.08|rows=4|gap=7|style=2|warning=2.0|duration=3.0
     - beat: 208
-      patternId: pop_pulse|choreo=1|shape=0|waves=3|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=0
-    - beat: 218.75
-      patternId: pop_seedflower|choreo=1|shape=2|waves=3|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=1|gesture=4
-    - beat: 227.75
-      patternId: mix_cross|choreo=1|shape=2|waves=5|lanes=7|cadence=1.25|flight=3.25|source=0.5|flip=0
+      patternId: pop_pulse|choreo=1|phrase=1|waves=4|spokes=9|cadence=1.25|flight=3.5|source=0.64|flip=0
+    - beat: 219.5
+      patternId: pop_seedflower|choreo=1|phrase=5|waves=2|spokes=9|cadence=1.25|flight=3.5|source=0.5|flip=1
+    - beat: 227
+      patternId: mix_cross|choreo=1|phrase=6|waves=6|spokes=11|cadence=1.25|flight=3.5|source=0.36|flip=0

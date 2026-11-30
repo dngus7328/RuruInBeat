@@ -3077,33 +3077,33 @@ MonoBehaviour:
       endBeat: 407.766306
       path: []
     attacks:
-    - beat: 12
-      patternId: fh_beat|choreo=1|shape=3|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.34|flip=0
-    - beat: 29.9393
-      patternId: fh_curtain|choreo=1|shape=0|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=1
+    - beat: 13
+      patternId: fh_beat|choreo=1|phrase=4|waves=7|spokes=15|cadence=1.5|flight=5.5|source=0.5|flip=0
+    - beat: 29.5
+      patternId: fh_curtain|choreo=1|phrase=1|waves=6|spokes=13|cadence=1.5|flight=5.25|source=0.64|flip=1
     - beat: 54
-      patternId: fh_cross|choreo=1|shape=2|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=6
+      patternId: fh_cross|choreo=1|phrase=2|waves=10|spokes=15|cadence=1.5|flight=5.25|source=0.5|flip=0
     - beat: 80.60597
       patternId: fh_gate|open=3|spacing=1.1
-    - beat: 106
-      patternId: fh_sweep|choreo=1|shape=1|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=0
-    - beat: 136.02263
-      patternId: fh_orbit|choreo=1|shape=4|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=2
-    - beat: 164
-      patternId: fh_beat|choreo=1|shape=3|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.34|flip=0
-    - beat: 192
-      patternId: fh_comet|choreo=1|shape=2|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=5
-    - beat: 222
-      patternId: fh_cross|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=0
-    - beat: 250.02263
-      patternId: fh_curtain|choreo=1|shape=0|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=3
+    - beat: 105
+      patternId: fh_sweep|choreo=1|phrase=3|waves=6|spokes=13|cadence=1.5|flight=5.25|source=0.64|flip=0
+    - beat: 136
+      patternId: fh_orbit|choreo=1|phrase=5|waves=6|spokes=13|cadence=1.5|flight=5.25|source=0.5|flip=1
+    - beat: 164.5
+      patternId: fh_beat|choreo=1|phrase=4|waves=6|spokes=13|cadence=1.5|flight=5.25|source=0.5|flip=0
+    - beat: 192.5
+      patternId: fh_comet|choreo=1|phrase=5|waves=6|spokes=13|cadence=1.5|flight=5.25|source=0.64|flip=1
+    - beat: 221
+      patternId: fh_cross|choreo=1|phrase=2|waves=10|spokes=15|cadence=1.5|flight=5.25|source=0.5|flip=0
+    - beat: 250
+      patternId: fh_curtain|choreo=1|phrase=1|waves=10|spokes=15|cadence=1.5|flight=5.25|source=0.36|flip=1
     - beat: 278
-      patternId: fh_beat|choreo=1|shape=3|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.34|flip=0
+      patternId: fh_beat|choreo=1|phrase=4|waves=10|spokes=15|cadence=1.5|flight=5.25|source=0.5|flip=0
     - beat: 308.60596
       patternId: fh_gate|mirror=1|spacing=1.05
-    - beat: 332
-      patternId: fh_sweep|choreo=1|shape=1|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=7
-    - beat: 357.6893
-      patternId: fh_orbit|choreo=1|shape=4|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=2
-    - beat: 384.60596
-      patternId: fh_finale|choreo=1|shape=4|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=6
+    - beat: 331.5
+      patternId: fh_sweep|choreo=1|phrase=3|waves=6|spokes=13|cadence=1.5|flight=5.25|source=0.36|flip=0
+    - beat: 357.5
+      patternId: fh_orbit|choreo=1|phrase=5|waves=10|spokes=15|cadence=1.5|flight=5.5|source=0.64|flip=1
+    - beat: 385
+      patternId: fh_finale|choreo=1|phrase=6|waves=6|spokes=13|cadence=1.5|flight=5.25|source=0.5|flip=0

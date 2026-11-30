@@ -94,5 +94,85 @@
       "first": 1.46,
       "last": 135.19
     }
-  ]
+  ],
+  "barrages": {
+    "method": "Nearby audio-supported metrical accents; actual local tempo; six phrase generators with moving angular openings, closing petals, braided streams, call/answer, speed-layer cascade and finale. Legacy gates and specials preserved. Normal and gate projectile horizontal-route simulation with 0.1s swept checks; special laser/rain/burst hazards are not in this test.",
+    "report": [
+      {
+        "song": "BOOTBEAT_MOUSE_LV6",
+        "newPhrases": 16,
+        "accentShifts": 0,
+        "count": 500,
+        "peak": 33,
+        "minFree": 10,
+        "stationarySlotsThreatened": 21,
+        "fail": null,
+        "reduced": [],
+        "unchangedSpecials": 4
+      },
+      {
+        "song": "RhythmGameTheme_MOUSE",
+        "newPhrases": 12,
+        "accentShifts": 8,
+        "count": 396,
+        "peak": 40,
+        "minFree": 9,
+        "stationarySlotsThreatened": 21,
+        "fail": null,
+        "reduced": [],
+        "unchangedSpecials": 2
+      },
+      {
+        "song": "popn_dash",
+        "newPhrases": 14,
+        "accentShifts": 11,
+        "count": 450,
+        "peak": 50,
+        "minFree": 8,
+        "stationarySlotsThreatened": 21,
+        "fail": null,
+        "reduced": [],
+        "unchangedSpecials": 5
+      },
+      {
+        "song": "ArcadeGroove_MOUSE",
+        "newPhrases": 13,
+        "accentShifts": 11,
+        "count": 628,
+        "peak": 71,
+        "minFree": 6,
+        "stationarySlotsThreatened": 21,
+        "fail": null,
+        "reduced": [
+          3,
+          9
+        ],
+        "unchangedSpecials": 4
+      },
+      {
+        "song": "FullBandHit_MOUSE",
+        "newPhrases": 13,
+        "accentShifts": 11,
+        "count": 1025,
+        "peak": 94,
+        "minFree": 5,
+        "stationarySlotsThreatened": 21,
+        "fail": null,
+        "reduced": [],
+        "unchangedSpecials": 2
+      },
+      {
+        "song": "MabatakiNoSenritsu_MOUSE",
+        "newPhrases": 11,
+        "accentShifts": 10,
+        "count": 873,
+        "peak": 94,
+        "minFree": 5,
+        "stationarySlotsThreatened": 21,
+        "fail": null,
+        "reduced": [],
+        "unchangedSpecials": 5
+      }
+    ]
+  }
 }
