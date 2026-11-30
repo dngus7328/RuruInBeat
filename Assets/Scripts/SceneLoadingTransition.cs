@@ -89,15 +89,12 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         bg.raycastTarget = true;
 
         var stage=RuruConsoleUI.Stage(transform,"LoadingConsoleStage");
-        var panel=RuruConsoleUI.Frame(stage,"LoadingConsole",.255f,.33f,.745f,.67f,RuruConsoleUI.Shell).rectTransform;
-        
-        RuruConsoleUI.Text(panel,"DeviceId","루루 인 비트",.07f,.78f,.93f,.94f,23,RuruConsoleUI.Muted,display:true);
-        RuruConsoleUI.Text(panel,"LoadingTitle","LOADING",.07f,.46f,.72f,.77f,51,RuruConsoleUI.Paper,display:true);
-        progressText=RuruConsoleUI.Text(panel,"LoadingPercent","00%",.72f,.46f,.93f,.77f,43,RuruConsoleUI.Mint,TextAlignmentOptions.MidlineRight,true);
-        var track=RuruConsoleUI.Frame(panel,"LoadingTrack",.07f,.27f,.93f,.41f,RuruConsoleUI.Inset).rectTransform;
-        var inner=RuruConsoleUI.Region(track,"TrackInner",.025f,.20f,.975f,.80f);
-        barFill=RuruConsoleUI.Strip(inner,"LoadingFill",0,0,0,1,RuruConsoleUI.Lilac).rectTransform;
-        RuruConsoleUI.Text(panel,"LoadingHint","곡과 화면을 준비하고 있어요.",.07f,.07f,.93f,.20f,20,RuruConsoleUI.Muted,display:true);
+        // Compact 400px indicator at the 1920x1080 reference resolution.
+        var panel=RuruConsoleUI.Region(stage,"LoadingConsole",.395833f,.445f,.604167f,.555f);
+        RuruConsoleUI.Text(panel,"LoadingTitle","LOADING",0,.56f,.76f,.91f,28,RuruConsoleUI.Paper,display:true);
+        progressText=RuruConsoleUI.Text(panel,"LoadingPercent","00%",.76f,.56f,1,.91f,24,RuruConsoleUI.Mint,TextAlignmentOptions.MidlineRight,true);
+        var track=RuruConsoleUI.Strip(panel,"LoadingTrack",0,.36f,1,.46101f,new Color32(93,79,120,255)).rectTransform;
+        barFill=RuruConsoleUI.Strip(track,"LoadingFill",0,0,0,1,RuruConsoleUI.Lilac).rectTransform;
         loadingCanvas.enabled = false;
     }
 

@@ -203,9 +203,9 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             Sprite[] original = Resources.LoadAll<Sprite>(
                 failed ? "RuruArt/Characters/피노_False"
                        : "RuruArt/Characters/피노_Clear");
-            pinoResultFrames = extractedComplete ? extracted : null;
-            Sprite initial = extractedComplete ? extracted[0] :
-                original.Length > 0 ? original[0] : null;
+            Array.Sort(original, (a, b) => StringComparer.Ordinal.Compare(a.name, b.name));
+            pinoResultFrames = extractedComplete ? extracted : original;
+            Sprite initial = pinoResultFrames.Length > 0 ? pinoResultFrames[0] : null;
             pinoResultPortrait.sprite = initial;
             pinoResultPortrait.gameObject.SetActive(initial != null);
             pinoAnimationStarted = false;
@@ -342,8 +342,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         detailValues[6]=RuruConsoleUI.Text(visual,"Elapsed","",.08f,.785f,.92f,.85f,20,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineRight,true);
         RuruConsoleUI.Text(stage,"FooterHint","다음 곡을 선택하거나 다시 도전할 수 있어요.",.075f,.07f,.47f,.165f,21,RuruConsoleUI.Ink,display:true);
-        RuruConsoleUI.Key(stage,"ResultRetry","다시 도전",.49f,.07f,.70f,.16f,true,ReloadSong);
-        RuruConsoleUI.Key(stage,"ResultSongSelect","곡 선택",.715f,.07f,.925f,.16f,false,ReturnToSongs);
+        RuruConsoleUI.Key(stage,"ResultRetry","다시 도전",.565f,.085f,.735f,.145f,true,ReloadSong);
+        RuruConsoleUI.Key(stage,"ResultSongSelect","곡 선택",.755f,.085f,.925f,.145f,false,ReturnToSongs);
         resultPanel.SetActive(false);
     }
 

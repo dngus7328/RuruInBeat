@@ -124,6 +124,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private TMP_Text artistLabel;
     private TMP_Text cartridgeLabel;
     private float previewShownVolume;
+    private AudioClip previewRequestedClip;
+    private bool previewPending;
+    private float previewReadyAt;
+    private const float PreviewDebounce = .18f;
+    private const float PreviewFadeOut = .12f;
     private int lastPreviewSecond = -1;
 
     private sealed class SongEntry
@@ -204,7 +209,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         get
         {
             if (previewSource == null || previewSource.clip == null ||
-                !previewEnabled || !previewSource.isPlaying)
+                previewPending || !previewEnabled || !previewSource.isPlaying)
                 return 0f;
             return Mathf.Clamp01((previewSource.time - previewStart) /
                 Mathf.Max(.01f, previewEnd - previewStart));
@@ -342,6 +347,10 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             selectedTitle != null ? selectedTitle.font :
                 TMP_Settings.defaultFontAsset, interfaceLanguage);
 
+        // The preview preference remains available inside the existing filter drawer.
+        if (browseUI.MountPreviewPreference(previewButton) && cartridgeFaces != null)
+            Place(playButton != null ? playButton.transform as RectTransform : null,
+                0, 0, .48f, .070f);
         BuildCatalog();
         SortSongs(false);
     }
@@ -634,7 +643,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void SortSongs(bool keepSelection)
     {
         AudioClip previous = keepSelection && CurrentSong != null
-            ? CurrentSong.clip : null;
+            ? CurrentSong.clip : MouseModeSongSelection.LastBrowsedChart != null
+                ? MouseModeSongSelection.LastBrowsedChart.song : null;
 
         songs.Sort((a, b) =>
         {
@@ -702,7 +712,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if (string.Equals(searchQuery, next, StringComparison.Ordinal))
             return;
         searchQuery = next;
-        ApplyBrowseFilters(null);
+        ApplyBrowseFilters(CurrentSong != null ? CurrentSong.clip : null);
         if (arcadeMotion != null) arcadeMotion.PulsePage(0);
     }
 
@@ -713,7 +723,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(levelMin==1 && high==levelMax)return;
         levelMin=1;
         levelMax=high;
-        ApplyBrowseFilters(null);
+        ApplyBrowseFilters(CurrentSong != null ? CurrentSong.clip : null);
     }
 
     public void SetBpmRange(int minimum,int maximum)
@@ -725,7 +735,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         // also include charts imported after this screen opened.
         bpmMin=int.MinValue;
         bpmMax=high>=BpmBoundMax ? int.MaxValue : high;
-        ApplyBrowseFilters(null);
+        ApplyBrowseFilters(CurrentSong != null ? CurrentSong.clip : null);
     }
 
     public void ResetBrowseFilters()
@@ -737,7 +747,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         levelMax=15;
         bpmMin=int.MinValue;
         bpmMax=int.MaxValue;
-        ApplyBrowseFilters(null);
+        ApplyBrowseFilters(CurrentSong != null ? CurrentSong.clip : null);
     }
 
     public void CycleSortFromUI()
@@ -1039,6 +1049,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         SongEntry song = CurrentSong;
         MouseModeChartAsset chart = CurrentChart;
         bool valid = chart != null && chart.data != null;
+        if (valid) MouseModeSongSelection.RememberBrowse(chart);
 
         if (selectedTitle != null)
             selectedTitle.text = song != null
@@ -1141,28 +1152,46 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         StartPreview();
     }
 
-    private void StartPreview()
+    private void StartPreview(bool forceRestart = false)
     {
         if (previewSource == null) return;
+        MouseModeChartAsset chart = CurrentChart;
+        AudioClip clip = chart != null ? chart.song : null;
+        UpdatePreviewToggleAppearance();
 
-        // Stop the old track first so filtered/changed selections never
-        // leave another song playing after the toggle has been turned OFF.
+        if (!previewEnabled || clip == null)
+        {
+            previewPending = false;
+            previewRequestedClip = clip;
+            previewSource.Stop();
+            previewSource.clip = null;
+            previewSource.volume = 0f;
+            previewShownVolume = 0f;
+            if (previewStatus != null) previewStatus.text = "";
+            return;
+        }
+
+        // Refreshing metadata or filters must not restart the same music.
+        if (!forceRestart && previewRequestedClip == clip &&
+            (previewPending || previewSource.isPlaying)) return;
+
+        previewRequestedClip = clip;
+        previewPending = true;
+        previewReadyAt = Time.unscaledTime + PreviewDebounce;
+        lastPreviewSecond = -1;
+        if (previewStatus != null) previewStatus.text = "";
+    }
+
+    private void BeginPreviewClip()
+    {
+        AudioClip clip = previewRequestedClip;
+        if (previewSource == null || clip == null || !previewEnabled) return;
+        previewPending = false;
         previewSource.Stop();
+        previewSource.clip = clip;
         previewSource.volume = 0f;
         previewShownVolume = 0f;
         lastPreviewSecond = -1;
-        UpdatePreviewToggleAppearance();
-
-        MouseModeChartAsset chart = CurrentChart;
-        AudioClip clip = chart != null ? chart.song : null;
-        previewSource.clip = clip;
-        if (clip == null)
-        {
-            if (previewStatus != null)
-                previewStatus.text = Localized("unavailable",
-                    "미리듣기 불가");
-            return;
-        }
 
         previewStart = Mathf.Min(clip.length * .22f,
             Mathf.Max(0f, clip.length - previewSegmentSeconds - 1f));
@@ -1213,11 +1242,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if(previewMeter!=null) previewMeter.anchorMax=new Vector2(PreviewProgress,1f);
         // Never restart preview or accept more clicks during insertion.
-        if (gameLaunchInProgress) return;
-
-        // Actual cartridge Button.onClick callbacks own selection and launch.
-        // Do not handle the same click a second time in Update().
-        if (gameLaunchInProgress) return;
+        if (gameLaunchInProgress || SceneLoadingTransition.IsLoading) return;
 
         // Do not consume typing keys while the search field has focus.
         bool searching = browseUI != null && browseUI.SearchFocused;
@@ -1253,29 +1278,44 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 ChangePage(wheel > 0 ? -1 : 1);
         }
 
-        if (previewSource == null || previewSource.clip == null) return;
-        if (!previewEnabled)
+        if (previewSource == null || !previewEnabled || previewRequestedClip == null) return;
+
+        // Do not leave menu music running while the window is unfocused.
+        if (!Application.isFocused)
         {
-            if (previewSource.isPlaying) previewSource.Stop();
-            previewSource.volume = 0f;
-            previewShownVolume = 0f;
+            previewSource.Stop();
+            previewSource.volume = previewShownVolume = 0f;
+            previewPending = true;
+            previewReadyAt = Time.unscaledTime + PreviewDebounce;
             return;
         }
 
-        previewShownVolume = Mathf.MoveTowards(
-            previewShownVolume, previewVolume,
-            Time.unscaledDeltaTime * previewVolume /
-                Mathf.Max(.04f, previewFadeIn));
-        previewSource.volume = previewShownVolume;
+        float dt = Time.unscaledDeltaTime;
+        float fadeRate = Mathf.Max(.01f, previewVolume) / PreviewFadeOut;
+        if (previewPending)
+        {
+            previewShownVolume = Mathf.MoveTowards(previewShownVolume, 0f, dt * fadeRate);
+            previewSource.volume = previewShownVolume;
+            if (Time.unscaledTime >= previewReadyAt && previewShownVolume <= .001f)
+                BeginPreviewClip();
+            return;
+        }
 
         if (!previewSource.isPlaying || previewSource.time >= previewEnd)
         {
-            previewSource.Stop();
-            previewSource.time = previewStart;
-            previewSource.volume = 0f;
-            previewShownVolume = 0f;
-            previewSource.Play();
+            BeginPreviewClip();
+            return;
         }
+
+        float target = previewVolume;
+        SaveManager save = SaveManager.Instance;
+        if (save != null && save.Data != null)
+            target *= Mathf.Clamp01(save.Data.masterVolume) * Mathf.Clamp01(save.Data.musicVolume);
+        target *= Mathf.Clamp01((previewEnd - previewSource.time) / PreviewFadeOut);
+        previewShownVolume = Mathf.MoveTowards(previewShownVolume, target,
+            dt * Mathf.Max(.01f, previewVolume) /
+            Mathf.Max(.04f, target < previewShownVolume ? PreviewFadeOut : previewFadeIn));
+        previewSource.volume = previewShownVolume;
 
         int seconds = Mathf.FloorToInt(Mathf.Max(0f,
             previewSource.time - previewStart));
@@ -1296,7 +1336,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         previewEnabled = !previewEnabled;
         PlayerPrefs.SetInt(PreviewPreferenceKey, previewEnabled ? 1 : 0);
         PlayerPrefs.Save();
-        StartPreview();
+        StartPreview(true);
     }
 
     private void PlaySelected()
@@ -1327,6 +1367,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             // Failed transition: do not leave the menu permanently locked.
             MouseModeSongSelection.Choose(null);
             gameLaunchInProgress = false;
+            StartPreview(true);
         }
     }
 

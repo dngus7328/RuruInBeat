@@ -125,7 +125,7 @@ public class TitleMenuController : MonoBehaviour
 
     private void Update()
     {
-        if (!inputEnabled)
+        if (!inputEnabled || SceneLoadingTransition.IsLoading)
         {
             return;
         }
@@ -337,7 +337,7 @@ public class TitleMenuController : MonoBehaviour
 
     public void StartGame()
     {
-        if (!inputEnabled)
+        if (!inputEnabled || settingsOpened || SceneLoadingTransition.IsLoading)
         {
             return;
         }
@@ -369,7 +369,7 @@ public class TitleMenuController : MonoBehaviour
 
     public void OpenSettings()
     {
-        if (!inputEnabled)
+        if (!inputEnabled || settingsOpened || SceneLoadingTransition.IsLoading)
         {
             return;
         }
@@ -420,7 +420,7 @@ public class TitleMenuController : MonoBehaviour
 
     public void OpenExitConfirm()
     {
-        if (!inputEnabled)
+        if (!inputEnabled || settingsOpened || SceneLoadingTransition.IsLoading)
         {
             return;
         }

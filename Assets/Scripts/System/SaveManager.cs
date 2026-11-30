@@ -310,7 +310,7 @@ public class SaveManager : MonoBehaviour
     public bool RecordClearedSong(string songId, int score, int maxCombo)
     {
         // Failed songs must never overwrite a clear record.
-        if (string.IsNullOrEmpty(songId)) return false;
+        if (string.IsNullOrEmpty(songId) || score < 600000) return false;
         if (Data == null) Data = new SaveData();
         if (Data.songBestRecords == null)
             Data.songBestRecords = new List<SongBestRecord>();

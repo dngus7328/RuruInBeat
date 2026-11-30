@@ -80,7 +80,8 @@ public class AudioSettingsManager : MonoBehaviour
 
         // Mouse mode plays from MouseModeChartPlayer, not the legacy SongManager.
         // Apply saved MUSIC volume to that source as well.
-        if (SceneManager.GetActiveScene().name == "Mouse")
+        if (SceneManager.GetActiveScene().name == "Mouse" ||
+            SceneManager.GetActiveScene().name == "Tutorial")
         {
             LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer player =
                 FindObjectOfType<LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer>(true);

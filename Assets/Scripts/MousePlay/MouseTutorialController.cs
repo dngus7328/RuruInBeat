@@ -506,9 +506,13 @@ public sealed class MouseTutorialController : MonoBehaviour
         // Do not treat the UI "continue" click as a failed rhythm note.
         // The clock remains paused until the left/right mouse press
         // that activated the button is completely released.
-        while (Input.GetMouseButton(0) || Input.GetMouseButton(1))
+        // Wait for a focused, neutral input frame before unfreezing the song.
+        do
+        {
             yield return null;
-        yield return null;
+        }
+        while (!Application.isFocused || Input.GetMouseButton(0) ||
+            Input.GetMouseButton(1) || Mathf.Abs(Input.mouseScrollDelta.y) > .01f);
 
         RestoreGameplayClock();
         dialogueOverlay.SetActive(false);

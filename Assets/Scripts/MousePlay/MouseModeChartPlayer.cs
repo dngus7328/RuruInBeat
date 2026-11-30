@@ -532,7 +532,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
             Vector2 screenPosition)
         {
             if (!running || chartPaused || !Application.isFocused ||
-                Time.timeScale <= 0f || AudioListener.pause)
+                Time.timeScale <= 0f || AudioListener.pause ||
+                SceneLoadingTransition.IsLoading || dspTime < startDsp)
                 return;
 
             QueuedInput input = new QueuedInput
