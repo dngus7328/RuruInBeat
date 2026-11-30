@@ -27,7 +27,7 @@ public sealed class RuruUILayoutElement : MonoBehaviour
     [SerializeField, HideInInspector] private ColorBlock buttonColors;
     [SerializeField, HideInInspector] private Selectable.Transition buttonTransition;
     [SerializeField, HideInInspector] private bool hasGraphicState, graphicEnabled;
-    [SerializeField, HideInInspector] private bool hasActiveState, activeState;
+    [SerializeField, HideInInspector] private bool hasExtendedBaseline;
     [SerializeField, HideInInspector] private TextOverflowModes overflow;
     [SerializeField, HideInInspector] private float characterSpacing;
     [SerializeField, HideInInspector] private Vector4 textMargin;
@@ -58,7 +58,7 @@ public sealed class RuruUILayoutElement : MonoBehaviour
     public void CaptureBaseline(string path)
     {
         targetPath=path;
-        hasActiveState=true; activeState=gameObject.activeSelf;
+        hasExtendedBaseline=true;
         var graphic=GetComponent<Graphic>();
         hasGraphicState=graphic!=null; if(graphic!=null)graphicEnabled=graphic.enabled;
         var legacy=GetComponent<Text>();
@@ -79,7 +79,6 @@ public sealed class RuruUILayoutElement : MonoBehaviour
     public void PreserveEditedBaseline(RuruUILayoutElement previous)
     {
         if(previous==null)return;
-        if(previous.hasActiveState&&previous.gameObject.activeSelf!=previous.activeState){hasActiveState=true;activeState=previous.activeState;}
         var previousGraphic=previous.GetComponent<Graphic>();
         if(previous.hasGraphicState&&previousGraphic!=null&&previousGraphic.enabled!=previous.graphicEnabled){hasGraphicState=true;graphicEnabled=previous.graphicEnabled;}
         var lt=previous.GetComponent<Text>();
@@ -108,9 +107,12 @@ public sealed class RuruUILayoutElement : MonoBehaviour
             if(t.enableWordWrapping!=previous.wordWrap)wordWrap=previous.wordWrap;
             if(t.alignment!=previous.alignment)alignment=previous.alignment;
             if(t.fontStyle!=previous.fontStyle)fontStyle=previous.fontStyle;
-            if(t.overflowMode!=previous.overflow)overflow=previous.overflow;
-            if(!Mathf.Approximately(t.characterSpacing,previous.characterSpacing))characterSpacing=previous.characterSpacing;
-            if(t.margin!=previous.textMargin)textMargin=previous.textMargin;
+            if(previous.hasExtendedBaseline)
+            {
+                if(t.overflowMode!=previous.overflow)overflow=previous.overflow;
+                if(!Mathf.Approximately(t.characterSpacing,previous.characterSpacing))characterSpacing=previous.characterSpacing;
+                if(t.margin!=previous.textMargin)textMargin=previous.textMargin;
+            }
         }
         var b=previous.GetComponent<Button>();
         if(b!=null){if(!b.colors.Equals(previous.buttonColors))buttonColors=previous.buttonColors;if(b.transition!=previous.buttonTransition)buttonTransition=previous.buttonTransition;}
@@ -156,9 +158,12 @@ public sealed class RuruUILayoutElement : MonoBehaviour
             if(st.enableWordWrapping!=wordWrap)dt.enableWordWrapping=st.enableWordWrapping;
             if(st.alignment!=alignment)dt.alignment=st.alignment;
             if(st.fontStyle!=fontStyle)dt.fontStyle=st.fontStyle;
-            if(st.overflowMode!=overflow)dt.overflowMode=st.overflowMode;
-            if(!Mathf.Approximately(st.characterSpacing,characterSpacing))dt.characterSpacing=st.characterSpacing;
-            if(st.margin!=textMargin)dt.margin=st.margin;
+            if(hasExtendedBaseline)
+            {
+                if(st.overflowMode!=overflow)dt.overflowMode=st.overflowMode;
+                if(!Mathf.Approximately(st.characterSpacing,characterSpacing))dt.characterSpacing=st.characterSpacing;
+                if(st.margin!=textMargin)dt.margin=st.margin;
+            }
         }
         var sb=GetComponent<Button>();var db=rt.GetComponent<Button>();
         if(sb!=null&&db!=null){

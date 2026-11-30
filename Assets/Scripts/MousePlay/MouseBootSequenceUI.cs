@@ -568,7 +568,8 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
             deviceFrame.GetComponent<Image>() != null &&
             deviceFrame.GetComponent<Image>().enabled;
         // Frameless mode covers the entire canvas, not just the authored playfield.
-        RectTransform canvasRect = playArea.GetComponentInParent<Canvas>().transform as RectTransform;
+        Canvas canvas = playArea.GetComponentInParent<Canvas>();
+        RectTransform canvasRect = canvas != null ? canvas.transform as RectTransform : null;
         Rect playable = RectInOverlayParent(!visibleFrame && canvasRect != null ? canvasRect : playArea);
         if (visibleFrame)
         {

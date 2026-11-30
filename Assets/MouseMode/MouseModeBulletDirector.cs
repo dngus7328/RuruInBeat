@@ -2798,7 +2798,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
 
     private void EnsureStabilityDisplay()
     {
-        if (stabilityFill != null ||
+        if (runtimeGaugeRoot != null ||
             (gameObject.scene.name != "Mouse" && gameObject.scene.name != "Tutorial"))
             return;
         Canvas canvas = GetComponentInParent<Canvas>();
@@ -2818,7 +2818,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         else
         {
             var fill = root.Find("Stability_Frame/Stability_Track/Stability_Fill");
-            if (fill != null) stabilityFill = fill.GetComponent<Image>();
+            if (stabilityFill == null && fill != null) stabilityFill = fill.GetComponent<Image>();
         }
         if (stabilityFill == null) return;
         fallbackGaugeCreated = stabilityFill.type != Image.Type.Filled;

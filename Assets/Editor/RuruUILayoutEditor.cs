@@ -15,6 +15,10 @@ public sealed class RuruUILayoutEditor : EditorWindow
     [MenuItem("Tools/Lulu In Beat/UI 편집 프리팹")]
     public static void Open(){GetWindow<RuruUILayoutEditor>("UI 편집");}
 
+    private Vector2 inspectorScroll;
+    private string elementSearch = "";
+    private bool showElementList;
+
     private void OnGUI()
     {
         var scene=SceneManager.GetActiveScene();
@@ -37,6 +41,28 @@ public sealed class RuruUILayoutEditor : EditorWindow
                 var asset=AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
                 if(asset!=null && GUILayout.Button(asset.name+" 편집"))AssetDatabase.OpenAsset(asset);
             }
+        }
+        showElementList = EditorGUILayout.Foldout(showElementList, "현재 씬 / 프리팹 Text · Image 목록", true);
+        if (showElementList)
+        {
+            elementSearch = EditorGUILayout.TextField("검색", elementSearch);
+            inspectorScroll = EditorGUILayout.BeginScrollView(inspectorScroll, GUILayout.Height(260));
+            var stage = PrefabStageUtility.GetCurrentPrefabStage();
+            var roots = stage != null ? new[]{stage.prefabContentsRoot} : scene.GetRootGameObjects();
+            foreach (var root in roots)
+                foreach (var g in root.GetComponentsInChildren<Graphic>(true))
+                {
+                    if (!(g is TMP_Text || g is Text || g is Image || g is RawImage)) continue;
+                    string entry = g.gameObject.name + "  [" + g.GetType().Name + "]";
+                    if (!string.IsNullOrEmpty(elementSearch) &&
+                        entry.IndexOf(elementSearch, System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    if (GUILayout.Button(entry, EditorStyles.miniButton))
+                    {
+                        Selection.activeGameObject = g.gameObject;
+                        EditorGUIUtility.PingObject(g.gameObject);
+                    }
+                }
+            EditorGUILayout.EndScrollView();
         }
         EditorGUILayout.HelpBox("노트, 탄환, 판정 이펙트처럼 계속 생기는 물체는 채보/탄막 에디터와 해당 컴포넌트의 Inspector에서 수정합니다. 정적 UI는 숨겨진 패널까지 개별 Text/Image로 저장합니다. 스토리와 로딩도 포함됩니다. 버튼 동작이나 점수 데이터는 복제하지 않습니다.",MessageType.None);
     }
@@ -221,7 +247,13 @@ internal static class RuruUILayoutAutoPrepare
         string path="Assets/Resources/RuruUILayouts/"+scene+".prefab";
         if(scene=="Loading")
         {
-            RuruUILayoutEditor.Capture(SceneManager.GetActiveScene(),path);
+            try { RuruUILayoutEditor.Capture(SceneManager.GetActiveScene(),path); }
+            catch(System.Exception error)
+            {
+                Debug.LogException(error);
+                EditorApplication.isPlaying=false;
+                return;
+            }
             index++;phase=0;due=EditorApplication.timeSinceStartup+.25;return;
         }
         if(phase==0)
