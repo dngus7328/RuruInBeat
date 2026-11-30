@@ -139,6 +139,10 @@ public sealed class RuruUILayoutEditor : EditorWindow
 
     private static bool RetiredHudPath(string path)
     {
+        // Removed gameplay reward and result statistic.
+        if(path.Contains("/GrazeFeedback#"))return true;
+        if(path.Contains("/ResultStatisticsCard#") &&
+            (path.Contains("/DetailCaption2#") || path.Contains("/DetailValue2#")))return true;
         if(!path.Contains("/HUD_Readouts#"))return false;
         foreach(string name in new[]{"StabilityStatus_Runtime","StabilityPercent","StabilityWing","SongTime","SongProgressTrack","ReadoutSeparator","HUDLowerEdge"})
             if(path.Contains("/"+name+"#"))return true;

@@ -225,7 +225,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(detailValues!=null)
         {
             string[] values={chartPlayer.MaxCombo.ToString("N0"),hitCount.ToString("N0"),
-                (bulletDirector!=null ? bulletDirector.GrazeCount : 0).ToString("N0"),
                 chartPlayer.EmptyClickCount.ToString("N0"),chartPlayer.AccuracyPercent.ToString("0.0")+"%",
                 bestScore.ToString("N0"),FormatTime(elapsed)};
             for(int i=0;i<values.Length;i++) detailValues[i].text=values[i];
@@ -331,16 +330,18 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             RuruConsoleUI.Text(cell,"Caption",j[i],.07f,.60f,.93f,.95f,22,jc[i],center,true);
             judgmentValues[i]=RuruConsoleUI.Text(cell,"Value","0",.07f,.06f,.93f,.64f,53,paper,center,true);
         }
-        string[] details={"MAX COMBO","피격","그레이즈","헛클릭","정확도","최고 기록"};
-        detailValues=new TMP_Text[7];
-        for(int i=0;i<6;i++)
+        string[] details={"MAX COMBO","피격","헛클릭","정확도","최고 기록"};
+        int[] stableIds={0,1,3,4,5};
+        detailValues=new TMP_Text[6];
+        for(int i=0;i<details.Length;i++)
         {
             int col=i%3,row=i/3;
             float left=.05f+col*.306f, bottom=.18f-row*.125f;
-            RuruConsoleUI.Text(stats,"DetailCaption"+i,details[i],left,bottom+.062f,left+.285f,bottom+.12f,19,muted);
-            detailValues[i]=RuruConsoleUI.Text(stats,"DetailValue"+i,"-",left,bottom,left+.285f,bottom+.068f,29,paper,display:true);
+            int id=stableIds[i];
+            RuruConsoleUI.Text(stats,"DetailCaption"+id,details[i],left,bottom+.062f,left+.285f,bottom+.12f,19,muted);
+            detailValues[i]=RuruConsoleUI.Text(stats,"DetailValue"+id,"-",left,bottom,left+.285f,bottom+.068f,29,paper,display:true);
         }
-        detailValues[6]=RuruConsoleUI.Text(visual,"Elapsed","",.08f,.785f,.92f,.85f,20,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineRight,true);
+        detailValues[5]=RuruConsoleUI.Text(visual,"Elapsed","",.08f,.785f,.92f,.85f,20,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineRight,true);
         RuruConsoleUI.Text(stage,"FooterHint","다음 곡을 선택하거나 다시 도전할 수 있어요.",.075f,.07f,.47f,.165f,21,RuruConsoleUI.Ink,display:true);
         RuruConsoleUI.Key(stage,"ResultRetry","다시 도전",.565f,.085f,.735f,.145f,true,ReloadSong);
         RuruConsoleUI.Key(stage,"ResultSongSelect","곡 선택",.755f,.085f,.925f,.145f,false,ReturnToSongs);
