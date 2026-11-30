@@ -24,6 +24,10 @@ public class SaveManager : MonoBehaviour
         public string songId;
         public int bestScore;
         public int bestCombo;
+        public int bestStability = -1;
+        public bool hasRunDetails;
+        public int perfect, great, good, miss, hitCount, emptyClickCount;
+        public float accuracy, elapsed;
     }
 
     [Serializable]
@@ -307,7 +311,9 @@ public class SaveManager : MonoBehaviour
         return 0;
     }
 
-    public bool RecordClearedSong(string songId, int score, int maxCombo)
+    public bool RecordClearedSong(string songId, int score, int maxCombo, int stability = -1,
+        int perfect = 0, int great = 0, int good = 0, int miss = 0,
+        int hitCount = 0, int emptyClickCount = 0, float accuracy = 0, float elapsed = 0)
     {
         // Failed songs must never overwrite a clear record.
         if (string.IsNullOrEmpty(songId) || score < 600000) return false;
@@ -331,13 +337,28 @@ public class SaveManager : MonoBehaviour
             Data.songBestRecords.Add(entry);
         }
 
-        int oldScore = entry.bestScore;
-        int oldCombo = entry.bestCombo;
-        entry.bestScore = Mathf.Max(entry.bestScore, Mathf.Clamp(score, 0, 1000000));
-        entry.bestCombo = Mathf.Max(entry.bestCombo, Mathf.Max(0, maxCombo));
-        if (firstClear || entry.bestScore != oldScore || entry.bestCombo != oldCombo)
-            Save();  // Combo-only records must persist too.
-        return firstClear || entry.bestScore != oldScore;
+        score = Mathf.Clamp(score, 0, 1000000);
+        maxCombo = Mathf.Max(0, maxCombo);
+        stability = Mathf.Clamp(stability, -1, 100);
+        bool better = firstClear || score > entry.bestScore ||
+            (score == entry.bestScore && (maxCombo > entry.bestCombo ||
+             (maxCombo == entry.bestCombo && stability >= 0 &&
+              (!entry.hasRunDetails || stability > entry.bestStability))));
+        if (!better) return false;
+        entry.bestScore = score;
+        entry.bestCombo = maxCombo;
+        entry.bestStability = stability;
+        entry.hasRunDetails = stability >= 0;
+        entry.perfect = perfect;
+        entry.great = great;
+        entry.good = good;
+        entry.miss = miss;
+        entry.hitCount = hitCount;
+        entry.emptyClickCount = emptyClickCount;
+        entry.accuracy = accuracy;
+        entry.elapsed = elapsed;
+        Save();
+        return true;
     }
 
     // =========================================================
