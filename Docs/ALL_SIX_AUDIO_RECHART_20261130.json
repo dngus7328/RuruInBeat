@@ -1,0 +1,98 @@
+{
+  "source": "Six exact repository audio blobs; decoded at 22050 Hz, four-band spectral flux, local transient selection, harmonic/percussive median filters, RMS, song-specific phrase density; actual measured seconds converted through existing tempo map. Audio-derived candidate, not a human transcription or Unity playtest.",
+  "sourceBlobSha": [
+    "667de55f9d140f0d93133a142e5f28a3479856c3",
+    "ff7b069d3a87f1f59915a45cb82fa4f049925cec",
+    "8e760c7bddfadab2e280fd3254094aff344ae44d",
+    "7775c3ef76a7faa8111a6a89b6e6b7399aa6e3c4",
+    "4c229afbab0088284c54b65f26b0bcbf3e7ede0a",
+    "9d21122ae0e5795819fdbfc6aae668dae29794d4"
+  ],
+  "geometry": "1500x720, 133.4px body, 137px placement clearance, 2.2s preview and .13s tail; rounded wheel head path sampled <= .027s. Compact size conservative for normalized layout.",
+  "report": [
+    {
+      "song": "BOOTBEAT_MOUSE_LV6",
+      "heads": 198,
+      "left": 106,
+      "right": 85,
+      "wheels": 7,
+      "meanWheel": 2.3,
+      "maxWheel": 2.7,
+      "minWheel": 1.77,
+      "mixedClicks": 0,
+      "visibleOverlap": 0,
+      "first": 1.84,
+      "last": 125.23
+    },
+    {
+      "song": "RhythmGameTheme_MOUSE",
+      "heads": 236,
+      "left": 114,
+      "right": 113,
+      "wheels": 9,
+      "meanWheel": 3.14,
+      "maxWheel": 3.45,
+      "minWheel": 2.5,
+      "mixedClicks": 0,
+      "visibleOverlap": 0,
+      "first": 0.82,
+      "last": 128.25
+    },
+    {
+      "song": "popn_dash",
+      "heads": 289,
+      "left": 138,
+      "right": 141,
+      "wheels": 10,
+      "meanWheel": 3.32,
+      "maxWheel": 4.03,
+      "minWheel": 2.01,
+      "mixedClicks": 0,
+      "visibleOverlap": 0,
+      "first": 1.02,
+      "last": 119.01
+    },
+    {
+      "song": "ArcadeGroove_MOUSE",
+      "heads": 362,
+      "left": 177,
+      "right": 174,
+      "wheels": 11,
+      "meanWheel": 3.47,
+      "maxWheel": 4.26,
+      "minWheel": 2.08,
+      "mixedClicks": 3,
+      "visibleOverlap": 0,
+      "first": 0.8,
+      "last": 134.26
+    },
+    {
+      "song": "FullBandHit_MOUSE",
+      "heads": 481,
+      "left": 233,
+      "right": 236,
+      "wheels": 12,
+      "meanWheel": 3.32,
+      "maxWheel": 3.84,
+      "minWheel": 2.51,
+      "mixedClicks": 6,
+      "visibleOverlap": 0,
+      "first": 1.29,
+      "last": 128.57
+    },
+    {
+      "song": "MabatakiNoSenritsu_MOUSE",
+      "heads": 459,
+      "left": 226,
+      "right": 220,
+      "wheels": 13,
+      "meanWheel": 3.88,
+      "maxWheel": 4.88,
+      "minWheel": 2.77,
+      "mixedClicks": 7,
+      "visibleOverlap": 0,
+      "first": 1.46,
+      "last": 135.19
+    }
+  ]
+}

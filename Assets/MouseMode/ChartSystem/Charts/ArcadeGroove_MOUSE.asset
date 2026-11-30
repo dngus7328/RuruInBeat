@@ -50,1911 +50,2233 @@ MonoBehaviour:
       bpm: 174.0802
     approachSeconds: 0.68
     notes:
-    - id: 2
-      kind: 1
+    - id: 1
+      kind: 0
       beat: 1.830319
-      position: {x: 0.2295, y: 0.225}
+      position: {x: 0.128737, y: 0.122001}
       endBeat: 2.830319
       path: []
-    - id: 3
+    - id: 2
       kind: 0
-      beat: 2.863911
-      position: {x: 0.320002, y: 0.220001}
-      endBeat: 3.863911
+      beat: 2.8352
+      position: {x: 0.190624, y: 0.358002}
+      endBeat: 3.8352
+      path: []
+    - id: 3
+      kind: 1
+      beat: 7.802183
+      position: {x: 0.28344, y: 0.122003}
+      endBeat: 8.802183
       path: []
     - id: 4
       kind: 1
-      beat: 3.840081
-      position: {x: 0.393751, y: 0.35}
-      endBeat: 4.840081
+      beat: 9.295148
+      position: {x: 0.644193, y: 0.122004}
+      endBeat: 10.295148
+      path: []
+    - id: 5
+      kind: 0
+      beat: 9.783233
+      position: {x: 0.548041, y: 0.358005}
+      endBeat: 10.783233
       path: []
     - id: 6
-      kind: 0
-      beat: 6.337927
-      position: {x: 0.499004, y: 0.290001}
-      endBeat: 7.337927
+      kind: 1
+      beat: 10.788114
+      position: {x: 0.451889, y: 0.122006}
+      endBeat: 11.788114
       path: []
     - id: 7
       kind: 1
-      beat: 7.830893
-      position: {x: 0.595004, y: 0.290002}
-      endBeat: 8.830893
+      beat: 11.792995
+      position: {x: 0.376346, y: 0.299007}
+      endBeat: 12.792995
       path: []
     - id: 8
-      kind: 1
-      beat: 8.807063
-      position: {x: 0.691006, y: 0.290002}
-      endBeat: 9.807063
+      kind: 0
+      beat: 14.807638
+      position: {x: 0.28359, y: 0.358008}
+      endBeat: 15.807638
       path: []
     - id: 9
-      kind: 0
-      beat: 9.811944
-      position: {x: 0.787008, y: 0.290003}
-      endBeat: 10.811944
+      kind: 1
+      beat: 15.295723
+      position: {x: 0.190834, y: 0.122009}
+      endBeat: 16.295723
       path: []
     - id: 10
       kind: 0
-      beat: 10.816825
-      position: {x: 0.739008, y: 0.120003}
-      endBeat: 11.816825
+      beat: 15.812519
+      position: {x: 0.06728, y: 0.12201}
+      endBeat: 16.812519
       path: []
     - id: 11
       kind: 1
-      beat: 11.821706
-      position: {x: 0.64301, y: 0.120003}
-      endBeat: 12.821706
+      beat: 16.788689
+      position: {x: 0.809136, y: 0.240011}
+      endBeat: 17.788689
+      path: []
+    - id: 12
+      kind: 0
+      beat: 17.305485
+      position: {x: 0.71638, y: 0.122012}
+      endBeat: 18.305485
       path: []
     - id: 13
-      kind: 0
-      beat: 14.807638
-      position: {x: 0.287505, y: 0.350001}
-      endBeat: 15.807638
+      kind: 1
+      beat: 17.79357
+      position: {x: 0.623624, y: 0.240013}
+      endBeat: 18.79357
       path: []
     - id: 14
       kind: 1
-      beat: 15.812519
-      position: {x: 0.287506, y: 0.160002}
-      endBeat: 16.812519
+      beat: 19.74591
+      position: {x: 0.376226, y: 0.358014}
+      endBeat: 20.74591
       path: []
     - id: 15
-      kind: 0
-      beat: 16.8174
-      position: {x: 0.181257, y: 0.160002}
-      endBeat: 17.8174
-      path: []
+      kind: 2
+      beat: 20.779502
+      position: {x: 0.89, y: 0.335015}
+      endBeat: 33.014562
+      path:
+      - {x: 0.89, y: 0.335015}
+      - {x: 0.643344, y: 0.335015}
+      - {x: 0.412104, y: 0.135015}
+      - {x: 0.250236, y: 0.135015}
+      - {x: 0.1192, y: 0.135015}
     - id: 16
       kind: 0
-      beat: 17.822281
-      position: {x: 0.181257, y: 0.350002}
-      endBeat: 18.822281
+      beat: 33.764165
+      position: {x: 0.561857, y: 0.122016}
+      endBeat: 34.764165
+      path: []
+    - id: 17
+      kind: 1
+      beat: 34.484937
+      position: {x: 0.451749, y: 0.358017}
+      endBeat: 35.484937
       path: []
     - id: 18
       kind: 1
-      beat: 19.803332
-      position: {x: 0.427016, y: 0.230006}
-      endBeat: 20.803332
+      beat: 35.234541
+      position: {x: 0.355597, y: 0.358018}
+      endBeat: 36.234541
       path: []
     - id: 19
       kind: 0
-      beat: 21.296298
-      position: {x: 0.523016, y: 0.230006}
-      endBeat: 22.296298
+      beat: 35.753497
+      position: {x: 0.221733, y: 0.358019}
+      endBeat: 36.753497
+      path: []
+    - id: 20
+      kind: 1
+      beat: 37.252704
+      position: {x: 0.355737, y: 0.12202}
+      endBeat: 38.252704
+      path: []
+    - id: 21
+      kind: 1
+      beat: 38.261785
+      position: {x: 0.129007, y: 0.358021}
+      endBeat: 39.261785
       path: []
     - id: 22
-      kind: 2
-      beat: 24.28223
-      position: {x: 0.870018, y: 0.125006}
-      endBeat: 32.256246
-      path:
-      - {x: 0.870018, y: 0.125006}
-      - {x: 0.790818, y: 0.35}
-      - {x: 0.690018, y: 0.35}
-      - {x: 0.630018, y: 0.2375}
-      - {x: 0.682818, y: 0.125006}
-    - id: 26
+      kind: 1
+      beat: 39.242036
+      position: {x: 0.221493, y: 0.122022}
+      endBeat: 40.242036
+      path: []
+    - id: 23
       kind: 0
-      beat: 29.277923
-      position: {x: 0.649515, y: 0.130005}
-      endBeat: 30.277923
+      beat: 40.251117
+      position: {x: 0.097809, y: 0.122023}
+      endBeat: 41.251117
+      path: []
+    - id: 24
+      kind: 1
+      beat: 40.770074
+      position: {x: 0.452239, y: 0.122024}
+      endBeat: 41.770074
+      path: []
+    - id: 25
+      kind: 0
+      beat: 41.260199
+      position: {x: 0.452309, y: 0.358025}
+      endBeat: 42.260199
+      path: []
+    - id: 26
+      kind: 1
+      beat: 41.779155
+      position: {x: 0.547691, y: 0.122026}
+      endBeat: 42.779155
       path: []
     - id: 27
+      kind: 1
+      beat: 42.788237
+      position: {x: 0.547761, y: 0.358027}
+      endBeat: 43.788237
+      path: []
+    - id: 28
       kind: 0
-      beat: 30.770889
-      position: {x: 0.54702, y: 0.120008}
-      endBeat: 31.770889
+      beat: 43.278362
+      position: {x: 0.644053, y: 0.122028}
+      endBeat: 44.278362
       path: []
     - id: 29
       kind: 0
-      beat: 33.072223
-      position: {x: 0.439516, y: 0.225007}
-      endBeat: 34.072223
+      beat: 44.258613
+      position: {x: 0.747489, y: 0.181029}
+      endBeat: 45.258613
       path: []
     - id: 30
-      kind: 0
-      beat: 33.764165
-      position: {x: 0.355022, y: 0.290009}
-      endBeat: 34.764165
+      kind: 1
+      beat: 45.238863
+      position: {x: 0.836638, y: 0.35803}
+      endBeat: 46.238863
       path: []
     - id: 31
-      kind: 1
-      beat: 34.513768
-      position: {x: 0.307024, y: 0.120009}
-      endBeat: 35.513768
+      kind: 0
+      beat: 45.757819
+      position: {x: 0.871263, y: 0.122031}
+      endBeat: 46.757819
       path: []
     - id: 32
       kind: 1
-      beat: 35.782328
-      position: {x: 0.571026, y: 0.350003}
-      endBeat: 36.782328
+      beat: 46.247945
+      position: {x: 0.190864, y: 0.122032}
+      endBeat: 47.247945
       path: []
     - id: 33
       kind: 0
-      beat: 37.310366
-      position: {x: 0.811026, y: 0.350003}
-      endBeat: 38.310366
+      beat: 46.766901
+      position: {x: 0.190564, y: 0.358033}
+      endBeat: 47.766901
       path: []
     - id: 34
       kind: 1
-      beat: 37.915815
-      position: {x: 0.859028, y: 0.17001}
-      endBeat: 38.915815
+      beat: 47.257026
+      position: {x: 0.28338, y: 0.122034}
+      endBeat: 48.257026
       path: []
     - id: 35
+      kind: 0
+      beat: 47.747151
+      position: {x: 0.407124, y: 0.122035}
+      endBeat: 48.747151
+      path: []
+    - id: 36
       kind: 1
-      beat: 39.299698
-      position: {x: 0.763028, y: 0.170011}
-      endBeat: 40.299698
+      beat: 49.246358
+      position: {x: 0.452169, y: 0.358036}
+      endBeat: 50.246358
       path: []
     - id: 37
       kind: 0
-      beat: 41.807986
-      position: {x: 0.64303, y: 0.230012}
-      endBeat: 42.807986
+      beat: 49.794145
+      position: {x: 0.49997, y: 0.122037}
+      endBeat: 50.794145
       path: []
     - id: 38
-      kind: 0
-      beat: 42.788237
-      position: {x: 0.54505, y: 0.220035}
-      endBeat: 43.788237
+      kind: 1
+      beat: 50.774396
+      position: {x: 0.345357, y: 0.299038}
+      endBeat: 51.774396
       path: []
     - id: 39
-      kind: 1
-      beat: 43.797318
-      position: {x: 0.432551, y: 0.220037}
-      endBeat: 44.797318
+      kind: 0
+      beat: 51.264521
+      position: {x: 0.097959, y: 0.358039}
+      endBeat: 52.264521
       path: []
     - id: 40
       kind: 0
-      beat: 45.296525
-      position: {x: 0.331034, y: 0.230012}
-      endBeat: 46.296525
+      beat: 52.273603
+      position: {x: 0.547761, y: 0.35804}
+      endBeat: 53.273603
       path: []
     - id: 41
       kind: 1
-      beat: 46.276776
-      position: {x: 0.259034, y: 0.350004}
-      endBeat: 47.276776
+      beat: 53.253853
+      position: {x: 0.592876, y: 0.122041}
+      endBeat: 54.253853
       path: []
     - id: 42
       kind: 1
-      beat: 47.257026
-      position: {x: 0.712518, y: 0.350005}
-      endBeat: 48.257026
+      beat: 54.291766
+      position: {x: 0.871263, y: 0.358042}
+      endBeat: 55.291766
       path: []
     - id: 43
       kind: 0
-      beat: 48.294939
-      position: {x: 0.763038, y: 0.170014}
-      endBeat: 49.294939
+      beat: 54.781891
+      position: {x: 0.809436, y: 0.122043}
+      endBeat: 55.781891
       path: []
     - id: 44
-      kind: 0
-      beat: 49.794145
-      position: {x: 0.606269, y: 0.160005}
-      endBeat: 50.794145
+      kind: 1
+      beat: 55.272016
+      position: {x: 0.685421, y: 0.122044}
+      endBeat: 56.272016
       path: []
     - id: 45
-      kind: 1
-      beat: 50.601411
-      position: {x: 0.50002, y: 0.160005}
-      endBeat: 51.601411
+      kind: 0
+      beat: 56.309929
+      position: {x: 0.644333, y: 0.358045}
+      endBeat: 57.309929
       path: []
     - id: 46
       kind: 1
-      beat: 51.293352
-      position: {x: 0.50002, y: 0.350005}
-      endBeat: 52.293352
+      beat: 56.771223
+      position: {x: 0.49991, y: 0.122046}
+      endBeat: 57.771223
       path: []
     - id: 47
-      kind: 0
-      beat: 52.273603
-      position: {x: 0.606271, y: 0.350005}
-      endBeat: 53.273603
-      path: []
+      kind: 2
+      beat: 57.780305
+      position: {x: 0.11, y: 0.135047}
+      endBeat: 65.791567
+      path:
+      - {x: 0.11, y: 0.135047}
+      - {x: 0.299196, y: 0.335047}
+      - {x: 0.481868, y: 0.235047}
+      - {x: 0.625396, y: 0.135047}
+      - {x: 0.7624, y: 0.335047}
     - id: 48
       kind: 1
-      beat: 53.282684
-      position: {x: 0.931044, y: 0.350005}
-      endBeat: 54.282684
+      beat: 60.288593
+      position: {x: 0.592756, y: 0.122048}
+      endBeat: 61.288593
       path: []
     - id: 49
-      kind: 1
-      beat: 54.810722
-      position: {x: 0.883044, y: 0.170017}
-      endBeat: 55.810722
+      kind: 0
+      beat: 66.798553
+      position: {x: 0.778357, y: 0.122049}
+      endBeat: 67.798553
       path: []
     - id: 50
       kind: 1
-      beat: 56.309929
-      position: {x: 0.835046, y: 0.350006}
-      endBeat: 57.309929
+      beat: 67.287661
+      position: {x: 0.871173, y: 0.24005}
+      endBeat: 68.287661
       path: []
     - id: 51
       kind: 0
-      beat: 57.809136
-      position: {x: 0.739046, y: 0.350006}
-      endBeat: 58.809136
+      beat: 67.805539
+      position: {x: 0.356087, y: 0.122051}
+      endBeat: 68.805539
       path: []
     - id: 52
-      kind: 2
-      beat: 58.789386
-      position: {x: 0.500024, y: 0.350006}
-      endBeat: 63.056359
-      path:
-      - {x: 0.500024, y: 0.350006}
-      - {x: 0.640266, y: 0.125}
-      - {x: 0.818756, y: 0.125}
-      - {x: 0.925, y: 0.2375}
-      - {x: 0.831505, y: 0.35}
+      kind: 0
+      beat: 68.812525
+      position: {x: 0.128947, y: 0.358052}
+      endBeat: 69.812525
+      path: []
+    - id: 53
+      kind: 1
+      beat: 69.272862
+      position: {x: 0.451539, y: 0.122053}
+      endBeat: 70.272862
+      path: []
+    - id: 54
+      kind: 0
+      beat: 69.790741
+      position: {x: 0.547831, y: 0.358054}
+      endBeat: 70.790741
+      path: []
+    - id: 55
+      kind: 1
+      beat: 70.251077
+      position: {x: 0.437993, y: 0.358055}
+      endBeat: 71.251077
+      path: []
     - id: 56
       kind: 1
-      beat: 63.805963
-      position: {x: 0.393775, y: 0.135006}
-      endBeat: 64.805963
+      beat: 71.258063
+      position: {x: 0.623594, y: 0.122056}
+      endBeat: 72.258063
       path: []
     - id: 57
       kind: 0
-      beat: 64.813352
-      position: {x: 0.287525, y: 0.160006}
-      endBeat: 65.813352
+      beat: 72.29382
+      position: {x: 0.644263, y: 0.358057}
+      endBeat: 73.29382
       path: []
     - id: 58
       kind: 1
-      beat: 65.820338
-      position: {x: 0.287526, y: 0.350006}
-      endBeat: 66.820338
+      beat: 72.782928
+      position: {x: 0.345297, y: 0.358058}
+      endBeat: 73.782928
       path: []
     - id: 59
       kind: 0
-      beat: 66.827324
-      position: {x: 0.393776, y: 0.350007}
-      endBeat: 67.827324
+      beat: 73.272036
+      position: {x: 0.259514, y: 0.122059}
+      endBeat: 74.272036
       path: []
     - id: 60
-      kind: 0
-      beat: 67.805539
-      position: {x: 0.606277, y: 0.160007}
-      endBeat: 68.805539
+      kind: 1
+      beat: 73.789914
+      position: {x: 0.252571, y: 0.35806}
+      endBeat: 74.789914
       path: []
     - id: 61
       kind: 1
-      beat: 68.812525
-      position: {x: 0.739056, y: 0.230021}
-      endBeat: 69.812525
-      path: []
-    - id: 357
-      kind: 1
-      beat: 69.819512
-      position: {x: 0.667056, y: 0.350007}
-      endBeat: 70.819512
+      beat: 74.768129
+      position: {x: 0.163432, y: 0.122061}
+      endBeat: 75.768129
       path: []
     - id: 62
       kind: 0
-      beat: 70.308619
-      position: {x: 0.571058, y: 0.350007}
-      endBeat: 71.308619
+      beat: 75.257237
+      position: {x: 0.06728, y: 0.122062}
+      endBeat: 76.257237
       path: []
     - id: 63
       kind: 0
-      beat: 71.286834
-      position: {x: 0.500029, y: 0.160007}
-      endBeat: 72.286834
+      beat: 76.292994
+      position: {x: 0.871233, y: 0.122063}
+      endBeat: 77.292994
       path: []
     - id: 64
       kind: 1
-      beat: 72.29382
-      position: {x: 0.39378, y: 0.160008}
-      endBeat: 73.29382
+      beat: 77.271209
+      position: {x: 0.778477, y: 0.358064}
+      endBeat: 78.271209
       path: []
     - id: 65
       kind: 1
-      beat: 73.818685
-      position: {x: 0.287531, y: 0.160008}
-      endBeat: 74.818685
-      path: []
-    - id: 358
-      kind: 1
-      beat: 74.7969
-      position: {x: 0.287531, y: 0.350008}
-      endBeat: 75.7969
+      beat: 78.278195
+      position: {x: 0.355247, y: 0.122065}
+      endBeat: 79.278195
       path: []
     - id: 66
       kind: 0
-      beat: 75.286008
-      position: {x: 0.393782, y: 0.350008}
-      endBeat: 76.286008
+      beat: 78.767303
+      position: {x: 0.437993, y: 0.299066}
+      endBeat: 79.767303
       path: []
     - id: 67
       kind: 1
-      beat: 76.321765
-      position: {x: 0.712532, y: 0.160008}
-      endBeat: 77.321765
+      beat: 79.256411
+      position: {x: 0.547831, y: 0.358067}
+      endBeat: 80.256411
       path: []
     - id: 68
       kind: 0
-      beat: 77.29998
-      position: {x: 0.818783, y: 0.160008}
-      endBeat: 78.29998
+      beat: 79.774289
+      position: {x: 0.547901, y: 0.122068}
+      endBeat: 80.774289
       path: []
     - id: 69
       kind: 1
-      beat: 78.796074
-      position: {x: 0.818784, y: 0.350008}
-      endBeat: 79.796074
+      beat: 81.270383
+      position: {x: 0.654583, y: 0.122069}
+      endBeat: 82.270383
       path: []
     - id: 70
-      kind: 1
-      beat: 79.774289
-      position: {x: 0.606284, y: 0.350009}
-      endBeat: 80.774289
+      kind: 0
+      beat: 81.788261
+      position: {x: 0.685541, y: 0.35807}
+      endBeat: 82.788261
       path: []
     - id: 71
       kind: 0
-      beat: 80.781275
-      position: {x: 0.500035, y: 0.350009}
-      endBeat: 81.781275
+      beat: 82.766477
+      position: {x: 0.778357, y: 0.122071}
+      endBeat: 83.766477
       path: []
     - id: 72
       kind: 1
-      beat: 81.788261
-      position: {x: 0.500035, y: 0.160009}
-      endBeat: 82.788261
+      beat: 85.758664
+      position: {x: 0.871173, y: 0.122072}
+      endBeat: 86.758664
       path: []
     - id: 73
-      kind: 1
-      beat: 82.795248
-      position: {x: 0.606286, y: 0.160009}
-      endBeat: 83.795248
+      kind: 0
+      beat: 86.76565
+      position: {x: 0.128917, y: 0.358073}
+      endBeat: 87.76565
       path: []
     - id: 74
-      kind: 0
-      beat: 84.320112
-      position: {x: 0.712537, y: 0.160009}
-      endBeat: 85.320112
-      path: []
-    - id: 359
       kind: 1
-      beat: 85.269556
-      position: {x: 0.818787, y: 0.160009}
-      endBeat: 86.269556
+      beat: 87.254758
+      position: {x: 0.190804, y: 0.122074}
+      endBeat: 88.254758
       path: []
     - id: 75
       kind: 0
-      beat: 85.787435
-      position: {x: 0.818788, y: 0.350009}
-      endBeat: 86.787435
+      beat: 87.772636
+      position: {x: 0.592906, y: 0.299075}
+      endBeat: 88.772636
       path: []
     - id: 76
       kind: 0
-      beat: 86.794421
-      position: {x: 0.393788, y: 0.35001}
-      endBeat: 87.794421
+      beat: 88.779623
+      position: {x: 0.685721, y: 0.181076}
+      endBeat: 89.779623
       path: []
     - id: 77
       kind: 1
-      beat: 87.801407
-      position: {x: 0.283078, y: 0.29003}
-      endBeat: 88.801407
+      beat: 89.26873
+      position: {x: 0.548531, y: 0.122077}
+      endBeat: 90.26873
       path: []
     - id: 78
       kind: 0
-      beat: 88.808394
-      position: {x: 0.35508, y: 0.17003}
-      endBeat: 89.808394
+      beat: 90.275716
+      position: {x: 0.438023, y: 0.122078}
+      endBeat: 91.275716
       path: []
     - id: 79
       kind: 1
-      beat: 89.786609
-      position: {x: 0.50004, y: 0.16001}
-      endBeat: 90.786609
+      beat: 90.764824
+      position: {x: 0.355317, y: 0.358079}
+      endBeat: 91.764824
       path: []
     - id: 80
       kind: 0
-      beat: 90.793595
-      position: {x: 0.606291, y: 0.16001}
-      endBeat: 91.793595
+      beat: 91.253931
+      position: {x: 0.28344, y: 0.12208}
+      endBeat: 92.253931
       path: []
     - id: 81
-      kind: 2
+      kind: 1
       beat: 91.77181
-      position: {x: 0.712541, y: 0.35001}
-      endBeat: 99.513997
-      path:
-      - {x: 0.712541, y: 0.35001}
-      - {x: 0.782652, y: 0.125}
-      - {x: 0.871885, y: 0.125}
-      - {x: 0.925, y: 0.2375}
-      - {x: 0.878259, y: 0.35}
-    - id: 85
+      position: {x: 0.221613, y: 0.358081}
+      endBeat: 92.77181
+      path: []
+    - id: 82
       kind: 0
-      beat: 95.770984
-      position: {x: 0.500042, y: 0.350011}
-      endBeat: 96.770984
+      beat: 93.785782
+      position: {x: 0.097929, y: 0.358082}
+      endBeat: 94.785782
+      path: []
+    - id: 83
+      kind: 1
+      beat: 94.27489
+      position: {x: 0.871173, y: 0.122083}
+      endBeat: 95.27489
+      path: []
+    - id: 84
+      kind: 0
+      beat: 94.763997
+      position: {x: 0.778417, y: 0.240084}
+      endBeat: 95.763997
+      path: []
+    - id: 85
+      kind: 1
+      beat: 95.224334
+      position: {x: 0.644403, y: 0.358085}
+      endBeat: 96.224334
+      path: []
+    - id: 86
+      kind: 0
+      beat: 95.742213
+      position: {x: 0.644473, y: 0.122086}
+      endBeat: 96.742213
       path: []
     - id: 87
       kind: 1
-      beat: 98.023565
-      position: {x: 0.379086, y: 0.290032}
-      endBeat: 99.023565
+      beat: 96.261181
+      position: {x: 0.531079, y: 0.122087}
+      endBeat: 97.261181
       path: []
     - id: 88
       kind: 0
-      beat: 98.774746
-      position: {x: 0.451086, y: 0.170033}
-      endBeat: 99.774746
+      beat: 98.745854
+      position: {x: 0.548391, y: 0.358088}
+      endBeat: 99.745854
       path: []
     - id: 89
-      kind: 0
-      beat: 100.305998
-      position: {x: 0.545077, y: 0.130041}
-      endBeat: 101.305998
+      kind: 1
+      beat: 99.23701
+      position: {x: 0.438023, y: 0.122089}
+      endBeat: 100.23701
       path: []
     - id: 90
       kind: 1
-      beat: 101.779467
-      position: {x: 0.657578, y: 0.130043}
-      endBeat: 102.779467
+      beat: 101.259419
+      position: {x: 0.871053, y: 0.12209}
+      endBeat: 102.259419
       path: []
     - id: 91
       kind: 0
-      beat: 103.281827
-      position: {x: 0.754568, y: 0.130027}
-      endBeat: 104.281827
+      beat: 101.750575
+      position: {x: 0.740136, y: 0.358091}
+      endBeat: 102.750575
       path: []
     - id: 92
       kind: 1
-      beat: 104.293032
-      position: {x: 0.695083, y: 0.310045}
-      endBeat: 105.293032
+      beat: 102.270623
+      position: {x: 0.93297, y: 0.299092}
+      endBeat: 103.270623
       path: []
     - id: 93
       kind: 0
-      beat: 105.795392
-      position: {x: 0.595092, y: 0.290035}
-      endBeat: 106.795392
+      beat: 102.761779
+      position: {x: 0.128857, y: 0.122093}
+      endBeat: 103.761779
       path: []
     - id: 94
-      kind: 0
-      beat: 107.297753
-      position: {x: 0.523094, y: 0.170035}
-      endBeat: 108.297753
+      kind: 1
+      beat: 103.252936
+      position: {x: 0.221673, y: 0.358094}
+      endBeat: 104.252936
       path: []
     - id: 95
-      kind: 1
-      beat: 108.308957
-      position: {x: 0.427094, y: 0.170036}
-      endBeat: 109.308957
-      path: []
+      kind: 2
+      beat: 104.293032
+      position: {x: 0.84, y: 0.335095}
+      endBeat: 112.267099
+      path:
+      - {x: 0.84, y: 0.335095}
+      - {x: 0.729364, y: 0.335095}
+      - {x: 0.566664, y: 0.235095}
+      - {x: 0.371424, y: 0.135095}
+      - {x: 0.1892, y: 0.135095}
     - id: 96
       kind: 0
-      beat: 109.29127
-      position: {x: 0.331096, y: 0.170036}
-      endBeat: 110.29127
+      beat: 113.278304
+      position: {x: 0.71659, y: 0.122096}
+      endBeat: 114.278304
       path: []
     - id: 97
       kind: 1
-      beat: 110.302474
-      position: {x: 0.229573, y: 0.225029}
-      endBeat: 111.302474
+      beat: 113.76946
+      position: {x: 0.685691, y: 0.358097}
+      endBeat: 114.76946
       path: []
     - id: 98
-      kind: 1
-      beat: 111.313678
-      position: {x: 0.139098, y: 0.230037}
-      endBeat: 112.313678
+      kind: 0
+      beat: 114.289508
+      position: {x: 0.623864, y: 0.122098}
+      endBeat: 115.289508
       path: []
     - id: 99
-      kind: 0
-      beat: 112.295991
-      position: {x: 0.0671, y: 0.350012}
-      endBeat: 113.295991
+      kind: 1
+      beat: 115.271821
+      position: {x: 0.407064, y: 0.358099}
+      endBeat: 116.271821
       path: []
     - id: 100
       kind: 1
-      beat: 113.307195
-      position: {x: 0.3791, y: 0.350013}
-      endBeat: 114.307195
+      beat: 117.294229
+      position: {x: 0.530809, y: 0.1221}
+      endBeat: 118.294229
       path: []
     - id: 101
       kind: 0
-      beat: 114.318399
-      position: {x: 0.523102, y: 0.290039}
-      endBeat: 115.318399
+      beat: 117.814277
+      position: {x: 0.778267, y: 0.358101}
+      endBeat: 118.814277
       path: []
     - id: 102
       kind: 1
-      beat: 115.329604
-      position: {x: 0.619104, y: 0.230039}
-      endBeat: 116.329604
+      beat: 118.276542
+      position: {x: 0.809226, y: 0.122102}
+      endBeat: 119.276542
       path: []
     - id: 103
-      kind: 2
-      beat: 116.340808
-      position: {x: 0.712552, y: 0.135013}
-      endBeat: 121.310155
-      path:
-      - {x: 0.712552, y: 0.135013}
-      - {x: 0.740552, y: 0.242513}
-      - {x: 0.712552, y: 0.350013}
+      kind: 1
+      beat: 119.287746
+      position: {x: 0.93342, y: 0.122103}
+      endBeat: 120.287746
+      path: []
+    - id: 104
+      kind: 0
+      beat: 120.270059
+      position: {x: 0.128857, y: 0.358104}
+      endBeat: 121.270059
+      path: []
+    - id: 105
+      kind: 1
+      beat: 120.790107
+      position: {x: 0.221673, y: 0.122105}
+      endBeat: 121.790107
+      path: []
+    - id: 106
+      kind: 0
+      beat: 121.281263
+      position: {x: 0.355387, y: 0.122106}
+      endBeat: 122.281263
+      path: []
+    - id: 107
+      kind: 1
+      beat: 121.801311
+      position: {x: 0.314519, y: 0.358107}
+      endBeat: 122.801311
+      path: []
     - id: 108
       kind: 0
-      beat: 122.321359
-      position: {x: 0.571106, y: 0.350013}
-      endBeat: 123.321359
+      beat: 122.292467
+      position: {x: 0.438263, y: 0.240108}
+      endBeat: 123.292467
       path: []
     - id: 109
       kind: 1
-      beat: 123.332563
-      position: {x: 0.500053, y: 0.160013}
-      endBeat: 124.332563
+      beat: 122.812515
+      position: {x: 0.623864, y: 0.122109}
+      endBeat: 123.812515
       path: []
     - id: 110
-      kind: 1
-      beat: 124.314876
-      position: {x: 0.606304, y: 0.160014}
-      endBeat: 125.314876
+      kind: 0
+      beat: 123.27478
+      position: {x: 0.644333, y: 0.35811}
+      endBeat: 124.27478
       path: []
     - id: 111
-      kind: 0
-      beat: 125.32608
-      position: {x: 0.818805, y: 0.160014}
-      endBeat: 126.32608
+      kind: 1
+      beat: 124.285984
+      position: {x: 0.71638, y: 0.122111}
+      endBeat: 125.285984
       path: []
     - id: 112
+      kind: 0
+      beat: 125.297188
+      position: {x: 0.836918, y: 0.122112}
+      endBeat: 126.297188
+      path: []
+    - id: 113
       kind: 1
-      beat: 126.337284
-      position: {x: 0.83511, y: 0.350014}
-      endBeat: 127.337284
+      beat: 125.788345
+      position: {x: 0.871083, y: 0.358113}
+      endBeat: 126.788345
       path: []
     - id: 114
-      kind: 1
-      beat: 129.804255
-      position: {x: 0.379112, y: 0.350014}
-      endBeat: 130.804255
+      kind: 0
+      beat: 126.279501
+      position: {x: 0.128827, y: 0.122114}
+      endBeat: 127.279501
       path: []
     - id: 115
       kind: 0
-      beat: 130.844341
-      position: {x: 0.451112, y: 0.230042}
-      endBeat: 131.844341
+      beat: 127.290705
+      position: {x: 0.778357, y: 0.299115}
+      endBeat: 128.290705
       path: []
     - id: 116
+      kind: 0
+      beat: 128.301907
+      position: {x: 0.548531, y: 0.358116}
+      endBeat: 129.301907
+      path: []
+    - id: 117
       kind: 1
-      beat: 132.346689
-      position: {x: 0.544586, y: 0.225034}
-      endBeat: 133.346689
+      beat: 129.284211
+      position: {x: 0.530989, y: 0.122117}
+      endBeat: 130.284211
       path: []
     - id: 118
       kind: 0
-      beat: 134.340189
-      position: {x: 0.649587, y: 0.225034}
-      endBeat: 135.340189
+      beat: 129.804255
+      position: {x: 0.438233, y: 0.240118}
+      endBeat: 130.804255
       path: []
     - id: 119
       kind: 1
-      beat: 135.322493
-      position: {x: 0.818808, y: 0.160015}
-      endBeat: 136.322493
+      beat: 130.81545
+      position: {x: 0.345477, y: 0.358119}
+      endBeat: 131.81545
       path: []
     - id: 120
       kind: 0
-      beat: 136.333688
-      position: {x: 0.925059, y: 0.160015}
-      endBeat: 137.333688
+      beat: 131.306602
+      position: {x: 0.355457, y: 0.12212}
+      endBeat: 132.306602
       path: []
     - id: 121
-      kind: 0
-      beat: 137.344884
-      position: {x: 0.835118, y: 0.350015}
-      endBeat: 138.344884
+      kind: 1
+      beat: 131.826646
+      position: {x: 0.252421, y: 0.181121}
+      endBeat: 132.826646
       path: []
     - id: 122
       kind: 1
-      beat: 138.327188
-      position: {x: 0.93112, y: 0.350015}
-      endBeat: 139.327188
+      beat: 133.300102
+      position: {x: 0.163152, y: 0.358122}
+      endBeat: 134.300102
       path: []
     - id: 123
       kind: 0
-      beat: 139.367275
-      position: {x: 0.571122, y: 0.350015}
-      endBeat: 140.367275
+      beat: 134.311297
+      position: {x: 0.067, y: 0.358123}
+      endBeat: 135.311297
       path: []
     - id: 124
       kind: 1
-      beat: 140.349579
-      position: {x: 0.475122, y: 0.290046}
-      endBeat: 141.349579
+      beat: 135.293602
+      position: {x: 0.871083, y: 0.122124}
+      endBeat: 136.293602
       path: []
     - id: 125
-      kind: 2
-      beat: 141.360775
-      position: {x: 0.393812, y: 0.135015}
-      endBeat: 146.330078
-      path:
-      - {x: 0.393812, y: 0.135015}
-      - {x: 0.526609, y: 0.135015}
-      - {x: 0.685965, y: 0.35}
-      - {x: 0.818762, y: 0.35}
-      - {x: 0.925, y: 0.2375}
-    - id: 130
       kind: 0
-      beat: 147.341274
-      position: {x: 0.287562, y: 0.350016}
-      endBeat: 148.341274
+      beat: 135.784754
+      position: {x: 0.778327, y: 0.358125}
+      endBeat: 136.784754
+      path: []
+    - id: 126
+      kind: 1
+      beat: 136.795949
+      position: {x: 0.438143, y: 0.240126}
+      endBeat: 137.795949
+      path: []
+    - id: 127
+      kind: 0
+      beat: 137.315993
+      position: {x: 0.548391, y: 0.122127}
+      endBeat: 138.315993
+      path: []
+    - id: 128
+      kind: 1
+      beat: 137.807145
+      position: {x: 0.530989, y: 0.358128}
+      endBeat: 138.807145
+      path: []
+    - id: 129
+      kind: 0
+      beat: 138.327188
+      position: {x: 0.644753, y: 0.122129}
+      endBeat: 139.327188
+      path: []
+    - id: 130
+      kind: 1
+      beat: 138.81834
+      position: {x: 0.643913, y: 0.35813}
+      endBeat: 139.81834
       path: []
     - id: 131
-      kind: 0
-      beat: 148.381361
-      position: {x: 0.379126, y: 0.350016}
-      endBeat: 149.381361
-      path: []
+      kind: 2
+      beat: 139.800644
+      position: {x: 0.11, y: 0.135131}
+      endBeat: 151.819425
+      path:
+      - {x: 0.11, y: 0.135131}
+      - {x: 0.285444, y: 0.335131}
+      - {x: 0.476144, y: 0.335131}
+      - {x: 0.689728, y: 0.135131}
+      - {x: 0.8728, y: 0.135131}
     - id: 132
       kind: 1
-      beat: 149.854817
-      position: {x: 0.475128, y: 0.350016}
-      endBeat: 150.854817
+      beat: 153.321773
+      position: {x: 0.259164, y: 0.358132}
+      endBeat: 154.321773
+      path: []
+    - id: 133
+      kind: 0
+      beat: 153.812925
+      position: {x: 0.221523, y: 0.122133}
+      endBeat: 154.812925
       path: []
     - id: 134
       kind: 0
-      beat: 151.848317
-      position: {x: 0.58261, y: 0.310058}
-      endBeat: 152.848317
+      beat: 154.82412
+      position: {x: 0.097839, y: 0.122134}
+      endBeat: 155.82412
       path: []
     - id: 135
       kind: 1
-      beat: 152.859512
-      position: {x: 0.545112, y: 0.13006}
-      endBeat: 153.859512
+      beat: 155.315273
+      position: {x: 0.871083, y: 0.358135}
+      endBeat: 156.315273
       path: []
     - id: 136
-      kind: 1
-      beat: 153.841816
-      position: {x: 0.64313, y: 0.170049}
-      endBeat: 154.841816
+      kind: 0
+      beat: 155.835316
+      position: {x: 0.740556, y: 0.358136}
+      endBeat: 156.835316
       path: []
     - id: 137
-      kind: 0
-      beat: 154.82412
-      position: {x: 0.739132, y: 0.23005}
-      endBeat: 155.82412
+      kind: 1
+      beat: 156.355359
+      position: {x: 0.314429, y: 0.122137}
+      endBeat: 157.355359
       path: []
     - id: 138
-      kind: 2
-      beat: 155.835316
-      position: {x: 0.818817, y: 0.135017}
-      endBeat: 159.822315
-      path:
-      - {x: 0.818817, y: 0.135017}
-      - {x: 0.846817, y: 0.242517}
-      - {x: 0.818817, y: 0.350017}
-    - id: 142
+      kind: 0
+      beat: 158.291076
+      position: {x: 0.355807, y: 0.358138}
+      endBeat: 159.291076
+      path: []
+    - id: 139
       kind: 1
-      beat: 161.006867
-      position: {x: 0.619134, y: 0.350017}
-      endBeat: 162.006867
+      beat: 158.81112
+      position: {x: 0.452099, y: 0.122139}
+      endBeat: 159.81112
+      path: []
+    - id: 140
+      kind: 0
+      beat: 159.302272
+      position: {x: 0.561947, y: 0.12214}
+      endBeat: 160.302272
+      path: []
+    - id: 141
+      kind: 1
+      beat: 159.793424
+      position: {x: 0.644683, y: 0.358141}
+      endBeat: 160.793424
+      path: []
+    - id: 142
+      kind: 0
+      beat: 160.284579
+      position: {x: 0.71665, y: 0.122142}
+      endBeat: 161.284579
       path: []
     - id: 143
-      kind: 1
-      beat: 162.075855
-      position: {x: 0.500068, y: 0.350017}
-      endBeat: 163.075855
+      kind: 0
+      beat: 162.798143
+      position: {x: 0.809136, y: 0.122143}
+      endBeat: 163.798143
       path: []
     - id: 144
-      kind: 0
-      beat: 162.827035
-      position: {x: 0.393818, y: 0.350017}
-      endBeat: 163.827035
-      path: []
-    - id: 339
       kind: 1
-      beat: 163.286988
-      position: {x: 0.393819, y: 0.160017}
-      endBeat: 164.286988
+      beat: 163.2893
+      position: {x: 0.871023, y: 0.358144}
+      endBeat: 164.2893
       path: []
     - id: 145
       kind: 1
-      beat: 164.358287
-      position: {x: 0.50007, y: 0.160017}
-      endBeat: 165.358287
+      beat: 164.329396
+      position: {x: 0.128767, y: 0.122145}
+      endBeat: 165.329396
       path: []
     - id: 146
-      kind: 0
-      beat: 165.109467
-      position: {x: 0.60632, y: 0.160018}
-      endBeat: 166.109467
+      kind: 1
+      beat: 165.080576
+      position: {x: 0.259234, y: 0.122146}
+      endBeat: 166.080576
       path: []
     - id: 147
       kind: 0
-      beat: 166.09178
-      position: {x: 0.712571, y: 0.160018}
-      endBeat: 167.09178
+      beat: 165.571732
+      position: {x: 0.259304, y: 0.358147}
+      endBeat: 166.571732
       path: []
     - id: 148
       kind: 0
-      beat: 166.84296
-      position: {x: 0.712571, y: 0.350018}
-      endBeat: 167.84296
+      beat: 166.814069
+      position: {x: 0.623714, y: 0.122148}
+      endBeat: 167.814069
       path: []
     - id: 149
-      kind: 0
-      beat: 167.854165
-      position: {x: 0.606322, y: 0.350018}
-      endBeat: 168.854165
+      kind: 1
+      beat: 167.334117
+      position: {x: 0.50003, y: 0.122149}
+      endBeat: 168.334117
       path: []
     - id: 150
-      kind: 1
-      beat: 168.865369
-      position: {x: 0.500073, y: 0.350018}
-      endBeat: 169.865369
+      kind: 0
+      beat: 167.825273
+      position: {x: 0.451959, y: 0.35815}
+      endBeat: 168.825273
       path: []
     - id: 151
-      kind: 0
-      beat: 169.847682
-      position: {x: 0.393823, y: 0.350018}
-      endBeat: 170.847682
-      path: []
-    - id: 360
       kind: 1
-      beat: 170.338838
-      position: {x: 0.393824, y: 0.160018}
-      endBeat: 171.338838
+      beat: 168.345321
+      position: {x: 0.355807, y: 0.122151}
+      endBeat: 169.345321
       path: []
     - id: 152
       kind: 0
-      beat: 171.263368
-      position: {x: 0.500074, y: 0.160019}
-      endBeat: 172.263368
+      beat: 168.836477
+      position: {x: 0.355877, y: 0.358152}
+      endBeat: 169.836477
       path: []
     - id: 153
-      kind: 0
-      beat: 172.361246
-      position: {x: 0.606325, y: 0.135019}
-      endBeat: 173.361246
+      kind: 1
+      beat: 169.327634
+      position: {x: 0.163502, y: 0.358153}
+      endBeat: 170.327634
       path: []
     - id: 154
-      kind: 1
-      beat: 173.083535
-      position: {x: 0.712576, y: 0.160019}
-      endBeat: 174.083535
+      kind: 0
+      beat: 169.847682
+      position: {x: 0.06685, y: 0.299154}
+      endBeat: 170.847682
       path: []
     - id: 155
-      kind: 0
-      beat: 174.354763
-      position: {x: 0.807617, y: 0.310057}
-      endBeat: 175.354763
+      kind: 1
+      beat: 170.338838
+      position: {x: 0.871023, y: 0.122155}
+      endBeat: 171.338838
       path: []
     - id: 156
-      kind: 0
-      beat: 175.105944
-      position: {x: 0.715154, y: 0.350019}
-      endBeat: 176.105944
+      kind: 1
+      beat: 171.292259
+      position: {x: 0.740136, y: 0.358156}
+      endBeat: 172.292259
       path: []
     - id: 157
-      kind: 1
-      beat: 176.34828
-      position: {x: 0.597116, y: 0.340046}
-      endBeat: 177.34828
+      kind: 0
+      beat: 171.841199
+      position: {x: 0.71644, y: 0.122157}
+      endBeat: 172.841199
       path: []
     - id: 158
       kind: 1
-      beat: 177.850641
-      position: {x: 0.500078, y: 0.35002}
-      endBeat: 178.850641
+      beat: 172.303463
+      position: {x: 0.644053, y: 0.358158}
+      endBeat: 173.303463
       path: []
     - id: 159
-      kind: 0
-      beat: 178.861845
-      position: {x: 0.500079, y: 0.16002}
-      endBeat: 179.861845
-      path: []
-    - id: 341
       kind: 1
-      beat: 179.320643
-      position: {x: 0.595158, y: 0.12006}
-      endBeat: 180.320643
+      beat: 173.314668
+      position: {x: 0.547901, y: 0.358159}
+      endBeat: 174.314668
       path: []
     - id: 160
       kind: 0
-      beat: 180.364206
-      position: {x: 0.71516, y: 0.12006}
-      endBeat: 181.364206
+      beat: 173.834716
+      position: {x: 0.592816, y: 0.12216}
+      endBeat: 174.834716
       path: []
     - id: 161
-      kind: 0
-      beat: 181.144278
-      position: {x: 0.80712, y: 0.130048}
-      endBeat: 182.144278
+      kind: 1
+      beat: 174.325872
+      position: {x: 0.451819, y: 0.122161}
+      endBeat: 175.325872
       path: []
     - id: 162
-      kind: 1
-      beat: 182.328831
-      position: {x: 0.807121, y: 0.340048}
-      endBeat: 183.328831
-      path: []
-    - id: 342
-      kind: 0
-      beat: 182.876326
-      position: {x: 0.702123, y: 0.340049}
-      endBeat: 183.876326
-      path: []
+      kind: 2
+      beat: 175.308185
+      position: {x: 0.865, y: 0.335162}
+      endBeat: 185.304661
+      path:
+      - {x: 0.865, y: 0.335162}
+      - {x: 0.681232, y: 0.235162}
+      - {x: 0.497464, y: 0.135162}
+      - {x: 0.320764, y: 0.235162}
+      - {x: 0.1582, y: 0.335162}
     - id: 163
       kind: 1
-      beat: 183.340035
-      position: {x: 0.606332, y: 0.350021}
-      endBeat: 184.340035
+      beat: 183.311144
+      position: {x: 0.836848, y: 0.358163}
+      endBeat: 184.311144
       path: []
     - id: 164
-      kind: 0
-      beat: 184.35124
-      position: {x: 0.393833, y: 0.350021}
-      endBeat: 185.35124
-      path: []
-    - id: 361
-      kind: 0
-      beat: 185.304661
-      position: {x: 0.287583, y: 0.350021}
-      endBeat: 186.304661
+      kind: 1
+      beat: 186.315865
+      position: {x: 0.163362, y: 0.122164}
+      endBeat: 187.315865
       path: []
     - id: 165
-      kind: 1
-      beat: 185.824709
-      position: {x: 0.287584, y: 0.160021}
-      endBeat: 186.824709
+      kind: 0
+      beat: 186.807021
+      position: {x: 0.06685, y: 0.240165}
+      endBeat: 187.807021
       path: []
     - id: 166
-      kind: 0
-      beat: 187.327069
-      position: {x: 0.393835, y: 0.160021}
-      endBeat: 188.327069
+      kind: 1
+      beat: 187.298178
+      position: {x: 0.93328, y: 0.358166}
+      endBeat: 188.298178
       path: []
     - id: 167
-      kind: 1
-      beat: 188.338274
-      position: {x: 0.500085, y: 0.160021}
-      endBeat: 189.338274
+      kind: 0
+      beat: 187.818226
+      position: {x: 0.809196, y: 0.122167}
+      endBeat: 188.818226
       path: []
     - id: 168
       kind: 1
-      beat: 189.320586
-      position: {x: 0.500086, y: 0.350021}
-      endBeat: 190.320586
+      beat: 188.309382
+      position: {x: 0.685511, y: 0.122168}
+      endBeat: 189.309382
       path: []
     - id: 169
-      kind: 0
-      beat: 190.851838
-      position: {x: 0.606336, y: 0.350022}
-      endBeat: 191.851838
+      kind: 1
+      beat: 189.320586
+      position: {x: 0.643913, y: 0.358169}
+      endBeat: 190.320586
       path: []
     - id: 170
-      kind: 2
-      beat: 191.834151
-      position: {x: 0.606337, y: 0.135022}
-      endBeat: 195.332939
-      path:
-      - {x: 0.606337, y: 0.135022}
-      - {x: 0.659462, y: 0.200022}
-      - {x: 0.712587, y: 0.135022}
-    - id: 174
       kind: 0
-      beat: 196.360991
-      position: {x: 0.500088, y: 0.160022}
-      endBeat: 197.360991
+      beat: 190.851838
+      position: {x: 0.547761, y: 0.12217}
+      endBeat: 191.851838
+      path: []
+    - id: 171
+      kind: 1
+      beat: 191.314103
+      position: {x: 0.438173, y: 0.122171}
+      endBeat: 192.314103
+      path: []
+    - id: 172
+      kind: 0
+      beat: 191.80526
+      position: {x: 0.355457, y: 0.358172}
+      endBeat: 192.80526
+      path: []
+    - id: 173
+      kind: 0
+      beat: 192.814757
+      position: {x: 0.28359, y: 0.122173}
+      endBeat: 193.814757
+      path: []
+    - id: 174
+      kind: 1
+      beat: 193.304887
+      position: {x: 0.163152, y: 0.122174}
+      endBeat: 194.304887
       path: []
     - id: 175
-      kind: 1
-      beat: 197.312419
-      position: {x: 0.500088, y: 0.350022}
-      endBeat: 198.312419
+      kind: 0
+      beat: 194.313978
+      position: {x: 0.129007, y: 0.358175}
+      endBeat: 195.313978
       path: []
-    - id: 362
+    - id: 176
       kind: 1
-      beat: 198.292679
-      position: {x: 0.606339, y: 0.350022}
-      endBeat: 199.292679
+      beat: 195.323069
+      position: {x: 0.870993, y: 0.122176}
+      endBeat: 196.323069
       path: []
     - id: 177
       kind: 0
-      beat: 199.30177
-      position: {x: 0.712589, y: 0.350022}
-      endBeat: 200.30177
+      beat: 196.303329
+      position: {x: 0.221523, y: 0.299177}
+      endBeat: 197.303329
       path: []
     - id: 178
       kind: 1
-      beat: 200.339692
-      position: {x: 0.92509, y: 0.320023}
-      endBeat: 201.339692
+      beat: 196.793458
+      position: {x: 0.452099, y: 0.358178}
+      endBeat: 197.793458
       path: []
     - id: 179
-      kind: 1
-      beat: 201.319952
-      position: {x: 0.835182, y: 0.350023}
-      endBeat: 202.319952
+      kind: 0
+      beat: 197.283588
+      position: {x: 0.561797, y: 0.358179}
+      endBeat: 198.283588
       path: []
     - id: 180
-      kind: 0
-      beat: 202.329042
-      position: {x: 0.818841, y: 0.160023}
-      endBeat: 203.329042
+      kind: 1
+      beat: 197.773718
+      position: {x: 0.530899, y: 0.12218}
+      endBeat: 198.773718
       path: []
     - id: 181
-      kind: 1
-      beat: 203.338133
-      position: {x: 0.712592, y: 0.160023}
-      endBeat: 204.338133
+      kind: 0
+      beat: 198.292679
+      position: {x: 0.654643, y: 0.358181}
+      endBeat: 199.292679
       path: []
     - id: 182
-      kind: 0
-      beat: 204.318393
-      position: {x: 0.606342, y: 0.160023}
-      endBeat: 205.318393
-      path: []
-    - id: 363
-      kind: 0
-      beat: 205.298653
-      position: {x: 0.500093, y: 0.160023}
-      endBeat: 206.298653
+      kind: 1
+      beat: 198.782809
+      position: {x: 0.643913, y: 0.122182}
+      endBeat: 199.782809
       path: []
     - id: 183
-      kind: 1
-      beat: 205.788782
-      position: {x: 0.500094, y: 0.350023}
-      endBeat: 206.788782
+      kind: 0
+      beat: 199.272939
+      position: {x: 0.747489, y: 0.181183}
+      endBeat: 200.272939
       path: []
     - id: 184
-      kind: 0
-      beat: 206.797873
-      position: {x: 0.393844, y: 0.350024}
-      endBeat: 207.797873
+      kind: 1
+      beat: 199.7919
+      position: {x: 0.836498, y: 0.358184}
+      endBeat: 200.7919
       path: []
     - id: 185
       kind: 0
-      beat: 207.806964
-      position: {x: 0.393845, y: 0.160024}
-      endBeat: 208.806964
-      path: []
-    - id: 364
-      kind: 0
-      beat: 208.787224
-      position: {x: 0.712595, y: 0.350024}
-      endBeat: 209.787224
+      beat: 200.310861
+      position: {x: 0.93312, y: 0.299185}
+      endBeat: 201.310861
       path: []
     - id: 186
       kind: 1
-      beat: 209.306185
-      position: {x: 0.818846, y: 0.350024}
-      endBeat: 210.306185
-      path: []
-    - id: 343
-      kind: 0
-      beat: 209.807559
-      position: {x: 0.925097, y: 0.320024}
-      endBeat: 210.807559
+      beat: 201.29112
+      position: {x: 0.098079, y: 0.358186}
+      endBeat: 202.29112
       path: []
     - id: 187
-      kind: 1
-      beat: 210.286444
-      position: {x: 0.818847, y: 0.160024}
-      endBeat: 211.286444
-      path: []
-    - id: 344
       kind: 0
-      beat: 210.811748
-      position: {x: 0.712598, y: 0.160024}
-      endBeat: 211.811748
+      beat: 201.78125
+      position: {x: 0.259374, y: 0.122187}
+      endBeat: 202.78125
       path: []
     - id: 188
       kind: 1
-      beat: 211.295535
-      position: {x: 0.606348, y: 0.160025}
-      endBeat: 212.295535
+      beat: 202.300211
+      position: {x: 0.376166, y: 0.122188}
+      endBeat: 203.300211
       path: []
     - id: 189
       kind: 0
-      beat: 212.275795
-      position: {x: 0.606349, y: 0.350025}
-      endBeat: 213.275795
+      beat: 202.790341
+      position: {x: 0.355737, y: 0.358189}
+      endBeat: 203.790341
       path: []
     - id: 190
       kind: 1
-      beat: 213.284886
-      position: {x: 0.5001, y: 0.350025}
-      endBeat: 214.284886
+      beat: 203.280471
+      position: {x: 0.221583, y: 0.35819}
+      endBeat: 204.280471
       path: []
     - id: 191
       kind: 0
-      beat: 214.293977
-      position: {x: 0.5001, y: 0.160025}
-      endBeat: 215.293977
+      beat: 203.770601
+      position: {x: 0.469041, y: 0.299191}
+      endBeat: 204.770601
       path: []
     - id: 192
       kind: 1
-      beat: 215.303067
-      position: {x: 0.393851, y: 0.160025}
-      endBeat: 216.303067
+      beat: 204.289562
+      position: {x: 0.561857, y: 0.358192}
+      endBeat: 205.289562
       path: []
     - id: 193
-      kind: 1
-      beat: 216.023847
-      position: {x: 0.393851, y: 0.350025}
-      endBeat: 217.023847
-      path: []
+      kind: 2
+      beat: 205.788782
+      position: {x: 0.11, y: 0.135193}
+      endBeat: 217.753717
+      path:
+      - {x: 0.11, y: 0.135193}
+      - {x: 0.3436, y: 0.135193}
+      - {x: 0.5626, y: 0.335193}
+      - {x: 0.7159, y: 0.335193}
+      - {x: 0.84, y: 0.335193}
     - id: 194
       kind: 0
-      beat: 216.773457
-      position: {x: 0.287602, y: 0.350026}
-      endBeat: 217.773457
-      path: []
-    - id: 365
-      kind: 1
-      beat: 217.263587
-      position: {x: 0.287603, y: 0.160026}
-      endBeat: 218.263587
+      beat: 218.762807
+      position: {x: 0.740976, y: 0.122194}
+      endBeat: 219.762807
       path: []
     - id: 195
-      kind: 0
-      beat: 218.272678
-      position: {x: 0.181353, y: 0.135026}
-      endBeat: 219.272678
+      kind: 1
+      beat: 219.252937
+      position: {x: 0.836358, y: 0.122195}
+      endBeat: 220.252937
       path: []
     - id: 196
-      kind: 2
-      beat: 219.252937
-      position: {x: 0.075104, y: 0.135026}
-      endBeat: 222.77034
-      path:
-      - {x: 0.075104, y: 0.135026}
-      - {x: 0.103104, y: 0.242526}
-      - {x: 0.075104, y: 0.350026}
-    - id: 200
+      kind: 0
+      beat: 220.262028
+      position: {x: 0.93312, y: 0.240196}
+      endBeat: 221.262028
+      path: []
+    - id: 197
       kind: 1
-      beat: 223.77943
-      position: {x: 0.181354, y: 0.350026}
-      endBeat: 224.77943
+      beat: 221.242288
+      position: {x: 0.129007, y: 0.358197}
+      endBeat: 222.242288
+      path: []
+    - id: 198
+      kind: 0
+      beat: 221.732418
+      position: {x: 0.190564, y: 0.122198}
+      endBeat: 222.732418
+      path: []
+    - id: 199
+      kind: 1
+      beat: 222.222547
+      position: {x: 0.314309, y: 0.122199}
+      endBeat: 223.222547
+      path: []
+    - id: 200
+      kind: 0
+      beat: 222.741508
+      position: {x: 0.355597, y: 0.3582}
+      endBeat: 223.741508
       path: []
     - id: 201
-      kind: 0
-      beat: 224.733927
-      position: {x: 0.287605, y: 0.350026}
-      endBeat: 225.733927
+      kind: 1
+      beat: 223.202807
+      position: {x: 0.451889, y: 0.122201}
+      endBeat: 224.202807
       path: []
     - id: 202
       kind: 0
-      beat: 225.776206
-      position: {x: 0.287606, y: 0.160026}
-      endBeat: 226.776206
+      beat: 223.721768
+      position: {x: 0.561827, y: 0.122202}
+      endBeat: 224.721768
       path: []
     - id: 203
-      kind: 1
-      beat: 226.760581
-      position: {x: 0.393856, y: 0.160027}
-      endBeat: 227.760581
+      kind: 0
+      beat: 225.226115
+      position: {x: 0.452029, y: 0.358203}
+      endBeat: 226.226115
       path: []
     - id: 204
       kind: 1
-      beat: 227.773908
-      position: {x: 0.500107, y: 0.160027}
-      endBeat: 228.773908
+      beat: 225.747254
+      position: {x: 0.252601, y: 0.299204}
+      endBeat: 226.747254
       path: []
     - id: 205
       kind: 0
-      beat: 229.25047
-      position: {x: 0.667214, y: 0.350027}
-      endBeat: 230.25047
+      beat: 226.500011
+      position: {x: 0.097989, y: 0.122205}
+      endBeat: 227.500011
       path: []
     - id: 206
       kind: 1
-      beat: 230.263797
-      position: {x: 0.763216, y: 0.290081}
-      endBeat: 231.263797
+      beat: 227.223816
+      position: {x: 0.548461, y: 0.358206}
+      endBeat: 228.223816
       path: []
     - id: 207
       kind: 0
-      beat: 231.248172
-      position: {x: 0.595218, y: 0.230081}
-      endBeat: 232.248172
+      beat: 227.744956
+      position: {x: 0.871263, y: 0.122207}
+      endBeat: 228.744956
       path: []
     - id: 208
       kind: 1
-      beat: 232.261499
-      position: {x: 0.500109, y: 0.350027}
-      endBeat: 233.261499
+      beat: 228.237143
+      position: {x: 0.740136, y: 0.122208}
+      endBeat: 229.237143
       path: []
     - id: 209
-      kind: 1
-      beat: 233.274826
-      position: {x: 0.39386, y: 0.350027}
-      endBeat: 234.274826
-      path: []
-    - id: 367
       kind: 0
-      beat: 233.767014
-      position: {x: 0.28322, y: 0.230083}
-      endBeat: 234.767014
+      beat: 229.25047
+      position: {x: 0.71635, y: 0.358209}
+      endBeat: 230.25047
       path: []
     - id: 210
       kind: 1
-      beat: 234.780341
-      position: {x: 0.181361, y: 0.160028}
-      endBeat: 235.780341
-      path: []
-    - id: 347
-      kind: 0
-      beat: 235.294242
-      position: {x: 0.163224, y: 0.350028}
-      endBeat: 236.294242
+      beat: 229.742658
+      position: {x: 0.376166, y: 0.24021}
+      endBeat: 230.742658
       path: []
     - id: 211
       kind: 0
-      beat: 236.256903
-      position: {x: 0.091224, y: 0.230084}
-      endBeat: 237.256903
+      beat: 230.755985
+      position: {x: 0.547901, y: 0.122211}
+      endBeat: 231.755985
       path: []
     - id: 212
       kind: 1
-      beat: 237.27023
-      position: {x: 0.393863, y: 0.160028}
-      endBeat: 238.27023
-      path: []
-    - id: 348
-      kind: 0
-      beat: 237.781526
-      position: {x: 0.500113, y: 0.160028}
-      endBeat: 238.781526
+      beat: 231.248172
+      position: {x: 0.451749, y: 0.122212}
+      endBeat: 232.248172
       path: []
     - id: 213
-      kind: 1
-      beat: 238.283557
-      position: {x: 0.606364, y: 0.160029}
-      endBeat: 239.283557
+      kind: 0
+      beat: 231.74036
+      position: {x: 0.190684, y: 0.122213}
+      endBeat: 232.74036
       path: []
     - id: 214
-      kind: 0
-      beat: 239.267932
-      position: {x: 0.606365, y: 0.350029}
-      endBeat: 240.267932
+      kind: 1
+      beat: 232.232547
+      position: {x: 0.163222, y: 0.358214}
+      endBeat: 233.232547
       path: []
     - id: 215
-      kind: 1
-      beat: 240.281259
-      position: {x: 0.500115, y: 0.350029}
-      endBeat: 241.281259
+      kind: 0
+      beat: 232.753687
+      position: {x: 0.28353, y: 0.358215}
+      endBeat: 233.753687
       path: []
     - id: 216
       kind: 1
-      beat: 241.265633
-      position: {x: 0.393866, y: 0.350029}
-      endBeat: 242.265633
+      beat: 233.245874
+      position: {x: 0.097989, y: 0.122216}
+      endBeat: 234.245874
       path: []
     - id: 217
       kind: 0
-      beat: 242.27896
-      position: {x: 0.282174, y: 0.22507}
-      endBeat: 243.27896
+      beat: 233.767014
+      position: {x: 0.644543, y: 0.122217}
+      endBeat: 234.767014
       path: []
     - id: 218
-      kind: 1
-      beat: 243.32124
-      position: {x: 0.181367, y: 0.160029}
-      endBeat: 244.32124
-      path: []
+      kind: 2
+      beat: 234.751388
+      position: {x: 0.89, y: 0.335218}
+      endBeat: 242.771148
+      path:
+      - {x: 0.89, y: 0.335218}
+      - {x: 0.701036, y: 0.135218}
+      - {x: 0.518588, y: 0.235218}
+      - {x: 0.375236, y: 0.335218}
+      - {x: 0.2384, y: 0.135218}
     - id: 219
-      kind: 0
-      beat: 244.305614
-      position: {x: 0.091236, y: 0.170088}
-      endBeat: 245.305614
+      kind: 1
+      beat: 243.523905
+      position: {x: 0.221793, y: 0.358219}
+      endBeat: 244.523905
       path: []
     - id: 220
       kind: 0
-      beat: 245.811129
-      position: {x: 0.500118, y: 0.16003}
-      endBeat: 246.811129
-      path: []
-    - id: 368
-      kind: 1
-      beat: 246.795504
-      position: {x: 0.606369, y: 0.16003}
-      endBeat: 247.795504
+      beat: 244.016092
+      position: {x: 0.128707, y: 0.12222}
+      endBeat: 245.016092
       path: []
     - id: 221
-      kind: 0
-      beat: 247.287691
-      position: {x: 0.606369, y: 0.35003}
-      endBeat: 248.287691
+      kind: 1
+      beat: 245.261037
+      position: {x: 0.643913, y: 0.122221}
+      endBeat: 246.261037
       path: []
     - id: 222
-      kind: 1
-      beat: 248.301018
-      position: {x: 0.50012, y: 0.35003}
-      endBeat: 249.301018
+      kind: 0
+      beat: 245.782177
+      position: {x: 0.592696, y: 0.358222}
+      endBeat: 246.782177
       path: []
     - id: 223
       kind: 0
-      beat: 249.285393
-      position: {x: 0.379242, y: 0.23009}
-      endBeat: 250.285393
-      path: []
-    - id: 349
-      kind: 1
-      beat: 250.285691
-      position: {x: 0.287621, y: 0.16003}
-      endBeat: 251.285691
+      beat: 247.229787
+      position: {x: 0.451609, y: 0.122223}
+      endBeat: 248.229787
       path: []
     - id: 224
       kind: 0
-      beat: 250.790907
-      position: {x: 0.181372, y: 0.16003}
-      endBeat: 251.790907
-      path: []
-    - id: 350
-      kind: 1
-      beat: 251.294096
-      position: {x: 0.181372, y: 0.350031}
-      endBeat: 252.294096
+      beat: 248.272066
+      position: {x: 0.407184, y: 0.358224}
+      endBeat: 249.272066
       path: []
     - id: 225
-      kind: 0
-      beat: 251.804234
-      position: {x: 0.075123, y: 0.320031}
-      endBeat: 252.804234
-      path: []
-    - id: 351
       kind: 1
-      beat: 252.302501
-      position: {x: 0.287624, y: 0.350031}
-      endBeat: 253.302501
+      beat: 248.764253
+      position: {x: 0.314429, y: 0.358225}
+      endBeat: 249.764253
       path: []
     - id: 226
       kind: 0
-      beat: 252.817561
-      position: {x: 0.500124, y: 0.160031}
-      endBeat: 253.817561
+      beat: 249.77758
+      position: {x: 0.221673, y: 0.122226}
+      endBeat: 250.77758
       path: []
     - id: 227
-      kind: 2
-      beat: 253.801936
-      position: {x: 0.606375, y: 0.135031}
-      endBeat: 257.2762
-      path:
-      - {x: 0.606375, y: 0.135031}
-      - {x: 0.45759, y: 0.135031}
-      - {x: 0.314119, y: 0.135031}
-      - {x: 0.154706, y: 0.35}
-      - {x: 0.075, y: 0.35}
-    - id: 231
-      kind: 0
-      beat: 258.318479
-      position: {x: 0.818875, y: 0.160031}
-      endBeat: 259.318479
-      path: []
-    - id: 232
       kind: 1
-      beat: 259.302854
-      position: {x: 0.818876, y: 0.350032}
-      endBeat: 260.302854
+      beat: 250.269768
+      position: {x: 0.163222, y: 0.358227}
+      endBeat: 251.269768
+      path: []
+    - id: 228
+      kind: 0
+      beat: 250.761955
+      position: {x: 0.871233, y: 0.358228}
+      endBeat: 251.761955
+      path: []
+    - id: 229
+      kind: 1
+      beat: 251.254142
+      position: {x: 0.778477, y: 0.122229}
+      endBeat: 252.254142
+      path: []
+    - id: 230
+      kind: 0
+      beat: 252.267469
+      position: {x: 0.644543, y: 0.12223}
+      endBeat: 253.267469
+      path: []
+    - id: 231
+      kind: 2
+      beat: 253.251844
+      position: {x: 0.11, y: 0.135231}
+      endBeat: 259.273902
+      path:
+      - {x: 0.11, y: 0.135231}
+      - {x: 0.211388, y: 0.135231}
+      - {x: 0.360488, y: 0.235231}
+      - {x: 0.539408, y: 0.335231}
+      - {x: 0.7064, y: 0.335231}
+    - id: 232
+      kind: 0
+      beat: 260.750464
+      position: {x: 0.221523, y: 0.358232}
+      endBeat: 261.750464
       path: []
     - id: 233
       kind: 1
-      beat: 260.779416
-      position: {x: 0.571254, y: 0.350032}
-      endBeat: 261.779416
+      beat: 261.271604
+      position: {x: 0.530839, y: 0.122233}
+      endBeat: 262.271604
       path: []
     - id: 234
       kind: 0
-      beat: 261.792743
-      position: {x: 0.475254, y: 0.230096}
-      endBeat: 262.792743
+      beat: 261.763791
+      position: {x: 0.643913, y: 0.122234}
+      endBeat: 262.763791
       path: []
     - id: 235
       kind: 1
-      beat: 262.80607
-      position: {x: 0.393878, y: 0.135032}
-      endBeat: 263.80607
+      beat: 262.255978
+      position: {x: 0.778327, y: 0.181235}
+      endBeat: 263.255978
       path: []
     - id: 236
       kind: 0
-      beat: 263.790445
-      position: {x: 0.403256, y: 0.350032}
-      endBeat: 264.790445
+      beat: 262.777118
+      position: {x: 0.871143, y: 0.299236}
+      endBeat: 263.777118
+      path: []
+    - id: 237
+      kind: 1
+      beat: 263.269305
+      position: {x: 0.93279, y: 0.122237}
+      endBeat: 264.269305
       path: []
     - id: 238
-      kind: 1
-      beat: 266.309286
-      position: {x: 0.235258, y: 0.170097}
-      endBeat: 267.309286
+      kind: 0
+      beat: 263.761493
+      position: {x: 0.438203, y: 0.181238}
+      endBeat: 264.761493
       path: []
     - id: 239
       kind: 1
-      beat: 268.33594
-      position: {x: 0.30726, y: 0.290097}
-      endBeat: 269.33594
+      beat: 264.77482
+      position: {x: 0.50009, y: 0.358239}
+      endBeat: 265.77482
       path: []
     - id: 240
-      kind: 1
-      beat: 270.04412
-      position: {x: 0.47526, y: 0.120098}
-      endBeat: 271.04412
+      kind: 0
+      beat: 265.267007
+      position: {x: 0.376406, y: 0.35824}
+      endBeat: 266.267007
       path: []
     - id: 241
-      kind: 0
-      beat: 270.796877
-      position: {x: 0.571262, y: 0.120098}
-      endBeat: 271.796877
+      kind: 1
+      beat: 265.788147
+      position: {x: 0.592936, y: 0.358241}
+      endBeat: 266.788147
       path: []
     - id: 242
-      kind: 1
-      beat: 271.810204
-      position: {x: 0.523262, y: 0.290099}
-      endBeat: 272.810204
+      kind: 0
+      beat: 266.280334
+      position: {x: 0.71635, y: 0.358242}
+      endBeat: 267.280334
       path: []
     - id: 243
-      kind: 0
-      beat: 272.794579
-      position: {x: 0.619264, y: 0.350033}
-      endBeat: 273.794579
+      kind: 1
+      beat: 266.772522
+      position: {x: 0.345237, y: 0.122243}
+      endBeat: 267.772522
       path: []
     - id: 244
-      kind: 1
-      beat: 273.807906
-      position: {x: 0.859266, y: 0.350033}
-      endBeat: 274.807906
+      kind: 0
+      beat: 267.293661
+      position: {x: 0.221553, y: 0.122244}
+      endBeat: 268.293661
       path: []
     - id: 245
       kind: 0
-      beat: 274.792281
-      position: {x: 0.925133, y: 0.160033}
-      endBeat: 275.792281
+      beat: 268.306988
+      position: {x: 0.28344, y: 0.358245}
+      endBeat: 269.306988
+      path: []
+    - id: 246
+      kind: 1
+      beat: 270.04412
+      position: {x: 0.163642, y: 0.358246}
+      endBeat: 271.04412
       path: []
     - id: 247
-      kind: 1
-      beat: 277.80331
-      position: {x: 0.787268, y: 0.2301}
-      endBeat: 278.80331
+      kind: 0
+      beat: 270.796877
+      position: {x: 0.097929, y: 0.181247}
+      endBeat: 271.796877
       path: []
     - id: 248
-      kind: 1
-      beat: 278.816637
-      position: {x: 0.695208, y: 0.220102}
-      endBeat: 279.816637
+      kind: 0
+      beat: 271.781252
+      position: {x: 0.451539, y: 0.122248}
+      endBeat: 272.781252
       path: []
     - id: 249
       kind: 0
-      beat: 279.801012
-      position: {x: 0.582711, y: 0.220103}
-      endBeat: 280.801012
+      beat: 272.765627
+      position: {x: 0.871203, y: 0.122249}
+      endBeat: 273.765627
       path: []
     - id: 250
-      kind: 0
-      beat: 280.843291
-      position: {x: 0.492204, y: 0.225081}
-      endBeat: 281.843291
+      kind: 1
+      beat: 273.750002
+      position: {x: 0.778447, y: 0.35825}
+      endBeat: 274.750002
       path: []
     - id: 251
       kind: 0
-      beat: 281.827666
-      position: {x: 0.393886, y: 0.160034}
-      endBeat: 282.827666
-      path: []
-    - id: 352
-      kind: 1
-      beat: 282.285689
-      position: {x: 0.403274, y: 0.350034}
-      endBeat: 283.285689
+      beat: 274.763329
+      position: {x: 0.28362, y: 0.122251}
+      endBeat: 275.763329
       path: []
     - id: 252
-      kind: 0
-      beat: 283.304228
-      position: {x: 0.211274, y: 0.350034}
-      endBeat: 284.304228
+      kind: 1
+      beat: 275.255516
+      position: {x: 0.376436, y: 0.240252}
+      endBeat: 276.255516
       path: []
     - id: 253
       kind: 0
-      beat: 284.317555
-      position: {x: 0.307276, y: 0.350034}
-      endBeat: 285.317555
+      beat: 276.268843
+      position: {x: 0.468921, y: 0.358253}
+      endBeat: 277.268843
       path: []
     - id: 254
-      kind: 1
-      beat: 285.30193
-      position: {x: 0.287639, y: 0.160035}
-      endBeat: 286.30193
+      kind: 0
+      beat: 277.774358
+      position: {x: 0.548181, y: 0.122254}
+      endBeat: 278.774358
       path: []
     - id: 255
-      kind: 0
-      beat: 286.807444
-      position: {x: 0.667278, y: 0.350035}
-      endBeat: 287.807444
-      path: []
-    - id: 369
       kind: 1
-      beat: 287.299631
-      position: {x: 0.59528, y: 0.230105}
-      endBeat: 288.299631
+      beat: 278.266545
+      position: {x: 0.654553, y: 0.181255}
+      endBeat: 279.266545
       path: []
     - id: 256
-      kind: 1
-      beat: 288.313617
-      position: {x: 0.49221, y: 0.225084}
-      endBeat: 289.313617
+      kind: 0
+      beat: 278.758732
+      position: {x: 0.778297, y: 0.122256}
+      endBeat: 279.758732
       path: []
     - id: 257
-      kind: 0
-      beat: 289.300062
-      position: {x: 0.387211, y: 0.225084}
-      endBeat: 290.300062
+      kind: 1
+      beat: 279.279872
+      position: {x: 0.871113, y: 0.358257}
+      endBeat: 280.279872
       path: []
     - id: 258
-      kind: 1
-      beat: 290.315521
-      position: {x: 0.091284, y: 0.350035}
-      endBeat: 291.315521
+      kind: 0
+      beat: 279.772059
+      position: {x: 0.871143, y: 0.122258}
+      endBeat: 280.772059
       path: []
     - id: 259
       kind: 1
-      beat: 291.301966
-      position: {x: 0.075142, y: 0.160036}
-      endBeat: 292.301966
+      beat: 281.277574
+      position: {x: 0.128887, y: 0.358259}
+      endBeat: 282.277574
       path: []
     - id: 260
       kind: 0
-      beat: 292.317424
-      position: {x: 0.177214, y: 0.225086}
-      endBeat: 293.317424
+      beat: 281.798713
+      position: {x: 0.221703, y: 0.12226}
+      endBeat: 282.798713
       path: []
     - id: 261
       kind: 1
-      beat: 293.332883
-      position: {x: 0.283286, y: 0.230108}
-      endBeat: 294.332883
+      beat: 282.261949
+      position: {x: 0.355317, y: 0.122261}
+      endBeat: 283.261949
       path: []
     - id: 262
       kind: 0
-      beat: 294.319328
-      position: {x: 0.667288, y: 0.350036}
-      endBeat: 295.319328
+      beat: 282.783088
+      position: {x: 0.355387, y: 0.358262}
+      endBeat: 283.783088
       path: []
     - id: 263
-      kind: 0
-      beat: 295.334787
-      position: {x: 0.712645, y: 0.160036}
-      endBeat: 296.334787
+      kind: 1
+      beat: 283.275276
+      position: {x: 0.451679, y: 0.122263}
+      endBeat: 284.275276
       path: []
     - id: 264
       kind: 0
-      beat: 296.321232
-      position: {x: 0.582743, y: 0.220097}
-      endBeat: 297.321232
+      beat: 283.767463
+      position: {x: 0.547971, y: 0.358264}
+      endBeat: 284.767463
       path: []
     - id: 265
       kind: 1
-      beat: 297.307678
-      position: {x: 0.492219, y: 0.225087}
-      endBeat: 298.307678
-      path: []
-    - id: 370
-      kind: 0
-      beat: 297.8009
-      position: {x: 0.403292, y: 0.29011}
-      endBeat: 298.8009
+      beat: 284.288603
+      position: {x: 0.259374, y: 0.358265}
+      endBeat: 285.288603
       path: []
     - id: 266
       kind: 0
-      beat: 299.309582
-      position: {x: 0.211294, y: 0.350037}
-      endBeat: 300.309582
-      path: []
-    - id: 371
-      kind: 0
-      beat: 300.847276
-      position: {x: 0.181398, y: 0.160037}
-      endBeat: 301.847276
+      beat: 285.272977
+      position: {x: 0.128767, y: 0.122266}
+      endBeat: 286.272977
       path: []
     - id: 267
       kind: 1
-      beat: 301.340499
-      position: {x: 0.287648, y: 0.160037}
-      endBeat: 302.340499
+      beat: 285.765165
+      position: {x: 0.451959, y: 0.358267}
+      endBeat: 286.765165
       path: []
     - id: 268
       kind: 0
-      beat: 302.326944
-      position: {x: 0.307298, y: 0.350037}
-      endBeat: 303.326944
+      beat: 286.257352
+      position: {x: 0.548251, y: 0.122268}
+      endBeat: 287.257352
       path: []
     - id: 269
-      kind: 1
-      beat: 303.313389
-      position: {x: 0.712649, y: 0.160037}
-      endBeat: 304.313389
-      path: []
-    - id: 355
-      kind: 1
-      beat: 304.303026
-      position: {x: 0.92515, y: 0.160038}
-      endBeat: 305.303026
-      path: []
+      kind: 2
+      beat: 287.270679
+      position: {x: 0.84, y: 0.335269}
+      endBeat: 299.280568
+      path:
+      - {x: 0.84, y: 0.335269}
+      - {x: 0.6721, y: 0.135269}
+      - {x: 0.4896, y: 0.135269}
+      - {x: 0.2852, y: 0.335269}
+      - {x: 0.11, y: 0.335269}
     - id: 270
       kind: 0
-      beat: 305.315293
-      position: {x: 0.925151, y: 0.350038}
-      endBeat: 306.315293
+      beat: 300.296027
+      position: {x: 0.128887, y: 0.12227}
+      endBeat: 301.296027
       path: []
     - id: 271
-      kind: 0
-      beat: 306.330752
-      position: {x: 0.818901, y: 0.350038}
-      endBeat: 307.330752
+      kind: 1
+      beat: 301.282472
+      position: {x: 0.259794, y: 0.122271}
+      endBeat: 302.282472
       path: []
     - id: 272
-      kind: 1
-      beat: 307.34621
-      position: {x: 0.712652, y: 0.350038}
-      endBeat: 308.34621
+      kind: 0
+      beat: 301.775695
+      position: {x: 0.452309, y: 0.358272}
+      endBeat: 302.775695
       path: []
     - id: 273
-      kind: 0
-      beat: 308.361669
-      position: {x: 0.606402, y: 0.350038}
-      endBeat: 309.361669
+      kind: 1
+      beat: 302.297931
+      position: {x: 0.376406, y: 0.122273}
+      endBeat: 303.297931
       path: []
     - id: 274
-      kind: 1
-      beat: 309.319101
-      position: {x: 0.606403, y: 0.160038}
-      endBeat: 310.319101
+      kind: 0
+      beat: 302.791154
+      position: {x: 0.50015, y: 0.122274}
+      endBeat: 303.791154
       path: []
     - id: 275
-      kind: 2
-      beat: 310.33456
-      position: {x: 0.500154, y: 0.135038}
-      endBeat: 313.322909
-      path:
-      - {x: 0.500154, y: 0.135038}
-      - {x: 0.640353, y: 0.35}
-      - {x: 0.818789, y: 0.35}
-      - {x: 0.925, y: 0.2375}
-      - {x: 0.831534, y: 0.135038}
-    - id: 279
       kind: 1
-      beat: 314.338367
-      position: {x: 0.282231, y: 0.130093}
-      endBeat: 315.338367
+      beat: 303.284376
+      position: {x: 0.547831, y: 0.358275}
+      endBeat: 304.284376
+      path: []
+    - id: 276
+      kind: 0
+      beat: 303.777599
+      position: {x: 0.355457, y: 0.358276}
+      endBeat: 304.777599
+      path: []
+    - id: 277
+      kind: 0
+      beat: 305.28628
+      position: {x: 0.259304, y: 0.358277}
+      endBeat: 306.28628
+      path: []
+    - id: 278
+      kind: 1
+      beat: 305.779503
+      position: {x: 0.592726, y: 0.181278}
+      endBeat: 306.779503
+      path: []
+    - id: 279
+      kind: 0
+      beat: 306.301739
+      position: {x: 0.06697, y: 0.299279}
+      endBeat: 307.301739
       path: []
     - id: 280
       kind: 1
-      beat: 315.324813
-      position: {x: 0.181405, y: 0.160039}
-      endBeat: 316.324813
+      beat: 306.794961
+      position: {x: 0.871143, y: 0.12228}
+      endBeat: 307.794961
       path: []
     - id: 281
       kind: 0
-      beat: 316.311258
-      position: {x: 0.18731, y: 0.350039}
-      endBeat: 317.311258
-      path: []
-    - id: 356
-      kind: 1
-      beat: 317.372557
-      position: {x: 0.283312, y: 0.350039}
-      endBeat: 318.372557
+      beat: 307.288184
+      position: {x: 0.809316, y: 0.358281}
+      endBeat: 308.288184
       path: []
     - id: 282
       kind: 0
-      beat: 318.313162
-      position: {x: 0.393907, y: 0.350039}
-      endBeat: 319.313162
+      beat: 309.290088
+      position: {x: 0.740766, y: 0.122282}
+      endBeat: 310.290088
       path: []
     - id: 283
-      kind: 0
-      beat: 319.328621
-      position: {x: 0.499314, y: 0.350039}
-      endBeat: 320.328621
+      kind: 1
+      beat: 309.812324
+      position: {x: 0.644613, y: 0.358283}
+      endBeat: 310.812324
       path: []
     - id: 284
-      kind: 2
-      beat: 320.344079
-      position: {x: 0.520237, y: 0.145094}
-      endBeat: 324.354664
-      path:
-      - {x: 0.520237, y: 0.145094}
-      - {x: 0.653809, y: 0.35}
-      - {x: 0.823809, y: 0.35}
-      - {x: 0.925, y: 0.2375}
-      - {x: 0.835952, y: 0.145094}
+      kind: 0
+      beat: 310.305546
+      position: {x: 0.531049, y: 0.358284}
+      endBeat: 311.305546
+      path: []
+    - id: 285
+      kind: 1
+      beat: 310.798769
+      position: {x: 0.452309, y: 0.122285}
+      endBeat: 311.798769
+      path: []
+    - id: 286
+      kind: 0
+      beat: 311.291992
+      position: {x: 0.345207, y: 0.122286}
+      endBeat: 312.291992
+      path: []
+    - id: 287
+      kind: 0
+      beat: 312.278437
+      position: {x: 0.259094, y: 0.358287}
+      endBeat: 313.278437
+      path: []
     - id: 288
       kind: 0
-      beat: 325.334332
-      position: {x: 0.387237, y: 0.340095}
-      endBeat: 326.334332
+      beat: 313.293896
+      position: {x: 0.221553, y: 0.122288}
+      endBeat: 314.293896
+      path: []
+    - id: 289
+      kind: 1
+      beat: 313.787118
+      position: {x: 0.871083, y: 0.122289}
+      endBeat: 314.787118
       path: []
     - id: 290
       kind: 0
-      beat: 327.858472
-      position: {x: 0.500159, y: 0.35004}
-      endBeat: 328.858472
+      beat: 314.309354
+      position: {x: 0.128827, y: 0.35829}
+      endBeat: 315.309354
       path: []
     - id: 291
-      kind: 1
-      beat: 328.815904
-      position: {x: 0.59724, y: 0.340096}
-      endBeat: 329.815904
-      path: []
+      kind: 2
+      beat: 315.2958
+      position: {x: 0.11, y: 0.135291}
+      endBeat: 325.305319
+      path:
+      - {x: 0.11, y: 0.135291}
+      - {x: 0.29356, y: 0.235291}
+      - {x: 0.47712, y: 0.335291}
+      - {x: 0.65362, y: 0.235291}
+      - {x: 0.816, y: 0.135291}
     - id: 292
-      kind: 1
-      beat: 329.860376
-      position: {x: 0.59724, y: 0.130096}
-      endBeat: 330.860376
+      kind: 0
+      beat: 326.320778
+      position: {x: 0.836778, y: 0.358292}
+      endBeat: 327.320778
       path: []
     - id: 293
-      kind: 0
-      beat: 331.311031
-      position: {x: 0.492241, y: 0.130096}
-      endBeat: 332.311031
+      kind: 1
+      beat: 326.784987
+      position: {x: 0.93307, y: 0.122293}
+      endBeat: 327.784987
       path: []
     - id: 294
-      kind: 1
-      beat: 332.355502
-      position: {x: 0.393911, y: 0.16004}
-      endBeat: 333.355502
+      kind: 0
+      beat: 327.307223
+      position: {x: 0.469161, y: 0.122294}
+      endBeat: 328.307223
       path: []
     - id: 295
-      kind: 0
-      beat: 333.835171
-      position: {x: 0.283324, y: 0.230122}
-      endBeat: 334.835171
+      kind: 1
+      beat: 327.800446
+      position: {x: 0.452099, y: 0.358295}
+      endBeat: 328.800446
       path: []
     - id: 296
-      kind: 0
-      beat: 334.850629
-      position: {x: 0.211326, y: 0.350041}
-      endBeat: 335.850629
+      kind: 1
+      beat: 329.309127
+      position: {x: 0.376436, y: 0.122296}
+      endBeat: 330.309127
       path: []
     - id: 297
-      kind: 1
-      beat: 335.837074
-      position: {x: 0.355326, y: 0.350041}
-      endBeat: 336.837074
+      kind: 0
+      beat: 329.80235
+      position: {x: 0.356017, y: 0.358297}
+      endBeat: 330.80235
       path: []
     - id: 298
       kind: 1
-      beat: 337.113651
-      position: {x: 0.451328, y: 0.350041}
-      endBeat: 338.113651
+      beat: 330.324585
+      position: {x: 0.28338, y: 0.122298}
+      endBeat: 331.324585
       path: []
     - id: 299
-      kind: 1
-      beat: 337.838978
-      position: {x: 0.544746, y: 0.340099}
-      endBeat: 338.838978
+      kind: 0
+      beat: 330.817808
+      position: {x: 0.162802, y: 0.122299}
+      endBeat: 331.817808
       path: []
     - id: 300
-      kind: 0
-      beat: 338.825424
-      position: {x: 0.544748, y: 0.130099}
-      endBeat: 339.825424
+      kind: 1
+      beat: 331.311031
+      position: {x: 0.128797, y: 0.3583}
+      endBeat: 332.311031
       path: []
     - id: 301
-      kind: 2
-      beat: 339.840882
-      position: {x: 0.620249, y: 0.235099}
-      endBeat: 343.322454
-      path:
-      - {x: 0.620249, y: 0.235099}
-      - {x: 0.511199, y: 0.35}
-      - {x: 0.374887, y: 0.35}
-      - {x: 0.211312, y: 0.235099}
-      - {x: 0.075, y: 0.235099}
-    - id: 305
+      kind: 0
+      beat: 331.833267
+      position: {x: 0.93272, y: 0.358301}
+      endBeat: 332.833267
+      path: []
+    - id: 302
       kind: 1
-      beat: 344.3089
-      position: {x: 0.835332, y: 0.350042}
-      endBeat: 345.3089
+      beat: 332.326489
+      position: {x: 0.778357, y: 0.122302}
+      endBeat: 333.326489
+      path: []
+    - id: 303
+      kind: 0
+      beat: 333.312935
+      position: {x: 0.71653, y: 0.358303}
+      endBeat: 334.312935
+      path: []
+    - id: 304
+      kind: 1
+      beat: 334.29938
+      position: {x: 0.469131, y: 0.122304}
+      endBeat: 335.29938
+      path: []
+    - id: 305
+      kind: 0
+      beat: 334.792603
+      position: {x: 0.451889, y: 0.358305}
+      endBeat: 335.792603
       path: []
     - id: 306
-      kind: 0
-      beat: 345.353371
-      position: {x: 0.835334, y: 0.120125}
-      endBeat: 346.353371
-      path: []
-    - id: 372
       kind: 1
-      beat: 346.310804
-      position: {x: 0.544751, y: 0.130101}
-      endBeat: 347.310804
+      beat: 335.285826
+      position: {x: 0.561977, y: 0.358306}
+      endBeat: 336.285826
       path: []
     - id: 307
       kind: 0
-      beat: 346.833039
-      position: {x: 0.451336, y: 0.120126}
-      endBeat: 347.833039
+      beat: 335.808061
+      position: {x: 0.644473, y: 0.122307}
+      endBeat: 336.808061
       path: []
     - id: 308
       kind: 1
-      beat: 347.819485
-      position: {x: 0.334753, y: 0.130101}
-      endBeat: 348.819485
+      beat: 336.301284
+      position: {x: 0.809136, y: 0.358308}
+      endBeat: 337.301284
       path: []
     - id: 309
-      kind: 1
-      beat: 349.328166
-      position: {x: 0.235338, y: 0.120127}
-      endBeat: 350.328166
+      kind: 0
+      beat: 337.780952
+      position: {x: 0.871023, y: 0.122309}
+      endBeat: 338.780952
       path: []
     - id: 310
-      kind: 1
-      beat: 350.314611
-      position: {x: 0.28334, y: 0.290127}
-      endBeat: 351.314611
-      path: []
-    - id: 373
       kind: 0
-      beat: 351.301057
-      position: {x: 0.40334, y: 0.290128}
-      endBeat: 352.301057
+      beat: 338.796411
+      position: {x: 0.93335, y: 0.35831}
+      endBeat: 339.796411
       path: []
     - id: 311
       kind: 1
-      beat: 351.823293
-      position: {x: 0.492256, y: 0.340103}
-      endBeat: 352.823293
+      beat: 339.289633
+      position: {x: 0.128797, y: 0.122311}
+      endBeat: 340.289633
       path: []
     - id: 312
-      kind: 1
-      beat: 353.331986
-      position: {x: 0.597258, y: 0.340103}
-      endBeat: 354.331986
+      kind: 0
+      beat: 339.811869
+      position: {x: 0.221613, y: 0.358312}
+      endBeat: 340.811869
       path: []
     - id: 313
       kind: 1
-      beat: 354.086334
-      position: {x: 0.691344, y: 0.350043}
-      endBeat: 355.086334
+      beat: 341.291537
+      position: {x: 0.2835, y: 0.122313}
+      endBeat: 342.291537
       path: []
     - id: 314
-      kind: 1
-      beat: 354.840681
-      position: {x: 0.712673, y: 0.160043}
-      endBeat: 355.840681
+      kind: 0
+      beat: 342.306996
+      position: {x: 0.407244, y: 0.122314}
+      endBeat: 343.306996
       path: []
     - id: 315
-      kind: 0
-      beat: 355.827136
-      position: {x: 0.58277, y: 0.130132}
-      endBeat: 356.827136
+      kind: 1
+      beat: 342.829232
+      position: {x: 0.451679, y: 0.358315}
+      endBeat: 343.829232
       path: []
     - id: 316
       kind: 0
-      beat: 357.335831
-      position: {x: 0.492261, y: 0.130105}
-      endBeat: 358.335831
+      beat: 343.293441
+      position: {x: 0.50009, y: 0.122316}
+      endBeat: 344.293441
       path: []
     - id: 317
-      kind: 0
-      beat: 358.061165
-      position: {x: 0.393925, y: 0.160044}
-      endBeat: 359.061165
+      kind: 1
+      beat: 343.815677
+      position: {x: 0.345477, y: 0.299317}
+      endBeat: 344.815677
       path: []
     - id: 318
       kind: 1
-      beat: 358.815512
-      position: {x: 0.42735, y: 0.350044}
-      endBeat: 359.815512
+      beat: 344.831135
+      position: {x: 0.129007, y: 0.358318}
+      endBeat: 345.831135
       path: []
     - id: 319
-      kind: 1
-      beat: 359.801967
-      position: {x: 0.331352, y: 0.350044}
-      endBeat: 360.801967
+      kind: 0
+      beat: 345.324358
+      position: {x: 0.548181, y: 0.358319}
+      endBeat: 346.324358
       path: []
     - id: 320
-      kind: 0
-      beat: 361.310662
-      position: {x: 0.235352, y: 0.350044}
-      endBeat: 362.310662
+      kind: 1
+      beat: 345.817581
+      position: {x: 0.592666, y: 0.12232}
+      endBeat: 346.817581
       path: []
     - id: 321
-      kind: 1
-      beat: 362.035996
-      position: {x: 0.139354, y: 0.350044}
-      endBeat: 363.035996
+      kind: 0
+      beat: 346.310804
+      position: {x: 0.871053, y: 0.358321}
+      endBeat: 347.310804
       path: []
     - id: 322
-      kind: 0
-      beat: 362.819357
-      position: {x: 0.187356, y: 0.170133}
-      endBeat: 363.819357
+      kind: 1
+      beat: 346.833039
+      position: {x: 0.809226, y: 0.122322}
+      endBeat: 347.833039
       path: []
     - id: 323
-      kind: 1
-      beat: 364.299039
-      position: {x: 0.283356, y: 0.170134}
-      endBeat: 365.299039
+      kind: 0
+      beat: 347.297249
+      position: {x: 0.685541, y: 0.122323}
+      endBeat: 348.297249
       path: []
     - id: 324
-      kind: 0
-      beat: 365.285493
-      position: {x: 0.379358, y: 0.170134}
-      endBeat: 366.285493
+      kind: 1
+      beat: 347.819485
+      position: {x: 0.644753, y: 0.358324}
+      endBeat: 348.819485
       path: []
     - id: 325
-      kind: 2
-      beat: 367.316429
-      position: {x: 0.430358, y: 0.340135}
-      endBeat: 370.798033
-      path:
-      - {x: 0.430358, y: 0.340135}
-      - {x: 0.31309, y: 0.125}
-      - {x: 0.16384, y: 0.125}
-      - {x: 0.075, y: 0.2375}
-      - {x: 0.153179, y: 0.340135}
+      kind: 0
+      beat: 349.27014
+      position: {x: 0.407244, y: 0.122325}
+      endBeat: 350.27014
+      path: []
+    - id: 326
+      kind: 1
+      beat: 350.285598
+      position: {x: 0.451539, y: 0.358326}
+      endBeat: 351.285598
+      path: []
+    - id: 327
+      kind: 0
+      beat: 350.778821
+      position: {x: 0.345447, y: 0.299327}
+      endBeat: 351.778821
+      path: []
+    - id: 328
+      kind: 1
+      beat: 351.272044
+      position: {x: 0.259234, y: 0.122328}
+      endBeat: 352.272044
+      path: []
     - id: 329
       kind: 0
-      beat: 371.523367
-      position: {x: 0.61936, y: 0.170135}
-      endBeat: 372.523367
+      beat: 351.794279
+      position: {x: 0.159936, y: 0.240329}
+      endBeat: 352.794279
       path: []
     - id: 330
-      kind: 0
-      beat: 372.306728
-      position: {x: 0.715362, y: 0.170135}
-      endBeat: 373.306728
+      kind: 1
+      beat: 353.273959
+      position: {x: 0.870993, y: 0.35833}
+      endBeat: 354.273959
       path: []
     - id: 331
-      kind: 1
-      beat: 373.786409
-      position: {x: 0.667362, y: 0.350045}
-      endBeat: 374.786409
+      kind: 0
+      beat: 353.7962
+      position: {x: 0.067, y: 0.122331}
+      endBeat: 354.7962
       path: []
     - id: 332
       kind: 1
-      beat: 375.266091
-      position: {x: 0.523364, y: 0.120136}
-      endBeat: 376.266091
+      beat: 354.289427
+      position: {x: 0.252481, y: 0.358332}
+      endBeat: 355.289427
       path: []
     - id: 333
       kind: 0
-      beat: 376.8038
-      position: {x: 0.427364, y: 0.170137}
-      endBeat: 377.8038
+      beat: 354.811668
+      position: {x: 0.06714, y: 0.358333}
+      endBeat: 355.811668
+      path: []
+    - id: 334
+      kind: 1
+      beat: 355.275882
+      position: {x: 0.49997, y: 0.122334}
+      endBeat: 356.275882
       path: []
     - id: 335
-      kind: 1
-      beat: 378.776709
-      position: {x: 0.331366, y: 0.170138}
-      endBeat: 379.776709
+      kind: 0
+      beat: 355.798122
+      position: {x: 0.548391, y: 0.358335}
+      endBeat: 356.798122
       path: []
     - id: 336
+      kind: 1
+      beat: 357.306817
+      position: {x: 0.438173, y: 0.358336}
+      endBeat: 358.306817
+      path: []
+    - id: 337
+      kind: 1
+      beat: 358.786499
+      position: {x: 0.644753, y: 0.122337}
+      endBeat: 359.786499
+      path: []
+    - id: 338
+      kind: 0
+      beat: 359.279726
+      position: {x: 0.747519, y: 0.240338}
+      endBeat: 360.279726
+      path: []
+    - id: 339
+      kind: 1
+      beat: 359.801967
+      position: {x: 0.840334, y: 0.122339}
+      endBeat: 360.801967
+      path: []
+    - id: 340
+      kind: 1
+      beat: 360.788421
+      position: {x: 0.93315, y: 0.24034}
+      endBeat: 361.788421
+      path: []
+    - id: 341
+      kind: 0
+      beat: 361.281648
+      position: {x: 0.128707, y: 0.122341}
+      endBeat: 362.281648
+      path: []
+    - id: 342
+      kind: 1
+      beat: 361.803889
+      position: {x: 0.221523, y: 0.358342}
+      endBeat: 362.803889
+      path: []
+    - id: 343
+      kind: 0
+      beat: 362.268103
+      position: {x: 0.259374, y: 0.122343}
+      endBeat: 363.268103
+      path: []
+    - id: 344
+      kind: 1
+      beat: 362.790344
+      position: {x: 0.376226, y: 0.122344}
+      endBeat: 363.790344
+      path: []
+    - id: 345
+      kind: 0
+      beat: 363.283571
+      position: {x: 0.548181, y: 0.358345}
+      endBeat: 364.283571
+      path: []
+    - id: 346
+      kind: 1
+      beat: 363.747785
+      position: {x: 0.469071, y: 0.122346}
+      endBeat: 364.747785
+      path: []
+    - id: 347
+      kind: 0
+      beat: 364.270025
+      position: {x: 0.355877, y: 0.358347}
+      endBeat: 365.270025
+      path: []
+    - id: 348
+      kind: 1
+      beat: 364.792266
+      position: {x: 0.128917, y: 0.358348}
+      endBeat: 365.792266
+      path: []
+    - id: 349
+      kind: 0
+      beat: 365.285493
+      position: {x: 0.452239, y: 0.358349}
+      endBeat: 366.285493
+      path: []
+    - id: 350
+      kind: 1
+      beat: 365.77872
+      position: {x: 0.561977, y: 0.12235}
+      endBeat: 366.77872
+      path: []
+    - id: 351
+      kind: 1
+      beat: 366.765175
+      position: {x: 0.836358, y: 0.122351}
+      endBeat: 367.765175
+      path: []
+    - id: 352
       kind: 2
-      beat: 379.763163
-      position: {x: 0.375368, y: 0.340138}
-      endBeat: 387.219598
+      beat: 367.780643
+      position: {x: 0.865, y: 0.335352}
+      endBeat: 379.73415
       path:
-      - {x: 0.375368, y: 0.340138}
-      - {x: 0.527168, y: 0.125}
-      - {x: 0.720368, y: 0.125}
-      - {x: 0.835368, y: 0.2375}
-      - {x: 0.734168, y: 0.340138}
-
+      - {x: 0.865, y: 0.335352}
+      - {x: 0.6234, y: 0.335352}
+      - {x: 0.3969, y: 0.135352}
+      - {x: 0.23835, y: 0.135352}
+      - {x: 0.11, y: 0.135352}
+    - id: 353
+      kind: 0
+      beat: 375.237078
+      position: {x: 0.221523, y: 0.122353}
+      endBeat: 376.237078
+      path: []
+    - id: 354
+      kind: 0
+      beat: 381.271858
+      position: {x: 0.259234, y: 0.358354}
+      endBeat: 382.271858
+      path: []
+    - id: 355
+      kind: 0
+      beat: 382.142259
+      position: {x: 0.376226, y: 0.358355}
+      endBeat: 383.142259
+      path: []
+    - id: 356
+      kind: 1
+      beat: 383.128714
+      position: {x: 0.548041, y: 0.122356}
+      endBeat: 384.128714
+      path: []
+    - id: 357
+      kind: 0
+      beat: 383.970101
+      position: {x: 0.438143, y: 0.122357}
+      endBeat: 384.970101
+      path: []
+    - id: 358
+      kind: 0
+      beat: 384.724449
+      position: {x: 0.314459, y: 0.181358}
+      endBeat: 385.724449
+      path: []
+    - id: 359
+      kind: 0
+      beat: 385.710903
+      position: {x: 0.163362, y: 0.358359}
+      endBeat: 386.710903
+      path: []
+    - id: 360
+      kind: 1
+      beat: 386.552291
+      position: {x: 0.221733, y: 0.12236}
+      endBeat: 387.552291
+      path: []
+    - id: 361
+      kind: 0
+      beat: 387.016505
+      position: {x: 0.06728, y: 0.358361}
+      endBeat: 388.016505
+      path: []
+    - id: 362
+      kind: 1
+      beat: 387.509732
+      position: {x: 0.871293, y: 0.122362}
+      endBeat: 388.509732
+      path: []
     attacks:
     - beat: 12
       patternId: mix_echo|choreo=1|shape=3|waves=6|lanes=9|cadence=2|flight=4.75|source=0.34|flip=0
