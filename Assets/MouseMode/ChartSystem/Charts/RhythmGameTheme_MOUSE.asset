@@ -1335,30 +1335,30 @@ MonoBehaviour:
       path: []
     attacks:
     - beat: 12
-      patternId: mix_echo|aimreply=1.54815
+      patternId: mix_echo|choreo=1|shape=3|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.34|flip=0
     - beat: 32
-      patternId: mix_sweep|encore=1|encoreat=8|encorestep=8|encoreside=1
+      patternId: mix_sweep|choreo=1|shape=1|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1
     - beat: 50.85556
-      patternId: mix_arc|density=0.84|reply=2|replyat=6|replystep=2.5|replyspeed=0.1716|replyside=1
+      patternId: mix_arc|choreo=1|shape=0|waves=3|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=0
     - beat: 74
-      patternId: mix_echo|aimreply=2.36754
+      patternId: mix_echo|choreo=1|shape=3|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.66|flip=1
     - beat: 95.799484
-      patternId: mix_cross|density=0.80|encore=1|encoreat=8|encorestep=8|encoreside=0
+      patternId: mix_cross|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=0
     - beat: 122
       patternId: basic
     - beat: 151.21475
-      patternId: mix_arc|reply=2|replyat=6|replystep=2.5|replyspeed=0.1683|replyside=1|encore=1|encoreat=8|encorestep=8|encoreside=0
+      patternId: mix_arc|choreo=1|shape=0|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=0
     - beat: 176
       patternId: mix_gate|density=0.80|spread=1.14
     - beat: 198.31102
       patternId: rain|x=0.50|drift=0.00|rows=4|gap=7|style=0|warning=1.80|duration=3.50
     - beat: 210.09607
-      patternId: mix_ribbon|reply=2|replyat=5.75|replystep=2.5|replyspeed=0.1701|replyside=-1|encore=1|encoreat=8|encorestep=8|encoreside=1
+      patternId: mix_ribbon|choreo=1|shape=4|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1
     - beat: 236.83925
-      patternId: mix_cross|density=0.70|spacing=1.18
+      patternId: mix_cross|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=0
     - beat: 248.35576
-      patternId: mix_comet|density=0.90|aimreply=1.99973
+      patternId: mix_comet|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1
     - beat: 262
-      patternId: mix_echo|reply=2|replyat=3.25|replystep=2.5|replyspeed=0.1722|replyside=1
+      patternId: mix_echo|choreo=1|shape=3|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.34|flip=0
     - beat: 277.97205
-      patternId: mix_sweep|density=0.80|reply=1|replyat=3|replystep=0|replyspeed=0.1722|replyside=-1
+      patternId: mix_sweep|choreo=1|shape=1|waves=4|lanes=7|cadence=1.75|flight=4.5|source=0.5|flip=1

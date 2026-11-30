@@ -1306,6 +1306,10 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 });
             }
 
+            // These gestures already contain their complete attack sequence.
+            // Never attach a hidden, unrelated aimed reply to this schedule.
+            if (MouseModeBulletPatternLibrary.UsesChoreography(id)) return true;
+
             // BOOTBEAT's early fixed patterns allowed camping in a lane
             // indefinitely. Add a few *locked at launch* aimed volleys:
             // standing still is unsafe, but moving after a volley fires
@@ -2345,8 +2349,13 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             fireAt = firstFire,
             lastShotAt = lastFire,
             disappearAt = Math.Max(0.01d, lastFire + enemyLeaveAfterAttack),
+            fixedSource = spec.kind == AttackKind.Legacy &&
+                MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId),
+            sourceY = MouseModeBulletPatternLibrary.ChoreographySourceY,
             sourceX = spec.kind == AttackKind.Legacy
-                ? .5f : Mathf.Clamp(spec.x, .14f, .86f)
+                ? (MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId)
+                    ? MouseModeBulletPatternLibrary.ChoreographySourceX(spec.legacyId) : .5f)
+                : Mathf.Clamp(spec.x, .14f, .86f)
         });
     }
 
