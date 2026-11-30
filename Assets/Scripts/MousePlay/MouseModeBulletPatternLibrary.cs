@@ -859,7 +859,7 @@ public static class MouseModeBulletPatternLibrary
         float cadence = Mathf.Clamp(GetParameter(encoded,"cadence",1.5f),1f,4f);
         float flight = Mathf.Clamp(GetParameter(encoded,"flight",4f),3f,9f);
         float sourceX = ChoreographySourceX(encoded);
-        int gesture=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"gesture",0f)),0,4);
+        int gesture=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"gesture",0f)),0,7);
         if(gesture!=0)
             return GenerateFlowGesture(gesture,waves,lanes,cadence,flight,sourceX,mirror);
         int last = lanes-1;
@@ -972,6 +972,31 @@ public static class MouseModeBulletPatternLibrary
                     float echo=t+Mathf.Round(cadence*.45f*4f)*.25f;
                     for(int i=-1;i<=1;i+=2)
                         Add(result,echo,x,y,-90f+side*15f+i*12f,v*.87f,2,flight*2.9f);
+                    break;
+                case 5: // Three interleaved spiral arms. Rotation is in launch direction, not homing.
+                    for(int tick=0;tick<3;tick++)
+                    {
+                        float a=-90f+sign*(row*32f+tick*11f);
+                        float at=t+Mathf.Round(cadence*tick/3f*4f)*.25f;
+                        for(int arm=0;arm<3;arm++)
+                            Add(result,at,x,y,a+arm*120f,v*1.06f,arm%2,flight*3f);
+                    }
+                    break;
+                case 6: // Opening/closing petals with a broad center escape and alternating side.
+                    float opening=26f+15f*Mathf.Sin(row*.85f);
+                    for(int wing=-1;wing<=1;wing+=2)
+                        for(int spoke=0;spoke<(lanes==9?4:3);spoke++)
+                            Add(result,t,x,y,-90f+wing*(opening+spoke*12f)+
+                                sign*9f*Mathf.Sin(row*.9f),v*(.94f+spoke*.045f),wing>0?1:0,flight*2.8f);
+                    break;
+                case 7: // Two distinct speed layers; visible stream followed by an answering fan.
+                    for(int tick=0;tick<3;tick++)
+                        Add(result,t+Mathf.Round(cadence*tick/3f*4f)*.25f,x,y,
+                            -90f+sign*40f*Mathf.Sin((row*3+tick)*.35f),v*.96f,1,flight*3f,
+                            0f,sign*.035f,.55f/flight,row*.25f);
+                    if(row%2==0)
+                        for(int wing=-2;wing<=2;wing++)
+                            Add(result,t,x,y,-90f+wing*21f,v*1.24f,2,flight*2.6f);
                     break;
                 default: // Rotating radial crown: a moving open wedge, no aimed shots.
                     int spokes=lanes==9?12:10;

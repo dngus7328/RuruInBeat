@@ -281,8 +281,10 @@ MonoBehaviour:
       endBeat: 26
       path:
       - {x: 0.606264, y: 0.135004}
-      - {x: 0.597264, y: 0.242504}
-      - {x: 0.606264, y: 0.350004}
+      - {x: 0.45751, y: 0.135004}
+      - {x: 0.314069, y: 0.135004}
+      - {x: 0.15469, y: 0.35}
+      - {x: 0.075, y: 0.35}
     - id: 28
       kind: 0
       beat: 26.531688
@@ -632,8 +634,10 @@ MonoBehaviour:
       endBeat: 83.015567
       path:
       - {x: 0.393799, y: 0.135012}
-      - {x: 0.340674, y: 0.144012}
-      - {x: 0.287549, y: 0.135012}
+      - {x: 0.542535, y: 0.135012}
+      - {x: 0.68596, y: 0.135012}
+      - {x: 0.84532, y: 0.35}
+      - {x: 0.925, y: 0.35}
     - id: 88
       kind: 1
       beat: 83.503549
@@ -740,11 +744,13 @@ MonoBehaviour:
       kind: 2
       beat: 96.96425
       position: {x: 0.287559, y: 0.350015}
-      endBeat: 98.976762
+      endBeat: 99.476762
       path:
       - {x: 0.287559, y: 0.350015}
-      - {x: 0.234434, y: 0.355}
-      - {x: 0.181309, y: 0.350015}
+      - {x: 0.447159, y: 0.35}
+      - {x: 0.601059, y: 0.35}
+      - {x: 0.772059, y: 0.125}
+      - {x: 0.857559, y: 0.125}
     - id: 106
       kind: 1
       beat: 100.5274
@@ -866,8 +872,10 @@ MonoBehaviour:
       endBeat: 117.967275
       path:
       - {x: 0.500071, y: 0.350018}
-      - {x: 0.446946, y: 0.355}
-      - {x: 0.393821, y: 0.350018}
+      - {x: 0.640298, y: 0.125}
+      - {x: 0.818768, y: 0.125}
+      - {x: 0.925, y: 0.2375}
+      - {x: 0.831516, y: 0.35}
     - id: 125
       kind: 1
       beat: 118.948055
@@ -941,8 +949,10 @@ MonoBehaviour:
       endBeat: 130.942696
       path:
       - {x: 0.500079, y: 0.35002}
-      - {x: 0.446954, y: 0.355}
-      - {x: 0.393829, y: 0.35002}
+      - {x: 0.381057, y: 0.35}
+      - {x: 0.266286, y: 0.35}
+      - {x: 0.138762, y: 0.125}
+      - {x: 0.075, y: 0.125}
     - id: 141
       kind: 0
       beat: 131.936569
@@ -1022,8 +1032,10 @@ MonoBehaviour:
       endBeat: 143
       path:
       - {x: 0.181336, y: 0.350022}
-      - {x: 0.128211, y: 0.341022}
-      - {x: 0.075086, y: 0.350022}
+      - {x: 0.248536, y: 0.35}
+      - {x: 0.313336, y: 0.35}
+      - {x: 0.385336, y: 0.125}
+      - {x: 0.421336, y: 0.125}
     - id: 154
       kind: 0
       beat: 143.789222
@@ -1475,11 +1487,13 @@ MonoBehaviour:
       kind: 2
       beat: 205.9971
       position: {x: 0.181381, y: 0.135033}
-      endBeat: 208.998214
+      endBeat: 214.248214
       path:
       - {x: 0.181381, y: 0.135033}
-      - {x: 0.234506, y: 0.144033}
-      - {x: 0.287631, y: 0.135033}
+      - {x: 0.260581, y: 0.35}
+      - {x: 0.361381, y: 0.35}
+      - {x: 0.421381, y: 0.2375}
+      - {x: 0.368581, y: 0.135033}
     - id: 230
       kind: 0
       beat: 210.770819
@@ -2873,8 +2887,10 @@ MonoBehaviour:
       endBeat: 396.442017
       path:
       - {x: 0.287769, y: 0.350067}
-      - {x: 0.234644, y: 0.341067}
-      - {x: 0.181519, y: 0.350067}
+      - {x: 0.379769, y: 0.125}
+      - {x: 0.494769, y: 0.125}
+      - {x: 0.632769, y: 0.35}
+      - {x: 0.747769, y: 0.35}
     - id: 468
       kind: 1
       beat: 397.424475
@@ -2899,7 +2915,7 @@ MonoBehaviour:
     - beat: 29.9393
       patternId: fh_curtain|choreo=1|shape=0|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=1
     - beat: 54
-      patternId: fh_cross|choreo=1|shape=2|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=3
+      patternId: fh_cross|choreo=1|shape=2|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=6
     - beat: 80.60597
       patternId: fh_gate|open=3|spacing=1.1
     - beat: 106
@@ -2909,7 +2925,7 @@ MonoBehaviour:
     - beat: 164
       patternId: fh_beat|choreo=1|shape=3|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.34|flip=0
     - beat: 192
-      patternId: fh_comet|choreo=1|shape=2|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=4
+      patternId: fh_comet|choreo=1|shape=2|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=5
     - beat: 222
       patternId: fh_cross|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=0
     - beat: 250.02263
@@ -2919,8 +2935,8 @@ MonoBehaviour:
     - beat: 308.60596
       patternId: fh_gate|mirror=1|spacing=1.05
     - beat: 332
-      patternId: fh_sweep|choreo=1|shape=1|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=1
+      patternId: fh_sweep|choreo=1|shape=1|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=7
     - beat: 357.6893
       patternId: fh_orbit|choreo=1|shape=4|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=2
     - beat: 384.60596
-      patternId: fh_finale|choreo=1|shape=4|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=4
+      patternId: fh_finale|choreo=1|shape=4|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=6

@@ -144,11 +144,13 @@ MonoBehaviour:
       kind: 2
       beat: 24.28223
       position: {x: 0.870018, y: 0.125006}
-      endBeat: 27.756246
+      endBeat: 32.256246
       path:
       - {x: 0.870018, y: 0.125006}
-      - {x: 0.810018, y: 0.165007}
-      - {x: 0.750018, y: 0.125006}
+      - {x: 0.790818, y: 0.35}
+      - {x: 0.690018, y: 0.35}
+      - {x: 0.630018, y: 0.2375}
+      - {x: 0.682818, y: 0.125006}
     - id: 26
       kind: 0
       beat: 29.277923
@@ -300,8 +302,10 @@ MonoBehaviour:
       endBeat: 63.056359
       path:
       - {x: 0.500024, y: 0.350006}
-      - {x: 0.472024, y: 0.242506}
-      - {x: 0.500024, y: 0.135006}
+      - {x: 0.640266, y: 0.125}
+      - {x: 0.818756, y: 0.125}
+      - {x: 0.925, y: 0.2375}
+      - {x: 0.831505, y: 0.35}
     - id: 56
       kind: 1
       beat: 63.805963
@@ -474,11 +478,13 @@ MonoBehaviour:
       kind: 2
       beat: 91.77181
       position: {x: 0.712541, y: 0.35001}
-      endBeat: 94.763997
+      endBeat: 99.513997
       path:
       - {x: 0.712541, y: 0.35001}
-      - {x: 0.659416, y: 0.28501}
-      - {x: 0.606291, y: 0.35001}
+      - {x: 0.782652, y: 0.125}
+      - {x: 0.871885, y: 0.125}
+      - {x: 0.925, y: 0.2375}
+      - {x: 0.878259, y: 0.35}
     - id: 85
       kind: 0
       beat: 95.770984
@@ -687,8 +693,10 @@ MonoBehaviour:
       endBeat: 146.330078
       path:
       - {x: 0.393812, y: 0.135015}
-      - {x: 0.333812, y: 0.175015}
-      - {x: 0.273812, y: 0.135015}
+      - {x: 0.526609, y: 0.135015}
+      - {x: 0.685965, y: 0.35}
+      - {x: 0.818762, y: 0.35}
+      - {x: 0.925, y: 0.2375}
     - id: 130
       kind: 0
       beat: 147.341274
@@ -942,7 +950,7 @@ MonoBehaviour:
       kind: 2
       beat: 191.834151
       position: {x: 0.606337, y: 0.135022}
-      endBeat: 194.832939
+      endBeat: 195.332939
       path:
       - {x: 0.606337, y: 0.135022}
       - {x: 0.659462, y: 0.200022}
@@ -1329,8 +1337,10 @@ MonoBehaviour:
       endBeat: 257.2762
       path:
       - {x: 0.606375, y: 0.135031}
-      - {x: 0.6595, y: 0.200031}
-      - {x: 0.712625, y: 0.135031}
+      - {x: 0.45759, y: 0.135031}
+      - {x: 0.314119, y: 0.135031}
+      - {x: 0.154706, y: 0.35}
+      - {x: 0.075, y: 0.35}
     - id: 231
       kind: 0
       beat: 258.318479
@@ -1620,8 +1630,10 @@ MonoBehaviour:
       endBeat: 313.322909
       path:
       - {x: 0.500154, y: 0.135038}
-      - {x: 0.447029, y: 0.200038}
-      - {x: 0.393904, y: 0.135038}
+      - {x: 0.640353, y: 0.35}
+      - {x: 0.818789, y: 0.35}
+      - {x: 0.925, y: 0.2375}
+      - {x: 0.831534, y: 0.135038}
     - id: 279
       kind: 1
       beat: 314.338367
@@ -1662,11 +1674,13 @@ MonoBehaviour:
       kind: 2
       beat: 320.344079
       position: {x: 0.520237, y: 0.145094}
-      endBeat: 323.854664
+      endBeat: 324.354664
       path:
       - {x: 0.520237, y: 0.145094}
-      - {x: 0.453037, y: 0.145094}
-      - {x: 0.380237, y: 0.145094}
+      - {x: 0.653809, y: 0.35}
+      - {x: 0.823809, y: 0.35}
+      - {x: 0.925, y: 0.2375}
+      - {x: 0.835952, y: 0.145094}
     - id: 288
       kind: 0
       beat: 325.334332
@@ -1746,8 +1760,10 @@ MonoBehaviour:
       endBeat: 343.322454
       path:
       - {x: 0.620249, y: 0.235099}
-      - {x: 0.687449, y: 0.300099}
-      - {x: 0.760249, y: 0.235099}
+      - {x: 0.511199, y: 0.35}
+      - {x: 0.374887, y: 0.35}
+      - {x: 0.211312, y: 0.235099}
+      - {x: 0.075, y: 0.235099}
     - id: 305
       kind: 1
       beat: 344.3089
@@ -1887,8 +1903,10 @@ MonoBehaviour:
       endBeat: 370.798033
       path:
       - {x: 0.430358, y: 0.340135}
-      - {x: 0.497558, y: 0.340135}
-      - {x: 0.570358, y: 0.340135}
+      - {x: 0.31309, y: 0.125}
+      - {x: 0.16384, y: 0.125}
+      - {x: 0.075, y: 0.2375}
+      - {x: 0.153179, y: 0.340135}
     - id: 329
       kind: 0
       beat: 371.523367
@@ -1932,8 +1950,11 @@ MonoBehaviour:
       endBeat: 387.219598
       path:
       - {x: 0.375368, y: 0.340138}
-      - {x: 0.315368, y: 0.300138}
-      - {x: 0.255368, y: 0.340138}
+      - {x: 0.527168, y: 0.125}
+      - {x: 0.720368, y: 0.125}
+      - {x: 0.835368, y: 0.2375}
+      - {x: 0.734168, y: 0.340138}
+
     attacks:
     - beat: 12
       patternId: mix_echo|choreo=1|shape=3|waves=6|lanes=9|cadence=2|flight=4.75|source=0.34|flip=0
@@ -1950,7 +1971,7 @@ MonoBehaviour:
     - beat: 165.10947
       patternId: rain|x=0.50|drift=0.00|rows=4|gap=7|style=0|warning=1.80|duration=3.50
     - beat: 177.85065
-      patternId: mix_comet|choreo=1|shape=2|waves=6|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1|gesture=4
+      patternId: mix_comet|choreo=1|shape=2|waves=6|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1|gesture=5
     - beat: 214.29398
       patternId: rain|x=0.50|drift=0.00|rows=4|gap=7|style=1|warning=1.80|duration=3.50
     - beat: 226.76057
@@ -1958,7 +1979,7 @@ MonoBehaviour:
     - beat: 239.26793
       patternId: mix_echo|choreo=1|shape=3|waves=6|lanes=9|cadence=2|flight=4.75|source=0.34|flip=0|gesture=3
     - beat: 260
-      patternId: mix_sweep|choreo=1|shape=1|waves=6|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1|gesture=1
+      patternId: mix_sweep|choreo=1|shape=1|waves=6|lanes=9|cadence=2|flight=4.75|source=0.5|flip=1|gesture=7
     - beat: 283.30423
       patternId: mix_gate|spread=1.15
     - beat: 296.32123

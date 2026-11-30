@@ -284,12 +284,20 @@ public class PinoMouseCursorUI : MonoBehaviour
             Mathf.Abs(pinoRect.localScale.x) * 0.5f;
         float halfHeight = pinoRect.rect.height *
             Mathf.Abs(pinoRect.localScale.y) * 0.5f;
-        float limitX = Mathf.Max(0f, area.width * 0.5f - halfWidth);
-        float limitY = Mathf.Max(0f, area.height * 0.5f - halfHeight);
-
+        // The authored Pino uses a top-right pivot, not a centered pivot.
+        // Clamp its actual rect relative to the anchor, not a fictitious center.
+        Vector2 anchor = new Vector2(
+            Mathf.Lerp(area.xMin,area.xMax,pinoRect.anchorMin.x),
+            Mathf.Lerp(area.yMin,area.yMax,pinoRect.anchorMin.y));
+        Vector2 pivotOffset=new Vector2((.5f-pinoRect.pivot.x)*halfWidth*2f,
+            (.5f-pinoRect.pivot.y)*halfHeight*2f);
+        float minX=area.xMin-anchor.x+halfWidth-pivotOffset.x;
+        float maxX=area.xMax-anchor.x-halfWidth-pivotOffset.x;
+        float minY=area.yMin-anchor.y+halfHeight-pivotOffset.y;
+        float maxY=area.yMax-anchor.y-halfHeight-pivotOffset.y;
         Vector2 position = pinoRect.anchoredPosition;
-        position.x = Mathf.Clamp(position.x, -limitX, limitX);
-        position.y = Mathf.Clamp(position.y, -limitY, limitY);
+        position.x = minX<=maxX ? Mathf.Clamp(position.x,minX,maxX) : (minX+maxX)*.5f;
+        position.y = minY<=maxY ? Mathf.Clamp(position.y,minY,maxY) : (minY+maxY)*.5f;
         pinoRect.anchoredPosition = position;
     }
 
