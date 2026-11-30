@@ -13,6 +13,7 @@ PC 전용 마우스 리듬·탄막 게임 **《루루 인 비트》** Unity 프�
 최신 사용자 지시 → 11/30 변경 확정표와 세부 명세의 확정 항목 → 11/28 통합 명세 중 변경되지 않은 내용 순으로 적용한다. 기존 문서 및 도면은 이력이며 확정 화면이 아니다. 제작은 사용자 요청 범위 내에서 재개하고 정상 기능 및 원본을 보존한다.
 
 주요 제작 문서:
+- **[전면 UI 리디자인 및 실제 이미지 납품 기준](Docs/AI/VISUAL_REDESIGN_AND_DELIVERY.md)** — 기존 UI 외형 전면 재설계, 확정 원화 및 정상 기능 보존, 신규 디자인 시스템
 - [이미지별 제작 요구서](Docs/AI/IMAGE_PRODUCTION.md) · [아트·UI·모션 실행 지침](Docs/AI/ART_UI_MOTION_WORKFLOW.md)
 - [전곡 공통 채보·탄막 설계](Docs/AI/CHART_BULLET_DESIGN.md) · [신규 곡 제작 카드](Docs/AI/SONG_CHART_PRODUCTION_TEMPLATE.md)
 - [AI 오류·변경 통제](Docs/AI/AI_FAILURE_AND_CHANGE_CONTROL.md) · [QA 검수 명세](Docs/AI/QA_ACCEPTANCE.md)
