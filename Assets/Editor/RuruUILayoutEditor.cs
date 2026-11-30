@@ -15,6 +15,10 @@ public sealed class RuruUILayoutEditor : EditorWindow
     [MenuItem("Tools/Lulu In Beat/UI 편집 프리팹")]
     public static void Open(){GetWindow<RuruUILayoutEditor>("UI 편집");}
 
+    private Vector2 inspectorScroll;
+    private string elementSearch = "";
+    private bool showElementList;
+
     private void OnGUI()
     {
         var scene=SceneManager.GetActiveScene();
@@ -22,7 +26,7 @@ public sealed class RuruUILayoutEditor : EditorWindow
         EditorGUILayout.LabelField("현재 씬",scene.name);
         EditorGUILayout.HelpBox("Play 중 편집할 화면을 띄운 뒤 'UI 프리팹 만들기'를 누르세요. Play를 끝내고 저장된 프리팹을 열어 Hierarchy 및 Inspector에서 편집합니다. 게임 동작은 기존 코드가 담당하고, 프리팹에서 바꾼 값만 실제 화면에 반영됩니다.",MessageType.Info);
         using(new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
-            if(GUILayout.Button("전체 화면 편집 준비 (처음 한 번)",GUILayout.Height(36)))RuruUILayoutAutoPrepare.Begin();
+            if(GUILayout.Button("전체 화면 편집 준비 / 갱신",GUILayout.Height(36)))RuruUILayoutAutoPrepare.Begin();
         using(new EditorGUI.DisabledScope(!Application.isPlaying))
             if(GUILayout.Button("현재 씬 UI 프리팹 만들기 / 업데이트",GUILayout.Height(34)))Capture(scene,path);
         var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -38,7 +42,29 @@ public sealed class RuruUILayoutEditor : EditorWindow
                 if(asset!=null && GUILayout.Button(asset.name+" 편집"))AssetDatabase.OpenAsset(asset);
             }
         }
-        EditorGUILayout.HelpBox("노트, 탄환, 판정 이펙트처럼 계속 생기는 물체는 채보/탄막 에디터와 해당 컴포넌트의 Inspector에서 수정합니다. 이 프리팹에는 정적인 UI만 저장합니다. 버튼 동작이나 점수 데이터는 복제하지 않습니다.",MessageType.None);
+        showElementList = EditorGUILayout.Foldout(showElementList, "현재 씬 / 프리팹 Text · Image 목록", true);
+        if (showElementList)
+        {
+            elementSearch = EditorGUILayout.TextField("검색", elementSearch);
+            inspectorScroll = EditorGUILayout.BeginScrollView(inspectorScroll, GUILayout.Height(260));
+            var stage = PrefabStageUtility.GetCurrentPrefabStage();
+            var roots = stage != null ? new[]{stage.prefabContentsRoot} : scene.GetRootGameObjects();
+            foreach (var root in roots)
+                foreach (var g in root.GetComponentsInChildren<Graphic>(true))
+                {
+                    if (!(g is TMP_Text || g is Text || g is Image || g is RawImage)) continue;
+                    string entry = g.gameObject.name + "  [" + g.GetType().Name + "]";
+                    if (!string.IsNullOrEmpty(elementSearch) &&
+                        entry.IndexOf(elementSearch, System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    if (GUILayout.Button(entry, EditorStyles.miniButton))
+                    {
+                        Selection.activeGameObject = g.gameObject;
+                        EditorGUIUtility.PingObject(g.gameObject);
+                    }
+                }
+            EditorGUILayout.EndScrollView();
+        }
+        EditorGUILayout.HelpBox("노트, 탄환, 판정 이펙트처럼 계속 생기는 물체는 채보/탄막 에디터와 해당 컴포넌트의 Inspector에서 수정합니다. 정적 UI는 숨겨진 패널까지 개별 Text/Image로 저장합니다. 스토리와 로딩도 포함됩니다. 버튼 동작이나 점수 데이터는 복제하지 않습니다.",MessageType.None);
     }
 
     private static bool Skip(string name)
@@ -48,7 +74,7 @@ public sealed class RuruUILayoutEditor : EditorWindow
             name.StartsWith("AttackWarning")||name.StartsWith("JudgementVfx")||
             name.StartsWith("TapPulse")||name.StartsWith("PinoHIT_")||
             name.StartsWith("Bullet_")||name.StartsWith("Projectile_")||
-            name=="StartCountdown"||name.StartsWith("ResumeCountdown")||
+            name=="StartCountdown"||
             name.StartsWith("ScreenPowerOverlay")||name.StartsWith("WheelRail_");
     }
 
@@ -61,9 +87,17 @@ public sealed class RuruUILayoutEditor : EditorWindow
         if(previous!=null)
             foreach(var e in previous.GetComponentsInChildren<RuruUILayoutElement>(true))old[e.TargetPath]=e;
         var sourceCanvases=new List<Canvas>();
-        foreach(var root in scene.GetRootGameObjects())
-            foreach(var canvas in root.GetComponentsInChildren<Canvas>(true))
-                if(canvas.isRootCanvas)sourceCanvases.Add(canvas);
+        if(path==Folder+"/Loading.prefab")
+        {
+            var loading=SceneLoadingTransition.PrepareLayoutForEditor();
+            if(loading!=null)sourceCanvases.Add(loading);
+        }
+        else
+        {
+            foreach(var root in scene.GetRootGameObjects())
+                foreach(var canvas in root.GetComponentsInChildren<Canvas>(true))
+                    if(canvas.isRootCanvas)sourceCanvases.Add(canvas);
+        }
         if(sourceCanvases.Count==0){EditorUtility.DisplayDialog("UI 편집","이 씬에는 Canvas가 없습니다.","확인");return;}
         Canvas.ForceUpdateCanvases();
         var temp=new GameObject(scene.name+"_UILayout",typeof(RectTransform));
@@ -89,7 +123,7 @@ public sealed class RuruUILayoutEditor : EditorWindow
             var captured=new HashSet<string>();
             foreach(var element in temp.GetComponentsInChildren<RuruUILayoutElement>(true))captured.Add(element.TargetPath);
             foreach(var prior in old.Keys)
-                if(!captured.Contains(prior))
+                if(!captured.Contains(prior) && !RetiredHudPath(prior))
                 {
                     EditorUtility.DisplayDialog("기존 UI 보존","이전에 저장한 UI 일부가 현재 화면에 없습니다. 해당 메뉴를 먼저 열어 주세요. 기존 프리팹은 그대로 유지됩니다.","확인");
                     return;
@@ -101,6 +135,14 @@ public sealed class RuruUILayoutEditor : EditorWindow
             EditorGUIUtility.PingObject(saved);
         }
         finally{DestroyImmediate(temp);}
+    }
+
+    private static bool RetiredHudPath(string path)
+    {
+        if(!path.Contains("/HUD_Readouts#"))return false;
+        foreach(string name in new[]{"StabilityStatus_Runtime","StabilityPercent","StabilityWing","SongTime","SongProgressTrack","ReadoutSeparator","HUDLowerEdge"})
+            if(path.Contains("/"+name+"#"))return true;
+        return false;
     }
 
     private static RectTransform Clone(RectTransform source,Transform parent,Dictionary<string,RuruUILayoutElement> old)
@@ -116,7 +158,7 @@ public sealed class RuruUILayoutEditor : EditorWindow
             var i=go.AddComponent<Image>();
             if(fromImage.sprite!=null&&EditorUtility.IsPersistent(fromImage.sprite))i.sprite=fromImage.sprite;
             i.color=fromImage.color;i.type=fromImage.type;i.preserveAspect=fromImage.preserveAspect;
-            i.raycastTarget=false;i.fillMethod=fromImage.fillMethod;i.fillAmount=fromImage.fillAmount;
+            i.raycastTarget=false;i.fillMethod=fromImage.fillMethod;i.fillAmount=fromImage.fillAmount;i.fillOrigin=fromImage.fillOrigin;i.fillClockwise=fromImage.fillClockwise;i.enabled=fromImage.enabled;
         }
         var fromText=source.GetComponent<TMP_Text>();
         if(fromText!=null){
@@ -125,12 +167,25 @@ public sealed class RuruUILayoutEditor : EditorWindow
             t.fontSizeMin=fromText.fontSizeMin;t.fontSizeMax=fromText.fontSizeMax;
             t.enableAutoSizing=fromText.enableAutoSizing;t.enableWordWrapping=fromText.enableWordWrapping;
             t.alignment=fromText.alignment;t.fontStyle=fromText.fontStyle;t.overflowMode=fromText.overflowMode;t.raycastTarget=false;
+            t.enabled=fromText.enabled;t.characterSpacing=fromText.characterSpacing;t.margin=fromText.margin;
         }
+        var legacy=source.GetComponent<Text>();
+        if(legacy!=null && fromText==null){
+            var t=go.AddComponent<Text>();
+            t.font=legacy.font;t.fontSize=legacy.fontSize;t.text=legacy.text;t.color=legacy.color;t.alignment=legacy.alignment;t.fontStyle=legacy.fontStyle;t.enabled=legacy.enabled;t.raycastTarget=false;
+        }
+        var raw=source.GetComponent<RawImage>();
+        if(raw!=null){
+            var i=go.AddComponent<RawImage>();if(raw.texture!=null&&EditorUtility.IsPersistent(raw.texture))i.texture=raw.texture;i.uvRect=raw.uvRect;i.color=raw.color;i.enabled=raw.enabled;i.raycastTarget=false;
+        }
+        var aspect=source.GetComponent<AspectRatioFitter>();
+        if(aspect!=null){var fit=go.AddComponent<AspectRatioFitter>();fit.aspectMode=aspect.aspectMode;fit.aspectRatio=aspect.aspectRatio;}
         var fromButton=source.GetComponent<Button>();
         if(fromButton!=null){
             var b=go.AddComponent<Button>();b.targetGraphic=go.GetComponent<Graphic>();
             b.colors=fromButton.colors;b.transition=fromButton.transition;
         }
+        go.SetActive(source.gameObject.activeSelf);
         var element=go.AddComponent<RuruUILayoutElement>();
         string path=RuruUILayoutElement.PathOf(source);
         element.CaptureBaseline(path);
@@ -149,7 +204,7 @@ internal static class RuruUILayoutAutoPrepare
 {
     private const string Running="Ruru.UI.Prepare.Running";
     private const string OldStart="Ruru.UI.Prepare.OldStart";
-    private static readonly string[] Scenes={"TitleScene","SongSelectScene","Tutorial","Mouse"};
+    private static readonly string[] Scenes={"TitleScene","SongSelectScene","Tutorial","Mouse","StoryScene","Loading"};
     private static int index,phase;
     private static double due;
     static RuruUILayoutAutoPrepare()
@@ -190,8 +245,17 @@ internal static class RuruUILayoutAutoPrepare
         if(index>=Scenes.Length){EditorApplication.isPlaying=false;return;}
         string scene=Scenes[index];
         string path="Assets/Resources/RuruUILayouts/"+scene+".prefab";
-        if(AssetDatabase.LoadAssetAtPath<GameObject>(path)!=null)
-        {index++;phase=0;due=EditorApplication.timeSinceStartup+.1;return;}
+        if(scene=="Loading")
+        {
+            try { RuruUILayoutEditor.Capture(SceneManager.GetActiveScene(),path); }
+            catch(System.Exception error)
+            {
+                Debug.LogException(error);
+                EditorApplication.isPlaying=false;
+                return;
+            }
+            index++;phase=0;due=EditorApplication.timeSinceStartup+.25;return;
+        }
         if(phase==0)
         {
             Time.timeScale=1;AudioListener.pause=false;

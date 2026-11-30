@@ -563,8 +563,15 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         // The device artwork covers more space than the actual game display.
         // Using its full bounds (even with an inset) can paint on top of its
         // decorative frame. Never let the black screen exceed PlayArea.
-        Rect playable = RectInOverlayParent(playArea);
-        if (deviceFrame != null)
+        bool visibleFrame = deviceFrame != null &&
+            deviceFrame.gameObject.activeInHierarchy &&
+            deviceFrame.GetComponent<Image>() != null &&
+            deviceFrame.GetComponent<Image>().enabled;
+        // Frameless mode covers the entire canvas, not just the authored playfield.
+        Canvas canvas = playArea.GetComponentInParent<Canvas>();
+        RectTransform canvasRect = canvas != null ? canvas.transform as RectTransform : null;
+        Rect playable = RectInOverlayParent(!visibleFrame && canvasRect != null ? canvasRect : playArea);
+        if (visibleFrame)
         {
             Rect frame = RectInOverlayParent(deviceFrame);
             float horizontal = frame.width *

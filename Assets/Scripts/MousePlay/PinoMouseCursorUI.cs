@@ -193,6 +193,8 @@ public class PinoMouseCursorUI : MonoBehaviour
 
         PreparePauseVisual();
         HidePauseVisualImmediately();
+        // Create the inactive object once so the layout editor can capture it.
+        EnsureResumeVisual();
 
         ignoreMouseFrames = 2;
         ClampPosition();

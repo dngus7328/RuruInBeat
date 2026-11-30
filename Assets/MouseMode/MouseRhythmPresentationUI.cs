@@ -198,7 +198,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 letterRect.gameObject
                     .AddComponent<TextMeshProUGUI>();
 
-            label.font = RuruConsoleUI.Font();
+            label.font = noteFont != null ? noteFont : RuruConsoleUI.Font();
 
             label.text = letter;
             label.fontSize = noteLetterSize;
@@ -267,7 +267,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 visual.gameObject
                     .AddComponent<TextMeshProUGUI>();
 
-            text.font = RuruConsoleUI.Font();
+            text.font = judgementFont != null ? judgementFont : RuruConsoleUI.Font();
 
             text.text = result;
             text.fontStyle = FontStyles.Bold;
@@ -320,7 +320,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
                 TextMeshProUGUI timingText =
                     timingRect.gameObject.AddComponent<TextMeshProUGUI>();
-                timingText.font = RuruConsoleUI.Font();
+                timingText.font = judgementFont != null ? judgementFont : RuruConsoleUI.Font();
                 timingText.text = legacyTiming.text;
                 timingText.fontSize = 18f;
                 timingText.fontStyle = FontStyles.Normal;
