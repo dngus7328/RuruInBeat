@@ -10,3 +10,12 @@ All 74 live song wheel paths authored as longer curved paths, keeping heads and 
 - MabatakiNoSenritsu_MOUSE: 14 paths; 5 extended tails; average 1.27s → 1.36s; longest 2.14s; 5 new barrage cues.
 
 Verified exact tap record preservation in all charts; changed tail spacing checked. New barrage collision route, Unity compilation/play, actual audio fit and visual overlap require validation. No claim of human play testing.
+
+Second pass: optimize paths against sampled visible tap-head overlap using 1792.54x859.26 scene note area, 133.4px note diameter, 2.2s lead, 0.13s GOOD window. A few longer higher-level wheels overlap independently timed clicks; tail spacing and other wheel overlap checked. The earlier duration table is superseded by:
+- BOOTBEAT_MOUSE_LV6: 5 longer control paths, 0 mixed click/wheel phrases, average 1.24s, max 1.67s, sampled wheel/tap overlap pairs 0 → 0.
+- RhythmGameTheme_MOUSE: 11 longer control paths, 0 mixed click/wheel phrases, average 1.39s, max 2.53s, sampled wheel/tap overlap pairs 0 → 0.
+- popn_dash: 10 longer control paths, 2 mixed click/wheel phrases, average 2.01s, max 3.52s, sampled wheel/tap overlap pairs 0 → 0.
+- ArcadeGroove_MOUSE: 10 longer control paths, 2 mixed click/wheel phrases, average 1.63s, max 2.78s, sampled wheel/tap overlap pairs 0 → 0.
+- FullBandHit_MOUSE: 8 longer control paths, 1 mixed click/wheel phrases, average 0.96s, max 2.61s, sampled wheel/tap overlap pairs 0 → 0.
+- MabatakiNoSenritsu_MOUSE: 9 longer control paths, 2 mixed click/wheel phrases, average 1.49s, max 3.01s, sampled wheel/tap overlap pairs 0 → 0.
+This is a sampled head-body geometry check, not full visual, timing, audio, or play validation.
