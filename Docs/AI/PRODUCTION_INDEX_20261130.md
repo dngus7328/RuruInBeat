@@ -11,6 +11,7 @@
 
 | 작업 | 필수 문서 |
 |---|---|
+| 확정 캐릭터 원화 | [원화 직접 삽입 및 상대 크기](CHARACTER_REFERENCE.md) — 루루가 피노보다 훨씬 큼, 실제 PNG 참조 필수 |
 | 공통 제작 표준 | [제작 표준 v1.0](PRODUCTION_STANDARD_V1.md) — 공통 기본값, 화면별 좌표, 독립 제작/인수, 확정·미확정 구분 |
 | 모든 작업 | 이 인덱스, 변경표, 해당 화면의 세부 명세 및 기존 master, [AI 제작 오류·변경 통제](AI_FAILURE_AND_CHANGE_CONTROL.md) |
 | 채보·탄막·밸런스 | [채보·탄막 설계 및 공정성 규칙](CHART_BULLET_DESIGN.md), [곡별 제작 카드](SONG_CHART_PRODUCTION_TEMPLATE.md), 기존 master §3·§10·§16, 실제 음원/차트/코드 |
