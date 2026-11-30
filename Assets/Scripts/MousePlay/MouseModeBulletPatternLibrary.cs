@@ -19,6 +19,8 @@ public static class MouseModeBulletPatternLibrary
         public float pauseStart, pauseLength;
         public int color;
         public bool aimAtPino;
+        // Choreographed paths preserve normalized geometry on different aspect ratios.
+        public bool referenceAspect;
     }
 
     public static readonly string[] Ids = {
@@ -209,6 +211,11 @@ public static class MouseModeBulletPatternLibrary
             // Begin at the specified origin even when phase is nonzero.
             offset -= s.wave * Mathf.Sin(s.wavePhase);
             local += side * offset * height;
+        }
+        if (s.referenceAspect && height > .001f)
+        {
+            float originX=(s.origin.x-.5f)*width;
+            local.x=originX+(local.x-originX)*(width/(height*2f));
         }
         return local;
     }
@@ -852,6 +859,9 @@ public static class MouseModeBulletPatternLibrary
         float cadence = Mathf.Clamp(GetParameter(encoded,"cadence",1.5f),1f,4f);
         float flight = Mathf.Clamp(GetParameter(encoded,"flight",4f),3f,9f);
         float sourceX = ChoreographySourceX(encoded);
+        int gesture=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"gesture",0f)),0,4);
+        if(gesture!=0)
+            return GenerateFlowGesture(gesture,waves,lanes,cadence,flight,sourceX,mirror);
         int last = lanes-1;
         for (int wave=0;wave<waves;wave++)
         {
@@ -913,7 +923,70 @@ public static class MouseModeBulletPatternLibrary
                     shape==2?2:shape==4?1:0,flight*2.2f);
             }
         }
-        return result;
+        return NormalizeChoreography(result);
+    }
+
+    private static List<Pellet> NormalizeChoreography(List<Pellet> pellets)
+    {
+        for(int i=0;i<pellets.Count;i++)
+        {
+            Pellet p=pellets[i];
+            p.referenceAspect=true;
+            pellets[i]=p;
+        }
+        return pellets;
+    }
+
+    // Unlike equal-arrival lane patterns, these gestures have different
+    // velocities, silhouettes and timing. Each originates at the visible
+    // virus and follows a deterministic, non-homing trajectory.
+    private static List<Pellet> GenerateFlowGesture(int gesture,int waves,
+        int lanes,float cadence,float flight,float x,bool mirror)
+    {
+        var result=new List<Pellet>(96);
+        float sign=mirror?-1f:1f;
+        float v=.54f/flight;
+        float y=ChoreographySourceY;
+        for(int row=0;row<waves;row++)
+        {
+            float t=row*cadence;
+            switch(gesture)
+            {
+                case 1: // Rotating fan: follow the opening between successive arms.
+                    float sweep=-90f+sign*36f*Mathf.Sin(row*.85f-.65f);
+                    int wings=lanes==9?2:1;
+                    for(int i=-wings;i<=wings;i++)
+                        Add(result,t,x,y,sweep+i*15f,v*1.08f,0,flight*2.6f);
+                    break;
+                case 2: // Curved ribbons: bend continuously, not suddenly at the player.
+                    float center=-90f+sign*22f*Mathf.Sin(row*.72f);
+                    int ribbons=lanes==9?2:1;
+                    for(int i=-ribbons;i<=ribbons;i++)
+                        Add(result,t,x,y,center+i*17f,v*1.04f,1,flight*2.7f,
+                            0f,sign*.075f,.75f/flight,row*.53f+i*.38f);
+                    break;
+                case 3: // Echo: first fan and staggered second pulse, distinct speeds.
+                    float side=sign*(row%2==0?-1f:1f);
+                    for(int i=-1;i<=1;i++)
+                        Add(result,t,x,y,-90f+side*27f+i*17f,v*1.08f,0,flight*2.5f);
+                    float echo=t+Mathf.Round(cadence*.45f*4f)*.25f;
+                    for(int i=-1;i<=1;i+=2)
+                        Add(result,echo,x,y,-90f+side*15f+i*12f,v*.87f,2,flight*2.9f);
+                    break;
+                default: // Rotating radial crown: a moving open wedge, no aimed shots.
+                    int spokes=lanes==9?12:10;
+                    float turn=sign*row*12f;
+                    float open=-90f+sign*36f*Mathf.Sin(row*.62f);
+                    for(int i=0;i<spokes;i++)
+                    {
+                        float angle=-90f+turn+i*360f/spokes;
+                        if(Mathf.Abs(Mathf.DeltaAngle(angle,open))<42f)continue;
+                        Add(result,t,x,y,angle,v*1.12f,2,flight*2.8f);
+                    }
+                    break;
+            }
+        }
+        return NormalizeChoreography(result);
     }
 
     // Explicitly marked Pop'n Dash accents extend the outer wings of an

@@ -36,4 +36,29 @@ public sealed class MouseChoreographyEditModeTests
             Assert.That(count,Is.InRange(3,6),"A volley must keep a wide opening.");
         }
     }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(4)]
+    public void FlowGestureKeepsVisibleSourceAndAspectRatio(int gesture)
+    {
+        var type=Type.GetType("MouseModeBulletPatternLibrary, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var shots=(IList)type.GetMethod("Generate").Invoke(null,new object[]{
+            "mix_arc|choreo=1|gesture="+gesture+"|source=0.34|waves=5|lanes=9|cadence=2|flight=5"});
+        Assert.Greater(shots.Count,10);
+        var position=type.GetMethod("Position");
+        foreach(var shot in shots)
+        {
+            var origin=(Vector2)shot.GetType().GetField("origin").GetValue(shot);
+            Assert.AreEqual(.34f,origin.x,.001f);
+            Assert.AreEqual(.18f,origin.y,.001f);
+            Assert.IsFalse((bool)shot.GetType().GetField("aimAtPino").GetValue(shot));
+            var a=(Vector2)position.Invoke(null,new object[]{shot,3f,900f,450f});
+            var b=(Vector2)position.Invoke(null,new object[]{shot,3f,1200f,450f});
+            Assert.AreEqual(a.x/900f,b.x/1200f,.0001f);
+            Assert.AreEqual(a.y,b.y,.001f);
+        }
+    }
 }

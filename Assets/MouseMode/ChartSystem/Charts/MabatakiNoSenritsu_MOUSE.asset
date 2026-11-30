@@ -2354,9 +2354,9 @@ MonoBehaviour:
     - beat: 24
       patternId: mix_echo|choreo=1|shape=3|waves=8|lanes=9|cadence=2.5|flight=7|source=0.34|flip=0
     - beat: 67.70847
-      patternId: mix_arc|choreo=1|shape=0|waves=4|lanes=7|cadence=2.5|flight=7|source=0.5|flip=1
+      patternId: mix_arc|choreo=1|shape=0|waves=4|lanes=7|cadence=2.5|flight=7|source=0.5|flip=1|gesture=4
     - beat: 108
-      patternId: mix_sweep|choreo=1|shape=1|waves=4|lanes=7|cadence=2.5|flight=7|source=0.5|flip=0
+      patternId: mix_sweep|choreo=1|shape=1|waves=4|lanes=7|cadence=2.5|flight=7|source=0.5|flip=0|gesture=1
     - beat: 150.91434
       patternId: rain|x=0.50|drift=0.00|rows=4|gap=7|style=0|warning=1.80|duration=3.00
     - beat: 166.91927
@@ -2364,22 +2364,22 @@ MonoBehaviour:
     - beat: 182.56851
       patternId: mix_gate|spread=1.12
     - beat: 246.59694
-      patternId: mix_ribbon|choreo=1|shape=4|waves=8|lanes=9|cadence=2.5|flight=7|source=0.5|flip=0
+      patternId: mix_ribbon|choreo=1|shape=4|waves=8|lanes=9|cadence=2.5|flight=7|source=0.5|flip=0|gesture=2
     - beat: 288
-      patternId: mix_comet|choreo=1|shape=2|waves=8|lanes=9|cadence=2.5|flight=7|source=0.5|flip=1
+      patternId: mix_comet|choreo=1|shape=2|waves=8|lanes=9|cadence=2.5|flight=7|source=0.5|flip=1|gesture=4
     - beat: 331.7317
       patternId: mix_arc|choreo=1|shape=0|waves=4|lanes=7|cadence=2.5|flight=7|source=0.5|flip=0
     - beat: 368
-      patternId: mix_echo|choreo=1|shape=3|waves=8|lanes=9|cadence=2.5|flight=7|source=0.66|flip=1
+      patternId: mix_echo|choreo=1|shape=3|waves=8|lanes=9|cadence=2.5|flight=7|source=0.66|flip=1|gesture=3
     - beat: 405.01706
-      patternId: mix_sweep|choreo=1|shape=1|waves=8|lanes=9|cadence=2.5|flight=7|source=0.5|flip=0
+      patternId: mix_sweep|choreo=1|shape=1|waves=8|lanes=9|cadence=2.5|flight=7|source=0.5|flip=0|gesture=1
     - beat: 450.3081
       patternId: rain|x=0.50|drift=0.00|rows=4|gap=7|style=1|warning=1.80|duration=3.00
     - beat: 466.29944
       patternId: mix_gate|spread=1.20
     - beat: 523.678
-      patternId: mix_cross|choreo=1|shape=2|waves=5|lanes=9|cadence=2.5|flight=7.25|source=0.5|flip=1
+      patternId: mix_cross|choreo=1|shape=2|waves=5|lanes=9|cadence=2.5|flight=7.25|source=0.5|flip=1|gesture=3
     - beat: 540.31934
-      patternId: mix_comet|choreo=1|shape=2|waves=4|lanes=7|cadence=2.5|flight=7.25|source=0.5|flip=0
+      patternId: mix_comet|choreo=1|shape=2|waves=4|lanes=7|cadence=2.5|flight=7.25|source=0.5|flip=0|gesture=2
     - beat: 557.0476
       patternId: rain|x=0.50|drift=0.00|rows=4|gap=7|style=0|warning=1.80|duration=3.00
