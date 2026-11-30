@@ -281,8 +281,10 @@ MonoBehaviour:
       endBeat: 26
       path:
       - {x: 0.606264, y: 0.135004}
-      - {x: 0.597264, y: 0.242504}
-      - {x: 0.606264, y: 0.350004}
+      - {x: 0.550264, y: 0.160804}
+      - {x: 0.452264, y: 0.35}
+      - {x: 0.376664, y: 0.35}
+      - {x: 0.326264, y: 0.2375}
     - id: 28
       kind: 0
       beat: 26.531688
@@ -362,8 +364,10 @@ MonoBehaviour:
       endBeat: 39
       path:
       - {x: 0.818772, y: 0.135006}
-      - {x: 0.871897, y: 0.144006}
-      - {x: 0.925022, y: 0.135006}
+      - {x: 0.762772, y: 0.35}
+      - {x: 0.684372, y: 0.35}
+      - {x: 0.614372, y: 0.135006}
+      - {x: 0.538772, y: 0.135006}
     - id: 41
       kind: 1
       beat: 40.106538
@@ -551,8 +555,10 @@ MonoBehaviour:
       endBeat: 69.782178
       path:
       - {x: 0.181291, y: 0.35001}
-      - {x: 0.234416, y: 0.34101}
-      - {x: 0.287541, y: 0.35001}
+      - {x: 0.265361, y: 0.2375}
+      - {x: 0.356157, y: 0.125}
+      - {x: 0.44359, y: 0.2375}
+      - {x: 0.517571, y: 0.35}
     - id: 75
       kind: 0
       beat: 70.998603
@@ -632,8 +638,10 @@ MonoBehaviour:
       endBeat: 83.015567
       path:
       - {x: 0.393799, y: 0.135012}
-      - {x: 0.340674, y: 0.144012}
-      - {x: 0.287549, y: 0.135012}
+      - {x: 0.287469, y: 0.35}
+      - {x: 0.16595, y: 0.35}
+      - {x: 0.09, y: 0.2375}
+      - {x: 0.085, y: 0.205012}
     - id: 88
       kind: 1
       beat: 83.503549
@@ -740,11 +748,13 @@ MonoBehaviour:
       kind: 2
       beat: 96.96425
       position: {x: 0.287559, y: 0.350015}
-      endBeat: 98.976762
+      endBeat: 99.476762
       path:
       - {x: 0.287559, y: 0.350015}
-      - {x: 0.234434, y: 0.355}
-      - {x: 0.181309, y: 0.350015}
+      - {x: 0.34788, y: 0.323013}
+      - {x: 0.453443, y: 0.125}
+      - {x: 0.534877, y: 0.125}
+      - {x: 0.589166, y: 0.2375}
     - id: 106
       kind: 1
       beat: 100.5274
@@ -866,8 +876,10 @@ MonoBehaviour:
       endBeat: 117.967275
       path:
       - {x: 0.500071, y: 0.350018}
-      - {x: 0.446946, y: 0.355}
-      - {x: 0.393821, y: 0.350018}
+      - {x: 0.444071, y: 0.125}
+      - {x: 0.365671, y: 0.125}
+      - {x: 0.295671, y: 0.35}
+      - {x: 0.090071, y: 0.28}
     - id: 125
       kind: 1
       beat: 118.948055
@@ -941,8 +953,10 @@ MonoBehaviour:
       endBeat: 130.942696
       path:
       - {x: 0.500079, y: 0.35002}
-      - {x: 0.446954, y: 0.355}
-      - {x: 0.393829, y: 0.35002}
+      - {x: 0.407737, y: 0.2375}
+      - {x: 0.308008, y: 0.125}
+      - {x: 0.211973, y: 0.2375}
+      - {x: 0.130712, y: 0.35}
     - id: 141
       kind: 0
       beat: 131.936569
@@ -1022,8 +1036,10 @@ MonoBehaviour:
       endBeat: 143
       path:
       - {x: 0.181336, y: 0.350022}
-      - {x: 0.128211, y: 0.341022}
-      - {x: 0.075086, y: 0.350022}
+      - {x: 0.280039, y: 0.125}
+      - {x: 0.392842, y: 0.125}
+      - {x: 0.463343, y: 0.2375}
+      - {x: 0.395662, y: 0.35}
     - id: 154
       kind: 0
       beat: 143.789222
@@ -1127,8 +1143,10 @@ MonoBehaviour:
       endBeat: 158.977212
       path:
       - {x: 0.500097, y: 0.135024}
-      - {x: 0.553222, y: 0.144024}
-      - {x: 0.606347, y: 0.135024}
+      - {x: 0.564754, y: 0.160821}
+      - {x: 0.677902, y: 0.35}
+      - {x: 0.765189, y: 0.35}
+      - {x: 0.82338, y: 0.2375}
     - id: 171
       kind: 1
       beat: 159.490293
@@ -1475,11 +1493,13 @@ MonoBehaviour:
       kind: 2
       beat: 205.9971
       position: {x: 0.181381, y: 0.135033}
-      endBeat: 208.998214
+      endBeat: 209.498214
       path:
       - {x: 0.181381, y: 0.135033}
-      - {x: 0.234506, y: 0.144033}
-      - {x: 0.287631, y: 0.135033}
+      - {x: 0.250338, y: 0.35}
+      - {x: 0.346878, y: 0.35}
+      - {x: 0.433075, y: 0.135033}
+      - {x: 0.656167, y: 0.205033}
     - id: 230
       kind: 0
       beat: 210.770819
@@ -1571,8 +1591,10 @@ MonoBehaviour:
       endBeat: 226.98415
       path:
       - {x: 0.18139, y: 0.350035}
-      - {x: 0.234515, y: 0.341035}
-      - {x: 0.28764, y: 0.350035}
+      - {x: 0.25139, y: 0.2375}
+      - {x: 0.32699, y: 0.125}
+      - {x: 0.39979, y: 0.2375}
+      - {x: 0.59139, y: 0.28}
     - id: 245
       kind: 0
       beat: 227.738579
@@ -1682,8 +1704,10 @@ MonoBehaviour:
       endBeat: 242.976894
       path:
       - {x: 0.712651, y: 0.350038}
-      - {x: 0.765776, y: 0.341038}
-      - {x: 0.818901, y: 0.350038}
+      - {x: 0.600071, y: 0.125}
+      - {x: 0.471408, y: 0.125}
+      - {x: 0.390994, y: 0.2375}
+      - {x: 0.468192, y: 0.35}
     - id: 263
       kind: 1
       beat: 243.972464
@@ -2039,8 +2063,10 @@ MonoBehaviour:
       endBeat: 290.956867
       path:
       - {x: 0.181437, y: 0.350047}
-      - {x: 0.234562, y: 0.355}
-      - {x: 0.287687, y: 0.350047}
+      - {x: 0.254529, y: 0.323041}
+      - {x: 0.382439, y: 0.125}
+      - {x: 0.481112, y: 0.125}
+      - {x: 0.676895, y: 0.1675}
     - id: 477
       kind: 1
       beat: 291.942967
@@ -2366,8 +2392,10 @@ MonoBehaviour:
       endBeat: 329.96241
       path:
       - {x: 0.818969, y: 0.135055}
-      - {x: 0.827969, y: 0.242555}
-      - {x: 0.818969, y: 0.350055}
+      - {x: 0.750387, y: 0.35}
+      - {x: 0.654373, y: 0.35}
+      - {x: 0.568646, y: 0.135055}
+      - {x: 0.476061, y: 0.135055}
     - id: 383
       kind: 0
       beat: 330.978815
@@ -2507,8 +2535,10 @@ MonoBehaviour:
       endBeat: 349.977369
       path:
       - {x: 0.606483, y: 0.350058}
-      - {x: 0.659608, y: 0.341058}
-      - {x: 0.712733, y: 0.350058}
+      - {x: 0.676483, y: 0.2375}
+      - {x: 0.752083, y: 0.125}
+      - {x: 0.824883, y: 0.2375}
+      - {x: 0.915, y: 0.28}
     - id: 406
       kind: 0
       beat: 350.915362
@@ -2720,8 +2750,10 @@ MonoBehaviour:
       endBeat: 374.959472
       path:
       - {x: 0.287754, y: 0.350063}
-      - {x: 0.234629, y: 0.355}
-      - {x: 0.181504, y: 0.350063}
+      - {x: 0.385754, y: 0.125}
+      - {x: 0.497754, y: 0.125}
+      - {x: 0.567754, y: 0.2375}
+      - {x: 0.500554, y: 0.35}
     - id: 439
       kind: 1
       beat: 376.223705
@@ -2873,8 +2905,10 @@ MonoBehaviour:
       endBeat: 396.442017
       path:
       - {x: 0.287769, y: 0.350067}
-      - {x: 0.234644, y: 0.341067}
-      - {x: 0.181519, y: 0.350067}
+      - {x: 0.352637, y: 0.323059}
+      - {x: 0.466156, y: 0.125}
+      - {x: 0.553728, y: 0.125}
+      - {x: 0.612109, y: 0.2375}
     - id: 468
       kind: 1
       beat: 397.424475
@@ -2899,7 +2933,7 @@ MonoBehaviour:
     - beat: 29.9393
       patternId: fh_curtain|choreo=1|shape=0|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=1
     - beat: 54
-      patternId: fh_cross|choreo=1|shape=2|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=3
+      patternId: fh_cross|choreo=1|shape=2|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=6
     - beat: 80.60597
       patternId: fh_gate|open=3|spacing=1.1
     - beat: 106
@@ -2909,7 +2943,7 @@ MonoBehaviour:
     - beat: 164
       patternId: fh_beat|choreo=1|shape=3|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.34|flip=0
     - beat: 192
-      patternId: fh_comet|choreo=1|shape=2|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=4
+      patternId: fh_comet|choreo=1|shape=2|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=5
     - beat: 222
       patternId: fh_cross|choreo=1|shape=2|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=0
     - beat: 250.02263
@@ -2919,8 +2953,8 @@ MonoBehaviour:
     - beat: 308.60596
       patternId: fh_gate|mirror=1|spacing=1.05
     - beat: 332
-      patternId: fh_sweep|choreo=1|shape=1|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=1
+      patternId: fh_sweep|choreo=1|shape=1|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=7
     - beat: 357.6893
       patternId: fh_orbit|choreo=1|shape=4|waves=7|lanes=9|cadence=1.75|flight=5.25|source=0.5|flip=1|gesture=2
     - beat: 384.60596
-      patternId: fh_finale|choreo=1|shape=4|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=4
+      patternId: fh_finale|choreo=1|shape=4|waves=4|lanes=7|cadence=1.75|flight=5.25|source=0.5|flip=0|gesture=6
