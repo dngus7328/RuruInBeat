@@ -61,4 +61,39 @@ public sealed class MouseChoreographyEditModeTests
             Assert.AreEqual(a.y,b.y,.001f);
         }
     }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(4)]
+    [TestCase(5)]
+    [TestCase(6)]
+    public void MusicalPhraseHasMultipleReadableEmissionsAtVisibleVirus(int phrase)
+    {
+        var type=Type.GetType("MouseModeBulletPatternLibrary, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var generate=type.GetMethod("Generate");
+        string encoded="mix_arc|choreo=1|phrase="+phrase+
+            "|waves=6|spokes=13|cadence=2|flight=5|source=0.36|flip=1";
+        var shots=(IList)generate.Invoke(null,new object[]{encoded});
+        Assert.That(shots.Count,Is.InRange(25,100));
+        var releases=new System.Collections.Generic.HashSet<float>();
+        float earliest=100f, latest=0f;
+        foreach(var shot in shots)
+        {
+            var fields=shot.GetType();
+            var origin=(Vector2)fields.GetField("origin").GetValue(shot);
+            float at=(float)fields.GetField("atBeat").GetValue(shot);
+            releases.Add(at);
+            earliest=Mathf.Min(earliest,at);
+            latest=Mathf.Max(latest,at);
+            Assert.AreEqual(.36f,origin.x,.001f);
+            Assert.AreEqual(.18f,origin.y,.001f);
+            Assert.IsFalse((bool)fields.GetField("aimAtPino").GetValue(shot));
+            Assert.AreEqual(Mathf.Round(at*4f),at*4f,.001f);
+        }
+        Assert.AreEqual(0f,earliest,.001f);
+        Assert.GreaterOrEqual(latest,10f);
+        Assert.GreaterOrEqual(releases.Count,6);
+    }
 }

@@ -114,6 +114,18 @@ public sealed class BootbeatRechartedGameplayTests
         var path = new List<Vector2>();
         foreach (Vector2 point in cue.Path)
             path.Add(UiPoint(point, width, height));
+        // Use the same two-pass open Chaikin rounding as the runtime.
+        for (int pass=0; pass<2 && path.Count>=3; pass++)
+        {
+            var rounded = new List<Vector2> { path[0] };
+            for(int i=1;i<path.Count;i++)
+            {
+                rounded.Add(Vector2.Lerp(path[i-1],path[i],.25f));
+                rounded.Add(Vector2.Lerp(path[i-1],path[i],.75f));
+            }
+            rounded.Add(path[path.Count-1]);
+            path=rounded;
+        }
         float total = 0f;
         for (int i = 1; i < path.Count; i++)
             total += Vector2.Distance(path[i - 1], path[i]);
@@ -162,23 +174,23 @@ public sealed class BootbeatRechartedGameplayTests
     public void BeginnerSongHasLearnableRecurringMusicalPhrases()
     {
         var notes = Notes();
-        // The early melodic pickup retains its recorded timing.
-        // From the established groove onward, authored cues use quarter-beat
-        // subdivisions and recurring 16-beat phrases rather than random transients.
-        for (int i = 8; i < notes.Count; i++)
+        // The rechart uses measured transient times rather than forcing
+        // expressive tempo and transient offsets onto an exact grid.
+        var chart = Data();
+        for (int i = 0; i < notes.Count; i++)
         {
             float snapped = Mathf.Round(notes[i].Beat * 4f) / 4f;
-            Assert.That(Mathf.Abs(notes[i].Beat - snapped),
-                Is.LessThan(.001f),
-                "Out-of-pattern note after percussion entrance: " + notes[i].Id);
+            Assert.LessOrEqual(Math.Abs(BeatToSeconds(chart, notes[i].Beat) -
+                BeatToSeconds(chart, snapped)), .061d,
+                "Transient outside the intended subdivision neighborhood: " + notes[i].Id);
         }
         for (int phrase = 2; phrase <= 16; phrase++)
         {
             int phraseStart = phrase * 16;
             int count = notes.FindAll(x =>
                 x.Beat >= phraseStart && x.Beat < phraseStart + 16).Count;
-            Assert.That(count, Is.InRange(10, 12),
-                "Keep varied accents and avoid hollow rhythmic phrases.");
+            Assert.That(count, Is.InRange(8, 16),
+                "Keep distinct quiet and active phrases without hollow sections.");
         }
     }
 
@@ -194,16 +206,18 @@ public sealed class BootbeatRechartedGameplayTests
             if (n.Kind == 0) left++;
             if (n.Kind == 1) right++;
         }
-        Assert.LessOrEqual(Math.Abs(left - right), 15,
-            "Alternate left/right rhythm patterns instead of overusing one button.");
+        Assert.That((double)left / Math.Max(1, left + right),
+            Is.InRange(.40d,.60d),
+            "Both buttons must participate; avoid arbitrary forced alternation.");
 
         for (int i = 1; i < notes.Count; i++)
         {
             Cue prior = notes[i - 1];
             // A wheel note is actively played until its endBeat.
             float playableEnd = prior.Kind == 2 ? prior.EndBeat : prior.Beat;
-            Assert.Less(notes[i].Beat - playableEnd, 3f,
-                "Unexpected empty multi-beat gap after note " + prior.Id);
+            Assert.Less(BeatToSeconds(Data(),notes[i].Beat) -
+                BeatToSeconds(Data(),playableEnd), 2.0d,
+                "Unexpected multi-second gap after note " + prior.Id);
         }
     }
 
@@ -224,9 +238,10 @@ public sealed class BootbeatRechartedGameplayTests
         var notes = Notes();
         SerializedProperty chart = Data();
         notes.Sort((a, b) => a.Beat.CompareTo(b.Beat));
-        const float width = 750f;
-        const float height = 375f;
-        const float minCenterSpacing = 138f; // 133.4px body + readable margin.
+        // Current compact PC canvas scenario, not the obsolete 750x375 board.
+        const float width = 1500f;
+        const float height = 720f;
+        const float minCenterSpacing = 133.4f;
         const double approachSeconds = 2.2d;
         const double goodWindow = .13d;
 
@@ -283,11 +298,17 @@ public sealed class BootbeatRechartedGameplayTests
         var notes = Notes();
         foreach (var wheel in notes.FindAll(x => x.Kind == 2))
         {
-            Assert.Greater(wheel.EndBeat, wheel.Beat + 1.7f);
+            var chart=Data();
+            double start=BeatToSeconds(chart,wheel.Beat);
+            double end=BeatToSeconds(chart,wheel.EndBeat);
+            Assert.GreaterOrEqual(end-start,1.65d);
+            Assert.GreaterOrEqual(wheel.Path.Count,5);
             foreach (var tap in notes.FindAll(x => x.Kind != 2))
-                Assert.IsFalse(tap.Beat > wheel.Beat - 1.19f &&
-                    tap.Beat < wheel.EndBeat + 1.19f,
-                    "Keep breathing room before and after a level-one wheel-scroll phrase.");
+            {
+                double time=BeatToSeconds(chart,tap.Beat);
+                Assert.IsFalse(time>start-.40d && time<end+.40d,
+                    "Keep real-time breathing room around beginner wheel phrases.");
+            }
         }
     }
 

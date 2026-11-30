@@ -174,5 +174,66 @@
         "unchangedSpecials": 5
       }
     ]
-  }
+  },
+  "finalDataCheck": [
+    {
+      "song": "BOOTBEAT_MOUSE_LV6",
+      "notes": 198,
+      "jsonParity": true,
+      "measuredTimeMaxErrorMs": 0.0002,
+      "compactOverlaps": 0,
+      "referenceOverlaps": 0
+    },
+    {
+      "song": "RhythmGameTheme_MOUSE",
+      "notes": 236,
+      "jsonParity": true,
+      "measuredTimeMaxErrorMs": 0.0002,
+      "compactOverlaps": 0,
+      "referenceOverlaps": 0
+    },
+    {
+      "song": "popn_dash",
+      "notes": 289,
+      "jsonParity": true,
+      "measuredTimeMaxErrorMs": 0.0002,
+      "compactOverlaps": 0,
+      "referenceOverlaps": 0
+    },
+    {
+      "song": "ArcadeGroove_MOUSE",
+      "notes": 362,
+      "jsonParity": true,
+      "measuredTimeMaxErrorMs": 0.0002,
+      "compactOverlaps": 0,
+      "referenceOverlaps": 0
+    },
+    {
+      "song": "FullBandHit_MOUSE",
+      "notes": 481,
+      "jsonParity": true,
+      "measuredTimeMaxErrorMs": 0.0002,
+      "compactOverlaps": 0,
+      "referenceOverlaps": 0
+    },
+    {
+      "song": "MabatakiNoSenritsu_MOUSE",
+      "notes": 459,
+      "jsonParity": true,
+      "measuredTimeMaxErrorMs": 0.0001,
+      "compactOverlaps": 0,
+      "referenceOverlaps": 0
+    }
+  ],
+  "limitations": [
+    "Original WAV/MP3 SHA verified; audio transients and harmonic continuity estimated algorithmically, not a human-ear transcription.",
+    "All six actual serialized chart assets and source JSON files match.",
+    "Both reference and compact note-head geometry pass; ordinary and gate projectiles pass an analytical horizontal-route model. Special rain, laser and burst attacks are preserved and are not included in the latter test.",
+    "Unity compilation, real audio/input latency, actual visual render, combined special hazards and human playability not tested.",
+    "Existing song IDs, levels and saved records are preserved; historic best scores are not automatically invalidated."
+  ],
+  "references": [
+    "https://shmups.wiki/library/Boghog%27s_bullet_hell_shmup_101",
+    "https://www.gamedeveloper.com/design/how-jams-become-levels-in-the-co-op-bullet-hell-musical-i-just-shapes-beats-i-"
+  ]
 }
