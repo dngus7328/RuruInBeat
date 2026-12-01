@@ -203,6 +203,7 @@ public class PinoMouseCursorUI : MonoBehaviour
 
     private MouseTutorialController tutorialController;
     private int pauseKeyboardIndex=-1;
+    private Vector3 lastPauseMousePosition;
     private void Update()
     {
         if (SceneLoadingTransition.IsLoading) return;
@@ -680,6 +681,7 @@ public class PinoMouseCursorUI : MonoBehaviour
         {
             // Start from the current progress if pause was reopened mid-exit.
             pauseKeyboardIndex=-1;
+            lastPauseMousePosition=Input.mousePosition;
             pausePanel.SetActive(true);
             if(gameObject.scene.name=="Tutorial")pausePanel.transform.SetAsLastSibling();
             ApplyPauseVisual();
@@ -717,6 +719,8 @@ public class PinoMouseCursorUI : MonoBehaviour
 
     private void HandlePauseKeyboard()
     {
+        if((Input.mousePosition-lastPauseMousePosition).sqrMagnitude>4f)pauseKeyboardIndex=-1;
+        lastPauseMousePosition=Input.mousePosition;
         var buttons=new System.Collections.Generic.List<Button>();
         foreach(string name in new[]{"ResumeFromPause","RestartFromPause","SongSelectFromPause"})
         {

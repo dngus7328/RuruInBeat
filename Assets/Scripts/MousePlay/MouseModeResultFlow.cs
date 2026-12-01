@@ -34,6 +34,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private float pinoAnimationStart;
     private bool pinoAnimationStarted;
     private bool finished;
+    private Button[] resultKeyboardButtons;
+    private int resultKeyboardIndex=1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RegisterSceneBootstrap()
@@ -107,6 +109,11 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     // the result panel becomes visible after the power-off transition.
     private void Update()
     {
+        if(finished&&resultPanel!=null&&resultPanel.activeInHierarchy&&!SceneLoadingTransition.IsLoading&&Application.isFocused)
+        {
+            if(Input.GetKeyDown(KeyCode.Escape)){ReturnToSongs();return;}
+            if(RuruDialogueTools.NavigateButtons(resultKeyboardButtons,ref resultKeyboardIndex))return;
+        }
         if (!finished || resultPanel == null || !resultPanel.activeInHierarchy ||
             pinoResultPortrait == null || !pinoResultPortrait.gameObject.activeInHierarchy ||
             pinoResultFrames == null || pinoResultFrames.Length == 0)
@@ -343,8 +350,9 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         detailValues[5]=RuruConsoleUI.Text(visual,"Elapsed","",.08f,.785f,.92f,.85f,20,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineRight,true);
         RuruConsoleUI.Text(stage,"FooterHint","다음 곡을 선택하거나 다시 도전할 수 있어요.",.075f,.07f,.47f,.165f,21,RuruConsoleUI.Ink,display:true);
-        RuruConsoleUI.Key(stage,"ResultRetry","다시 도전",.565f,.085f,.735f,.145f,true,ReloadSong);
-        RuruConsoleUI.Key(stage,"ResultSongSelect","곡 선택",.755f,.085f,.925f,.145f,false,ReturnToSongs);
+        var retry=RuruConsoleUI.Key(stage,"ResultRetry","다시 도전",.565f,.085f,.735f,.145f,true,ReloadSong);
+        var songs=RuruConsoleUI.Key(stage,"ResultSongSelect","곡 선택",.755f,.085f,.925f,.145f,false,ReturnToSongs);
+        resultKeyboardButtons=new[]{retry,songs};
         resultPanel.SetActive(false);
     }
 

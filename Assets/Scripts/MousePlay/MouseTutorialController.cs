@@ -240,15 +240,17 @@ public sealed class MouseTutorialController : MonoBehaviour
         if(changingScene)return;
         if(practiceSkipConfirm!=null&&practiceSkipConfirm.activeSelf)
         {
+            if(!Application.isFocused)return;
             if(Input.GetKeyDown(KeyCode.Escape))ClosePracticeSkip();
             else RuruDialogueTools.NavigateButtons(practiceSkipButtons,ref practiceSkipIndex);
             return;
         }
-        if(playStarted&&!completed&&Input.GetKeyDown(KeyCode.Tab)){RequestPracticeSkip();return;}
+        if(playStarted&&!completed&&Application.isFocused&&Input.GetKeyDown(KeyCode.Tab)){RequestPracticeSkip();return;}
         if(dialogueOverlay!=null&&dialogueOverlay.activeInHierarchy&&completed&&nextButton!=null&&!nextButton.gameObject.activeSelf)
         {
-            if(RuruDialogueTools.SubmitPressed()){if(CanExitPractice)GoToSongSelect();else RepeatTutorial();return;}
-            if(Input.GetKeyDown(KeyCode.R)){RepeatTutorial();return;}
+            if(!dialogueTools.Busy&&RuruDialogueTools.SubmitPressed()){if(CanExitPractice)GoToSongSelect();else RepeatTutorial();return;}
+            if(!dialogueTools.Busy&&Input.GetKeyDown(KeyCode.R)){RepeatTutorial();return;}
+            if(dialogueTools.Busy||Input.GetKeyDown(KeyCode.Escape)) { dialogueTools.HandleEscape(true); return; }
         }
         if(dialogueTools!=null)
         {
@@ -577,7 +579,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     private void ShowClosingActions()
     {
         dialogueTools.StopAuto();
-        dialogueTools.SetSkipAllowed(false);
+        dialogueTools.SetSkipAllowed(!CanExitPractice);
         nextButton.gameObject.SetActive(false);
         replayButton.gameObject.SetActive(true);
         songSelectButton.gameObject.SetActive(CanExitPractice);

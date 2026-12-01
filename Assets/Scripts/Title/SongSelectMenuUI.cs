@@ -1401,6 +1401,12 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         bool searching = browseUI != null && browseUI.SearchFocused;
         if (!searching)
         {
+            if (Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter))
+            {
+                // A focused filter closes first; search typing is excluded above.
+                if(browseUI==null||!browseUI.TryCloseFilterPanel())PlaySelected();
+                return;
+            }
             if (Input.GetKeyDown(KeyCode.F2)) CycleSort();
             if (Input.GetKeyDown(KeyCode.DownArrow))
                 SelectTrack(Mathf.Min(selectedIndex + 1,
