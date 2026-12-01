@@ -7,7 +7,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Button), typeof(Image))]
 public class TitleButtonAnimation : MonoBehaviour,
     IPointerDownHandler, IPointerUpHandler, IPointerExitHandler,
-    ISelectHandler, IDeselectHandler
+    ISelectHandler, IDeselectHandler, IMeshModifier
 {
     [Header("Button artwork")]
     [SerializeField] private Image face;
@@ -99,6 +99,77 @@ public class TitleButtonAnimation : MonoBehaviour,
         Sprite desired = selected ? selectedSprite : normalSprite;
         if (desired != null && face.sprite != desired) face.sprite = desired;
         face.color = pressed ? new Color(0.88f, 0.82f, 0.90f, 1f) : Color.white;
+    }
+
+    // Keep the authored RectTransform, hit area, text and burst untouched.
+    // Preserve Aspect fits each sprite independently; a taller selected sprite
+    // would otherwise become narrower. Match the normal face's rendered width,
+    // retaining the selected artwork's proportions and aligning its right edge.
+    public void ModifyMesh(VertexHelper vertices)
+    {
+        if (!isActiveAndEnabled || !selected || face == null ||
+            face.gameObject != gameObject || !face.preserveAspect ||
+            normalSprite == null || selectedSprite == null ||
+            face.sprite != selectedSprite || vertices.currentVertCount == 0)
+            return;
+
+        Rect bounds = face.GetPixelAdjustedRect();
+        if (bounds.width <= 0f || bounds.height <= 0f ||
+            normalSprite.rect.width <= 0f || normalSprite.rect.height <= 0f ||
+            selectedSprite.rect.width <= 0f || selectedSprite.rect.height <= 0f)
+            return;
+
+        Vector2 pivot = face.rectTransform.pivot;
+        Rect normal = FitSprite(bounds, normalSprite.rect.size, pivot);
+        Rect active = FitSprite(bounds, selectedSprite.rect.size, pivot);
+        if (active.width <= 0f) return;
+
+        float scale = normal.width / active.width;
+        if (Mathf.Approximately(scale, 1f) &&
+            Mathf.Approximately(normal.xMax, active.xMax) &&
+            Mathf.Approximately(normal.center.y, active.center.y))
+            return;
+
+        UIVertex vertex = new UIVertex();
+        for (int i = 0; i < vertices.currentVertCount; i++)
+        {
+            vertices.PopulateUIVertex(ref vertex, i);
+            Vector3 position = vertex.position;
+            position.x = normal.xMax + (position.x - active.xMax) * scale;
+            position.y = normal.center.y + (position.y - active.center.y) * scale;
+            vertex.position = position;
+            vertices.SetUIVertex(vertex, i);
+        }
+    }
+
+    private static Rect FitSprite(Rect bounds, Vector2 spriteSize, Vector2 pivot)
+    {
+        float ratio = spriteSize.x / spriteSize.y;
+        if (ratio > bounds.width / bounds.height)
+        {
+            float height = bounds.width / ratio;
+            bounds.y += (bounds.height - height) * pivot.y;
+            bounds.height = height;
+        }
+        else
+        {
+            float width = bounds.height * ratio;
+            bounds.x += (bounds.width - width) * pivot.x;
+            bounds.width = width;
+        }
+        return bounds;
+    }
+
+    // The current uGUI Image uses VertexHelper; retain the legacy interface
+    // overload as well so both mesh generation paths behave identically.
+    public void ModifyMesh(Mesh mesh)
+    {
+        if (mesh == null) return;
+        using (var vertices = new VertexHelper(mesh))
+        {
+            ModifyMesh(vertices);
+            vertices.FillMesh(mesh);
+        }
     }
 
     private void HideBurst()
