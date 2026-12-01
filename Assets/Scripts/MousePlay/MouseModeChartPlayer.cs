@@ -210,6 +210,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             public int wheelMiddleMask;
             public int wheelMiddleCount;
             public double lastWheelFeedbackSeconds = double.NegativeInfinity;
+            public RectTransform lastWheelTickFeedback;
 
             public readonly List<GameObject> pathParts =
                 new List<GameObject>();
@@ -1164,16 +1165,14 @@ namespace LuluInBeat.MouseMode.ChartSystem
                             <= wheelEndScrollBufferSeconds
                     )
                     {
-                        // The final wheel tick keeps the hold alive, but the
-                        // end judgement still uses its OWN signed error from
-                        // the musical end time. A tick 150ms early must not
-                        // automatically earn PERFECT.
+                        // A valid buffered scroll sustains the note through its end.
+                        // Middle coverage still determines whether the hold was maintained.
                         string timingResult = BufferedWheelEndResult(
                             note.endTime - note.lastEndScrollTime,
                             perfectWindow, greatWindow, goodWindow,
                             wheelEndScrollBufferSeconds);
-                        note.inputErrorMilliseconds =
-                            (note.lastEndScrollTime - note.endTime) * 1000d;
+                        // Sustain acceptance is not a precisely timed tap.
+                        note.inputErrorMilliseconds = double.NaN;
                         string wheelEndResult = GetWheelEndResult(
                             note, timingResult);
                         FinishNote(
@@ -1566,6 +1565,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 if (noteSoundManager != null)
                     noteSoundManager.PlayLongHoldTick();
                 target.lastWheelFeedbackSeconds = seconds;
+                // Middle ticks are successful hold feedback, never copies of
+                // the start grade. Do not create additional scored judgements.
+                ShowFeedback(target, "PERFECT", true);
             }
             FlashWheelInput(target);
             return true;
@@ -1584,9 +1586,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 Mathf.Max(.35f,wheelMiddleSegmentSeconds)),1,24);
         }
 
-        // The note's end is 0ms. A discrete wheel tick just before the
-        // ending can sustain the gesture; the tick's timing error decides the
-        // grade. The small sustain extension gives GOOD, never free PERFECT.
+        // A tick within the existing sustain buffer keeps the wheel held
+        // through the end. Coverage is evaluated separately by GetWheelEndResult.
+        // Keep the signature for existing callers and regression tests.
         public static string BufferedWheelEndResult(
             double earlySeconds, float perfect, float great,
             float good, float buffer)
@@ -1594,27 +1596,26 @@ namespace LuluInBeat.MouseMode.ChartSystem
             if (double.IsNaN(earlySeconds) || double.IsInfinity(earlySeconds) ||
                 earlySeconds < 0d || earlySeconds > Math.Max(0f, buffer))
                 return "MISS";
-            if (earlySeconds <= Math.Max(0f, perfect)) return "PERFECT";
-            if (earlySeconds <= Math.Max(0f, great)) return "GREAT";
-            if (earlySeconds <= Math.Max(0f, good)) return "GOOD";
-            return "GOOD";
+            return "PERFECT";
         }
 
         private string GetWheelEndResult(ActiveNote note, string timeResult)
         {
-            if (timeResult == "MISS" || !requireWheelMiddleInput ||
-                !softenWheelEndWhenUnderplayed ||
-                note.endTime - note.hitTime < 0.95d)
+            return ApplyWheelCoverage(timeResult, requireWheelMiddleInput,
+                softenWheelEndWhenUnderplayed, note.endTime-note.hitTime,
+                GetWheelMiddleSegmentCount(note), wheelMiddleRequiredRatio,
+                note.wheelMiddleCount);
+        }
+
+        public static string ApplyWheelCoverage(string timeResult, bool requireMiddle,
+            bool softenUnderplayed, double duration, int segments, float ratio, int covered)
+        {
+            if (timeResult == "MISS" || !requireMiddle || !softenUnderplayed ||
+                duration < .95d)
                 return timeResult;
-
-            int segments = GetWheelMiddleSegmentCount(note);
             int required = Mathf.Max(1,
-                Mathf.CeilToInt(segments * Mathf.Clamp01(wheelMiddleRequiredRatio)));
-            if (note.wheelMiddleCount >= required) return timeResult;
-
-            // Forgiving for EASY: inadequate continuous scroll lowers the
-            // end judgement instead of invalidating the full long note.
-            return "GOOD";
+                Mathf.CeilToInt(segments * Mathf.Clamp01(ratio)));
+            return covered >= required ? timeResult : "GOOD";
         }
 
         private void FlashWheelInput(ActiveNote note)
@@ -2958,7 +2959,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         private void ShowFeedback(
             ActiveNote note,
-            string result
+            string result,
+            bool wheelTick = false
         )
         {
             if (
@@ -2967,6 +2969,16 @@ namespace LuluInBeat.MouseMode.ChartSystem
             )
             {
                 return;
+            }
+
+            // Replace only the previous middle-tick label for this wheel.
+            // Keep start/end and other notes' real judgement feedback intact.
+            if (note.lastWheelTickFeedback != null)
+            {
+                var previous = note.lastWheelTickFeedback;
+                feedbacks.RemoveAll(item => item.rect == previous);
+                Destroy(previous.gameObject);
+                note.lastWheelTickFeedback = null;
             }
 
             // 롱노트 종료 시에는 현재 공의 위치,
@@ -3048,7 +3060,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             // practice without burying high-density patterns under labels.
             // The 15ms threshold avoids clutter for nearly perfect clicks.
             Text timingText = null;
-            if (result != "MISS" &&
+            if (!wheelTick && result != "MISS" &&
                 !double.IsNaN(note.inputErrorMilliseconds) &&
                 Math.Abs(note.inputErrorMilliseconds) >= 15d)
             {
@@ -3064,6 +3076,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 timingText.color = new Color(.82f, .78f, .86f, .93f);
                 timingText.raycastTarget = false;
             }
+
+            if (wheelTick)
+                note.lastWheelTickFeedback = rt;
 
             feedbacks.Add(
                 new Feedback

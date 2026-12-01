@@ -123,12 +123,12 @@ public sealed class MouseRuntimeRulesEditModeTests
 
     [TestCase(0.000d, "PERFECT")]
     [TestCase(0.050d, "PERFECT")]
-    [TestCase(0.070d, "GREAT")]
-    [TestCase(0.115d, "GOOD")]
-    [TestCase(0.145d, "GOOD")]
+    [TestCase(0.070d, "PERFECT")]
+    [TestCase(0.115d, "PERFECT")]
+    [TestCase(0.145d, "PERFECT")]
     [TestCase(0.165d, "MISS")]
     [TestCase(double.PositiveInfinity, "MISS")]
-    public void WheelHoldEndUsesItsOwnMusicalZeroInsteadOfFreePerfect(
+    public void WheelHoldEndAcceptsSustainedInputWithinExistingBuffer(
         double timeBeforeEnd, string expected)
     {
         Type player = Resolve(
@@ -136,6 +136,21 @@ public sealed class MouseRuntimeRulesEditModeTests
         string result = (string)Call(player, "BufferedWheelEndResult",
             timeBeforeEnd, .05f, .09f, .13f, .15f);
         Assert.AreEqual(expected, result);
+    }
+
+    [TestCase("PERFECT", true, true, 2.0d, 5, .6f, 3, "PERFECT")]
+    [TestCase("PERFECT", true, true, 2.0d, 5, .6f, 2, "GOOD")]
+    [TestCase("MISS", true, true, 2.0d, 5, .6f, 5, "MISS")]
+    [TestCase("GREAT", true, true, 2.0d, 5, .6f, 5, "GREAT")]
+    [TestCase("PERFECT", true, true, .8d, 1, .6f, 0, "PERFECT")]
+    [TestCase("PERFECT", false, true, 2.0d, 5, .6f, 0, "PERFECT")]
+    public void WheelEndStillRequiresConfiguredMiddleCoverage(
+        string timing, bool requireMiddle, bool soften, double duration,
+        int segments, float ratio, int covered, string expected)
+    {
+        Type player = Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        Assert.AreEqual(expected, Call(player, "ApplyWheelCoverage",
+            timing, requireMiddle, soften, duration, segments, ratio, covered));
     }
 
     [TestCase(-47d, "FAST 47ms")]
