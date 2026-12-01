@@ -830,12 +830,13 @@ public class PinoMouseCursorUI : MonoBehaviour
         {
             PauseAnimatedItem item = pauseItems[i];
             if (item.rect == null || item.group == null) continue;
-            float delay = sideMenu ? i * .045f : 0f;
+            float delay = sideMenu ? Mathf.Min(i * .035f, pauseEnterSeconds * .45f) : 0f;
             float enter = Mathf.Clamp01((t * pauseEnterSeconds - delay) /
                 Mathf.Max(.01f, pauseEnterSeconds - delay));
             float progress = pauseWantsToShow && sideMenu
                 ? 1f - Mathf.Pow(1f - enter, 3f) : smooth;
-            item.group.alpha = item.originalAlpha * progress;
+            if (pauseWantsToShow && t >= .99f) progress = 1f;
+            item.group.alpha = sideMenu ? progress : item.originalAlpha * progress;
             item.rect.localScale = item.originalScale *
                 Mathf.Lerp(sideMenu ? 1f : pauseStartScale, 1f, progress);
             if (item.movePosition)

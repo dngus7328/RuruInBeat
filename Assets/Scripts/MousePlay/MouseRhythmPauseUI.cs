@@ -499,12 +499,13 @@ public sealed class MouseRhythmPauseUI : MonoBehaviour
         {
             AnimatedItem item = items[i];
             if (item.rect == null || item.group == null) continue;
-            float delay = sideMenu ? i * .045f : 0f;
+            float delay = sideMenu ? Mathf.Min(i * .035f, pauseEnterSeconds * .45f) : 0f;
             float enter = Mathf.Clamp01((t * pauseEnterSeconds - delay) /
                 Mathf.Max(.01f, pauseEnterSeconds - delay));
             float progress = panelWantsToShow && sideMenu
                 ? 1f - Mathf.Pow(1f - enter, 3f) : smooth;
-            item.group.alpha = item.alpha * progress;
+            if (panelWantsToShow && t >= .99f) progress = 1f;
+            item.group.alpha = sideMenu ? progress : item.alpha * progress;
             item.rect.localScale = item.scale * Mathf.Lerp(sideMenu ? 1f : pauseStartScale, 1f, progress);
             if (item.movePosition)
                 item.rect.anchoredPosition = item.position +

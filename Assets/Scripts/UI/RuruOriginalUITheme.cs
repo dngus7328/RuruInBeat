@@ -166,23 +166,27 @@ public static class RuruPauseMenuVisual
     private static readonly string[] Names = { "ResumeFromPause", "RestartFromPause", "SongSelectFromPause" };
     private static readonly string[] Labels = { "계속하기", "다시 도전", "곡 선택" };
     private static readonly Color Cream = new Color32(247, 244, 238, 255);
+    private static readonly Color Surface = new Color32(32, 28, 44, 245);
+    private static readonly Color Edge = new Color32(148, 135, 171, 230);
+    private static readonly Color RowFill = new Color32(57, 50, 72, 255);
+    private static readonly Color PrimaryFill = new Color32(88, 72, 108, 255);
 
     public static RectTransform Build(Transform panel)
     {
         var scrim = panel.GetComponent<Image>();
         if (scrim != null) { scrim.sprite = null; scrim.color = new Color(24f/255f,20f/255f,36f/255f,.48f); }
         var area = RuruConsoleUI.Region(panel, "PauseSideMenu", .82f, .5f, .82f, .5f);
-        area.sizeDelta = new Vector2(400f, 376f);
+        area.sizeDelta = new Vector2(480f, 416f);
         area.anchoredPosition = Vector2.zero;
-        RuruConsoleUI.Text(area, "PauseHeading", "일시정지", .08f, 312f/376f, .96f, 1f, 46f, Cream);
+        RuruConsoleUI.Text(area, "PauseHeading", "일시정지", 40f/480f, 336f/416f, 440f/480f, 392f/416f, 46f, Cream);
         for (int i = 0; i < Names.Length; i++)
         {
-            float top = (288f - i * 104f) / 376f;
-            var row = RuruConsoleUI.Region(area, Names[i], 0f, top - 80f/376f, 1f, top);
+            float top = (312f - i * 104f) / 416f;
+            var row = RuruConsoleUI.Region(area, Names[i], 40f/480f, top - 80f/416f, 440f/480f, top);
             var hit = row.gameObject.AddComponent<Image>();
-            hit.color = Color.clear;
+            hit.color = i == 0 ? PrimaryFill : RowFill;
             hit.raycastTarget = true;
-            var label = RuruConsoleUI.Text(row, "ButtonText", Labels[i], .08f, 0f, .96f, 1f, 36f, Cream);
+            var label = RuruConsoleUI.Text(row, "ButtonText", Labels[i], .09f, 0f, .96f, 1f, 36f, Cream);
             label.overflowMode = TextOverflowModes.Overflow;
             label.fontSizeMin = 28f;
             row.gameObject.AddComponent<Button>().targetGraphic = label;
@@ -193,13 +197,26 @@ public static class RuruPauseMenuVisual
     public static void Prepare(RectTransform area)
     {
         if (area == null || area.name != "PauseSideMenu") return;
+        EnsureSurface(area);
         for (int i = 0; i < Names.Length; i++)
         {
             var row = area.Find(Names[i]) as RectTransform;
             if (row == null) continue;
             var button = row.GetComponent<Button>();
-            var label = row.GetComponentInChildren<TMP_Text>(true);
+            var label = row.Find("ButtonText")?.GetComponent<TMP_Text>();
             if (button == null || label == null) continue;
+            // Restore all three labels before registering the staggered animation.
+            row.gameObject.SetActive(true);
+            label.gameObject.SetActive(true);
+            label.enabled = true;
+            label.text = Labels[i];
+            label.color = Cream;
+            label.maskable = false;
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.raycastTarget = false;
+            label.canvasRenderer.SetAlpha(1f);
+            var hit = row.GetComponent<Image>();
+            if (hit != null) { hit.enabled = true; hit.raycastTarget = true; hit.color = i == 0 ? PrimaryFill : RowFill; }
             button.targetGraphic = label;
             var colors = button.colors;
             colors.normalColor = Color.white;
@@ -227,6 +244,16 @@ public static class RuruPauseMenuVisual
         }
     }
 
+    private static void EnsureSurface(RectTransform area)
+    {
+        if (area.Find("PauseBorder") == null)
+            RuruConsoleUI.Strip(area, "PauseBorder", 0f, 0f, 1f, 1f, Edge).transform.SetAsFirstSibling();
+        if (area.Find("PauseSurface") == null)
+            RuruConsoleUI.Strip(area, "PauseSurface", 2f/480f, 2f/416f, 478f/480f, 414f/416f, Surface).transform.SetSiblingIndex(1);
+        if (area.Find("PauseDivider") == null)
+            RuruConsoleUI.Strip(area, "PauseDivider", 40f/480f, 324f/416f, 440f/480f, 326f/416f, new Color32(148,135,171,166)).transform.SetSiblingIndex(2);
+    }
+
     public static void UpdateFeedback(RectTransform area, bool canClick)
     {
         if (area == null || !area.gameObject.activeInHierarchy) return;
@@ -240,8 +267,15 @@ public static class RuruPauseMenuVisual
             if (mark == null) continue;
             var group = mark.GetComponent<CanvasGroup>();
             var button = row.GetComponent<Button>();
+            var hit = row.GetComponent<Image>();
             bool hover = canClick && button != null && button.IsInteractable() &&
                 RectTransformUtility.RectangleContainsScreenPoint(row, Input.mousePosition, cam);
+            if (hit != null)
+            {
+                Color normal = name == Names[0] ? PrimaryFill : RowFill;
+                Color target = hover ? new Color32(110, 87, 136, 255) : normal;
+                hit.color = canClick ? Color.Lerp(hit.color, target, Mathf.Clamp01(Time.unscaledDeltaTime * 15f)) : normal;
+            }
             if (group != null) group.alpha = canClick ? Mathf.MoveTowards(group.alpha, hover ? 1f : 0f, Time.unscaledDeltaTime * 10f) : 0f;
             mark.anchoredPosition = new Vector2(canClick ? Mathf.MoveTowards(mark.anchoredPosition.x, hover ? 0f : -4f, Time.unscaledDeltaTime * 40f) : -4f, 0f);
         }
