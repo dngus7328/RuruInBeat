@@ -319,6 +319,43 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.AreEqual(expected,Call(Resolve("RuruMenuClickFX"),"AllowsScene",scene,pause,dialogue,result));
     }
 
+    [TestCase("H",34f)]
+    [TestCase("ESC",54f)]
+    [TestCase("ENTER",78f)]
+    public void DialogueKeycapsHaveOpaqueDarkFacesAndReadableText(string key,float width)
+    {
+        var host = new UnityEngine.GameObject("KeycapTest",typeof(UnityEngine.RectTransform),
+            typeof(UnityEngine.UI.Image),typeof(UnityEngine.UI.Button));
+        try
+        {
+            var caption = new UnityEngine.GameObject("Caption",typeof(UnityEngine.RectTransform),
+                typeof(TMPro.TextMeshProUGUI));
+            caption.transform.SetParent(host.transform,false);
+            var label = caption.GetComponent<TMPro.TextMeshProUGUI>();
+            label.fontSize = 24f;
+            label.fontSizeMax = 24f;
+            var button = host.GetComponent<UnityEngine.UI.Button>();
+            Call(Resolve("RuruDialogueLayout"),"AddShortcutHint",button,label,key);
+            var cap = host.transform.Find("ShortcutKey");
+            Assert.IsNotNull(cap);
+            var face = cap.Find("KeyFace").GetComponent<UnityEngine.UI.Image>();
+            var text = face.transform.Find("Key").GetComponent<TMPro.TMP_Text>();
+            Assert.AreEqual(width,((UnityEngine.RectTransform)cap).sizeDelta.x,.001f);
+            Assert.AreEqual(34f,((UnityEngine.RectTransform)cap).sizeDelta.y,.001f);
+            Assert.IsNull(cap.GetComponent<UnityEngine.UI.Outline>());
+            Assert.AreEqual(1f,face.color.a);
+            Assert.Less(face.color.grayscale,.25f);
+            Assert.Greater(text.color.grayscale,.9f);
+            Assert.AreEqual(key,text.text);
+            Assert.GreaterOrEqual(text.fontSizeMin,20f);
+            Assert.IsFalse(face.raycastTarget);
+            Assert.IsFalse(text.raycastTarget);
+            Call(Resolve("RuruDialogueLayout"),"AddShortcutHint",button,label,key);
+            Assert.AreEqual(2,host.transform.childCount);
+        }
+        finally { UnityEngine.Object.DestroyImmediate(host); }
+    }
+
     [Test]
     public void RealNotesHaveDedicatedEventSeparateFromEmptyClickFeedback()
     {

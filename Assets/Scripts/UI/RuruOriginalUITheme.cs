@@ -440,36 +440,55 @@ public static class RuruDialogueLayout
         return button;
     }
 
-    // A small independent keycap sits beside the caption, never inside its
-    // text. Auto ON and the changing Next/Finish caption retain the same layout.
+    // Independent, high-contrast keyboard keycap. Use real nested faces,
+    // not UI Outline: Outline duplicates the whole translucent Image quad.
     public static void AddShortcutHint(Button button, TMP_Text label, string key)
     {
         if (button == null || label == null || string.IsNullOrEmpty(key) ||
             button.transform.Find("ShortcutKey") != null) return;
         RectTransform rt = label.rectTransform;
         if (rt.parent != button.transform) return;
-        bool wide = key.Length >= 4;
-        float keyLeft = wide ? .58f : .68f;
-        rt.anchorMin = new Vector2(.025f,0f);
-        rt.anchorMax = new Vector2(keyLeft-.035f,1f);
-        rt.offsetMin = rt.offsetMax = Vector2.zero;
+
+        // Reference-canvas pixels, with space for changing captions such as
+        // "자동 ON", "연습 시작" and "다시 연습". Center the caption/key pair.
+        float keyWidth = key == "ENTER" ? 78f : key.Length == 3 ? 54f : 34f;
+        float captionWidth = key == "ENTER" || key == "R" ? 100f :
+            key == "A" ? 88f : key == "TAB" ? 50f : 58f;
+        const float gap = 10f;
+        const float height = 34f;
+        rt.anchorMin = new Vector2(.5f,0f);
+        rt.anchorMax = new Vector2(.5f,1f);
+        rt.pivot = new Vector2(.5f,.5f);
+        rt.sizeDelta = new Vector2(captionWidth,0f);
+        rt.anchoredPosition = new Vector2(-(keyWidth+gap)*.5f,0f);
         label.characterSpacing = 0f;
         label.wordSpacing = 2f;
-        label.fontSizeMin = 15f;
+        label.fontSizeMin = 18f;
         label.alignment = TextAlignmentOptions.MidlineRight;
-        // The keycap has its own visual hit-free layer and readable contrast.
-        var cap = RuruConsoleUI.Strip(button.transform,"ShortcutKey",keyLeft,.22f,.97f,.78f,
-            new Color32(230,218,247,68));
-        var edge = cap.gameObject.AddComponent<Outline>();
-        edge.effectColor = new Color32(239,227,255,170);
-        edge.effectDistance = new Vector2(1f,1f);
-        edge.useGraphicAlpha = false;
-        var keyText = RuruConsoleUI.Text(cap.transform,"Key",key,.04f,.04f,.96f,.96f,
-            wide ? 14f : 16f,new Color32(255,247,255,255),TextAlignmentOptions.Center);
-        keyText.fontSizeMin = 10f;
+
+        var cap = RuruConsoleUI.Strip(button.transform,"ShortcutKey",.5f,.5f,.5f,.5f,
+            new Color32(174,155,210,255));
+        var capRect = cap.rectTransform;
+        capRect.pivot = new Vector2(.5f,.5f);
+        capRect.sizeDelta = new Vector2(keyWidth,height);
+        capRect.anchoredPosition = new Vector2((captionWidth+gap)*.5f,0f);
+        cap.raycastTarget = false;
+
+        // Actual border and dark face are separate quads, so neither changes
+        // the other's alpha. The slightly deeper bottom edge reads as a key.
+        var face = RuruConsoleUI.Strip(cap.transform,"KeyFace",0f,0f,1f,1f,
+            new Color32(48,38,65,255));
+        face.rectTransform.offsetMin = new Vector2(2f,4f);
+        face.rectTransform.offsetMax = new Vector2(-2f,-2f);
+        face.raycastTarget = false;
+
+        var keyText = RuruConsoleUI.Text(face.transform,"Key",key,0f,0f,1f,1f,
+            key.Length == 1 ? 24f : 22f,new Color32(252,246,255,255),TextAlignmentOptions.Center);
+        keyText.rectTransform.offsetMin = new Vector2(3f,0f);
+        keyText.rectTransform.offsetMax = new Vector2(-3f,0f);
+        keyText.fontSizeMin = 20f;
         keyText.characterSpacing = 0f;
         keyText.raycastTarget = false;
-        cap.raycastTarget = false;
     }
 
     public static Sprite StoryBackground(StoryLine line, Sprite defaultBackground)
