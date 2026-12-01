@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class TitleIntroAnimation : MonoBehaviour
 {
-    [Header("´ë»ó")]
+    [Header("Â´Ã«Â»Ã³")]
     [SerializeField] private CanvasGroup logoGroup;
     [SerializeField] private RectTransform logoRect;
 
@@ -16,7 +16,7 @@ public class TitleIntroAnimation : MonoBehaviour
     [SerializeField] private CanvasGroup exitGroup;
     [SerializeField] private RectTransform exitRect;
 
-    [Header("¿¬Ãâ")]
+    [Header("Â¿Â¬ÃƒÃ¢")]
     [SerializeField] private float logoMoveDistance = 20f;
     [SerializeField] private float buttonMoveDistance = 18f;
 
@@ -25,7 +25,11 @@ public class TitleIntroAnimation : MonoBehaviour
 
     [SerializeField] private float buttonInterval = 0.07f;
 
-    [Header("ÀÔ·Â")]
+    [Header("Title menu layout (reference canvas pixels)")]
+    [SerializeField, Min(0f)] private float menuTopGapAdjustment = 48f;
+    [SerializeField, Min(1f)] private float menuRowSpacing = 156f;
+
+    [Header("Ã€Ã”Â·Ã‚")]
     [SerializeField] private TitleMenuController menuController;
 
     private Vector2 logoTargetPosition;
@@ -39,6 +43,17 @@ public class TitleIntroAnimation : MonoBehaviour
         startTargetPosition = startRect.anchoredPosition;
         settingsTargetPosition = settingsRect.anchoredPosition;
         exitTargetPosition = exitRect.anchoredPosition;
+
+        // Adjust only the existing menu rows, leaving their horizontal positions,
+        // the logo, background, hierarchy and scene serialization untouched.
+        if (startRect.parent == settingsRect.parent && startRect.parent == exitRect.parent &&
+            startRect.anchorMin == settingsRect.anchorMin && startRect.anchorMax == settingsRect.anchorMax &&
+            startRect.anchorMin == exitRect.anchorMin && startRect.anchorMax == exitRect.anchorMax)
+        {
+            startTargetPosition.y -= menuTopGapAdjustment;
+            settingsTargetPosition.y = startTargetPosition.y - menuRowSpacing;
+            exitTargetPosition.y = settingsTargetPosition.y - menuRowSpacing;
+        }
 
         PrepareElement(
             logoGroup,

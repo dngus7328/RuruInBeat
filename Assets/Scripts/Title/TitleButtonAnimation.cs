@@ -17,11 +17,14 @@ public class TitleButtonAnimation : MonoBehaviour,
     [SerializeField] private Image selectionBurst;
 
     [Header("Menu presentation (reference canvas pixels)")]
-    [SerializeField, Min(1f)] private float artworkWidth = 520f;
-    [SerializeField, Min(1f)] private float labelFontSize = 38f;
-    [SerializeField] private Color labelInk = new Color32(36, 29, 52, 255);
+    [SerializeField, Min(1f)] private float artworkWidth = 500f;
+    [SerializeField, Min(1f)] private float selectedArtworkWidth = 540f;
+    [SerializeField, Range(0.75f, 1f)] private float selectedHeightRatio = 0.86f;
+    [SerializeField, Min(1f)] private float labelFontSize = 46f;
+    [SerializeField] private Color labelInk = new Color32(98, 67, 138, 255);
+    [SerializeField] private Color selectedLabelInk = new Color32(113, 59, 120, 255);
     [SerializeField, Min(1f)] private float burstWidth = 60f;
-    [SerializeField] private float selectedDrop = 10f;
+    [SerializeField] private float selectedDrop = 0f;
 
     [Header("Selection feedback")]
     [SerializeField, Min(0.01f)] private float burstDuration = 0.22f;
@@ -62,7 +65,7 @@ public class TitleButtonAnimation : MonoBehaviour,
         {
             labelBaseScale = label.rectTransform.localScale;
             label.color = labelInk;
-            label.fontStyle = FontStyles.Normal;
+            label.fontStyle = FontStyles.Bold | FontStyles.Italic;
             label.fontSize = labelFontSize;
             label.enableAutoSizing = false;
             label.enableWordWrapping = false;
@@ -200,6 +203,7 @@ public class TitleButtonAnimation : MonoBehaviour,
         if (face == null) return;
         Sprite desired = selected ? selectedSprite : normalSprite;
         if (desired != null && face.sprite != desired) face.sprite = desired;
+        if (label != null) label.color = selected ? selectedLabelInk : labelInk;
         // Preserve the authored Image color; feedback comes from movement.
     }
 
@@ -221,10 +225,13 @@ public class TitleButtonAnimation : MonoBehaviour,
         Vector2 pivot = face.rectTransform.pivot;
         Rect normal = FitSprite(bounds, normalSprite.rect.size, pivot);
         fittedSprite = FitSprite(bounds, face.sprite.rect.size, pivot);
-        float width = Mathf.Min(normal.width, artworkWidth);
+        float width = Mathf.Min(normal.width, selected ? selectedArtworkWidth : artworkWidth);
         if (width <= 0f || fittedSprite.width <= 0f) return false;
 
         float height = width * face.sprite.rect.height / face.sprite.rect.width;
+        // The selected artwork includes extra diagonal ornament and shadow.
+        // A modest vertical fit keeps it in the same visual row as normal.
+        if (selected) height *= selectedHeightRatio;
         plate = new Rect(normal.center.x - width * 0.5f,
             normal.center.y - height * 0.5f, width, height);
         return true;
@@ -257,9 +264,9 @@ public class TitleButtonAnimation : MonoBehaviour,
         {
             RectTransform rt = label.rectTransform;
             float width = plate.width * 0.55f;
-            rt.sizeDelta = new Vector2(width, 60f);
+            rt.sizeDelta = new Vector2(width, 64f);
             rt.anchoredPosition = plate.center - rootCenter + shift +
-                new Vector2(plate.width * 0.105f * scale.x, 0f);
+                new Vector2(plate.width * (selected ? 0.09f : 0.105f) * scale.x, 0f);
             rt.localScale = labelBaseScale * (1f - 0.015f * pressMotion);
         }
 
@@ -281,10 +288,11 @@ public class TitleButtonAnimation : MonoBehaviour,
         burstRect.localScale = burstBaseScale * pop;
 
         // Anchor to the rendered sprite, not the oversized button hitbox.
-        // The marker's lower edge sits just above the top-right corner.
+        // Tuck the marker into the upper-right diagonal corner rather than
+        // leaving it floating above the bounding rectangle.
         burstRect.anchoredPosition = plate.center - rootCenter + shift +
-            new Vector2(plate.width * 0.5f * scale.x + 10f + flick,
-                plate.height * 0.5f * scale.y + heightBurst * 0.5f + 1f + flick * 0.3f);
+            new Vector2(plate.width * 0.43f * scale.x + 5f + flick,
+                plate.height * 0.5f * scale.y + heightBurst * 0.25f + flick * 0.3f);
     }
 
     public void ModifyMesh(VertexHelper vertices)
@@ -295,14 +303,15 @@ public class TitleButtonAnimation : MonoBehaviour,
             return;
 
         GetMotion(out Vector2 shift, out Vector2 scale);
-        float fit = plate.width / fittedSprite.width;
+        float fitX = plate.width / fittedSprite.width;
+        float fitY = plate.height / fittedSprite.height;
         UIVertex vertex = new UIVertex();
         for (int i = 0; i < vertices.currentVertCount; i++)
         {
             vertices.PopulateUIVertex(ref vertex, i);
             Vector3 p = vertex.position;
-            p.x = plate.center.x + (p.x - fittedSprite.center.x) * fit * scale.x + shift.x;
-            p.y = plate.center.y + (p.y - fittedSprite.center.y) * fit * scale.y + shift.y;
+            p.x = plate.center.x + (p.x - fittedSprite.center.x) * fitX * scale.x + shift.x;
+            p.y = plate.center.y + (p.y - fittedSprite.center.y) * fitY * scale.y + shift.y;
             vertex.position = p;
             vertices.SetUIVertex(vertex, i);
         }
