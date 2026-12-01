@@ -69,7 +69,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     [SerializeField, Range(0, 25)] private int missPenalty = 1;
 
     [Header("패턴 검수")]
-    [SerializeField] private bool showFairnessWarnings = true;
     [SerializeField] private bool showHitboxInEditor = false;
 
     // A tutorial hit still shows its real feedback, but cannot abruptly

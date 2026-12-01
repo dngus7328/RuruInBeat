@@ -170,8 +170,10 @@ namespace LuluInBeat.MouseMode.ChartSystem
         // 정확히 맞춘 고속 연타에는 잠금이나 강제 딜레이를 적용하지 않습니다.
         private const double EarlyTapMissLeadSeconds = 0.26d;
 
+#if !ENABLE_INPUT_SYSTEM
         [Tooltip("구형 입력 시스템 사용 시 클릭이 프레임 사이에 발생한 것으로 추정하여 지연을 보정합니다. 신형 Input System에서는 실제 입력 이벤트 시각을 사용합니다.")]
         [SerializeField] private bool compensateLegacyInputFrameDelay = true;
+#endif
 
         [Tooltip("판정마다 Console 로그를 기록하면 저사양 기기에서 프레임 지연이 커질 수 있습니다.")]
         [SerializeField] private bool logEveryJudgement = false;
@@ -367,7 +369,6 @@ namespace LuluInBeat.MouseMode.ChartSystem
         // READY / 3 / 2 / 1 are silent pre-roll. GO, music and the very
         // first visible note begin together at song time zero.
         // Do not shift any authored beat or musical hit time.
-        private double openingLeadInSeconds;
 
         private bool running;
         private bool chartPaused;
@@ -877,7 +878,6 @@ namespace LuluInBeat.MouseMode.ChartSystem
             // Older logic inserted up to two seconds of extra silent play
             // time so early notes approached before the first sound.
             // It looked like the chart was playing ahead of the song.
-            openingLeadInSeconds = 0d;
             double preRoll = 3.0d + readySeconds;
 
             // GO is at the exact scheduled first audio sample (DSP).

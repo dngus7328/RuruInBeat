@@ -521,7 +521,7 @@ public sealed class MouseRhythmPauseUI : MonoBehaviour
             float delay = sideMenu ? i * .045f : 0f;
             float enter = Mathf.Clamp01((t * pauseEnterSeconds - delay) /
                 Mathf.Max(.01f, pauseEnterSeconds - delay));
-            float progress = pauseWantsToShow && sideMenu
+            float progress = panelWantsToShow && sideMenu
                 ? 1f - Mathf.Pow(1f - enter, 3f) : smooth;
             item.group.alpha = item.alpha * progress;
             item.rect.localScale = item.scale * Mathf.Lerp(sideMenu ? 1f : pauseStartScale, 1f, progress);

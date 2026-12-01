@@ -20,9 +20,6 @@ public class PinoActor : MonoBehaviour
     [SerializeField]
     private float hitFlashDuration = 0.10f;
 
-    [SerializeField]
-    private float hitShakeDistance = 0.04f;
-
     [Header("Invincibility")]
     [SerializeField]
     private float invincibilityDuration = 0.8f;
@@ -88,9 +85,9 @@ public class PinoActor : MonoBehaviour
         }
 
         // =====================================================
-        // Áß¿ä:
-        // ½ÇÁ¦ PinoSpriteAnimator°¡ »ç¿ëÇÏ´Â ¿ÀºêÁ§Æ®ÀÇ
-        // SpriteRenderer¸¦ ¿ì¼± »ç¿ëÇÑ´Ù.
+        // ì¤‘ìš”:
+        // ì‹¤ì œ PinoSpriteAnimatorê°€ ì‚¬ìš©í•˜ëŠ” ì˜¤ë¸Œì íŠ¸ì˜
+        // SpriteRendererë¥¼ ìš°ì„  ì‚¬ìš©í•œë‹¤.
         // =====================================================
 
         if (animator != null)
@@ -159,12 +156,12 @@ public class PinoActor : MonoBehaviour
             }
         }
 
-        // ¹«Àû ½ÃÀÛ
+        // ë¬´ì  ì‹œì‘
         invincibleUntilTime =
             Time.time +
             invincibilityDuration;
 
-        // Hit ¾Ö´Ï¸ŞÀÌ¼Ç
+        // Hit ì• ë‹ˆë©”ì´ì…˜
         if (animator != null)
         {
             animator.PlayHit();
@@ -185,14 +182,14 @@ public class PinoActor : MonoBehaviour
         if (spriteRenderer == null)
         {
             Debug.LogWarning(
-                "PinoActor: ÇÇ³ë SpriteRenderer¸¦ Ã£Áö ¸øÇß½À´Ï´Ù."
+                "PinoActor: í”¼ë…¸ SpriteRendererë¥¼ ì°¾ì§€ ëª»í–ˆìŠµë‹ˆë‹¤."
             );
 
             yield break;
         }
 
         // =====================================================
-        // È®½ÇÇÏ°Ô º¸ÀÌ´Â »¡°­ Á¡¸ê
+        // í™•ì‹¤í•˜ê²Œ ë³´ì´ëŠ” ë¹¨ê°• ì ë©¸
         // =====================================================
 
         for (
@@ -201,7 +198,7 @@ public class PinoActor : MonoBehaviour
             flash++
         )
         {
-            // ¿ÏÀü »¡°­
+            // ì™„ì „ ë¹¨ê°•
             Color red =
                 hitFlashColor;
 
@@ -216,7 +213,7 @@ public class PinoActor : MonoBehaviour
                     hitFlashDuration
                 );
 
-            // ¿ø·¡ »ö
+            // ì›ë˜ ìƒ‰
             spriteRenderer.color =
                 originalColor;
 
