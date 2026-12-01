@@ -81,14 +81,24 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     [SerializeField] private SongSelectLanguage interfaceLanguage =
         SongSelectLanguage.Korean;
     private TMP_Text[] rowLevelLabels;
-    private Image[] cartridgeFaces, cartridgeCovers;
-    private Image selectedSongBackdrop;
-    private TMP_Text selectedSongOriginalName;
-    private TMP_Text selectedSongLevelCaption;
-    private Image[] selectedRowMarks;
-    private Sprite cartridgeNormal, cartridgeActive, cartridgeEmpty;
-    private TMP_Text bestRecord;
-    private RectTransform previewMeter;
+    [Header("Editable scene layout (bake once in Edit Mode)")]
+    [SerializeField] private bool sceneLayoutBaked;
+    [SerializeField] private Image[] cartridgeFaces, cartridgeCovers;
+    [SerializeField] private Image selectedSongBackdrop;
+    [SerializeField] private TMP_Text selectedSongOriginalName;
+    [SerializeField] private TMP_Text selectedSongLevelCaption;
+    [SerializeField] private Image[] selectedRowMarks;
+    [SerializeField] private Sprite cartridgeEmpty;
+    private Sprite cartridgeNormal, cartridgeActive;
+    [SerializeField] private TMP_Text bestRecord;
+    [SerializeField] private RectTransform previewMeter;
+    [SerializeField] private Color deckNormalColor = new Color32(38,31,49,85);
+    [SerializeField] private Color deckSelectedColor = new Color32(252,234,226,255);
+    [SerializeField] private Color deckNormalText = new Color32(246,235,240,255);
+    [SerializeField] private Color deckSelectedText = new Color32(36,29,52,255);
+    [SerializeField] private Color deckNormalLevel = new Color32(192,172,229,255);
+
+    public bool SceneLayoutBaked => sceneLayoutBaked;
 
     // Language changes display labels only. Chart assets, audio and
     // original song titles remain unchanged.
@@ -334,7 +344,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             previewShownVolume = 0f;
         }
 
-        BuildBeatDeckLayout();
+        // Compatibility for scenes saved before the one-time editor bake.
+        // Once baked, never run the layout constructor in Play Mode again.
+        if (!sceneLayoutBaked) BuildBeatDeckLayout();
         if (useArcadeLocalization)
             ApplyArcadeLabels();
         else
@@ -350,14 +362,123 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 TMP_Settings.defaultFontAsset, interfaceLanguage);
 
         // The preview preference remains available inside the existing filter drawer.
-        if (browseUI.MountPreviewPreference(previewButton) && cartridgeFaces != null)
+        if (!sceneLayoutBaked && browseUI.MountPreviewPreference(previewButton) && cartridgeFaces != null)
             Place(playButton != null ? playButton.transform as RectTransform : null,
                 0, 0, .48f, .070f);
+        // The bake and the legacy constructor both may have changed targetGraphic.
+        if (previewButton != null)
+            previewToggleBackground = previewButton.targetGraphic as Image;
+        UpdatePreviewToggleAppearance();
         BuildCatalog();
         SortSongs(false);
     }
 
 
+
+#if UNITY_EDITOR
+    // The existing visual constructor is used ONCE, outside Play Mode.
+    // Saving the scene serializes every child, transform and component reference.
+    [ContextMenu("Bake Current Song Select Layout Into Scene")]
+    public void BakeCurrentLayoutIntoScene()
+    {
+        if (Application.isPlaying || UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            Debug.LogWarning("Stop Play Mode before baking the song-select layout.", this);
+            return;
+        }
+        if (sceneLayoutBaked)
+        {
+            Debug.Log("Song select layout is already editable. Change its scene objects directly.", this);
+            return;
+        }
+        if (!gameObject.scene.IsValid() || !gameObject.scene.isLoaded ||
+            transform.Find("TrackListPanel") == null ||
+            transform.Find("SelectedTrackPanel") == null)
+        {
+            Debug.LogError("Open the existing SongSelectScene before baking.", this);
+            return;
+        }
+        if (Resources.Load<Sprite>("RuruArt/UI/StudioRow") == null ||
+            Resources.Load<Sprite>("RuruArt/UI/StudioRowFocus") == null ||
+            Resources.Load<Sprite>("RuruArt/UI/StudioHero") == null ||
+            Resources.Load<Sprite>("RuruArt/UI/PinoWingMark") == null)
+        {
+            Debug.LogError("Song-select artwork is missing; layout was not baked.", this);
+            return;
+        }
+        if (transform.Find("Background/SelectedSongBackdrop") != null ||
+            transform.Find("TrackListPanel/BrowseBar") != null)
+        {
+            Debug.LogError("Generated layout objects already exist. Resolve the duplicate layout before baking.", this);
+            return;
+        }
+
+        UnityEditor.Undo.IncrementCurrentGroup();
+        int undoGroup = UnityEditor.Undo.GetCurrentGroup();
+        UnityEditor.Undo.SetCurrentGroupName("Bake Song Select Layout");
+        UnityEditor.Undo.RegisterFullObjectHierarchyUndo(gameObject, "Bake Song Select Layout");
+        var previous = new HashSet<GameObject>();
+        foreach (Transform child in GetComponentsInChildren<Transform>(true))
+            previous.Add(child.gameObject);
+
+        // Prepare the same references that Awake normally looks up,
+        // without starting audio, adding gameplay listeners or loading a chart.
+        listArea = transform.Find("TrackListPanel") as RectTransform;
+        arcadeMotion = GetComponent<SongSelectArcadeMotion>();
+        artistLabel = ChildText("SelectedTrackPanel/TrackLabel");
+        rowOutlines = new Outline[trackButtons.Length];
+        rowNumbers = new TMP_Text[trackButtons.Length];
+        rowLevelLabels = new TMP_Text[trackButtons.Length];
+        for (int i = 0; i < trackButtons.Length; i++)
+        {
+            if (trackButtons[i] == null) continue;
+            rowNumbers[i] = trackButtons[i].transform.Find("Index")?.GetComponent<TMP_Text>();
+            rowLevelLabels[i] = trackButtons[i].transform.Find("Arcade_RowLevel")?.GetComponent<TMP_Text>();
+            if (i < trackRowBackgrounds.Length && trackRowBackgrounds[i] != null)
+                rowOutlines[i] = trackRowBackgrounds[i].GetComponent<Outline>();
+        }
+
+        BuildBeatDeckLayout();
+        browseUI = GetComponent<SongSelectBrowseUI>();
+        if (browseUI == null)
+            browseUI = UnityEditor.Undo.AddComponent<SongSelectBrowseUI>(gameObject);
+        browseUI.BakeControls(this, interfaceLanguage);
+        if (browseUI.MountPreviewPreference(previewButton))
+            Place(playButton != null ? playButton.transform as RectTransform : null,
+                0, 0, .48f, .070f);
+        if (useArcadeLocalization) ApplyArcadeLabels();
+        else ApplyPrototypeGameConsoleLabels();
+
+        // Use the actual first song art for the editor preview, not invented art.
+        // Runtime will still resolve the actual selected catalog song.
+        if (tracks != null && tracks.Length > 0)
+        {
+            if (jacketImage != null && tracks[0].jacket != null)
+            {
+                jacketImage.sprite = tracks[0].jacket;
+                jacketImage.color = Color.white;
+                if (jacketPlaceholder != null) jacketPlaceholder.SetActive(false);
+            }
+            if (selectedSongBackdrop != null)
+                selectedSongBackdrop.sprite = tracks[0].illustration;
+            for (int i = 0; i < cartridgeCovers.Length && i < tracks.Length; i++)
+                if (cartridgeCovers[i] != null && tracks[i].jacket != null)
+                    cartridgeCovers[i].sprite = tracks[i].jacket;
+        }
+        sceneLayoutBaked = true;
+        foreach (Transform child in GetComponentsInChildren<Transform>(true))
+        {
+            if (!previous.Contains(child.gameObject) && child.parent != null &&
+                previous.Contains(child.parent.gameObject))
+                UnityEditor.Undo.RegisterCreatedObjectUndo(child.gameObject, "Bake Song Select Layout");
+        }
+        UnityEditor.EditorUtility.SetDirty(this);
+        UnityEditor.EditorUtility.SetDirty(browseUI);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+        UnityEditor.Undo.CollapseUndoOperations(undoGroup);
+        Debug.Log("Song select layout baked. Save the scene (Ctrl+S), then edit it in the Inspector.", this);
+    }
+#endif
 
     // The beat deck is an illustrated cartridge library. Each independent PNG
     // is a physical part; all real song titles, artwork and stats remain live.
@@ -455,7 +576,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             if(i<trackRowBackgrounds.Length && trackRowBackgrounds[i]!=null)
                 trackRowBackgrounds[i].color=Color.clear;
             if(rowOutlines!=null && i<rowOutlines.Length && rowOutlines[i]!=null) rowOutlines[i].enabled=false;
-            var face=DeckImage(row,"BeatCartridgeArt",0,0,1,1,cartridgeNormal);
+            var face=DeckImage(row,"BeatCartridgeArt",0,0,1,1,null);
+            face.color=i==0?deckSelectedColor:deckNormalColor;
             face.transform.SetAsFirstSibling();
             face.raycastTarget=true;
             trackButtons[i].targetGraphic=face;
@@ -467,6 +589,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             var separator=RuruConsoleUI.Strip(row,"RowSeparator",.025f,0,.975f,.009f,new Color32(100,81,131,155));
             separator.transform.SetAsFirstSibling();
             selectedRowMarks[i]=RuruConsoleUI.Strip(row,"SelectedAccent",0,.07f,.008f,.93f,RuruConsoleUI.Lilac);
+            selectedRowMarks[i].enabled=i==0;
             var cover=DeckImage(row,"CartridgeCover",.030f,.08f,.143f,.92f,cartridgeEmpty);
             cover.preserveAspect=true; cartridgeCovers[i]=cover;
             if(i<trackRowLabels.Length && trackRowLabels[i]!=null)
@@ -1042,15 +1165,16 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             {
                 bool current=valid && index==selectedIndex;
                 // A quiet flat selection surface rather than repeated faux cartridges.
-                cartridgeFaces[slot].sprite=null;
-                cartridgeFaces[slot].color=current?new Color32(252,234,226,255):new Color32(38,31,49,85);
-                if(selectedRowMarks!=null && selectedRowMarks[slot]!=null)
+                // Keep the Inspector-assigned row artwork. Only state tint changes.
+                cartridgeFaces[slot].color=current?deckSelectedColor:deckNormalColor;
+                if(selectedRowMarks!=null && slot<selectedRowMarks.Length && selectedRowMarks[slot]!=null)
                     selectedRowMarks[slot].enabled=current;
-                Color ink=current?RuruConsoleUI.Ink:RuruConsoleUI.Paper;
+                Color ink=current?deckSelectedText:deckNormalText;
                 if(slot<trackRowLabels.Length && trackRowLabels[slot]!=null) trackRowLabels[slot].color=ink;
                 if(rowNumbers[slot]!=null) rowNumbers[slot].color=RuruConsoleUI.Muted;
-                if(rowLevelLabels[slot]!=null) rowLevelLabels[slot].color=current?RuruConsoleUI.Ink:RuruConsoleUI.Lilac;
-                if(cartridgeCovers[slot]!=null) cartridgeCovers[slot].sprite=valid && entry.jacket!=null?entry.jacket:cartridgeEmpty;
+                if(rowLevelLabels[slot]!=null) rowLevelLabels[slot].color=current?deckSelectedText:deckNormalLevel;
+                if(cartridgeCovers!=null && slot<cartridgeCovers.Length && cartridgeCovers[slot]!=null)
+                    cartridgeCovers[slot].sprite=valid && entry.jacket!=null?entry.jacket:cartridgeEmpty;
             }
             else if (slot < trackRowBackgrounds.Length &&
                 trackRowBackgrounds[slot] != null)
@@ -1270,7 +1394,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     private void Update()
     {
-        if(previewMeter!=null) previewMeter.anchorMax=new Vector2(PreviewProgress,1f);
+        if(previewMeter!=null) previewMeter.anchorMax=new Vector2(PreviewProgress,previewMeter.anchorMax.y);
         // Never restart preview or accept more clicks during insertion.
         if (gameLaunchInProgress || SceneLoadingTransition.IsLoading) return;
 

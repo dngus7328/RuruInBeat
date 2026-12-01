@@ -4,33 +4,38 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Search, level filters, sorting and six-slot page navigation for the
-/// single Unity song-select scene. Creates proper, working uGUI/TMP controls
-/// inside the existing left-panel RectTransform in Play Mode. No art assets.
+/// single Unity song-select scene. The editor bake saves uGUI/TMP controls;
+/// runtime binds their events without rebuilding or repositioning them.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class SongSelectBrowseUI : MonoBehaviour
 {
     private SongSelectMenuUI owner;
     private TMP_FontAsset font;
-    private TMP_InputField search;
-    private TMP_Text searchPlaceholder;
-    private Image searchBackground;
-    private Outline searchFocusOutline;
-    private TMP_Text sortCaption;
-    private TMP_Text pageCaption;
-    private TMP_Text emptyCaption;
-    private Button prevPage, nextPage;
-    private Button filterToggle;
-    private TMP_Text filterToggleCaption;
-    private RectTransform filterPanel;
-    private CanvasGroup filterPanelGroup;
-    private float filterEnter;
-    private SongSelectRangeBar levelRange;
-    private SongSelectRangeBar bpmRange;
-    private TMP_Text filterTitle;
-    private TMP_Text levelHeading, bpmHeading;
-    private TMP_Text levelValues, bpmValues;
-    private TMP_Text resetCaption, doneCaption, matchesCaption;
+    [SerializeField] private bool controlsBaked;
+    [SerializeField] private TMP_InputField search;
+    [SerializeField] private TMP_Text searchPlaceholder;
+    [SerializeField] private Image searchBackground;
+    [SerializeField] private Outline searchFocusOutline;
+    [SerializeField] private TMP_Text sortCaption;
+    [SerializeField] private TMP_Text pageCaption;
+    [SerializeField] private TMP_Text emptyCaption;
+    [SerializeField] private Button prevPage, nextPage;
+    [SerializeField] private Button filterToggle, sortButton;
+    [SerializeField] private Button resetButton, doneButton;
+    [SerializeField] private TMP_Text filterToggleCaption;
+    [SerializeField] private RectTransform filterPanel;
+    [SerializeField] private CanvasGroup filterPanelGroup;
+    [SerializeField] private Vector2 filterOpenOffset = new Vector2(22f, 0f);
+    private Vector2 filterRestPosition;
+    private float filterEnter = 1f;
+    [SerializeField] private SongSelectRangeBar levelRange;
+    [SerializeField] private SongSelectRangeBar bpmRange;
+    [SerializeField] private TMP_Text filterTitle;
+    [SerializeField] private TMP_Text levelHeading, bpmHeading;
+    [SerializeField] private TMP_Text levelValues, bpmValues;
+    [SerializeField] private TMP_Text resetCaption, doneCaption, matchesCaption;
+    private bool eventsBound;
     private SongSelectLanguage language;
 
     private static readonly Color Field = new Color(.145f,.125f,.194f,1f);
@@ -60,7 +65,30 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         owner=menu;
         font=RuruConsoleUI.Font();
         language=initialLanguage;
+        if (!controlsBaked && !menu.SceneLayoutBaked) BuildControls();
+        if (filterPanel != null) filterRestPosition = filterPanel.anchoredPosition;
+        BindControls();
+        SetLanguage(initialLanguage);
+        Refresh(1,15,60,240,60,240,0,0,1,0);
+    }
 
+#if UNITY_EDITOR
+    public void BakeControls(SongSelectMenuUI menu, SongSelectLanguage initialLanguage)
+    {
+        if (controlsBaked || Application.isPlaying) return;
+        owner = menu;
+        font = RuruConsoleUI.Font();
+        language = initialLanguage;
+        BuildControls();
+        controlsBaked = true;
+        SetLanguage(initialLanguage);
+        // Show the library as it will appear for the six demo songs.
+        Refresh(1,15,60,240,60,240,0,0,1,6);
+    }
+#endif
+
+    private void BuildControls()
+    {
         RectTransform shelf = transform.Find("TrackListPanel") as RectTransform;
         if(shelf == null) return;
         if(shelf.Find("SongRow_01/BeatCartridgeArt")==null) AddShelfRails(shelf);
@@ -74,11 +102,9 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         // instead of permanently covering the cartridge shelf.
         filterToggle=ButtonAt("FilterToggle",bar,
             .665f,.06f,.820f,.54f,out filterToggleCaption,24);
-        filterToggle.onClick.AddListener(ToggleFilterPanel);
-        Button sortButton=ButtonAt("SortButton",bar,
+        sortButton=ButtonAt("SortButton",bar,
             .832f,.06f,.990f,.54f,out sortCaption,24);
-        sortButton.onClick.AddListener(owner.CycleSortFromUI);
-
+ 
         // Page arrows are compact navigation controls below the six cases.
         RectTransform pager=Root("BrowsePager",shelf,
             .688f,.012f,.968f,.088f);
@@ -90,15 +116,31 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         rightText.text="〉";
         pageCaption=Label("PageNumber",pager,.245f,.10f,.755f,.90f,17,
             RuruConsoleUI.Paper,TextAlignmentOptions.Center);
-        prevPage.onClick.AddListener(()=>owner.ChangePage(-1));
-        nextPage.onClick.AddListener(()=>owner.ChangePage(1));
-
+ 
         emptyCaption=Label("NoSearchResults",shelf,.12f,.40f,.88f,.56f,
             23,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
         emptyCaption.raycastTarget=false;
         BuildFilterPanel();
-        SetLanguage(initialLanguage);
-        Refresh(1,15,60,240,60,240,0,0,1,0);
+    }
+
+    private void BindControls()
+    {
+        if (eventsBound || owner == null) return;
+        eventsBound = true;
+        if (filterToggle != null) filterToggle.onClick.AddListener(ToggleFilterPanel);
+        if (sortButton != null) sortButton.onClick.AddListener(owner.CycleSortFromUI);
+        if (prevPage != null) prevPage.onClick.AddListener(()=>owner.ChangePage(-1));
+        if (nextPage != null) nextPage.onClick.AddListener(()=>owner.ChangePage(1));
+        if (resetButton != null) resetButton.onClick.AddListener(owner.ResetBrowseFilters);
+        if (doneButton != null) doneButton.onClick.AddListener(()=>TryCloseFilterPanel());
+        if (levelRange != null) levelRange.Changed=(low,high)=>owner.SetLevelRange(low,high);
+        if (bpmRange != null) bpmRange.Changed=(low,high)=>owner.SetBpmRange(low,high);
+        if (search != null)
+        {
+            search.onSelect.AddListener(_ => SetSearchFocusAppearance(true));
+            search.onDeselect.AddListener(_ => SetSearchFocusAppearance(false));
+            search.onValueChanged.AddListener(owner.SetSearchQuery);
+        }
     }
 
     public void SetLanguage(SongSelectLanguage next)
@@ -204,6 +246,9 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if (filterPanel == null || !filterPanel.gameObject.activeSelf)
             return false;
         filterPanel.gameObject.SetActive(false);
+        filterPanel.anchoredPosition = filterRestPosition;
+        filterEnter = 1f;
+        if (filterPanelGroup != null) filterPanelGroup.alpha = 1f;
         return true;
     }
 
@@ -217,7 +262,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             filterPanel.SetAsLastSibling();
             filterEnter=0f;
             if(filterPanelGroup!=null)filterPanelGroup.alpha=0f;
-            filterPanel.anchoredPosition=new Vector2(22f,0f);
+            filterPanel.anchoredPosition=filterRestPosition+filterOpenOffset;
         }
     }
 
@@ -289,8 +334,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         levelAnchor.gameObject.AddComponent<CanvasRenderer>();
         levelRange=levelAnchor.gameObject.AddComponent<SongSelectRangeBar>();
         levelRange.color=Color.white;
-        levelRange.Changed=(low,high)=>owner.SetLevelRange(low,high);
-
+ 
         bpmHeading=Label("BpmHeading",filterPanel,
             .059f,.403f,.305f,.485f,22,Ink,
             TextAlignmentOptions.MidlineLeft);
@@ -302,15 +346,12 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         bpmAnchor.gameObject.AddComponent<CanvasRenderer>();
         bpmRange=bpmAnchor.gameObject.AddComponent<SongSelectRangeBar>();
         bpmRange.color=Color.white;
-        bpmRange.Changed=(low,high)=>owner.SetBpmRange(low,high);
-
-        Button reset=ButtonAt("ResetFilter",filterPanel,
+ 
+        resetButton=ButtonAt("ResetFilter",filterPanel,
             .059f,.065f,.315f,.170f,out resetCaption,18);
-        reset.onClick.AddListener(owner.ResetBrowseFilters);
-        Button done=ButtonAt("DoneFilter",filterPanel,
+        doneButton=ButtonAt("DoneFilter",filterPanel,
             .723f,.065f,.941f,.170f,out doneCaption,19);
-        done.onClick.AddListener(()=>TryCloseFilterPanel());
-        var doneImage=done.targetGraphic as Image;
+        var doneImage=doneButton.targetGraphic as Image;
         if(doneImage!=null) doneImage.sprite=RuruConsoleUI.MainKey;
         doneCaption.color=RuruConsoleUI.Ink;
 
@@ -335,13 +376,13 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
                 TryCloseFilterPanel();
         }
 
-        if(filterPanel != null && filterPanel.gameObject.activeSelf)
+        if(filterPanel != null && filterPanel.gameObject.activeSelf && filterEnter<1f)
         {
             filterEnter=Mathf.Min(1f,filterEnter+
                 Time.unscaledDeltaTime/.18f);
             float eased=1f-(1f-filterEnter)*(1f-filterEnter);
             filterPanel.anchoredPosition=
-                new Vector2(22f*(1f-eased),0f);
+                filterRestPosition+filterOpenOffset*(1f-eased);
             if(filterPanelGroup!=null)
                 filterPanelGroup.alpha=eased;
         }
@@ -481,10 +522,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         field.caretWidth=3;
         field.caretBlinkRate=.75f;
         field.selectionColor=new Color(.69f,.53f,.75f,.4f);
-        field.onSelect.AddListener(_ => SetSearchFocusAppearance(true));
-        field.onDeselect.AddListener(_ => SetSearchFocusAppearance(false));
-        field.onValueChanged.AddListener(owner.SetSearchQuery);
-        SetSearchFocusAppearance(false);
+         SetSearchFocusAppearance(false);
         return field;
     }
 }
