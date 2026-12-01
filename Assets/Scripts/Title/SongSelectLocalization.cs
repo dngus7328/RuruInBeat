@@ -91,7 +91,8 @@ public static class SongSelectLocalization
             { "Full-Band Hit", new[] { "합주의 일격", "Full-Band Hit", "フルバンドヒット" } },
             { "Oddbeat Shuffle", new[] { "엇박자의 춤", "Oddbeat Shuffle", "オッドビート・シャッフル" } },
             { "Pop'n Dash", new[] { "톡톡 튀는 질주", "Pop'n Dash", "ポップン・ダッシュ" } },
-            { "瞬奏 -SHUNSOU-", new[] { "찰나의 연주", "Shunsou", "瞬奏 -SHUNSOU-" } }
+            { "Fleeting Melody", new[] { "찰나의 연주", "Fleeting Melody", "Fleeting Melody" } },
+            { "瞬奏 -SHUNSOU-", new[] { "찰나의 연주", "Fleeting Melody", "Fleeting Melody" } }
         };
 
     public static string DisplaySongTitle(

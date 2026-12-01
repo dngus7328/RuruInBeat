@@ -17,7 +17,7 @@ MonoBehaviour:
   hideFromSongSelect: 0
   song: {fileID: 8300000, guid: 7d159141884b5b348a69f81e5f1405e9, type: 3}
   backgroundImage: {fileID: 21300000, guid: 51c2f7c4bc6520449a3b386cbe01aca7, type: 3}
-  songSelectJacket: {fileID: 21300000, guid: 499f244988c5e3f44943f7d142469372, type: 3}
+  songSelectJacket: {fileID: 21300000, guid: 3f3ebff6c68a6bc47a9c1a4f4cd07924, type: 3}
   data:
     version: 1
     songId: BOOTBEAT_RHYTHM_EASY

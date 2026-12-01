@@ -17,7 +17,7 @@ MonoBehaviour:
   hideFromSongSelect: 0
   song: {fileID: 8300000, guid: 4214fb21aaf19e4488ad91785010734a, type: 3}
   backgroundImage: {fileID: 21300000, guid: ba7b0e7d95d96154eade6d3ce514f572, type: 3}
-  songSelectJacket: {fileID: 21300000, guid: a9efaf2ad8fa28f418bdf003ba5e6e0a, type: 3}
+  songSelectJacket: {fileID: 21300000, guid: ffbcddfe87b30ca45831072b0e90bd83, type: 3}
   data:
     version: 1
     songId: popn_dash

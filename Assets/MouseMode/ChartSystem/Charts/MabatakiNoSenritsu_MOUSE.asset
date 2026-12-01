@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cb74ecfe31543dcaa09787b6724d51c, type: 3}
   m_Name: MabatakiNoSenritsu_MOUSE
   m_EditorClassIdentifier: Assembly-CSharp:LuluInBeat.MouseMode.ChartSystem:MouseModeChartAsset
-  displayTitle: "\u77AC\u594F -SHUNSOU-"
+  displayTitle: Fleeting Melody
   artist: 
   hideFromSongSelect: 0
   song: {fileID: 8300000, guid: 38346e007f435a6c820c08850308bcd2, type: 3}
   backgroundImage: {fileID: 21300000, guid: dfd476bc4c761784a85a5b1c2b9f492c, type: 3}
-  songSelectJacket: {fileID: 21300000, guid: 78b78432a416bb24e89a1665e57cb5b1, type: 3}
+  songSelectJacket: {fileID: 21300000, guid: 467dc489ee5b92a40821d0ef251932c2, type: 3}
   data:
     version: 1
     songId: MabatakiNoSenritsu_MOUSE

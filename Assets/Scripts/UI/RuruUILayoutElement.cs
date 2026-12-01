@@ -200,7 +200,8 @@ public static class RuruEditableUILayout
         var songMenu = rect.GetComponentInParent<SongSelectMenuUI>(true);
         if (songMenu != null && songMenu.SceneLayoutBaked) return true;
         for (Transform t = rect; t != null; t = t.parent)
-            if (t.name == "PausePanel" && t.Find("PauseSideMenu") != null) return true;
+            if ((t.name == "PausePanel" && t.Find("PauseSideMenu") != null) ||
+                t.name == "HUD_Readouts") return true;
         return false;
     }
     public static void Apply(RectTransform rect,bool layoutOnly=false)

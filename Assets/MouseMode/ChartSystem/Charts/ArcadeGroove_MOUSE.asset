@@ -17,7 +17,7 @@ MonoBehaviour:
   hideFromSongSelect: 0
   song: {fileID: 8300000, guid: cf0977df40ae518da74e40ad688916f5, type: 3}
   backgroundImage: {fileID: 21300000, guid: b96e499a0ee7a9043a29a4162e493b13, type: 3}
-  songSelectJacket: {fileID: 21300000, guid: a11d7d7f9a5fc564db2c2477e3fda8a1, type: 3}
+  songSelectJacket: {fileID: 21300000, guid: ce5876271f6aecf4698e6f46a7347ab1, type: 3}
   data:
     version: 1
     songId: ArcadeGroove_MOUSE

@@ -17,7 +17,7 @@ MonoBehaviour:
   hideFromSongSelect: 0
   song: {fileID: 8300000, guid: ca9bddf3deac15a479a8e5ef7ccd8f72, type: 3}
   backgroundImage: {fileID: 21300000, guid: 342a76e2941dd2d42bc0a357a9ad7199, type: 3}
-  songSelectJacket: {fileID: 21300000, guid: 9dfd3a7ccf02b5a4f99a0671163b630d, type: 3}
+  songSelectJacket: {fileID: 21300000, guid: 971cd72054e600f4ca42b914dd465956, type: 3}
   data:
     version: 1
     songId: FullBandHit_MOUSE
