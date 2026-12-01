@@ -6,7 +6,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public sealed class TitleButtonSpriteEditModeTests
 {
@@ -21,8 +20,10 @@ public sealed class TitleButtonSpriteEditModeTests
         {
             Type type = Type.GetType("TitleButtonAnimation, Assembly-CSharp");
             Assert.IsNotNull(type);
+            Type buttonType = Type.GetType("UnityEngine.UI.Button, UnityEngine.UI");
+            Assert.IsNotNull(buttonType);
             var buttons = scene.GetRootGameObjects()
-                .SelectMany(root => root.GetComponentsInChildren<Button>(true))
+                .SelectMany(root => root.GetComponentsInChildren(buttonType, true))
                 .Where(button => button.name == "StartButton" ||
                     button.name == "SettingsButton" || button.name == "ExitButton")
                 .Where(button => button.transform.parent != null && button.transform.parent.name == "MenuRoot")
@@ -39,18 +40,22 @@ public sealed class TitleButtonSpriteEditModeTests
                 var animation = button.GetComponent(type);
                 Assert.IsNotNull(animation, button.name);
                 var data = new SerializedObject(animation);
-                Assert.AreSame(button.targetGraphic, data.FindProperty("face").objectReferenceValue);
+                var buttonData = new SerializedObject(button);
+                var face = (Component)buttonData.FindProperty("m_TargetGraphic").objectReferenceValue;
+                Assert.AreSame(face, data.FindProperty("face").objectReferenceValue);
                 Assert.AreSame(normal, data.FindProperty("normalSprite").objectReferenceValue);
                 Assert.AreSame(selected, data.FindProperty("selectedSprite").objectReferenceValue);
-                var image = (Image)data.FindProperty("selectionBurst").objectReferenceValue;
+                var image = (Component)data.FindProperty("selectionBurst").objectReferenceValue;
                 Assert.IsNotNull(image);
-                Assert.AreSame(burst, image.sprite);
-                Assert.IsFalse(image.raycastTarget);
+                var imageData = new SerializedObject(image);
+                Assert.AreSame(burst, imageData.FindProperty("m_Sprite").objectReferenceValue);
+                Assert.IsFalse(imageData.FindProperty("m_RaycastTarget").boolValue);
                 Assert.IsFalse(image.gameObject.activeSelf);
                 Assert.AreSame(button.transform, image.transform.parent);
-                Assert.AreSame(normal, ((Image)button.targetGraphic).sprite);
-                Assert.IsTrue(((Image)button.targetGraphic).preserveAspect);
-                Assert.AreEqual(Selectable.Transition.None, button.transition);
+                var faceData = new SerializedObject(face);
+                Assert.AreSame(normal, faceData.FindProperty("m_Sprite").objectReferenceValue);
+                Assert.IsTrue(faceData.FindProperty("m_PreserveAspect").boolValue);
+                Assert.AreEqual(0, buttonData.FindProperty("m_Transition").enumValueIndex);
             }
         }
         finally
