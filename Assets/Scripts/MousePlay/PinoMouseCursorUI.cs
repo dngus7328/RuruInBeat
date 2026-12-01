@@ -669,6 +669,7 @@ public class PinoMouseCursorUI : MonoBehaviour
         {
             // Start from the current progress if pause was reopened mid-exit.
             pausePanel.SetActive(true);
+            if(gameObject.scene.name=="Tutorial")pausePanel.transform.SetAsLastSibling();
             ApplyPauseVisual();
         }
         else if (!pauseWantsToShow && pauseAnimationProgress <= 0f)
@@ -709,8 +710,11 @@ public class PinoMouseCursorUI : MonoBehaviour
             return;
         // Retain the frozen song behind the unscaled scene transition.
         // OnDisable restores global pause state once this scene unloads.
-        if (SceneLoadingTransition.Load(sceneName) && clearSelection)
-            MouseModeSongSelection.Choose(null);
+        bool tutorialRetry=gameObject.scene.name=="Tutorial"&&sceneName=="Tutorial";
+        if(tutorialRetry)MouseTutorialController.RequestPracticeRetry();
+        bool loaded=SceneLoadingTransition.Load(sceneName);
+        if(!loaded&&tutorialRetry)MouseTutorialController.RequestPracticeRetry(false);
+        if(loaded&&clearSelection)MouseModeSongSelection.Choose(null);
     }
 
     private void PreparePauseVisual()

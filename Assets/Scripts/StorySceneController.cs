@@ -128,8 +128,7 @@ public sealed class StorySceneController : MonoBehaviour
         SetPortrait(rightPortrait, line.rightPortrait, theme != null ? theme.pinoDialoguePortraits : null,
             rightExpression, line.hideRight, !lulu);
         RuruDialogueLayout.PlaceStoryPortraits(leftPortrait,rightPortrait,line);
-        background.sprite=RuruDialogueLayout.StoryBackground(line,story.background);
-        background.color = background.sprite != null ? Color.white : RuruConsoleUI.Ink;
+        RuruDialogueLayout.ShowStoryBackdrop(background,RuruDialogueLayout.StoryBackground(line,story.background),true);
         bool more = false;
         for (int i = index + 1; i < story.lines.Length; i++)
             if (story.lines[i] != null) { more = true; break; }
