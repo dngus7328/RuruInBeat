@@ -288,6 +288,24 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.IsNull(director.GetProperty("GrazeCount"));
     }
 
+    [TestCase("PERFECT", .18f, 1.45f, 1.45f)]
+    [TestCase("GREAT", .15f, 1.06f, .94f)]
+    [TestCase("GOOD", .12f, .78f, .62f)]
+    [TestCase("MISS", .12f, .40f, .20f)]
+    public void JudgedBodyHasDistinctVisualMotion(string grade, float duration, float x, float y)
+    {
+        Type player = Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        Assert.AreEqual(duration, (float)Call(player, "JudgedEchoDuration", grade), .0001f);
+        var start = (UnityEngine.Vector2)Call(player, "JudgedEchoScale", grade, 0f);
+        var middle = (UnityEngine.Vector2)Call(player, "JudgedEchoScale", grade, .30f);
+        var end = (UnityEngine.Vector2)Call(player, "JudgedEchoScale", grade, 1f);
+        Assert.AreEqual(x, end.x, .0001f);
+        Assert.AreEqual(y, end.y, .0001f);
+        if (grade == "PERFECT" || grade == "GREAT") Assert.Greater(middle.x, start.x);
+        else Assert.Less(middle.y, start.y);
+        Assert.AreEqual(end, Call(player, "JudgedEchoScale", grade, 2f));
+    }
+
     [Test]
     public void RealNotesHaveDedicatedEventSeparateFromEmptyClickFeedback()
     {
