@@ -16,7 +16,7 @@ MonoBehaviour:
   artist: 
   hideFromSongSelect: 0
   song: {fileID: 8300000, guid: ca9bddf3deac15a479a8e5ef7ccd8f72, type: 3}
-  backgroundImage: {fileID: 21300000, guid: 34ca950d0d6dbaf46aeb73bbedf8cb0f, type: 3}
+  backgroundImage: {fileID: 21300000, guid: 342a76e2941dd2d42bc0a357a9ad7199, type: 3}
   songSelectJacket: {fileID: 21300000, guid: 9dfd3a7ccf02b5a4f99a0671163b630d, type: 3}
   data:
     version: 1
