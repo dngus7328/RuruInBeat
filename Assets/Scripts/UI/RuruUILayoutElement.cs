@@ -194,9 +194,18 @@ public static class RuruEditableUILayout
         cache[scene]=map;
         return map;
     }
+    public static bool UsesAuthoredSceneLayout(RectTransform rect)
+    {
+        if (rect == null) return false;
+        var songMenu = rect.GetComponentInParent<SongSelectMenuUI>(true);
+        if (songMenu != null && songMenu.SceneLayoutBaked) return true;
+        for (Transform t = rect; t != null; t = t.parent)
+            if (t.name == "PausePanel" && t.Find("PauseSideMenu") != null) return true;
+        return false;
+    }
     public static void Apply(RectTransform rect,bool layoutOnly=false)
     {
-        if(!Application.isPlaying||rect==null||!rect.gameObject.scene.IsValid())return;
+        if(!Application.isPlaying||rect==null||!rect.gameObject.scene.IsValid()||UsesAuthoredSceneLayout(rect))return;
         string key=rect.root.name=="SceneLoadingTransition"?"Loading":rect.gameObject.scene.name;
         var map=Load(key);
         if(map.Count>0&&map.TryGetValue(RuruUILayoutElement.PathOf(rect),out var item))
@@ -232,7 +241,7 @@ public sealed class RuruUILayoutApplyRunner : MonoBehaviour
                 foreach(var rt in canvas.GetComponentsInChildren<RectTransform>(true))
                 {
                     int id=rt.GetInstanceID();
-                    if(applied.Contains(id))continue;
+                    if(applied.Contains(id)||RuruEditableUILayout.UsesAuthoredSceneLayout(rt))continue;
                     if(map.TryGetValue(RuruUILayoutElement.PathOf(rt),out var design))
                     {
                         design.ApplyTo(rt);

@@ -537,7 +537,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         var footnote=transform.Find("Footnote") as RectTransform;
         Place(footnote,.057f,.022f,.97f,.065f);
         if(footnote!=null){var ft=footnote.GetComponent<TMP_Text>();if(ft!=null){ft.color=RuruConsoleUI.Muted;ft.alignment=TextAlignmentOptions.MidlineLeft;ft.fontSize=23;ft.fontSizeMax=23;}}
-        if(footnote!=null) footnote.gameObject.SetActive(true);
+        if(footnote!=null) footnote.gameObject.SetActive(false);
         Place(backButton!=null ? backButton.transform as RectTransform:null,.054f,.908f,.129f,.963f);
         // Preserve the inspector path for earlier editable-layout captures.
         var emblem=DeckImage(transform,"PinoWingMark",.916f,.897f,.965f,.961f,wing);
@@ -744,7 +744,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         SetInterfaceText("SelectedTrackPanel/PreviewButton/ButtonText", "listen");
         SetInterfaceText("BackToTitle/ButtonText", "back");
         SetInterfaceText("SelectedTrackPanel/PlaySelected/ButtonText", "play");
-        SetInterfaceText("Footnote", "mouseHint");
+        // The menu controls and no-results state explain themselves.
         SetInterfaceText(
             "SelectedTrackPanel/JacketImage_Replaceable/" +
             "NoJacketArt_Placeholder/JacketPlaceholderLabel", "noJacket");
@@ -913,22 +913,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     private void UpdateSelectionHint()
     {
-        if (sortLabel == null) return;
-        // Keep the selection gesture discoverable. The first click chooses a
-        // cartridge; the second starts the song. Filters and missing charts
-        // get an actionable hint instead of a silent disabled play button.
-        if (matchedSongs.Count == 0)
-            sortLabel.text = Localized("helpNoMatches",
-                "곡이 안 보여? 검색어를 지우거나 필터를 초기화해 봐.");
-        else if (CurrentChart == null || CurrentChart.data == null)
-            sortLabel.text = Localized("helpNoChart",
-                "이 곡은 아직 플레이할 수 없어. 다른 카트리지를 골라 봐.");
-        else if (cartridgeClickArmed)
-            sortLabel.text = Localized("helpAgain",
-                "곡 선택 완료! 같은 카트리지를 한 번 더 누르면 시작해.");
-        else
-            sortLabel.text = Localized("helpSelect",
-                "카트리지를 눌러 곡을 고르고, 다시 누르면 연주 시작!");
+        if (sortLabel != null) sortLabel.gameObject.SetActive(false);
     }
 
     private void CycleSort()

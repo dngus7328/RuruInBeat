@@ -683,31 +683,49 @@ public class PinoMouseCursorUI : MonoBehaviour
     // Use the existing shared console parts; never replace authored buttons.
     private void BuildSharedArtPauseMenuIfEmpty()
     {
-        if (pausePanel == null || pausePanel.transform.childCount != 0)
-            return;
+        if (pausePanel == null) return;
+        if (pausePanel.transform.childCount == 0)
+        {
+            // Compatibility for older scenes without authored pause controls.
+            var scrim = pausePanel.GetComponent<Image>();
+            if (scrim != null) scrim.color = new Color(24f/255f, 20f/255f, 36f/255f, .48f);
+            var area = RuruConsoleUI.Region(pausePanel.transform, "PauseSideMenu",
+                .75f, 488f/1080f, 1760f/1920f, 656f/1080f);
+            pauseMenuContent = area;
+            string[] names = { "ResumeFromPause", "RestartFromPause", "SongSelectFromPause" };
+            string[] labels = { "계속하기", "다시 도전", "곡 선택" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                float top = (168f - i * 60f) / 168f;
+                var row = RuruConsoleUI.Region(area, names[i], 0f, top - 48f/168f, 1f, top);
+                var hit = row.gameObject.AddComponent<Image>();
+                hit.color = Color.clear;
+                hit.raycastTarget = true;
+                var caption = RuruConsoleUI.Text(row, "ButtonText", labels[i],
+                    28f/320f, 0f, 1f, 1f, 36f, RuruConsoleUI.Paper);
+                var button = row.gameObject.AddComponent<Button>();
+                button.targetGraphic = caption;
+                var colors = button.colors;
+                colors.highlightedColor = new Color(1f,.68f,.82f,1f);
+                colors.selectedColor = colors.highlightedColor;
+                colors.pressedColor = new Color(.78f,.68f,.92f,1f);
+                button.colors = colors;
+            }
+        }
+        if (pauseMenuContent == null)
+            pauseMenuContent = pausePanel.transform.Find("PauseSideMenu") as RectTransform;
+        if (pauseMenuContent == null) return;
+        BindPauseButton("ResumeFromPause", ResumeGame);
+        BindPauseButton("RestartFromPause", () => LeavePausedScene(gameObject.scene.name, false));
+        BindPauseButton("SongSelectFromPause", () => LeavePausedScene("SongSelectScene", true));
+    }
 
-        var scrim = pausePanel.GetComponent<Image>();
-        if (scrim != null) scrim.color = new Color32(24, 20, 36, 208);
-        var stage = RuruConsoleUI.Stage(pausePanel.transform, "PauseConsoleStage");
-        var area = RuruConsoleUI.Frame(stage, "PauseArtMenu", .285f, .225f, .715f, .775f,
-            RuruConsoleUI.Shell).rectTransform;
-        pauseMenuContent = area;
-
-        RuruConsoleUI.Text(area, "DeviceId", "일시정지", .09f, .85f, .91f, .95f,
-            23, RuruConsoleUI.Muted);
-        RuruConsoleUI.Text(area, "PauseHeading", "PAUSED", .09f, .69f, .91f, .85f,
-            60, RuruConsoleUI.Paper, display: true);
-        RuruConsoleUI.Strip(area, "HeaderRule", .09f, .655f, .91f, .662f, RuruConsoleUI.Lilac);
-        RuruConsoleUI.Text(area, "PauseControlHint", "재개하면 3초 카운트다운이 시작돼요.",
-            .09f, .56f, .91f, .65f, 24, RuruConsoleUI.Muted);
-        RuruConsoleUI.Key(area, "ResumeFromPause", "계속하기", .09f, .36f, .91f, .54f,
-            true, ResumeGame);
-        RuruConsoleUI.Key(area, "RestartFromPause", "다시 도전", .09f, .15f, .49f, .32f,
-            false, () => LeavePausedScene(gameObject.scene.name, false));
-        RuruConsoleUI.Key(area, "SongSelectFromPause", "곡 선택", .51f, .15f, .91f, .32f,
-            false, () => LeavePausedScene("SongSelectScene", true));
-        RuruConsoleUI.Text(area, "EscapeHint", "ESC  ·  계속하기", .09f, .035f, .91f, .12f,
-            19, RuruConsoleUI.Muted);
+    private void BindPauseButton(string name, UnityEngine.Events.UnityAction action)
+    {
+        var child = pauseMenuContent.Find(name);
+        var button = child != null ? child.GetComponent<Button>() : null;
+        if (button != null && button.onClick.GetPersistentEventCount() == 0)
+            button.onClick.AddListener(action);
     }
 
     private void LeavePausedScene(string sceneName, bool clearSelection)
@@ -826,18 +844,23 @@ public class PinoMouseCursorUI : MonoBehaviour
         pausePanelGroup.interactable = pauseOriginalInteractable && canClick;
         pausePanelGroup.blocksRaycasts = pauseOriginalBlocksRaycasts && canClick;
 
-        foreach (PauseAnimatedItem item in pauseItems)
+        bool sideMenu = pauseMenuContent != null && pauseMenuContent.name == "PauseSideMenu";
+        for (int i = 0; i < pauseItems.Count; i++)
         {
-            if (item.rect == null || item.group == null)
-                continue;
-
-            // Only foreground controls/titles fade and pop in.
-            item.group.alpha = item.originalAlpha * smooth;
+            PauseAnimatedItem item = pauseItems[i];
+            if (item.rect == null || item.group == null) continue;
+            float delay = sideMenu ? i * .045f : 0f;
+            float enter = Mathf.Clamp01((t * pauseEnterSeconds - delay) /
+                Mathf.Max(.01f, pauseEnterSeconds - delay));
+            float progress = pauseWantsToShow && sideMenu
+                ? 1f - Mathf.Pow(1f - enter, 3f) : smooth;
+            item.group.alpha = item.originalAlpha * progress;
             item.rect.localScale = item.originalScale *
-                Mathf.Lerp(pauseStartScale, 1f, smooth);
+                Mathf.Lerp(sideMenu ? 1f : pauseStartScale, 1f, progress);
             if (item.movePosition)
                 item.rect.anchoredPosition = item.originalPosition +
-                    Vector2.down * (Mathf.Max(0f, pauseRisePixels) * (1f - smooth));
+                    (sideMenu ? Vector2.right * 24f : Vector2.down * Mathf.Max(0f, pauseRisePixels)) *
+                    (1f - progress);
         }
     }
 
