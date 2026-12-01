@@ -134,6 +134,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
         [Header("판정별 이펙트 (사운드 미포함)")]
         [Tooltip("PERFECT/GREAT/GOOD/MISS에 서로 다른 무광 UI 연출을 표시합니다. 기존 노트 이미지와 채보에는 영향을 주지 않습니다.")]
         [SerializeField] private bool useDistinctJudgementEffects = true;
+        [Tooltip("판정별 장식 확산 크기. 판정·노트 크기·충돌에는 영향 없음.")]
+        [SerializeField, Range(0.6f, 1.2f)] private float judgementBurstScale = 1f;
+        private const int MaxJudgementVfxParts = 96;
 
         [Header("판정 시간 (초)")]
         [SerializeField] private float perfectWindow = 0.05f;
@@ -1381,6 +1384,12 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 wheelGuideLayer.SetSiblingIndex(
                     approachRingLayer != null ? 1 : 0);
 
+            // Decorative fragments must remain behind live note bodies.
+            if (judgementVfxLayer != null)
+                judgementVfxLayer.SetSiblingIndex(
+                    (approachRingLayer != null ? 1 : 0) +
+                    (wheelGuideLayer != null ? 1 : 0));
+
             // 시작한 휠의 본체는 새로 판정할 노트보다 뒤.
             foreach (ActiveNote note in notes)
             {
@@ -1402,9 +1411,6 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 if (pop.destroyAtEnd && pop.rect != null)
                     pop.rect.SetAsLastSibling();
             }
-
-            if (judgementVfxLayer != null)
-                judgementVfxLayer.SetAsLastSibling();
 
             foreach (Feedback feedback in feedbacks)
             {
@@ -1758,10 +1764,16 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 ShowFeedback(note, result);
 
             bool allowEffects = OptionalEffectsEnabled();
-            if (allowEffects && score > 0f && showHitPop)
+            bool distinct = allowEffects && showFeedback && useDistinctJudgementEffects;
+            // A moving wheel stays alive at its start; only its existing
+            // short pop may play. Finished notes use the pooled burst instead
+            // of cloning an entire opaque note above the next target.
+            bool continuingWheel = note.data.kind == MouseModeNoteKind.Wheel &&
+                note.started && !note.finished;
+            if (allowEffects && score > 0f && showHitPop && (!distinct || continuingWheel))
                 CreateHitPop(note, result);
 
-            if (allowEffects && showFeedback && useDistinctJudgementEffects)
+            if (distinct)
             {
                 // MISS는 노트가 사라지는 방향으로 약하게 소멸합니다.
                 // 휠 시작/끝, 클릭 노트는 동일한 판정 종류를 공유합니다.
@@ -3009,34 +3021,12 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
             text.text = result;
 
-            Color color;
-
-            switch (result)
-            {
-                case "PERFECT":
-                    color = new Color(
-                        0.91f, 0.82f, 1f
-                    );
-                    break;
-
-                case "GREAT":
-                    color = new Color(
-                        0.72f, 0.90f, 1f
-                    );
-                    break;
-
-                case "GOOD":
-                    color = new Color(
-                        1f, 0.89f, 0.67f
-                    );
-                    break;
-
-                default:
-                    color = new Color(
-                        1f, 0.62f, 0.68f
-                    );
-                    break;
-            }
+            Color color = JudgementColor(result);
+            // Preserve the existing Inspector font-size control as a baseline.
+            text.fontSize = Mathf.Max(14, Mathf.RoundToInt(feedbackFontSize *
+                (result == "PERFECT" ? 40f / 26f :
+                 result == "GREAT" ? 36f / 26f :
+                 result == "GOOD" ? 32f / 26f : 34f / 26f)));
 
             text.color = color;
 
@@ -3201,8 +3191,26 @@ namespace LuluInBeat.MouseMode.ChartSystem
             }
         }
 
-        // 판정 종류를 색뿐 아니라 실루엣과 움직임으로 구분합니다.
-        // 이미지, 파티클 에셋, 사운드 모두 사용하지 않습니다.
+        // Shared palette for the actual note judgement text and burst.
+        private static Color JudgementColor(string result)
+        {
+            switch (result)
+            {
+                case "PERFECT": return new Color32(243, 209, 140, 255);
+                case "GREAT": return new Color32(157, 222, 201, 255);
+                case "GOOD": return new Color32(158, 188, 231, 255);
+                default: return new Color32(239, 113, 133, 255);
+            }
+        }
+
+        private static Color WithAlpha(Color color, float alpha)
+        {
+            color.a = alpha;
+            return color;
+        }
+
+        // Only invoked for the existing real chart judgement. Capture the
+        // current moving wheel position once; the effect never follows it.
         private void CreateDistinctJudgementEffect(ActiveNote note, string result)
         {
             if (noteLayer == null || note == null || note.data == null ||
@@ -3210,64 +3218,72 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 return;
             if (judgementVfxLayer == null)
                 PrewarmJudgementVfxPool();
+            if (judgementVfxLayer == null) return;
 
             Vector2 center = note.root != null
                 ? note.root.anchoredPosition
-                : ToUI(note.data.position);
-            float size = GetVisualNoteSize();
+                : ToUI(note.data.kind == MouseModeNoteKind.Wheel
+                    ? MouseModeChartTiming.GetPathPosition(note.data, note.finished ? 1f : 0f)
+                    : note.data.position);
+            float size = GetVisualNoteSize() * Mathf.Clamp(judgementBurstScale, .6f, 1.2f);
+            Color ink = JudgementColor(result);
 
-            if (result == "PERFECT")
+            if (result == "MISS")
             {
-                // One broad, clean ripple with a quiet delayed echo.
-                // Flat outlines only: no glow, radial sparks or particles.
-                Color primary = new Color(0.92f, 0.88f, 0.98f, 0.70f);
-                Color echo = new Color(0.70f, 0.62f, 0.84f, 0.32f);
-                AddJudgementVfxPart(center, ringSprite, primary,
-                    Vector2.one * (size * 1.06f),
-                    Vector2.one * (size * 2.85f),
-                    Vector2.zero, Vector2.zero, 0f, 0.24f);
-                AddJudgementVfxPart(center, ringSprite, echo,
-                    Vector2.one * (size * 1.34f),
-                    Vector2.one * (size * 2.30f),
-                    Vector2.zero, Vector2.zero, 0f, 0.30f);
+                // No positive ring or sparks: the missed silhouette collapses
+                // inward and two coral strokes form an unmistakable small X.
+                AddJudgementVfxPart(center, circleSprite, WithAlpha(ink, .27f),
+                    Vector2.one * size, Vector2.one * (size * .40f),
+                    Vector2.zero, Vector2.down * (size * .08f), 0f, .12f);
+                for (int i = 0; i < 2; i++)
+                    AddJudgementVfxPart(center, squareSprite, WithAlpha(ink, .94f),
+                        new Vector2(size * .52f, size * .065f),
+                        new Vector2(size * .34f, size * .035f),
+                        Vector2.zero, Vector2.down * (size * .10f),
+                        i == 0 ? 45f : -45f, .18f);
+                return;
             }
-            else if (result == "GREAT")
+
+            bool perfect = result == "PERFECT";
+            bool great = result == "GREAT";
+            float duration = perfect ? .18f : great ? .15f : .12f;
+            float expansion = perfect ? 1.45f : great ? 1.30f : 1.15f;
+            Color body = NoteColor(note.data.kind);
+            // The existing circular note body disperses with its own input
+            // color. The judgement color remains consistent across L/R/W.
+            AddJudgementVfxPart(center, circleSprite,
+                WithAlpha(Color.Lerp(body, ink, .65f), perfect ? .52f : great ? .38f : .26f),
+                Vector2.one * (size * .90f), Vector2.one * (size * expansion),
+                Vector2.zero, Vector2.zero, 0f, duration);
+            AddJudgementVfxPart(center, ringSprite,
+                WithAlpha(ink, perfect ? .90f : great ? .72f : .55f),
+                Vector2.one * size, Vector2.one * (size * expansion),
+                Vector2.zero, Vector2.zero, 0f, duration);
+
+            // PERFECT: eight alternating long/short graphic fragments.
+            // GREAT: four short diamonds. GOOD: just the compact body/rim.
+            // These are flat print-like shapes, not glow or fake approach notes.
+            int count = perfect ? 8 : great ? 4 : 0;
+            for (int i = 0; i < count; i++)
             {
-                Color ripple = new Color(0.63f, 0.82f, 0.88f, 0.58f);
-                AddJudgementVfxPart(center, ringSprite, ripple,
-                    Vector2.one * (size * 1.06f),
-                    Vector2.one * (size * 2.45f),
-                    Vector2.zero, Vector2.zero, 0f, 0.23f);
-            }
-            else if (result == "GOOD")
-            {
-                Color ripple = new Color(0.86f, 0.72f, 0.52f, 0.47f);
-                AddJudgementVfxPart(center, ringSprite, ripple,
-                    Vector2.one * (size * 1.04f),
-                    Vector2.one * (size * 1.95f),
-                    Vector2.zero, Vector2.zero, 0f, 0.19f);
-            }
-            else if (result == "MISS")
-            {
-                // 성공 이펙트와 반대로, 중심에서 흐려지며 내려가는 작은 X.
-                Color muted = new Color(0.75f, 0.42f, 0.49f, 0.57f);
-                AddJudgementVfxPart(center, squareSprite, muted,
-                    new Vector2(size * 0.23f, 3.5f),
-                    new Vector2(size * 0.15f, 2f),
-                    Vector2.zero, Vector2.down * (size * 0.09f),
-                    45f, 0.19f);
-                AddJudgementVfxPart(center, squareSprite, muted,
-                    new Vector2(size * 0.23f, 3.5f),
-                    new Vector2(size * 0.15f, 2f),
-                    Vector2.zero, Vector2.down * (size * 0.09f),
-                    -45f, 0.19f);
+                float degrees = 22.5f + i * 360f / count;
+                float radians = degrees * Mathf.Deg2Rad;
+                Vector2 direction = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
+                bool longRay = perfect && i % 2 == 0;
+                Vector2 piece = new Vector2(size * (longRay ? .18f : .09f),
+                    size * (longRay ? .055f : .075f));
+                Color tint = longRay ? Color.Lerp(ink, Color.white, .36f) : ink;
+                AddJudgementVfxPart(center, squareSprite, WithAlpha(tint, .95f),
+                    piece, piece * .24f, direction * (size * .46f),
+                    direction * (size * (perfect ? .28f : .18f)),
+                    longRay ? degrees : degrees + 45f, duration);
             }
         }
 
         private void PrewarmJudgementVfxPool()
         {
-            if (noteLayer == null || !useDistinctJudgementEffects ||
-                ringSprite == null)
+            if (judgementVfxLayer != null || noteLayer == null ||
+                !useDistinctJudgementEffects || ringSprite == null)
                 return;
 
             GameObject rootObject = new GameObject(
@@ -3280,7 +3296,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             judgementVfxLayer.sizeDelta = Vector2.zero;
 
             // 첫 판정 순간의 GameObject 생성 스파이크 완화.
-            for (int i = 0; i < 18; i++)
+            for (int i = 0; i < MaxJudgementVfxParts; i++)
             {
                 RectTransform rt = AddImage(judgementVfxLayer,
                     "JudgementFX", ringSprite, Color.clear, 1f);
@@ -3295,6 +3311,14 @@ namespace LuluInBeat.MouseMode.ChartSystem
             Vector2 offset, Vector2 movement,
             float rotationDegrees, float duration)
         {
+            // Bound decorative geometry during chords or high-density bursts.
+            // Recycle the oldest visual part only; never drop a real judgement.
+            if (judgementVfxs.Count >= MaxJudgementVfxParts)
+            {
+                ReturnJudgementVfxRect(judgementVfxs[0].rect);
+                judgementVfxs.RemoveAt(0);
+            }
+
             RectTransform rt;
             if (judgementVfxPool.Count > 0)
             {
@@ -3369,7 +3393,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
         {
             if (rt == null) return;
             rt.gameObject.SetActive(false);
-            if (judgementVfxPool.Count < 64)
+            if (judgementVfxPool.Count < MaxJudgementVfxParts)
                 judgementVfxPool.Push(rt);
             else
                 Destroy(rt.gameObject);
@@ -3434,20 +3458,16 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
                 feedback.elapsed += deltaTime;
 
-                float lifetime = Mathf.Min(feedbackDuration,
-                    feedback.result == "PERFECT" ? 0.36f :
-                    feedback.result == "GREAT" ? 0.33f :
-                    feedback.result == "GOOD" ? 0.27f : 0.30f);
+                float lifetime = Mathf.Min(feedbackDuration, .32f);
                 lifetime = Mathf.Max(0.05f, lifetime);
                 float fraction = Mathf.Clamp01(feedback.elapsed / lifetime);
                 float eased = 1f - (1f - fraction) * (1f - fraction);
 
                 if (feedback.rect != null)
                 {
-                    // MISS는 아래로 가라앉고 성공 판정은 위로 살짝 뜹니다.
-                    float rise = feedback.result == "PERFECT" ? 15f :
-                        feedback.result == "GREAT" ? 10f :
-                        feedback.result == "GOOD" ? 4f : -7f;
+                    // All labels rise; MISS is distinguished by the collapsing
+                    // coral cross, smaller text and lack of a positive burst.
+                    float rise = 24f;
                     feedback.rect.anchoredPosition =
                         feedback.startPosition + Vector2.up * rise * eased;
                     float startScale = feedback.result == "PERFECT" ? 1.11f :
@@ -3462,8 +3482,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     Color color =
                         feedback.baseColor;
 
-                    color.a = Mathf.Clamp01((1f - fraction) *
-                        (feedback.result == "MISS" ? 1.13f : 1.6f));
+                    color.a = 1f - Mathf.Clamp01(
+                        (feedback.elapsed - Mathf.Max(0f, lifetime - .18f)) /
+                        Mathf.Min(.18f, lifetime));
 
                     feedback.text.color = color;
                 }
