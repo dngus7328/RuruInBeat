@@ -208,6 +208,12 @@ public static class RuruPauseMenuVisual
     {
         if(area==null || area.name!="PauseSideMenu")return;
         EnsureSurface(area);
+        // The old static divider is now replaced by the hovered label's own underline.
+        foreach(string name in new[]{"PauseDivider","PauseRhythmLong","PauseRhythmShort","PauseSecondaryDivider"})
+        {
+            var decoration=area.Find(name);
+            if(decoration!=null)decoration.gameObject.SetActive(false);
+        }
         RuruDialogueLayout.Space(area.Find("PauseHeading")?.GetComponent<TMP_Text>());
         for(int i=0;i<Names.Length;i++)
         {
@@ -236,24 +242,15 @@ public static class RuruPauseMenuVisual
                 hit.type=Image.Type.Simple;
                 hit.color=Color.clear;
             }
-            EnsureRowVisual(row,i);
+            // Preserve the authored hit rectangle, but remove the box and C-shaped glyph.
+            var oldVisual=row.Find("RowVisual");
+            if(oldVisual!=null)oldVisual.gameObject.SetActive(false);
+            var oldMark=row.Find("HoverMark");
+            if(oldMark!=null)oldMark.gameObject.SetActive(false);
+            label.fontStyle &= ~FontStyles.Underline;
             button.targetGraphic=label;
             button.transition=Selectable.Transition.None;
-            var mark=row.Find("HoverMark") as RectTransform;
-            if(mark==null)
-            {
-                mark=RuruConsoleUI.Region(row,"HoverMark",42f/336f,.5f,42f/336f,.5f);
-                mark.sizeDelta=new Vector2(12f,12f);
-                mark.anchoredPosition=Vector2.zero;
-                var image=mark.gameObject.AddComponent<Image>();
-                image.sprite=MarkSprite;
-                image.color=i==0?Primary:Rose;
-                image.raycastTarget=false;
-                var group=mark.gameObject.AddComponent<CanvasGroup>();
-                group.alpha=0f;
-                group.interactable=false;
-                group.blocksRaycasts=false;
-            }
+            button.navigation=new Navigation { mode=Navigation.Mode.None };
         }
     }
 
@@ -328,33 +325,23 @@ public static class RuruPauseMenuVisual
         {
             var row=area.Find(Names[i]) as RectTransform;
             if(row==null)continue;
-            var mark=row.Find("HoverMark") as RectTransform;
-            var group=mark!=null?mark.GetComponent<CanvasGroup>():null;
             var label=row.Find("ButtonText")?.GetComponent<TMP_Text>();
-            var visual=row.Find("RowVisual");
-            var hit=visual!=null?visual.GetComponent<Image>():null;
             var button=row.GetComponent<Button>();
-            bool enabled=button!=null&&button.IsInteractable();
+            if(label==null||button==null)continue;
+            bool enabled=button.IsInteractable();
             bool hover=canClick&&enabled&&RectTransformUtility.RectangleContainsScreenPoint(row,Input.mousePosition,cam);
-            bool focus=canClick&&enabled&&UnityEngine.EventSystems.EventSystem.current!=null&&
-                UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject==row.gameObject;
-            bool active=hover||focus;
             bool pressed=hover&&Input.GetMouseButton(0);
-            Color normal=Color.clear;
-            Color target=pressed?PressSecondary:active?HoverSecondary:normal;
-            if(hit!=null)hit.color=canClick?Color.Lerp(hit.color,target,Mathf.Clamp01(Time.unscaledDeltaTime*15f)):normal;
-            if(group!=null)group.alpha=canClick?Mathf.MoveTowards(group.alpha,active?1f:0f,Time.unscaledDeltaTime*10f):0f;
-            if(label!=null)
-            {
-                Color text=i==0?Primary:Cream;
-                if(active)text=Cream;
-                if(!enabled&&canClick)text.a=.45f;
-                label.color=text;
-                var rt=label.rectTransform;
-                rt.anchoredPosition=new Vector2(canClick?Mathf.MoveTowards(rt.anchoredPosition.x,active?-4f:0f,Time.unscaledDeltaTime*40f):0f,0f);
-                float scale=canClick?Mathf.MoveTowards(rt.localScale.x,pressed?.98f:1f,Time.unscaledDeltaTime*.25f):1f;
-                rt.localScale=Vector3.one*scale;
-            }
+
+            // A clicked button can remain EventSystem-selected after the pointer leaves.
+            // Only the current pointer target receives hover feedback in this mouse menu.
+            Color normal=i==0?Primary:Cream;
+            Color target=pressed?Rose:hover?HoverPrimary:normal;
+            if(!enabled&&canClick)target.a=.45f;
+            label.color=canClick?Color.Lerp(label.color,target,Mathf.Clamp01(Time.unscaledDeltaTime*18f)):normal;
+            if(hover)label.fontStyle|=FontStyles.Underline;
+            else label.fontStyle&=~FontStyles.Underline;
+            // No per-frame label translation or scale: preserve Inspector typography.
+
         }
     }
 }
