@@ -202,14 +202,22 @@ public class PinoMouseCursorUI : MonoBehaviour
     }
 
     private MouseTutorialController tutorialController;
+    private readonly RuruMenuInputGate pauseInputGate = new RuruMenuInputGate();
+    private MouseTutorialController ResolveTutorialController()
+    {
+        if(tutorialController==null&&gameObject.scene.name=="Tutorial")
+            tutorialController=GetComponentInParent<MouseTutorialController>();
+        return tutorialController;
+    }
     private int pauseKeyboardIndex=-1;
     private Vector3 lastPauseMousePosition;
     private void Update()
     {
         if (SceneLoadingTransition.IsLoading) return;
-        if(tutorialController!=null&&tutorialController.BlocksPauseInput)return;
         if (Application.isFocused != hasFocus)
             HandleFocusChange(Application.isFocused);
+        var tutorial=ResolveTutorialController();
+        if(tutorial!=null&&tutorial.BlocksPauseInput)return;
 
         if (handleEscape && CanOpenPauseMenu() && hasFocus &&
             Input.GetKeyDown(KeyCode.Escape))
@@ -316,7 +324,7 @@ public class PinoMouseCursorUI : MonoBehaviour
     /// <summary>ESC or Pause button. Only available after the initial GO.</summary>
     public void PauseGame()
     {
-        if (!CanOpenPauseMenu() || pauseState != PauseState.None)
+        if (!CanOpenPauseMenu() || pauseState != PauseState.None || !pauseInputGate.TryAccept(.25f))
             return;
 
         BeginPause(PauseState.Manual);
@@ -325,7 +333,8 @@ public class PinoMouseCursorUI : MonoBehaviour
     /// <summary>ESC or Resume button. Starts a real-time 3-2-1-GO countdown.</summary>
     public void ResumeGame()
     {
-        if (pauseState != PauseState.Manual || SceneLoadingTransition.IsLoading)
+        if (pauseState != PauseState.Manual || SceneLoadingTransition.IsLoading ||
+            (ResolveTutorialController()!=null&&tutorialController.BlocksPauseInput) || !pauseInputGate.TryAccept(.25f))
             return;
 
         StartResumeCountdown();
@@ -709,10 +718,9 @@ public class PinoMouseCursorUI : MonoBehaviour
         BindPauseButton("RestartFromPause", () => LeavePausedScene(gameObject.scene.name, false));
         if(gameObject.scene.name=="Tutorial")
         {
-            tutorialController=FindObjectOfType<MouseTutorialController>();
             var row=pauseMenuContent.Find("SongSelectFromPause");
             var button=row!=null?row.GetComponent<Button>():null;
-            if(button!=null){button.onClick=new Button.ButtonClickedEvent();button.onClick.AddListener(()=>{if(tutorialController!=null)tutorialController.RequestPracticeSkip();});}
+            if(button!=null){button.onClick=new Button.ButtonClickedEvent();button.onClick.AddListener(()=>{var t=ResolveTutorialController();if(t!=null&&pauseState==PauseState.Manual&&!pauseInputGate.Locked)t.RequestPracticeSkip();});}
         }
         else BindPauseButton("SongSelectFromPause", () => LeavePausedScene("SongSelectScene", true));
     }
@@ -750,7 +758,8 @@ public class PinoMouseCursorUI : MonoBehaviour
 
     private void LeavePausedScene(string sceneName, bool clearSelection)
     {
-        if (pauseState != PauseState.Manual || SceneLoadingTransition.IsLoading)
+        if (pauseState != PauseState.Manual || SceneLoadingTransition.IsLoading ||
+            (ResolveTutorialController()!=null&&tutorialController.BlocksPauseInput) || !pauseInputGate.TryAccept(.25f))
             return;
         // Retain the frozen song behind the unscaled scene transition.
         // OnDisable restores global pause state once this scene unloads.

@@ -588,6 +588,23 @@ public static class RuruDialogueLayout
     }
 }
 
+// Per-surface input gate. Chart input never calls it.
+public sealed class RuruMenuInputGate
+{
+    private float nextTime = float.NegativeInfinity;
+    private int lastFrame = -1;
+    public bool IsLocked(float now, int frame) => frame == lastFrame || now < nextTime;
+    public bool TryAccept(float now, int frame, float cooldown)
+    {
+        if (IsLocked(now, frame)) return false;
+        lastFrame = frame;
+        nextTime = now + Mathf.Max(0f, cooldown);
+        return true;
+    }
+    public bool TryAccept(float cooldown = .18f) => TryAccept(Time.unscaledTime, Time.frameCount, cooldown);
+    public bool Locked => IsLocked(Time.unscaledTime, Time.frameCount);
+}
+
 // Shared controls used by both story and tutorial. No gameplay objects are touched.
 public sealed class RuruDialogueTools
 {
@@ -604,6 +621,9 @@ public sealed class RuruDialogueTools
     private readonly UnityAction advance, skip;
     private bool automatic, fading;
     private float readyTime;
+    private readonly RuruMenuInputGate inputGate = new RuruMenuInputGate();
+    public bool InputLocked => inputGate.Locked;
+    public bool TryAcceptAction(float cooldown = .18f) => inputGate.TryAccept(cooldown);
     public bool Busy => fading || log.activeSelf || skipConfirm.activeSelf;
     public RuruDialogueTools(RectTransform panel, UnityAction next, UnityAction skip, UnityAction skipTutorial=null)
     {
@@ -649,7 +669,7 @@ public sealed class RuruDialogueTools
         mask.raycastTarget=false;mask.gameObject.SetActive(false);
     }
     private void UpdateAuto(){autoLabel.text=automatic?"자동 ON":"자동";}
-    private void ToggleAuto(){if(Busy)return;automatic=!automatic;readyTime=0;UpdateAuto();}
+    private void ToggleAuto(){if(Busy||!TryAcceptAction(.22f))return;automatic=!automatic;readyTime=0;UpdateAuto();}
     public void SetSkipAllowed(bool allowed){skipButton.gameObject.SetActive(allowed);}
     public void Record(string speaker,string text)
     {
@@ -658,7 +678,7 @@ public sealed class RuruDialogueTools
     }
     private void OpenSkipConfirm()
     {
-        if(Busy||!skipButton.gameObject.activeInHierarchy||!skipButton.interactable)return;
+        if(Busy||!skipButton.gameObject.activeInHierarchy||!skipButton.interactable||!TryAcceptAction(.25f))return;
         readyTime=0;
         dialogueGroup.interactable=false;
         dialogueGroup.blocksRaycasts=false;
@@ -669,6 +689,11 @@ public sealed class RuruDialogueTools
     }
     private void CloseSkipConfirm()
     {
+        if (!skipConfirm.activeSelf || !TryAcceptAction(.25f)) return;
+        HideSkipConfirm();
+    }
+    private void HideSkipConfirm()
+    {
         skipConfirm.SetActive(false);
         dialogueGroup.interactable=true;
         dialogueGroup.blocksRaycasts=true;
@@ -676,8 +701,8 @@ public sealed class RuruDialogueTools
     }
     private void ConfirmSkip(bool all)
     {
-        if(!skipConfirm.activeSelf)return;
-        CloseSkipConfirm();
+        if(!skipConfirm.activeSelf||!TryAcceptAction(.25f))return;
+        HideSkipConfirm();
         StopAuto();
         if(all)skipTutorial?.Invoke();else skip?.Invoke();
     }
@@ -704,7 +729,7 @@ public sealed class RuruDialogueTools
     }
     public void HandleEscape(bool visible)
     {
-        if(!visible||!Application.isFocused||fading)return;
+        if(!visible||!Application.isFocused||fading||InputLocked||SceneLoadingTransition.IsLoading)return;
         if(skipConfirm.activeSelf)
         {
             if(Input.GetKeyDown(KeyCode.Escape))CloseSkipConfirm();
@@ -733,6 +758,7 @@ public sealed class RuruDialogueTools
 
     private void CloseLog()
     {
+        if(!log.activeSelf||!TryAcceptAction(.25f))return;
         log.SetActive(false);
         dialogueGroup.alpha=1f;
         dialogueGroup.blocksRaycasts=true;
@@ -740,7 +766,7 @@ public sealed class RuruDialogueTools
     }
     private void OpenLog()
     {
-        if(Busy)return;
+        if(Busy||!TryAcceptAction(.25f))return;
         logText.text=string.Join("\n\n",history);
         dialogueGroup.alpha=0f;dialogueGroup.blocksRaycasts=false;
         log.SetActive(true);log.transform.SetAsLastSibling();
@@ -753,7 +779,7 @@ public sealed class RuruDialogueTools
     }
     public void Tick(bool visible,bool lineComplete,bool canAdvance)
     {
-        if(!visible||!automatic||Busy||!lineComplete||!canAdvance||!Application.isFocused){readyTime=0;return;}
+        if(!visible||!automatic||Busy||InputLocked||!lineComplete||!canAdvance||!Application.isFocused){readyTime=0;return;}
         readyTime+=Time.unscaledDeltaTime;
         if(readyTime>=1.1f){readyTime=0;advance();}
     }

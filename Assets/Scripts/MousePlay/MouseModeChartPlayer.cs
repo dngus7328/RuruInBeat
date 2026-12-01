@@ -1591,11 +1591,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 // Middle ticks are successful hold feedback, never copies of
                 // the start grade. Do not create additional scored judgements.
                 ShowFeedback(target, "PERFECT", true);
-                if (useDistinctJudgementEffects && OptionalEffectsEnabled())
-                {
-                    CreateWheelTickEffect(target, seconds);
-                    if (showHitPop) PulseWheelBody(target, .10f);
-                }
+                CreateWheelTickEffect(target, seconds);
+                if (showHitPop) PulseWheelBody(target, OptionalEffectsEnabled() ? .10f : .06f);
             }
             FlashWheelInput(target);
             return true;
@@ -1787,9 +1784,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 showFeedback
             );
 
-            if (showFeedback && useDistinctJudgementEffects && OptionalEffectsEnabled() &&
-                (showHitPop || result == "MISS"))
-                RetireJudgedBody(note, result);
+            // Note disappearance is essential confirmation, not decoration.
+            if (showFeedback) RetireJudgedBody(note, result);
             DestroyVisual(note);
         }
 
@@ -1811,26 +1807,16 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
             bool allowEffects = OptionalEffectsEnabled();
             bool distinct = allowEffects && showFeedback && useDistinctJudgementEffects;
-            // Distinct mode pulses visual children, never the live hitbox.
             bool continuingWheel = note.data.kind == MouseModeNoteKind.Wheel &&
                 note.started && !note.finished;
-            if (allowEffects && score > 0f && showHitPop)
+            if (showFeedback)
             {
-                if (!distinct) CreateHitPop(note, result);
-                else if (continuingWheel) PulseWheelBody(note,
-                    result == "PERFECT" ? .18f : result == "GREAT" ? .12f : .06f);
-            }
-
-            if (distinct)
-            {
-                // MISS는 노트가 사라지는 방향으로 약하게 소멸합니다.
-                // 휠 시작/끝, 클릭 노트는 동일한 판정 종류를 공유합니다.
-                CreateDistinctJudgementEffect(note, result);
-            }
-            else if (allowEffects && score > 0f &&
-                (showCompactHitPulse || showOldTapRing))
-            {
-                CreateTapPulse(note, result);
+                // A clear basic response stays visible even with effects OFF.
+                CreateEssentialJudgementEffect(note, result);
+                if (score > 0f && showHitPop && continuingWheel)
+                    PulseWheelBody(note, allowEffects ?
+                        (result=="PERFECT"?.18f:result=="GREAT"?.12f:.06f) : .06f);
+                if (distinct) CreateDistinctJudgementEffect(note, result);
             }
 
             // 노트 판정이 확정된 시점에 실제 게임 사운드를 재생합니다.
@@ -3384,7 +3370,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 great?new Vector2(e.side*.045f,.025f)*e.size*eased:Vector2.zero);
             e.root.localRotation=Quaternion.Euler(0f,0f,miss?e.side*9f*t:
                 great?-e.side*5f*Mathf.Sin(Mathf.PI*t):0f);
-            e.group.alpha=.84f*(1f-Mathf.SmoothStep(0f,1f,t));
+            e.group.alpha=.96f*(1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((t-.12f)/.88f)));
             if(e.outline!=null) e.outline.localScale=Vector3.one*Mathf.Lerp(1f,perfect?1.05f:great?1.12f:miss?.82f:1.20f,eased);
             if(e.body!=null) e.body.localScale=Vector3.one*Mathf.Lerp(1f,perfect?.76f:great?.88f:miss?.60f:.64f,eased);
             if(e.inner!=null) e.inner.localScale=Vector3.one*Mathf.Lerp(1f,perfect?.48f:great?.72f:.32f,eased);
@@ -3472,6 +3458,29 @@ namespace LuluInBeat.MouseMode.ChartSystem
             return judgementArcSprite;
         }
 
+        private void CreateEssentialJudgementEffect(ActiveNote note, string result)
+        {
+            if (noteLayer == null || note == null || note.data == null || ringSprite == null) return;
+            if (judgementVfxLayer == null) PrewarmJudgementVfxPool();
+            if (judgementVfxLayer == null) return;
+            Vector2 center = note.root != null ? note.root.anchoredPosition :
+                ToUI(note.data.kind == MouseModeNoteKind.Wheel
+                    ? MouseModeChartTiming.GetPathPosition(note.data,note.finished?1f:0f) : note.data.position);
+            float size = GetVisualNoteSize();
+            Vector2 unit = Vector2.one * size;
+            Color ink = JudgementColor(result);
+            bool miss = result == "MISS";
+            float end = miss ? .46f : result=="PERFECT" ? 1.45f : result=="GREAT" ? 1.30f : 1.15f;
+            float time = miss ? .16f : result=="PERFECT" ? .23f : result=="GREAT" ? .19f : .16f;
+            AddJudgementVfxPart(center, ringSprite, new Color(.12f,.09f,.19f,.82f),
+                unit*1.07f, unit*(end+.04f), Vector2.zero,
+                miss?Vector2.down*size*.12f:Vector2.zero,0f,time);
+            AddJudgementVfxPart(center, ringSprite, WithAlpha(ink,1f),
+                unit*1.02f,unit*end,Vector2.zero,
+                miss?Vector2.down*size*.12f:Vector2.zero,0f,time);
+            visualOrderDirty=true;
+        }
+
         private void CreateDistinctJudgementEffect(ActiveNote note,string result)
         {
             if(noteLayer==null||note==null||note.data==null||ringSprite==null||squareSprite==null||circleSprite==null)return;
@@ -3540,15 +3549,18 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         private void CreateWheelTickEffect(ActiveNote note,double seconds)
         {
-            if(note.root==null||judgementVfxLayer==null)return;
+            if(note.root==null)return;
+            if(judgementVfxLayer==null)PrewarmJudgementVfxPool();
+            if(judgementVfxLayer==null)return;
             float p=Mathf.Clamp01((float)((seconds-note.hitTime)/Math.Max(.001d,note.endTime-note.hitTime)));
             Vector2 center=note.uiPath!=null&&note.uiPath.Count>0?GetWheelPositionByDistance(note.uiPath,p):note.root.anchoredPosition;
             float size=GetVisualNoteSize()*Mathf.Clamp(judgementBurstScale,.6f,1.2f);
             float direction=Mathf.Sign(currentScrollDirection);
-            for(int i=0;i<2;i++)
-                AddJudgementVfxPart(center,JudgementArcSprite(),WithAlpha(JudgementColor("PERFECT"),i==0?.68f:.44f),
+            int arcCount = OptionalEffectsEnabled() && useDistinctJudgementEffects ? 2 : 1;
+            for(int i=0;i<arcCount;i++)
+                AddJudgementVfxPart(center,JudgementArcSprite(),WithAlpha(JudgementColor("PERFECT"),i==0?.95f:.60f),
                     Vector2.one*size*.94f,Vector2.one*size*1.19f,Vector2.zero,Vector2.zero,
-                    note.rollAngle+i*180f,.085f,i*.012f,direction*36f);
+                    note.rollAngle+i*180f,.12f,i*.012f,direction*36f);
             visualOrderDirty=true;
         }
 
@@ -3574,18 +3586,19 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         private void PrewarmJudgementVfxPool()
         {
-            if (judgementVfxLayer != null || noteLayer == null ||
-                !useDistinctJudgementEffects || ringSprite == null)
+            if (judgementVfxLayer != null || noteLayer == null || ringSprite == null)
                 return;
 
             GameObject rootObject = new GameObject(
                 "JudgementFXLayer", typeof(RectTransform));
             judgementVfxLayer = rootObject.GetComponent<RectTransform>();
             judgementVfxLayer.SetParent(noteLayer, false);
-            judgementVfxLayer.anchorMin = judgementVfxLayer.anchorMax =
-                judgementVfxLayer.pivot = new Vector2(0.5f, 0.5f);
-            judgementVfxLayer.anchoredPosition = Vector2.zero;
-            judgementVfxLayer.sizeDelta = Vector2.zero;
+            // Full-area container avoids zero-size UI clipping.
+            judgementVfxLayer.anchorMin = Vector2.zero;
+            judgementVfxLayer.anchorMax = Vector2.one;
+            judgementVfxLayer.pivot = new Vector2(.5f,.5f);
+            judgementVfxLayer.offsetMin = judgementVfxLayer.offsetMax = Vector2.zero;
+            judgementVfxLayer.localScale = Vector3.one;
 
             // 첫 판정 순간의 GameObject 생성 스파이크 완화.
             for (int i = 0; i < MaxJudgementVfxParts; i++)

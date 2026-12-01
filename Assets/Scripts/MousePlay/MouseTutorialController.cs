@@ -104,7 +104,8 @@ public sealed class MouseTutorialController : MonoBehaviour
     private GameObject practiceSkipConfirm;
     private Button[] practiceSkipButtons;
     private int practiceSkipIndex=1, skipInputFrame=-1;
-    public bool BlocksPauseInput => (practiceSkipConfirm!=null&&practiceSkipConfirm.activeSelf)||skipInputFrame==Time.frameCount;
+    private readonly RuruMenuInputGate practiceSkipGate = new RuruMenuInputGate();
+    public bool BlocksPauseInput => (practiceSkipConfirm!=null&&practiceSkipConfirm.activeSelf)||skipInputFrame==Time.frameCount||practiceSkipGate.Locked;
     public bool IsMenuClickSurface => !changingScene && ((dialogueOverlay!=null&&dialogueOverlay.activeInHierarchy)||(practiceSkipConfirm!=null&&practiceSkipConfirm.activeInHierarchy));
     private bool CanExitPractice => allStepsPassed || (SaveManager.Instance!=null && SaveManager.Instance.Data!=null && (SaveManager.Instance.Data.tutorialCompleted||SaveManager.Instance.Data.tutorialSkipped));
     private TextMeshProUGUI dialogueButtonLabel;
@@ -241,7 +242,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         if(changingScene)return;
         if(practiceSkipConfirm!=null&&practiceSkipConfirm.activeSelf)
         {
-            if(!Application.isFocused)return;
+            if(!Application.isFocused||practiceSkipGate.Locked)return;
             if(Input.GetKeyDown(KeyCode.Escape))ClosePracticeSkip();
             else RuruDialogueTools.NavigateButtons(practiceSkipButtons,ref practiceSkipIndex);
             return;
@@ -249,8 +250,8 @@ public sealed class MouseTutorialController : MonoBehaviour
         if(playStarted&&!completed&&Application.isFocused&&Input.GetKeyDown(KeyCode.Tab)){RequestPracticeSkip();return;}
         if(dialogueOverlay!=null&&dialogueOverlay.activeInHierarchy&&completed&&nextButton!=null&&!nextButton.gameObject.activeSelf)
         {
-            if(!dialogueTools.Busy&&RuruDialogueTools.SubmitPressed()){if(CanExitPractice)GoToSongSelect();else RepeatTutorial();return;}
-            if(!dialogueTools.Busy&&Input.GetKeyDown(KeyCode.R)){RepeatTutorial();return;}
+            if(!dialogueTools.Busy&&RuruDialogueTools.SubmitPressed()){if(dialogueTools.TryAcceptAction(.25f)){if(CanExitPractice)GoToSongSelect();else RepeatTutorial();}return;}
+            if(!dialogueTools.Busy&&Input.GetKeyDown(KeyCode.R)){if(dialogueTools.TryAcceptAction(.25f))RepeatTutorial();return;}
             if(dialogueTools.Busy||Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.H)||Input.GetKeyDown(KeyCode.A)) { dialogueTools.HandleEscape(true); return; }
         }
         if(dialogueTools!=null)
@@ -431,6 +432,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     {
         if (changingScene || enteringPractice || (dialogueTools!=null&&dialogueTools.Busy))
             return;
+        if (dialogueTools != null && !dialogueTools.TryAcceptAction()) return;
         if (FinishCurrentDialogueReveal())
             return;
         if (completed)
@@ -765,9 +767,10 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     public void RequestPracticeSkip()
     {
-        if(changingScene||completed||!playStarted||enteringPractice||pinoController==null)return;
+        if(changingScene||completed||!playStarted||enteringPractice||pinoController==null||pinoController.IsResumeCountingDown||
+            (practiceSkipConfirm!=null&&practiceSkipConfirm.activeSelf)||practiceSkipGate.Locked)return;
         if(!pinoController.IsPaused)pinoController.PauseGame();
-        if(!pinoController.IsPaused)return;
+        if(!pinoController.IsPaused||!practiceSkipGate.TryAccept(.25f))return;
         if(practiceSkipConfirm==null)
         {
             var stage=RuruConsoleUI.Stage(transform,"PracticeSkipStage");
@@ -777,7 +780,7 @@ public sealed class MouseTutorialController : MonoBehaviour
             var prompt=RuruConsoleUI.Region(overlay.transform,"Prompt",.23f,.28f,.77f,.74f);
             RuruConsoleUI.Text(prompt,"Question","튜토리얼을 건너뛸까요?",0,.75f,1,1,36f,RuruDialogueLayout.Cream,TextAlignmentOptions.Center);
             RuruConsoleUI.Text(prompt,"Description","연습을 생략하고 곡 선택으로 이동합니다.",0,.48f,1,.74f,24f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
-            var yes=RuruDialogueLayout.Action(prompt,"Confirm","건너뛰기",.12f,.46f,SkipEntireTutorial,out _);
+            var yes=RuruDialogueLayout.Action(prompt,"Confirm","건너뛰기",.12f,.46f,ConfirmPracticeSkip,out _);
             var no=RuruDialogueLayout.Action(prompt,"Cancel","취소",.54f,.88f,ClosePracticeSkip,out _);
             practiceSkipButtons=new[]{yes,no};
         }
@@ -790,8 +793,15 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void ClosePracticeSkip()
     {
-        if(practiceSkipConfirm!=null)practiceSkipConfirm.SetActive(false);
+        if(practiceSkipConfirm==null||!practiceSkipConfirm.activeSelf||!practiceSkipGate.TryAccept(.25f))return;
+        practiceSkipConfirm.SetActive(false);
         skipInputFrame=Time.frameCount;
+    }
+
+    private void ConfirmPracticeSkip()
+    {
+        if(practiceSkipConfirm==null||!practiceSkipConfirm.activeSelf||!practiceSkipGate.TryAccept(.25f))return;
+        SkipEntireTutorial();
     }
 
     private void SkipEntireTutorial()
@@ -880,8 +890,8 @@ public sealed class MouseTutorialController : MonoBehaviour
         dialogueText=(TextMeshProUGUI)sharedBody;
         nextButton=RuruDialogueLayout.Action(panel,"NextDialogue","다음",.82f,.925f,NextDialogue,out sharedNext);
         dialogueButtonLabel=(TextMeshProUGUI)sharedNext;
-        replayButton=RuruDialogueLayout.Action(panel,"RetryTutorial","다시 연습",.69f,.80f,RepeatTutorial,out _);
-        songSelectButton=RuruDialogueLayout.Action(panel,"LeaveTutorial","곡 선택",.82f,.925f,GoToSongSelect,out _);
+        replayButton=RuruDialogueLayout.Action(panel,"RetryTutorial","다시 연습",.69f,.80f,()=>{if(dialogueTools!=null&&!dialogueTools.Busy&&dialogueTools.TryAcceptAction(.25f))RepeatTutorial();},out _);
+        songSelectButton=RuruDialogueLayout.Action(panel,"LeaveTutorial","곡 선택",.82f,.925f,()=>{if(dialogueTools!=null&&!dialogueTools.Busy&&dialogueTools.TryAcceptAction(.25f))GoToSongSelect();},out _);
 
         dialogueTools=new RuruDialogueTools(panel,NextDialogue,SkipDialogue,SkipEntireTutorial);
         screen.SetAsLastSibling();

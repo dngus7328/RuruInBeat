@@ -1,158 +1,207 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
-/// <summary>One pooled, raycast-free feedback canvas for ordinary menu/story clicks.
-/// Gameplay uses the existing actual-note judgement feedback instead.</summary>
-[RequireComponent(typeof(RectTransform), typeof(CanvasRenderer))]
-public sealed class RuruMenuClickFX : MaskableGraphic
+/// <summary>Pooled uGUI click feedback for non-playing screens.</summary>
+[DefaultExecutionOrder(-8000)]
+public sealed class RuruMenuClickFX : MonoBehaviour
 {
-    private const int Capacity = 6;
-    private const float Duration = .24f;
-    private struct Pulse { public Vector2 center; public float age; public bool active; }
-    private readonly Pulse[] pulses = new Pulse[Capacity];
+    private const int Capacity=8;
+    private const float Duration=.32f;
+    private sealed class Pulse
+    {
+        public RectTransform root;
+        public Image dark,ring,core,arcA,arcB;
+        public Image[] chips;
+        public float age;
+        public bool full;
+    }
+    private readonly Pulse[] pulses=new Pulse[Capacity];
     private int next;
+    private RectTransform canvasRect;
+    private Sprite ringSprite,arcSprite,chipSprite;
     private static RuruMenuClickFX instance;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatic() { instance = null; }
+    private static void ResetStatic(){instance=null;}
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void InstallBeforeScene(){Install();}
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
     {
-        if (instance != null) return;
-        var host = new GameObject("RuruMenuClickFX_Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        if(instance!=null)return;
+        var host=new GameObject("RuruMenuClickFX_Canvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
         DontDestroyOnLoad(host);
-        var canvas = host.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 12000;
-        var scaler = host.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920,1080);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = .5f;
-        var child = new GameObject("ClickFeedback", typeof(RectTransform), typeof(CanvasRenderer), typeof(RuruMenuClickFX));
-        child.transform.SetParent(host.transform,false);
-        var rect = child.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        instance = child.GetComponent<RuruMenuClickFX>();
-        instance.raycastTarget = false;
-        instance.maskable = false;
+        var canvas=host.GetComponent<Canvas>();
+        canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder=29990; // Beneath loading cover, above scene UI.
+        var scaler=host.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution=new Vector2(1920,1080);
+        scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight=.5f;
+        instance=host.AddComponent<RuruMenuClickFX>();
     }
-
-    protected override void OnEnable()
+    private void Awake()
     {
-        base.OnEnable();
-        SceneManager.activeSceneChanged += SceneChanged;
+        canvasRect=GetComponent<RectTransform>();
+        ringSprite=MakeSprite("MenuClickRing",false,false);
+        arcSprite=MakeSprite("MenuClickArc",true,false);
+        chipSprite=MakeSprite("MenuClickChip",false,true);
+        for(int i=0;i<Capacity;i++)
+        {
+            var obj=new GameObject("ClickPulse_"+i,typeof(RectTransform));
+            var root=obj.GetComponent<RectTransform>();
+            root.SetParent(canvasRect,false);
+            root.anchorMin=root.anchorMax=root.pivot=new Vector2(.5f,.5f);
+            root.sizeDelta=Vector2.one;
+            var p=new Pulse{root=root,dark=Part(root,"Contrast",ringSprite),ring=Part(root,"Ring",ringSprite),
+                core=Part(root,"Core",chipSprite),arcA=Part(root,"ArcA",arcSprite),arcB=Part(root,"ArcB",arcSprite),chips=new Image[4]};
+            for(int k=0;k<4;k++)p.chips[k]=Part(root,"Chip_"+k,chipSprite);
+            pulses[i]=p;
+            obj.SetActive(false);
+        }
     }
-    protected override void OnDisable()
+    private static Image Part(Transform parent,string name,Sprite sprite)
     {
-        SceneManager.activeSceneChanged -= SceneChanged;
-        base.OnDisable();
+        var obj=new GameObject(name,typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));
+        var rt=obj.GetComponent<RectTransform>();
+        rt.SetParent(parent,false);
+        rt.anchorMin=rt.anchorMax=rt.pivot=new Vector2(.5f,.5f);
+        rt.sizeDelta=Vector2.one;
+        var img=obj.GetComponent<Image>();
+        img.sprite=sprite;
+        img.raycastTarget=false;
+        img.maskable=false;
+        return img;
     }
-    private void SceneChanged(Scene oldScene, Scene newScene) { Clear(); }
-    private void Clear()
+    private static Sprite MakeSprite(string name,bool arc,bool chip)
     {
-        for (int i=0;i<Capacity;i++) pulses[i].active=false;
-        SetVerticesDirty();
+        const int size=128;
+        var tex=new Texture2D(size,size,TextureFormat.RGBA32,false);
+        tex.name=name;tex.wrapMode=TextureWrapMode.Clamp;tex.filterMode=FilterMode.Bilinear;
+        var pixels=new Color32[size*size];
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++)
+        {
+            float dx=x+.5f-size*.5f,dy=y+.5f-size*.5f;
+            float r=Mathf.Sqrt(dx*dx+dy*dy);
+            float alpha=chip?Mathf.Clamp01((51f-Mathf.Abs(dx)-Mathf.Abs(dy))*.8f):
+                Mathf.Clamp01(r-50f)*Mathf.Clamp01(60f-r);
+            if(arc)alpha*=Mathf.Clamp01((57f-Mathf.Abs(Mathf.Atan2(dy,dx)*Mathf.Rad2Deg))*.8f);
+            pixels[y*size+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(alpha*255f));
+        }
+        tex.SetPixels32(pixels);tex.Apply(false,false);
+        return Sprite.Create(tex,new Rect(0,0,size,size),new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect);
     }
-
-    public static bool AllowsScene(string scene, bool pausedMenu, bool tutorialDialogue, bool results)
+    private void OnEnable(){SceneManager.activeSceneChanged+=SceneChanged;}
+    private void OnDisable(){SceneManager.activeSceneChanged-=SceneChanged;}
+    private void SceneChanged(Scene oldScene,Scene newScene){Clear();}
+    private void Clear(){foreach(var p in pulses)if(p!=null)p.root.gameObject.SetActive(false);}
+    private void OnDestroy()
     {
-        if (scene == "TitleScene" || scene == "SongSelectScene" || scene == "StoryScene") return true;
-        if (scene == "Tutorial") return pausedMenu || tutorialDialogue || results;
-        if (scene == "Mouse") return pausedMenu || results;
+        foreach(Sprite s in new[]{ringSprite,arcSprite,chipSprite})
+            if(s!=null){Destroy(s.texture);Destroy(s);}
+        if(instance==this)instance=null;
+    }
+    public static bool AllowsScene(string scene,bool pausedMenu,bool tutorialDialogue,bool results)
+    {
+        if(scene=="TitleScene"||scene=="SongSelectScene"||scene=="StoryScene")return true;
+        if(scene=="Tutorial")return pausedMenu||tutorialDialogue||results;
+        if(scene=="Mouse")return pausedMenu||results;
         return false;
     }
     private static bool CanShow()
     {
-        if (!Application.isFocused || SceneLoadingTransition.IsLoading || Cursor.lockState == CursorLockMode.Locked) return false;
-        var save=SaveManager.Instance;
-        if(save!=null && save.Data!=null && !save.Data.effectDisplay) return false;
+        if(!Application.isFocused||SceneLoadingTransition.IsLoading)return false;
         string scene=SceneManager.GetActiveScene().name;
-        if(scene!="Mouse" && scene!="Tutorial") return AllowsScene(scene,false,false,false);
+        if(scene!="Mouse"&&scene!="Tutorial")return AllowsScene(scene,false,false,false);
         var cursor=FindObjectOfType<PinoMouseCursorUI>();
-        bool paused=cursor!=null && cursor.IsPaused && !cursor.IsResumeCountingDown;
-        var tutorial=scene=="Tutorial" ? FindObjectOfType<MouseTutorialController>() : null;
-        bool dialogue=tutorial!=null && tutorial.IsMenuClickSurface;
+        bool paused=cursor!=null&&cursor.IsPaused&&!cursor.IsResumeCountingDown;
+        var tutorial=scene=="Tutorial"?FindObjectOfType<MouseTutorialController>():null;
+        bool dialogue=tutorial!=null&&tutorial.IsMenuClickSurface;
         bool results=GameObject.Find("ResultPanel_Runtime")!=null;
         return AllowsScene(scene,paused,dialogue,results);
     }
+    private static bool FullEffects()
+    {
+        var save=SaveManager.Instance;
+        return save==null||save.Data==null||save.Data.effectDisplay;
+    }
+    private static bool ReadClick(out Vector2 point)
+    {
+        point=Vector2.zero;
+#if ENABLE_INPUT_SYSTEM
+        var mouse=UnityEngine.InputSystem.Mouse.current;
+        if(mouse!=null&&mouse.leftButton.wasPressedThisFrame){point=mouse.position.ReadValue();return true;}
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+        if(Input.GetMouseButtonDown(0)){point=Input.mousePosition;return true;}
+#endif
+        return false;
+    }
     private void Update()
     {
-        bool click=Input.GetMouseButtonDown(0);
-        bool active=false;
-        for(int i=0;i<Capacity;i++) if(pulses[i].active){active=true;break;}
+        Vector2 screen;
+        bool click=ReadClick(out screen),active=false;
+        foreach(var p in pulses)if(p!=null&&p.root.gameObject.activeSelf){active=true;break;}
         if(!click&&!active)return;
         if(!CanShow()){if(active)Clear();return;}
-        if(click)
-        {
-            Vector2 point;
-            if(RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform,Input.mousePosition,null,out point))
-            {
-                pulses[next]=new Pulse{center=point,age=0f,active=true};
-                next=(next+1)%Capacity;
-            }
-        }
+        if(click)ShowAtScreenPoint(screen,FullEffects());
         for(int i=0;i<Capacity;i++)
         {
-            if(!pulses[i].active)continue;
-            pulses[i].age+=Time.unscaledDeltaTime;
-            if(pulses[i].age>=Duration)pulses[i].active=false;
+            var p=pulses[i];
+            if(!p.root.gameObject.activeSelf)continue;
+            Draw(p);
+            p.age+=Time.unscaledDeltaTime;
+            if(p.age>=Duration)p.root.gameObject.SetActive(false);
         }
-        SetVerticesDirty();
     }
-
-    protected override void OnPopulateMesh(VertexHelper vh)
+    // Shared by real input and render-path regression tests.
+    public void ShowAtScreenPoint(Vector2 screen,bool full)
     {
-        vh.Clear();
-        for(int i=0;i<Capacity;i++)
+        Vector2 local;
+        if(!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect,screen,null,out local))return;
+        var p=pulses[next];
+        next=(next+1)%Capacity;
+        p.root.anchoredPosition=local;
+        p.root.SetAsLastSibling();
+        p.age=0f;p.full=full;
+        p.root.gameObject.SetActive(true);
+        Draw(p);
+    }
+    private static void Draw(Pulse p)
+    {
+        float t=Mathf.Clamp01(p.age/Duration),e=1f-Mathf.Pow(1f-t,3f);
+        float fade=1f-Mathf.SmoothStep(0f,1f,t);
+        float size=Mathf.Lerp(28f,p.full?96f:70f,e);
+        Color ink=new Color(.15f,.10f,.23f,.90f*fade);
+        Color cream=new Color(1f,.96f,.88f,fade);
+        Color lilac=new Color(.84f,.72f,1f,.94f*fade);
+        Set(p.dark,size+5f,Vector2.zero,0f,ink,true);
+        Set(p.ring,size,Vector2.zero,0f,cream,true);
+        Set(p.core,Mathf.Lerp(13f,2f,t),Vector2.zero,45f,lilac,t<.65f);
+        Set(p.arcA,size*1.17f,Vector2.zero,25f+e*28f,lilac,p.full);
+        Set(p.arcB,size*1.17f,Vector2.zero,205f+e*28f,lilac,p.full);
+        for(int i=0;i<4;i++)
         {
-            if(!pulses[i].active)continue;
-            Pulse p=pulses[i];
-            float t=Mathf.Clamp01(p.age/Duration), e=1f-Mathf.Pow(1f-t,3f);
-            float fade=1f-Mathf.SmoothStep(0f,1f,t);
-            // Short, layered lavender and cream arc segments, with four
-            // asymmetric little print-like chips. No glow or screen shake.
-            Color lilac=new Color(.76f,.64f,.92f,.88f*fade);
-            Color cream=new Color(1f,.95f,.87f,.92f*fade);
-            float r=Mathf.Lerp(8f,31f,e);
-            for(int arc=0;arc<3;arc++)
-            {
-                float angle=arc*120f+18f+e*16f;
-                Arc(vh,p.center,r,angle,58f,Mathf.Lerp(2.8f,1.1f,t),lilac);
-            }
-            if(t<.65f)
-                Arc(vh,p.center,Mathf.Lerp(4f,17f,e),-45f,270f,1.4f,
-                    new Color(1f,.95f,.87f,.7f*(1f-t/.65f)));
-            for(int k=0;k<4;k++)
-            {
-                float angle=(45f+k*90f)*Mathf.Deg2Rad;
-                Vector2 dir=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
-                Vector2 c=p.center+dir*Mathf.Lerp(12f,35f,e);
-                Stroke(vh,c,c+dir*Mathf.Lerp(k%2==0?7f:4f,1f,t),Mathf.Lerp(2f,.7f,t),k%2==0?cream:lilac);
-            }
+            float angle=(45f+90f*i)*Mathf.Deg2Rad;
+            Vector2 dir=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
+            Set(p.chips[i],Mathf.Lerp(i%2==0?12f:8f,2f,t),dir*Mathf.Lerp(19f,53f,e),
+                i*45f, i%2==0?cream:lilac,p.full);
         }
     }
-    private static void Arc(VertexHelper vh,Vector2 center,float radius,float start,float sweep,float width,Color color)
+    private static void Set(Image img,float size,Vector2 pos,float rotation,Color color,bool visible)
     {
-        const int segments=12;
-        for(int i=0;i<segments;i++)
-        {
-            float a=(start+sweep*i/segments)*Mathf.Deg2Rad,b=(start+sweep*(i+1)/segments)*Mathf.Deg2Rad;
-            Stroke(vh,center+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*radius,
-                center+new Vector2(Mathf.Cos(b),Mathf.Sin(b))*radius,width,color);
-        }
-    }
-    private static void Stroke(VertexHelper vh,Vector2 a,Vector2 b,float width,Color color)
-    {
-        Vector2 d=b-a;
-        if(d.sqrMagnitude<.0001f)return;
-        Vector2 n=new Vector2(-d.y,d.x).normalized*width*.5f;
-        int k=vh.currentVertCount;
-        vh.AddVert(a+n,color,Vector2.zero); vh.AddVert(a-n,color,Vector2.zero);
-        vh.AddVert(b-n,color,Vector2.zero); vh.AddVert(b+n,color,Vector2.zero);
-        vh.AddTriangle(k,k+1,k+2); vh.AddTriangle(k,k+2,k+3);
+        img.enabled=visible;
+        if(!visible)return;
+        img.rectTransform.sizeDelta=Vector2.one*size;
+        img.rectTransform.anchoredPosition=pos;
+        img.rectTransform.localRotation=Quaternion.Euler(0,0,rotation);
+        img.color=color;
     }
 }

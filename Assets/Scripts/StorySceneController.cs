@@ -182,6 +182,13 @@ public sealed class StorySceneController : MonoBehaviour
     public void Next()
     {
         if (leaving || SceneLoadingTransition.IsLoading || (dialogueTools!=null&&dialogueTools.Busy)) return;
+        if (dialogueTools != null && !dialogueTools.TryAcceptAction()) return;
+        AdvanceCore();
+    }
+
+    private void AdvanceCore()
+    {
+        if (leaving || SceneLoadingTransition.IsLoading || (dialogueTools!=null&&dialogueTools.Busy)) return;
         if (visible < total)
         {
             visible = total;
@@ -218,7 +225,8 @@ public sealed class StorySceneController : MonoBehaviour
         index=story.lines.Length-1;
         while(index>0&&story.lines[index]==null)index--;
         visible=total;
-        Next();
+        // A confirmed skip already consumed its input.
+        AdvanceCore();
     }
 
     // Also invoked by the editor command to create a persistent, editable hierarchy.

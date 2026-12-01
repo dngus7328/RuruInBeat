@@ -319,6 +319,17 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.AreEqual(expected,Call(Resolve("RuruMenuClickFX"),"AllowsScene",scene,pause,dialogue,result));
     }
 
+    [Test]
+    public void MenuInputGateRejectsSameFrameAndRapidReentry()
+    {
+        var gate=Activator.CreateInstance(Resolve("RuruMenuInputGate"));
+        var accept=gate.GetType().GetMethod("TryAccept",new[]{typeof(float),typeof(int),typeof(float)});
+        Assert.IsTrue((bool)accept.Invoke(gate,new object[]{10f,100,.25f}));
+        Assert.IsFalse((bool)accept.Invoke(gate,new object[]{10.5f,100,.25f}));
+        Assert.IsFalse((bool)accept.Invoke(gate,new object[]{10.1f,101,.25f}));
+        Assert.IsTrue((bool)accept.Invoke(gate,new object[]{10.25f,102,.25f}));
+    }
+
     [TestCase("H",34f)]
     [TestCase("ESC",54f)]
     [TestCase("ENTER",78f)]
