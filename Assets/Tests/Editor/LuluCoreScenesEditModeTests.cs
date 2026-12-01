@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public sealed class LuluCoreScenesEditModeTests
 {
@@ -67,12 +68,19 @@ public sealed class LuluCoreScenesEditModeTests
     [TestCase("Assets/Scene/Tutorial.unity")]
     public void PauseMenuMaintainsCompactPanelAndReadableHitAreas(string path)
     {
-        var scene = EditorSceneManager.OpenPreviewScene(path);
+        // Unity 2022.3 does not expose OpenPreviewScene as a public API.
+        // Reuse an already loaded scene; never close or save the user's scene.
+        var scene = SceneManager.GetSceneByPath(path);
+        bool wasPresent = scene.IsValid();
+        bool openedForTest = !wasPresent || !scene.isLoaded;
+        var previousActive = SceneManager.GetActiveScene();
+        if (openedForTest)
+            scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
         try
         {
             var panel = scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<RectTransform>(true))
-                .Single(t => t.name == "PauseSideMenu" && t.parent.name == "PausePanel");
+                .Single(t => t.name == "PauseSideMenu" && t.parent != null && t.parent.name == "PausePanel");
             Assert.That(panel.sizeDelta.x, Is.EqualTo(440f).Within(.01f));
             Assert.That(panel.sizeDelta.y, Is.EqualTo(360f).Within(.01f));
             Assert.That(panel.anchoredPosition.x, Is.EqualTo(-86f).Within(.01f));
@@ -98,6 +106,12 @@ public sealed class LuluCoreScenesEditModeTests
                 Assert.That(serialized.FindProperty("m_fontSize").floatValue, Is.EqualTo(30f).Within(.01f));
             }
         }
-        finally { EditorSceneManager.ClosePreviewScene(scene); }
+        finally
+        {
+            if (openedForTest && scene.IsValid() && scene.isLoaded)
+                EditorSceneManager.CloseScene(scene, !wasPresent);
+            if (previousActive.IsValid() && previousActive.isLoaded && SceneManager.GetActiveScene() != previousActive)
+                SceneManager.SetActiveScene(previousActive);
+        }
     }
 }
