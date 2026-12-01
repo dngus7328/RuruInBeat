@@ -81,8 +81,8 @@ public sealed class LuluCoreScenesEditModeTests
             var panel = scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<RectTransform>(true))
                 .Single(t => t.name == "PauseSideMenu" && t.parent != null && t.parent.name == "PausePanel");
-            Assert.That(panel.sizeDelta.x, Is.EqualTo(440f).Within(.01f));
-            Assert.That(panel.sizeDelta.y, Is.EqualTo(360f).Within(.01f));
+            Assert.That(panel.sizeDelta.x, Is.EqualTo(400f).Within(.01f));
+            Assert.That(panel.sizeDelta.y, Is.EqualTo(320f).Within(.01f));
             Assert.That(panel.anchoredPosition.x, Is.EqualTo(-86f).Within(.01f));
             Assert.That(panel.sizeDelta.x * panel.sizeDelta.y / (1920f * 1080f), Is.LessThan(.08f));
             Assert.That(panel.pivot.x, Is.EqualTo(1f).Within(.01f));
@@ -93,17 +93,25 @@ public sealed class LuluCoreScenesEditModeTests
                 var row = panel.Find(names[i]) as RectTransform;
                 Assert.IsNotNull(row, names[i]);
                 Vector2 size = Vector2.Scale(row.anchorMax - row.anchorMin, panel.sizeDelta) + row.sizeDelta;
-                Assert.That(size.x, Is.EqualTo(376f).Within(.01f));
-                Assert.That(size.y, Is.EqualTo(64f).Within(.01f));
-                Assert.That(row.anchorMin.y * panel.sizeDelta.y, Is.EqualTo(196f - 80f * i).Within(.01f));
+                Assert.That(size.x, Is.EqualTo(336f).Within(.01f));
+                Assert.That(size.y, Is.EqualTo(60f).Within(.01f));
+                Assert.That(row.anchorMin.y * panel.sizeDelta.y, Is.EqualTo(172f - 72f * i).Within(.01f));
                 Assert.IsNotNull(row.GetComponent("Button"));
+                var visual = row.Find("RowVisual") as RectTransform;
+                Assert.IsNotNull(visual);
+                Vector2 artSize = Vector2.Scale(visual.anchorMax - visual.anchorMin, size) + visual.sizeDelta;
+                Assert.That(artSize.x, Is.EqualTo(288f).Within(.01f));
+                Assert.That(artSize.y, Is.EqualTo(48f).Within(.01f));
+                var visualImage = visual.GetComponent("Image");
+                Assert.IsNotNull(visualImage);
+                Assert.IsFalse(new SerializedObject(visualImage).FindProperty("m_RaycastTarget").boolValue);
                 var label = row.Find("ButtonText");
                 Assert.IsNotNull(label);
                 var tmp = label.GetComponent("TextMeshProUGUI");
                 Assert.IsNotNull(tmp);
                 var serialized = new SerializedObject(tmp);
                 Assert.AreEqual(labels[i], serialized.FindProperty("m_text").stringValue);
-                Assert.That(serialized.FindProperty("m_fontSize").floatValue, Is.EqualTo(30f).Within(.01f));
+                Assert.That(serialized.FindProperty("m_fontSize").floatValue, Is.EqualTo(28f).Within(.01f));
             }
         }
         finally
@@ -113,5 +121,21 @@ public sealed class LuluCoreScenesEditModeTests
             if (previousActive.IsValid() && previousActive.isLoaded && SceneManager.GetActiveScene() != previousActive)
                 SceneManager.SetActiveScene(previousActive);
         }
+    }
+
+    [TestCase(1280f,720f,.6666667f)]
+    [TestCase(1920f,1080f,1f)]
+    [TestCase(2560f,1440f,1.3333333f)]
+    [TestCase(2560f,1080f,1.1547005f)]
+    [TestCase(1440f,1080f,.8660254f)]
+    public void PauseMenuFitScalePreservesUniformReferenceSize(float width,float height,float canvasScale)
+    {
+        var type=Type.GetType("RuruPauseMenuVisual, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var method=type.GetMethod("CalculateFitScale");
+        Assert.IsNotNull(method);
+        float fit=(float)method.Invoke(null,new object[]{width,height,canvasScale});
+        float expected=Mathf.Min(width/1920f,height/1080f);
+        Assert.That(fit*canvasScale,Is.EqualTo(expected).Within(.001f));
     }
 }
