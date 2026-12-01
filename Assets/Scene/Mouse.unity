@@ -3715,10 +3715,10 @@ RectTransform:
   - {fileID: 9200000016}
   m_Father: {fileID: 9200000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.08, y: 0.5375}
-  m_AnchorMax: {x: 0.92, y: 0.725}
-  m_AnchoredPosition: {x: 0, y: 50}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.08, y: 0.5}
+  m_AnchorMax: {x: 0.92, y: 1}
+  m_AnchoredPosition: {x: 0, y: 12}
+  m_SizeDelta: {x: 0, y: -100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200000012
 CanvasRenderer:
@@ -3971,10 +3971,10 @@ RectTransform:
   - {fileID: 9200000036}
   m_Father: {fileID: 9200000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.08, y: 0.3}
-  m_AnchorMax: {x: 0.92, y: 0.4875}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.08, y: 0.5}
+  m_AnchorMax: {x: 0.92, y: 1}
+  m_AnchoredPosition: {x: 0, y: -107}
+  m_SizeDelta: {x: 0, y: -100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200000032
 CanvasRenderer:
@@ -4227,10 +4227,10 @@ RectTransform:
   - {fileID: 9200000056}
   m_Father: {fileID: 9200000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.08, y: 0.0625}
-  m_AnchorMax: {x: 0.92, y: 0.25}
-  m_AnchoredPosition: {x: 0, y: -38}
-  m_SizeDelta: {x: 0, y: -50}
+  m_AnchorMin: {x: 0.08, y: 0.5}
+  m_AnchorMax: {x: 0.92, y: 1}
+  m_AnchoredPosition: {x: 0, y: -217}
+  m_SizeDelta: {x: 0, y: -100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200000052
 CanvasRenderer:
@@ -4406,7 +4406,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
+  m_fontSize: 28
   m_fontSizeBase: 28
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -4691,8 +4691,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.23, y: 0.7625}
   m_AnchorMax: {x: 0.675, y: 0.765625}
-  m_AnchoredPosition: {x: -26.500061, y: -18}
-  m_SizeDelta: {x: -52.999878, y: 0}
+  m_AnchoredPosition: {x: -0.5999756, y: 181.1}
+  m_SizeDelta: {x: 6.1999273, y: 4.5999756}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9500000202
 CanvasRenderer:
