@@ -435,8 +435,12 @@ public static class RuruDialogueLayout
     {
         if(actor==null)return;
         var rt=actor.rectTransform;
-        rt.anchorMin=new Vector2(left,-.48f);
-        rt.anchorMax=new Vector2(right,1f);
+        // Scale around the visible bottom edge so the portrait stays seated on the dialogue band.
+        const float portraitScale=.8f;
+        float center=(left+right)*.5f;
+        float halfWidth=(right-left)*.5f*portraitScale;
+        rt.anchorMin=new Vector2(center-halfWidth,-.48f*portraitScale);
+        rt.anchorMax=new Vector2(center+halfWidth,portraitScale);
         rt.offsetMin=rt.offsetMax=Vector2.zero;
         actor.preserveAspect=true;
     }
@@ -453,8 +457,11 @@ public static class RuruDialogueLayout
 public sealed class RuruDialogueTools
 {
     private readonly System.Collections.Generic.List<string> history = new System.Collections.Generic.List<string>();
-    private readonly Image mask;
+    private readonly Image mask, historyBackdrop;
     private readonly GameObject log;
+    private readonly CanvasGroup dialogueGroup;
+    private readonly TMP_Text opacityLabel;
+    private static float historyOpacity=.82f;
     private readonly TMP_Text logText, autoLabel;
     private readonly Button skipButton;
     private readonly UnityAction advance;
@@ -464,15 +471,35 @@ public sealed class RuruDialogueTools
     public RuruDialogueTools(RectTransform panel, UnityAction next, UnityAction skip)
     {
         advance=next;
+        dialogueGroup=panel.GetComponent<CanvasGroup>();
+        if(dialogueGroup==null)dialogueGroup=panel.gameObject.AddComponent<CanvasGroup>();
         RuruDialogueLayout.Action(panel,"History","기록",.075f,.16f,OpenLog,out _);
         RuruDialogueLayout.Action(panel,"Auto","자동",.17f,.26f,ToggleAuto,out autoLabel);
         skipButton=RuruDialogueLayout.Action(panel,"Skip","스킵",.27f,.36f,()=>{if(!Busy){automatic=false;UpdateAuto();skip();}},out _);
         Transform stage=panel.parent;
-        var bg=RuruConsoleUI.Strip(stage,"DialogueHistory",0,0,1,1,new Color32(30,25,43,255));
+        var bg=RuruConsoleUI.Strip(stage,"DialogueHistory",0,0,1,1,new Color(.075f,.055f,.105f,historyOpacity));
+        historyBackdrop=bg;
         bg.raycastTarget=true;
         log=bg.gameObject;
         var title=RuruConsoleUI.Text(bg.transform,"HistoryTitle","대화 기록",.08f,.86f,.78f,.96f,32f,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
-        var close=RuruDialogueLayout.Action(bg.transform,"CloseHistory","닫기",.81f,.93f,()=>log.SetActive(false),out _);
+        var close=RuruDialogueLayout.Action(bg.transform,"CloseHistory","닫기",.81f,.93f,CloseLog,out _);
+        // Adjust only the background alpha. Text and controls stay fully opaque.
+        opacityLabel=RuruConsoleUI.Text(bg.transform,"OpacityLabel","",.085f,.075f,.25f,.15f,23f,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
+        var sliderRoot=RuruConsoleUI.Region(bg.transform,"HistoryOpacity",.26f,.075f,.43f,.15f);
+        var slider=sliderRoot.gameObject.AddComponent<Slider>();
+        slider.navigation=new Navigation{mode=Navigation.Mode.None};
+        var track=RuruConsoleUI.Strip(sliderRoot,"Track",0,.43f,1,.57f,new Color(.55f,.48f,.65f,.8f));
+        track.raycastTarget=true;
+        var handleArea=RuruConsoleUI.Region(sliderRoot,"HandleArea",.035f,0,.965f,1);
+        var handle=RuruConsoleUI.Strip(handleArea,"Handle",0,.25f,0,.75f,RuruDialogueLayout.Cream);
+        handle.rectTransform.sizeDelta=new Vector2(14f,0);
+        handle.raycastTarget=true;
+        slider.handleRect=handle.rectTransform;
+        slider.targetGraphic=handle;
+        slider.minValue=.65f;slider.maxValue=1f;
+        slider.SetValueWithoutNotify(historyOpacity);
+        slider.onValueChanged.AddListener(SetHistoryOpacity);
+        SetHistoryOpacity(historyOpacity);
         // Keep controls at the bottom; use a masked scrollable viewport for long stories.
         var viewport=RuruConsoleUI.Region(bg.transform,"HistoryViewport",.085f,.25f,.915f,.84f);
         viewport.gameObject.AddComponent<RectMask2D>();
@@ -496,10 +523,25 @@ public sealed class RuruDialogueTools
         if(!string.IsNullOrWhiteSpace(text))history.Add((speaker??"")+"    "+text);
         readyTime=0;
     }
+    private void SetHistoryOpacity(float value)
+    {
+        historyOpacity=Mathf.Clamp(value,.65f,1f);
+        historyBackdrop.color=new Color(.075f,.055f,.105f,historyOpacity);
+        opacityLabel.text="불투명도  "+Mathf.RoundToInt(historyOpacity*100f)+"%";
+    }
+    private void CloseLog()
+    {
+        log.SetActive(false);
+        dialogueGroup.alpha=1f;
+        dialogueGroup.blocksRaycasts=true;
+        readyTime=0;
+    }
     private void OpenLog()
     {
         if(fading)return;
         logText.text=string.Join("\n\n",history);
+        dialogueGroup.alpha=0f;dialogueGroup.blocksRaycasts=false;
+        SetHistoryOpacity(historyOpacity);
         log.SetActive(true);log.transform.SetAsLastSibling();
         Canvas.ForceUpdateCanvases();
         var rect=logText.rectTransform.parent as RectTransform;
