@@ -17,9 +17,14 @@ public class TitleButtonAnimation : MonoBehaviour,
     [SerializeField] private Image selectionBurst;
 
     [Header("Menu presentation (reference canvas pixels)")]
+    [Tooltip("Normal button width. Independent of height.")]
     [SerializeField, Min(1f)] private float artworkWidth = 420f;
+    [Tooltip("Normal button height. Changing width does not change this value.")]
+    [SerializeField, Min(1f)] private float artworkHeight = 90.34667f;
+    [Tooltip("Selected button width. Independent of height.")]
     [SerializeField, Min(1f)] private float selectedArtworkWidth = 450f;
-    [SerializeField, Range(0.75f, 1f)] private float selectedHeightRatio = 0.94f;
+    [Tooltip("Selected button height. Changing width does not change this value.")]
+    [SerializeField, Min(1f)] private float selectedArtworkHeight = 122.71331f;
     [SerializeField, Min(1f)] private float labelFontSize = 44f;
     [SerializeField] private Color labelInk = new Color32(98, 67, 138, 255);
     [SerializeField] private Color selectedLabelInk = new Color32(113, 59, 120, 255);
@@ -48,6 +53,9 @@ public class TitleButtonAnimation : MonoBehaviour,
     private TMP_Text label;
     private Vector3 labelBaseScale = Vector3.one;
     private bool canPlaceBurst;
+    private bool hasPreviousGeometry;
+    private Rect previousPlate;
+    private Rect previousFit;
 
     private void Awake()
     {
@@ -57,7 +65,7 @@ public class TitleButtonAnimation : MonoBehaviour,
         if (normalSprite == null) normalSprite = face.sprite;
         if (selectedSprite == null) selectedSprite = normalSprite;
         button.transition = Selectable.Transition.None;
-        face.preserveAspect = true;
+        // The mesh fits independent width and height; keep the Image setting as authored.
 
         // Reuse only the existing menu caption. Do not touch fonts or wording.
         label = GetComponentInChildren<TMP_Text>(true);
@@ -118,6 +126,7 @@ public class TitleButtonAnimation : MonoBehaviour,
 
     private void OnDisable()
     {
+        hasPreviousGeometry = false;
         introSelection = false;
         selected = false;
         pressed = false;
@@ -167,6 +176,19 @@ public class TitleButtonAnimation : MonoBehaviour,
             oldPress != pressMotion || oldRelease != releaseElapsed))
             face.SetVerticesDirty();
 
+        // Inspector edits during Play Mode must refresh a resting button too.
+        if (TryGetPlate(out Rect currentPlate, out Rect currentFit))
+        {
+            if (!hasPreviousGeometry || currentPlate != previousPlate || currentFit != previousFit)
+            {
+                previousPlate = currentPlate;
+                previousFit = currentFit;
+                hasPreviousGeometry = true;
+                face.SetVerticesDirty();
+            }
+        }
+        else hasPreviousGeometry = false;
+
         if (selected && selectionBurst != null && visible)
             burstElapsed = Mathf.Min(burstElapsed + dt, burstDuration);
 
@@ -207,13 +229,13 @@ public class TitleButtonAnimation : MonoBehaviour,
         // Preserve the authored Image color; feedback comes from movement.
     }
 
-    // Fit both sprites to the same authored visual width. Cap it rather than
-    // enlarging a smaller user-defined button or changing its RectTransform.
+    // Width and height are independent inspector values. The root rect remains
+    // the fixed hit area; only the corresponding axis bounds each visual size.
     private bool TryGetPlate(out Rect plate, out Rect fittedSprite)
     {
         plate = fittedSprite = new Rect();
         if (face == null || normalSprite == null || face.sprite == null ||
-            face.gameObject != gameObject || !face.preserveAspect)
+            face.gameObject != gameObject)
             return false;
 
         Rect bounds = face.GetPixelAdjustedRect();
@@ -223,19 +245,23 @@ public class TitleButtonAnimation : MonoBehaviour,
             return false;
 
         Vector2 pivot = face.rectTransform.pivot;
-        Rect normal = FitSprite(bounds, normalSprite.rect.size, pivot);
-        fittedSprite = FitSprite(bounds, face.sprite.rect.size, pivot);
-        float width = Mathf.Min(normal.width, selected ? selectedArtworkWidth : artworkWidth);
-        if (width <= 0f || fittedSprite.width <= 0f) return false;
+        fittedSprite = face.preserveAspect
+            ? FitSprite(bounds, face.sprite.rect.size, pivot)
+            : bounds;
+        Vector2 size = ResolveArtworkSize(bounds.size, selected,
+            artworkWidth, artworkHeight, selectedArtworkWidth, selectedArtworkHeight);
+        if (fittedSprite.width <= 0f || fittedSprite.height <= 0f) return false;
 
-        float height = width * face.sprite.rect.height / face.sprite.rect.width;
-        // The selected artwork includes extra diagonal ornament and shadow.
-        // A modest vertical fit keeps it in the same visual row as normal.
-        // Keep the compact normal button from becoming overly thin.
-        height *= selected ? selectedHeightRatio : 1.10f;
-        plate = new Rect(normal.center.x - width * 0.5f,
-            normal.center.y - height * 0.5f, width, height);
+        plate = new Rect(bounds.center - size * 0.5f, size);
         return true;
+    }
+
+    private static Vector2 ResolveArtworkSize(Vector2 bounds, bool active,
+        float normalWidth, float normalHeight, float activeWidth, float activeHeight)
+    {
+        return new Vector2(
+            Mathf.Min(bounds.x, Mathf.Max(1f, active ? activeWidth : normalWidth)),
+            Mathf.Min(bounds.y, Mathf.Max(1f, active ? activeHeight : normalHeight)));
     }
 
     private void GetMotion(out Vector2 shift, out Vector2 scale)
@@ -273,7 +299,7 @@ public class TitleButtonAnimation : MonoBehaviour,
 
         if (!selected || selectionBurst == null || !canPlaceBurst) return;
         RectTransform burstRect = selectionBurst.rectTransform;
-        float widthBurst = Mathf.Min(burstWidth, plate.width * 0.14f);
+        float widthBurst = Mathf.Max(1f, burstWidth);
         Sprite sprite = selectionBurst.sprite;
         float heightBurst = sprite != null && sprite.rect.width > 0f
             ? widthBurst * sprite.rect.height / sprite.rect.width
