@@ -71,7 +71,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             search.textViewport.gameObject.AddComponent<RectMask2D>();
         BindControls();
         SetLanguage(initialLanguage);
-        Refresh(1,int.MaxValue,60,240,60,240,0,0,1,0);
+        Refresh(1,15,60,240,60,240,0,0,1,0);
     }
 
 #if UNITY_EDITOR
@@ -85,7 +85,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         controlsBaked = true;
         SetLanguage(initialLanguage);
         // Show the library as it will appear for the six demo songs.
-        Refresh(1,int.MaxValue,60,240,60,240,0,0,1,6);
+        Refresh(1,15,60,240,60,240,0,0,1,6);
     }
 #endif
 
@@ -170,7 +170,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             emptyCaption.text=Get("noMatches");
 
         Refresh(owner != null ? owner.LevelMin : 1,
-            owner != null ? owner.LevelMax : int.MaxValue,
+            owner != null ? owner.LevelMax : 15,
             owner != null ? owner.BpmMin : 60,
             owner != null ? owner.BpmMax : 240,
             owner != null ? owner.BpmBoundMin : 60,
@@ -191,7 +191,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
                 sort==2 ? "sortBpmShort" : "sortTitleShort");
         }
 
-        bool levelActive=levelMin>1||levelMax<int.MaxValue;
+        bool levelActive=levelMin>1||levelMax<15;
         bool bpmActive=bpmMin>bpmBoundMin||bpmMax<bpmBoundMax;
         if(filterToggleCaption != null)
             filterToggleCaption.text=Get("filter")+
@@ -338,8 +338,8 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             .059f,.68f,.50f,.76f,28,Ink,TextAlignmentOptions.MidlineLeft);
         levelChoices = new Button[4];
         levelChoiceCaptions = new TMP_Text[4];
-        string[] names = { "LevelAll", "Level1To5", "Level6To10", "Level11Plus" };
-        string[] labels = { "전체", "Lv. 1–5", "Lv. 6–10", "Lv. 11+" };
+        string[] names = { "LevelAll", "Level1To5", "Level6To10", "Level11To15" };
+        string[] labels = { "전체", "Lv. 1–5", "Lv. 6–10", "Lv. 11–15" };
         for (int i = 0; i < 4; i++)
         {
             float left = .059f + (i % 2) * .455f;

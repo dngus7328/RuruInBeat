@@ -14288,7 +14288,7 @@ GameObject:
   - component: {fileID: 9400000133}
   - component: {fileID: 9400000134}
   m_Layer: 5
-  m_Name: Level11Plus
+  m_Name: Level11To15
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14461,7 +14461,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Lv. 11+"
+  m_text: "Lv. 11–15"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}
   m_sharedMaterial: {fileID: -4447783831456508441, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}

@@ -166,7 +166,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private readonly List<SongEntry> matchedSongs = new List<SongEntry>();
     private string searchQuery = "";
     private int levelMin=1;
-    private int levelMax=int.MaxValue;
+    private int levelMax=15;
     // Sentinel bounds always include future songs whose BPM differs from
     // today's six demo tracks.
     private int bpmMin=int.MinValue;
@@ -851,8 +851,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     public void SetLevelRange(int minimum,int maximum)
     {
         if(gameLaunchInProgress)return;
-        int low = Mathf.Max(1, minimum);
-        int high = Mathf.Max(low, maximum);
+        int low = Mathf.Clamp(minimum, 1, 15);
+        int high = Mathf.Clamp(maximum, low, 15);
         if(levelMin==low && high==levelMax)return;
         levelMin=low;
         levelMax=high;
@@ -865,8 +865,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         {
             case 1: SetLevelRange(1, 5); break;
             case 2: SetLevelRange(6, 10); break;
-            case 3: SetLevelRange(11, int.MaxValue); break;
-            default: SetLevelRange(1, int.MaxValue); break;
+            case 3: SetLevelRange(11, 15); break;
+            default: SetLevelRange(1, 15); break;
         }
     }
 
@@ -885,10 +885,10 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     public void ResetBrowseFilters()
     {
         if(gameLaunchInProgress)return;
-        if(levelMin==1 && levelMax==int.MaxValue &&
+        if(levelMin==1 && levelMax==15 &&
             bpmMin==int.MinValue && bpmMax==int.MaxValue)return;
         levelMin=1;
-        levelMax=int.MaxValue;
+        levelMax=15;
         bpmMin=int.MinValue;
         bpmMax=int.MaxValue;
         ApplyBrowseFilters(CurrentSong != null ? CurrentSong.clip : null);
