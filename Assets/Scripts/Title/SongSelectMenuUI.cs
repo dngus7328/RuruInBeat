@@ -22,6 +22,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         public string displayTitle;
         public Sprite jacket;
+        public Sprite illustration;
         public MouseModeChartAsset[] charts = Array.Empty<MouseModeChartAsset>();
         public string[] sceneNames = Array.Empty<string>();
     }
@@ -136,6 +137,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         public AudioClip clip;
         public string title;
         public Sprite jacket;
+        public Sprite illustration;
         public readonly List<MouseModeChartAsset> charts =
             new List<MouseModeChartAsset>();
     }
@@ -381,6 +383,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             background.transform.SetAsFirstSibling();
             selectedSongBackdrop=DeckImage(background.transform,"SelectedSongBackdrop",0,0,1,1,null);
             selectedSongBackdrop.color=new Color(1f,1f,1f,.36f);
+            selectedSongBackdrop.preserveAspect = true;
             RuruConsoleUI.Strip(background.transform,"LeftScrim",0,0,.535f,1,new Color32(27,20,42,165));
             RuruConsoleUI.Strip(background.transform,"BrowseSurface",.535f,0,1,1,new Color32(31,24,46,248));
             RuruConsoleUI.Strip(background.transform,"CompositionDivider",.534f,0,.535f,1,new Color32(144,119,184,70));
@@ -879,12 +882,32 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             }
             song.title = string.IsNullOrWhiteSpace(titleChart.displayTitle)
                 ? titleChart.name : titleChart.displayTitle;
+            ApplySceneArtwork(song);
         }
 
         // Auto-import may not finish the first time the editor loads.
         if (songs.Count == 0)
             Debug.LogWarning("[SongSelect] No valid MouseModeChartAsset with " +
                 "audio and level 1..15. Open Unity Editor and refresh the chart catalog.");
+    }
+
+    // Song-select-only art overrides are serialized on the existing scene
+    // tracks. Match by the actual AudioClip, never the translated title or
+    // sorted row index. Gameplay chart assets remain unchanged.
+    private void ApplySceneArtwork(SongEntry song)
+    {
+        if (song == null || song.clip == null || tracks == null) return;
+        foreach (Track track in tracks)
+        {
+            if (track == null || track.charts == null) continue;
+            foreach (MouseModeChartAsset chart in track.charts)
+            {
+                if (chart == null || chart.song != song.clip) continue;
+                if (track.jacket != null) song.jacket = track.jacket;
+                if (track.illustration != null) song.illustration = track.illustration;
+                return;
+            }
+        }
     }
 
     private void RegisterChart(MouseModeChartAsset chart,
@@ -1131,7 +1154,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
         if(selectedSongBackdrop!=null)
         {
-            selectedSongBackdrop.sprite=chart!=null?chart.backgroundImage:null;
+            selectedSongBackdrop.sprite = song != null && song.illustration != null
+                ? song.illustration : (chart != null ? chart.backgroundImage : null);
             selectedSongBackdrop.enabled=selectedSongBackdrop.sprite!=null;
         }
         if(selectedSongOriginalName!=null)

@@ -626,7 +626,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   tracks:
   - displayTitle: BOOTBEAT
-    jacket: {fileID: 0}
+    jacket: {fileID: 21300000, guid: 3f3ebff6c68a6bc47a9c1a4f4cd07924, type: 3}
+    illustration: {fileID: 21300000, guid: 51c2f7c4bc6520449a3b386cbe01aca7, type: 3}
     charts:
     - {fileID: 11400000, guid: 61a6c9eb97f5493eac6be01ad83712a1, type: 2}
     - {fileID: 11400000, guid: 69b744dcb1ae458d947fa668a154b403, type: 2}
@@ -634,31 +635,36 @@ MonoBehaviour:
     - Mouse_BOOTBEAT
     - Mouse_BOOTBEAT_Challenge
   - displayTitle: Pop'n Dash
-    jacket: {fileID: 0}
+    jacket: {fileID: 21300000, guid: ffbcddfe87b30ca45831072b0e90bd83, type: 3}
+    illustration: {fileID: 21300000, guid: ba7b0e7d95d96154eade6d3ce514f572, type: 3}
     charts:
     - {fileID: 11400000, guid: b935e4ef14e74d3da5a32b021a1f63a2, type: 2}
     sceneNames:
     - Mouse_PopnDash
   - displayTitle: Full-Band Hit
-    jacket: {fileID: 0}
+    jacket: {fileID: 21300000, guid: 971cd72054e600f4ca42b914dd465956, type: 3}
+    illustration: {fileID: 21300000, guid: 342a76e2941dd2d42bc0a357a9ad7199, type: 3}
     charts:
     - {fileID: 11400000, guid: 03fbc1f66e3a46d19c0f2437f9347710, type: 2}
     sceneNames:
     - Mouse_FullBandHit
   - displayTitle: Cotton Pulse
-    jacket: {fileID: 0}
+    jacket: {fileID: 21300000, guid: 9aa2bc8af68856d498e57e0a0b9bcc9a, type: 3}
+    illustration: {fileID: 21300000, guid: 33725a5a06872934982cf41083ce8bc7, type: 3}
     charts:
     - {fileID: 11400000, guid: ec854e01783b424687a1ab0b9642a458, type: 2}
     sceneNames:
     - Mouse_RhythmGameTheme
   - displayTitle: Oddbeat Shuffle
-    jacket: {fileID: 0}
+    jacket: {fileID: 21300000, guid: ce5876271f6aecf4698e6f46a7347ab1, type: 3}
+    illustration: {fileID: 21300000, guid: b96e499a0ee7a9043a29a4162e493b13, type: 3}
     charts:
     - {fileID: 11400000, guid: a832d6dd6c554d8fa489c83135d37acc, type: 2}
     sceneNames:
     - Mouse_ArcadeGroove
   - displayTitle: "\u77AC\u594F -SHUNSOU-"
-    jacket: {fileID: 0}
+    jacket: {fileID: 21300000, guid: 467dc489ee5b92a40821d0ef251932c2, type: 3}
+    illustration: {fileID: 21300000, guid: dfd476bc4c761784a85a5b1c2b9f492c, type: 3}
     charts:
     - {fileID: 11400000, guid: ff97f124a1e0446cbe7cfb18c62e381e, type: 2}
     sceneNames:
