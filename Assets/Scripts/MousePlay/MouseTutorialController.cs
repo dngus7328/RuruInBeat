@@ -28,15 +28,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     };
     // Short, action-first instructions. The current action always remains visible
     // beside the play field while the dialogue window is closed.
-    private static readonly string[] ChapterGuides =
-    {
-        "마우스를 움직이면 피노가 따라와.",
-        "L 노트의 두 원이 겹치면 왼쪽 클릭!",
-        "R 노트의 두 원이 겹치면 오른쪽 클릭!",
-        "W 노트는 휠을 돌려 시작해. 끝날 때까지 계속 돌려 줘.",
-        "붉은 탄막은 피해야 해. 마우스를 움직여 봐.",
-        "노트를 맞히면서 붉은 탄막도 피해 봐."
-    };
+    private static readonly string[] ChapterGuides = { "마우스를 움직여 봐.", "원이 겹치면 왼쪽 클릭!", "원이 겹치면 오른쪽 클릭!", "시작부터 끝까지\n휠을 계속 돌려 줘.", "붉은 탄막을 피해 줘.", "노트를 맞히며\n탄막을 피해 줘." };
     private static readonly string[] ChapterSuccess =
     {
         "피노가 움직였어! 이제 손에 익었지?",
@@ -106,6 +98,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     private TextMeshProUGUI dialogueText;
     private RuruDialogueTools dialogueTools;
     private static bool retryPracticeOnly;
+    public static void RequestPracticeRetry(bool enabled=true){retryPracticeOnly=enabled;}
     private bool allStepsPassed;
     private bool enteringPractice;
     private bool CanExitPractice => allStepsPassed || (SaveManager.Instance!=null && SaveManager.Instance.Data!=null && SaveManager.Instance.Data.tutorialCompleted);
@@ -120,11 +113,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     private static readonly int[] OpeningPortraits = { 1, 0, 1, 1, 1, 2, 1, 4, 0, 4, 0, 2, 1, 0, 0, 1, 1, 0, 2, 4, 1, 4, 2, 0, 1, 1, 4, 0, 2, 1, 0, 1, 1, 0, 2, 1, 1 };
     private TextMeshProUGUI guideTitle;
     private TextMeshProUGUI guideBody;
-    private TextMeshProUGUI guideProgress;
-    private TextMeshProUGUI guideDetail;
     private Image guideIcon;
-    private Image guideProgressTrack;
-    private Image guideProgressFill;
     private Coroutine dialogueRevealRoutine;
     private int guideIconChapter = -1;
     private float nextGuideRefresh;
@@ -585,9 +574,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         if (openingBackdrop == null) return;
         Sprite sprite = RuruDialogueLayout.StoryBackground(line,
             opening && storyData != null ? storyData.openingBackground : null);
-        openingBackdrop.sprite = sprite;
-        openingBackdrop.color = sprite != null ? Color.white : new Color32(36,27,52,255);
-        openingBackdrop.enabled = opening || sprite != null;
+        RuruDialogueLayout.ShowStoryBackdrop(openingBackdrop,sprite,opening);
     }
 
 
@@ -758,98 +745,28 @@ public sealed class MouseTutorialController : MonoBehaviour
         UpdateGuide();
     }
 
-    private float ChapterProgress(int chapter)
-    {
-        if (chapter < 0 || chapter >= passed.Length) return 0f;
-        if (passed[chapter] || IsSuccessful(chapter)) return 1f;
-        if (chapter == 0) return Mathf.Clamp01(distanceMoved[0] / 110f);
-        if (chapter <= 3) return Mathf.Clamp01(noteSuccesses[chapter]);
-        if (chapter == 5)
-            return Mathf.Min(MixedInputCount() / 3f,
-                Mathf.Clamp01(distanceMoved[5] / 60f));
-        if (chartPlayer == null || chartPlayer.ActiveChartAsset == null)
-            return Mathf.Clamp01(distanceMoved[4] / 100f);
-        MouseModeChartData data = chartPlayer.ActiveChartAsset.data;
-        float from = (float)MouseModeChartTiming.BeatToSeconds(data, 102f);
-        float to = (float)MouseModeChartTiming.BeatToSeconds(data, 126f);
-        float time = Mathf.InverseLerp(from, to, chartPlayer.SongElapsedSeconds);
-        return Mathf.Min(time, Mathf.Clamp01(distanceMoved[4] / 100f));
-    }
-
-    private int MixedInputCount()
-    {
-        return (mixedInputMask & 1) + ((mixedInputMask >> 1) & 1) + ((mixedInputMask >> 2) & 1);
-    }
-
-    private string ChapterProgressDetail(int chapter)
-    {
-        switch (chapter)
-        {
-            case 0: return "마우스로 자유롭게 이동";
-            case 1:
-            case 2:
-            case 3: return "성공  " + Mathf.Min(1, noteSuccesses[chapter]) + " / 1";
-            case 4: return "회피 진행  " +
-                Mathf.FloorToInt(ChapterProgress(chapter) * 100f) + "%";
-            case 5: return "조작 종류  " + MixedInputCount() + " / 3";
-            default: return "";
-        }
-    }
-
     private void UpdateGuide()
     {
-        if (guideRoot == null) return;
+        if(guideRoot==null)return;
         FitGuide();
-        if (currentChapter < 0)
+        int chapter=Mathf.Clamp(currentChapter,0,5);
+        bool good=currentChapter>=0&&(passed[chapter]||IsSuccessful(chapter));
+        guideTitle.text=ChapterText(storyData!=null?storyData.chapterNames:null,ChapterNames,chapter);
+        guideTitle.color=good?RuruConsoleUI.Mint:RuruDialogueLayout.Cream;
+        // Remain action-first even after the criterion has been reached.
+        guideBody.text=ChapterText(storyData!=null?storyData.chapterGuides:null,ChapterGuides,chapter);
+        if(guideIcon!=null&&guideIconChapter!=chapter)
         {
-            guideTitle.text = "훈련 준비";
-            guideBody.text = "READY 신호 뒤에 마우스를 움직여 봐.";
-            guideProgress.text = "01 / 06   ·   준비";
-            guideDetail.text = "";
-            if (guideProgressFill != null) guideProgressFill.fillAmount = 0f;
-            if (guideIcon != null && guideIconChapter < 0)
-            {
-                Sprite ready = Resources.Load<Sprite>(
-                    "RuruArt/Tutorial/Guide_MouseMove");
-                guideIcon.sprite = ready;
-                guideIcon.gameObject.SetActive(ready != null);
-            }
-            return;
-        }
-
-        bool good = passed[currentChapter] || IsSuccessful(currentChapter);
-        string chapterName = ChapterText(storyData != null ? storyData.chapterNames : null, ChapterNames, currentChapter);
-        guideTitle.text = good ? "완료  ·  " + chapterName : chapterName;
-        guideProgress.text = (currentChapter + 1).ToString("00") +
-            " / 06   ·   " + (good ? "완료" : "연습 중");
-
-        bool temporary = !good && !string.IsNullOrEmpty(feedbackMessage) &&
-            Time.unscaledTime < feedbackExpires;
-        guideBody.text = good
-            ? ChapterText(storyData != null ? storyData.chapterSuccess : null, ChapterSuccess, currentChapter)
-            : temporary ? feedbackMessage
-            : ChapterText(storyData != null ? storyData.chapterGuides : null, ChapterGuides, currentChapter);
-        guideDetail.text = good ? "" : ChapterProgressDetail(currentChapter);
-        if (guideProgressFill != null)
-        {
-            guideProgressFill.fillAmount = ChapterProgress(currentChapter);
-            guideProgressFill.color = good ?
-                RuruConsoleUI.Mint : RuruConsoleUI.Lilac;
-        }
-        if (guideIcon != null && guideIconChapter != currentChapter)
-        {
-            string[] icons = { "Guide_MouseMove", "Guide_LeftClick",
-                "Guide_RightClick", "Guide_Wheel", "Guide_MouseMove", null };
-            Sprite iconSprite = icons[currentChapter] != null ? Resources.Load<Sprite>(
-                "RuruArt/Tutorial/" + icons[currentChapter]) : null;
-            guideIcon.sprite = iconSprite;
-            guideIcon.gameObject.SetActive(iconSprite != null);
-            RectTransform bodyRect = guideBody.rectTransform;
-            bodyRect.anchorMin = new Vector2(iconSprite != null ? .27f : .075f, .23f);
-            bodyRect.anchorMax = new Vector2(.94f, .67f);
-            bodyRect.offsetMin = Vector2.zero;
-            bodyRect.offsetMax = Vector2.zero;
-            guideIconChapter = currentChapter;
+            string[] icons={"Guide_MouseMove","Guide_LeftClick","Guide_RightClick","Guide_Wheel","Guide_MouseMove",null};
+            var sprite=icons[chapter]!=null?Resources.Load<Sprite>("RuruArt/Tutorial/"+icons[chapter]):null;
+            guideIcon.sprite=sprite;
+            guideIcon.gameObject.SetActive(sprite!=null);
+            float left=sprite!=null?.29f:.055f;
+            guideBody.rectTransform.anchorMin=new Vector2(left,.10f);
+            guideBody.rectTransform.anchorMax=new Vector2(.965f,.64f);
+            guideTitle.rectTransform.anchorMin=new Vector2(left,.68f);
+            guideTitle.rectTransform.anchorMax=new Vector2(.965f,.94f);
+            guideIconChapter=chapter;
         }
     }
 
@@ -891,39 +808,27 @@ public sealed class MouseTutorialController : MonoBehaviour
         // Non-interactive, compact guidance; never change the gameplay CanvasScaler.
         RectTransform root = AddRect("TutorialGuide", transform, Vector2.right, Vector2.right);
         root.pivot = Vector2.right;
-        root.sizeDelta = new Vector2(384f,184f);
+        root.sizeDelta = new Vector2(416f,136f);
         root.anchoredPosition = new Vector2(-64f,64f);
         guideRoot = root.gameObject;
-        var shade=AddRect("GuideShade",root,new Vector2(-.14f,-.10f),new Vector2(1f+64f/384f,1.10f));
+        var shade=AddRect("GuideShade",root,new Vector2(-.14f,-.10f),new Vector2(1f+64f/416f,1.10f));
         var backing=AddImage(shade,Color.white,false);
         backing.sprite=Resources.Load<Sprite>("RuruArt/UI/TutorialGuideShade");
         if(backing.sprite==null)backing.color=new Color(.10f,.08f,.15f,.80f);
         backing.type=Image.Type.Simple;
 
-        RectTransform iconArea=AddRect("ControlIcon",root,new Vector2(.045f,.30f),new Vector2(.235f,.70f));
+        RectTransform iconArea=AddRect("ControlIcon",root,new Vector2(.04f,.12f),new Vector2(.26f,.88f));
         guideIcon=AddImage(iconArea,Color.white,false);
         guideIcon.preserveAspect=true;
-
-        guideProgress=AddLabel(AddRect("ChapterIndex",root,new Vector2(.27f,.87f),new Vector2(.94f,.99f)),
-            17f,RuruConsoleUI.Lilac,TextAlignmentOptions.MidlineLeft);
-        guideTitle=AddLabel(AddRect("ChapterTitle",root,new Vector2(.27f,.69f),new Vector2(.94f,.86f)),
-            24f,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
-        guideBody=AddLabel(AddRect("ChapterDescription",root,new Vector2(.27f,.23f),new Vector2(.94f,.67f)),
-            20f,RuruDialogueLayout.Cream,TextAlignmentOptions.TopLeft);
+        guideTitle=AddLabel(AddRect("ChapterTitle",root,new Vector2(.29f,.68f),new Vector2(.965f,.94f)),23f,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
+        guideTitle.fontSizeMin=19f;
+        guideBody=AddLabel(AddRect("ChapterDescription",root,new Vector2(.29f,.10f),new Vector2(.965f,.64f)),20f,RuruDialogueLayout.Cream,TextAlignmentOptions.TopLeft);
         guideBody.enableWordWrapping=true;
         guideBody.fontSizeMin=17f;
-        guideDetail=AddLabel(AddRect("ChapterDetail",root,new Vector2(.27f,.095f),new Vector2(.94f,.22f)),
-            16f,RuruConsoleUI.Lilac,TextAlignmentOptions.MidlineLeft);
-        foreach(var label in new TMP_Text[]{guideProgress,guideTitle,guideBody,guideDetail})RuruDialogueLayout.Space(label);
-        // Preserve actual progress display without an extra framed card.
-        var track=AddRect("LessonProgressTrack",root,new Vector2(.27f,.04f),new Vector2(.94f,.065f));
-        guideProgressTrack=AddImage(track,new Color(.31f,.24f,.41f,1f),false);
-        var fill=AddRect("LessonProgressFill",track,Vector2.zero,Vector2.one);
-        guideProgressFill=AddImage(fill,RuruConsoleUI.Lilac,false);
-        guideProgressFill.type=Image.Type.Filled;
-        guideProgressFill.fillMethod=Image.FillMethod.Horizontal;
-        guideProgressFill.fillOrigin=(int)Image.OriginHorizontal.Left;
-        guideProgressFill.fillAmount=0f;
+        guideBody.overflowMode=TextOverflowModes.Truncate;
+        guideBody.characterSpacing=0f;
+        guideBody.wordSpacing=2f;
+        guideBody.lineSpacing=5f;
         FitGuide();
         root.SetAsLastSibling();
     }

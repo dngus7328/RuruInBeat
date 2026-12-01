@@ -70,6 +70,32 @@ public static class RuruStoryEditor
         EditorGUIUtility.PingObject(controller);
     }
 
+    [MenuItem("Tools/Lulu In Beat/스토리/배경 연결 검사")]
+    public static void CheckBackgrounds()
+    {
+        string report="";
+        foreach(string name in new[]{"Story_Lulu","Story_Pino"})
+        {
+            string path="Assets/Resources/RuruArt/Story/"+name+".png";
+            var importer=AssetImporter.GetAtPath(path) as TextureImporter;
+            if(importer==null)
+            {
+                report+=name+": 파일을 찾지 못했습니다. "+path+"\n";
+                continue;
+            }
+            if(importer.textureType!=TextureImporterType.Sprite||importer.spriteImportMode!=SpriteImportMode.Single)
+            {
+                importer.textureType=TextureImporterType.Sprite;
+                importer.spriteImportMode=SpriteImportMode.Single;
+                importer.mipmapEnabled=false;
+                importer.SaveAndReimport();
+            }
+            var sprite=AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            report+=name+(sprite!=null?": 연결 정상":": Sprite 변환 실패")+"\n";
+        }
+        EditorUtility.DisplayDialog("스토리 배경 연결 검사",report,"확인");
+    }
+
     private static void Select(string path)
     {
         var asset = AssetDatabase.LoadMainAssetAtPath(path);
