@@ -511,13 +511,14 @@ public static class RuruDialogueLayout
     {
         if(actor==null)return;
         var rt=actor.rectTransform;
-        // Restore the pre-crop portrait geometry; let its lower part extend behind the translucent dialogue band.
-        const float portraitScale=.8f;
+        // Enlarge around the last approved registration center, without lifting the lower edge.
+        const float portraitScale=.92f;
+        const float centerY=.26f*.8f-.135f;
         float center=(left+right)*.5f;
         float halfWidth=(right-left)*.5f*portraitScale;
-        const float lower=.135f;
-        rt.anchorMin=new Vector2(center-halfWidth,-.48f*portraitScale-lower);
-        rt.anchorMax=new Vector2(center+halfWidth,portraitScale-lower);
+        float halfHeight=.74f*portraitScale;
+        rt.anchorMin=new Vector2(center-halfWidth,centerY-halfHeight);
+        rt.anchorMax=new Vector2(center+halfWidth,centerY+halfHeight);
         rt.offsetMin=rt.offsetMax=Vector2.zero;
         actor.preserveAspect=true;
     }
