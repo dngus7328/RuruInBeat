@@ -5974,6 +5974,8 @@ MonoBehaviour:
   logoDuration: 0.45
   buttonDuration: 0.22
   buttonInterval: 0.1
+  menuTopGapAdjustment: 48
+  menuRowSpacing: 144
   menuController: {fileID: 1183887643}
 --- !u!4 &614764348
 Transform:
@@ -8824,7 +8826,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 06453cbe4c3ee5c4aa519a2bd9a086f6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e9a209890370bc540bdaf126d4a477c6, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -8859,7 +8861,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &902119814
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10867,7 +10869,20 @@ MonoBehaviour:
   normalSprite: {fileID: 21300000, guid: 8769160fdaf047545948f30899bcc56f, type: 3}
   selectedSprite: {fileID: 21300000, guid: ba4ac8fca1acf474d8658d38004f05bd, type: 3}
   selectionBurst: {fileID: 2006120107}
+  artworkWidth: 420
+  artworkHeight: 90.34667
+  selectedArtworkWidth: 450
+  selectedArtworkHeight: 122.71331
+  labelFontSize: 44
+  labelInk: {r: 0.38431373, g: 0.2627451, b: 0.5411765, a: 1}
+  selectedLabelInk: {r: 0.44313726, g: 0.23137255, b: 0.47058824, a: 1}
+  burstWidth: 60
+  selectedDrop: 0
   burstDuration: 0.22
+  selectionSlide: 9
+  selectionDuration: 0.16
+  pressDuration: 0.065
+  releaseDuration: 0.16
 --- !u!225 &1021896178
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -12172,7 +12187,20 @@ MonoBehaviour:
   normalSprite: {fileID: 21300000, guid: 8769160fdaf047545948f30899bcc56f, type: 3}
   selectedSprite: {fileID: 21300000, guid: ba4ac8fca1acf474d8658d38004f05bd, type: 3}
   selectionBurst: {fileID: 2006120103}
+  artworkWidth: 420
+  artworkHeight: 90.34667
+  selectedArtworkWidth: 450
+  selectedArtworkHeight: 122.71331
+  labelFontSize: 44
+  labelInk: {r: 0.38431373, g: 0.2627451, b: 0.5411765, a: 1}
+  selectedLabelInk: {r: 0.44313726, g: 0.23137255, b: 0.47058824, a: 1}
+  burstWidth: 60
+  selectedDrop: 0
   burstDuration: 0.22
+  selectionSlide: 9
+  selectionDuration: 0.16
+  pressDuration: 0.065
+  releaseDuration: 0.16
 --- !u!225 &1113385630
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -17057,7 +17085,20 @@ MonoBehaviour:
   normalSprite: {fileID: 21300000, guid: 8769160fdaf047545948f30899bcc56f, type: 3}
   selectedSprite: {fileID: 21300000, guid: ba4ac8fca1acf474d8658d38004f05bd, type: 3}
   selectionBurst: {fileID: 2006120111}
+  artworkWidth: 420
+  artworkHeight: 90.34667
+  selectedArtworkWidth: 450
+  selectedArtworkHeight: 122.71331
+  labelFontSize: 44
+  labelInk: {r: 0.38431373, g: 0.2627451, b: 0.5411765, a: 1}
+  selectedLabelInk: {r: 0.44313726, g: 0.23137255, b: 0.47058824, a: 1}
+  burstWidth: 60
+  selectedDrop: 0
   burstDuration: 0.22
+  selectionSlide: 9
+  selectionDuration: 0.16
+  pressDuration: 0.065
+  releaseDuration: 0.16
 --- !u!225 &1479076078
 CanvasGroup:
   m_ObjectHideFlags: 0
