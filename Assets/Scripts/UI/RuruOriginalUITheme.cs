@@ -432,7 +432,44 @@ public static class RuruDialogueLayout
         colors.fadeDuration=.09f;
         button.colors=colors;
         if(callback!=null)button.onClick.AddListener(callback);
+        string shortcut = name == "History" ? "H" : name == "Auto" ? "A" :
+            name == "Skip" || name == "CloseHistory" || name == "Cancel" ? "ESC" :
+            name == "NextDialogue" || name == "LeaveTutorial" ? "ENTER" :
+            name == "RetryTutorial" ? "R" : name == "PracticeSkip" ? "TAB" : null;
+        if (shortcut != null) AddShortcutHint(button, label, shortcut);
         return button;
+    }
+
+    // A small independent keycap sits beside the caption, never inside its
+    // text. Auto ON and the changing Next/Finish caption retain the same layout.
+    public static void AddShortcutHint(Button button, TMP_Text label, string key)
+    {
+        if (button == null || label == null || string.IsNullOrEmpty(key) ||
+            button.transform.Find("ShortcutKey") != null) return;
+        RectTransform rt = label.rectTransform;
+        if (rt.parent != button.transform) return;
+        bool wide = key.Length >= 4;
+        float keyLeft = wide ? .58f : .68f;
+        rt.anchorMin = new Vector2(.025f,0f);
+        rt.anchorMax = new Vector2(keyLeft-.035f,1f);
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+        label.characterSpacing = 0f;
+        label.wordSpacing = 2f;
+        label.fontSizeMin = 15f;
+        label.alignment = TextAlignmentOptions.MidlineRight;
+        // The keycap has its own visual hit-free layer and readable contrast.
+        var cap = RuruConsoleUI.Strip(button.transform,"ShortcutKey",keyLeft,.22f,.97f,.78f,
+            new Color32(230,218,247,68));
+        var edge = cap.gameObject.AddComponent<Outline>();
+        edge.effectColor = new Color32(239,227,255,170);
+        edge.effectDistance = new Vector2(1f,1f);
+        edge.useGraphicAlpha = false;
+        var keyText = RuruConsoleUI.Text(cap.transform,"Key",key,.04f,.04f,.96f,.96f,
+            wide ? 14f : 16f,new Color32(255,247,255,255),TextAlignmentOptions.Center);
+        keyText.fontSizeMin = 10f;
+        keyText.characterSpacing = 0f;
+        keyText.raycastTarget = false;
+        cap.raycastTarget = false;
     }
 
     public static Sprite StoryBackground(StoryLine line, Sprite defaultBackground)
