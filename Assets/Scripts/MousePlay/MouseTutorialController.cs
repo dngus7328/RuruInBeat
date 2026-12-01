@@ -209,7 +209,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         LoadStoryData();
         BuildDialogue();
         BuildGuide();
-        if(retryPracticeOnly){retryPracticeOnly=false;ShowOpening();SkipOpening();}
+        if(retryPracticeOnly||RuruDialogueTools.SkipAllForSession){retryPracticeOnly=false;ShowOpening();SkipOpening();}
         else ShowOpening();
     }
 
@@ -233,7 +233,11 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void Update()
     {
-        if(dialogueTools!=null)dialogueTools.Tick(dialogueOverlay.activeSelf,dialogueRevealRoutine==null,nextButton.gameObject.activeSelf);
+        if(dialogueTools!=null)
+        {
+            dialogueTools.HandleEscape(dialogueOverlay.activeInHierarchy&&!enteringPractice&&!changingScene&&nextButton.gameObject.activeSelf);
+            dialogueTools.Tick(dialogueOverlay.activeSelf,dialogueRevealRoutine==null,nextButton.gameObject.activeSelf&&!enteringPractice&&!changingScene);
+        }
         if (!playStarted || completed || changingScene || checkpointOpen ||
             chartPlayer == null || !chartPlayer.IsChartPlaying ||
             boot == null || !boot.IsGameplayStarted ||
@@ -432,6 +436,19 @@ public sealed class MouseTutorialController : MonoBehaviour
         StartCoroutine(EnterPractice());
     }
 
+    private void SkipDialogue()
+    {
+        if(changingScene||enteringPractice||dialogueTools.Busy)return;
+        if(completed)
+        {
+            FinishCurrentDialogueReveal();
+            if(CanExitPractice){GoToSongSelect();if(changingScene)return;}
+            ShowClosingActions();
+            return;
+        }
+        SkipOpening();
+    }
+
     private void SkipOpening()
     {
         if(playStarted||completed||changingScene||enteringPractice||dialogueTools.Busy)return;
@@ -543,6 +560,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     private void ShowClosingActions()
     {
         dialogueTools.StopAuto();
+        dialogueTools.SetSkipAllowed(false);
         nextButton.gameObject.SetActive(false);
         replayButton.gameObject.SetActive(true);
         songSelectButton.gameObject.SetActive(CanExitPractice);
@@ -617,6 +635,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         float timer = 0f;
         while (visible < total)
         {
+            if(dialogueTools!=null&&dialogueTools.Busy){yield return null;continue;}
             timer += Time.unscaledDeltaTime;
             while (timer >= RuruDialogueLayout.SecondsPerCharacter && visible < total)
             {
@@ -701,7 +720,12 @@ public sealed class MouseTutorialController : MonoBehaviour
         songSelectButton.gameObject.SetActive(false);
         dialogueButtonLabel.text = "다음";
         outroIndex = 0;
-        dialogueTools.SetSkipAllowed(false);
+        dialogueTools.SetSkipAllowed(allStepsPassed&&closingLines.Length>0);
+        if(allStepsPassed&&RuruDialogueTools.SkipAllForSession)
+        {
+            GoToSongSelect();
+            if(changingScene)return;
+        }
         if(!allStepsPassed)
         {
             speakerText.text="루루";
@@ -799,7 +823,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         replayButton=RuruDialogueLayout.Action(panel,"RetryTutorial","다시 연습",.69f,.80f,RepeatTutorial,out _);
         songSelectButton=RuruDialogueLayout.Action(panel,"LeaveTutorial","곡 선택",.82f,.925f,GoToSongSelect,out _);
 
-        dialogueTools=new RuruDialogueTools(panel,NextDialogue,SkipOpening);
+        dialogueTools=new RuruDialogueTools(panel,NextDialogue,SkipDialogue);
         screen.SetAsLastSibling();
     }
 

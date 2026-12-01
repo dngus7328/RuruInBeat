@@ -92,6 +92,7 @@ public sealed class StorySceneController : MonoBehaviour
             background.color = RuruConsoleUI.Ink;
             total = visible = 0;
             finished = true;
+            dialogueTools.SetSkipAllowed(false);
             return;
         }
         SkipNullLines();
@@ -160,14 +161,14 @@ public sealed class StorySceneController : MonoBehaviour
     private void Update()
     {
         if (leaving) return;
-        if(dialogueTools!=null)dialogueTools.Tick(true,visible>=total,!finished);
+        if(dialogueTools!=null){dialogueTools.HandleEscape(!finished);dialogueTools.Tick(true,visible>=total,!finished);}
         var save = SaveManager.Instance;
         if (save != null && save.Data != null)
         {
             if (musicSource != null) musicSource.volume = Mathf.Clamp01(save.Data.masterVolume * save.Data.musicVolume);
             if (soundSource != null) soundSource.volume = Mathf.Clamp01(save.Data.masterVolume * save.Data.sfxVolume);
         }
-        if (story == null || finished || visible >= total) return;
+        if (story == null || finished || visible >= total || (dialogueTools!=null&&dialogueTools.Busy)) return;
         elapsed += Time.unscaledDeltaTime;
         float step = Mathf.Max(.001f, story.secondsPerCharacter);
         int count = Mathf.Min(total - visible, Mathf.FloorToInt(elapsed / step));
@@ -213,6 +214,7 @@ public sealed class StorySceneController : MonoBehaviour
     {
         if(leaving||finished||dialogueTools.Busy)return;
         dialogueTools.StopAuto();
+        if(RuruDialogueTools.SkipAllForSession){leaving=StoryFlow.Leave(directExitScene);return;}
         index=story.lines.Length-1;
         while(index>0&&story.lines[index]==null)index--;
         visible=total;
