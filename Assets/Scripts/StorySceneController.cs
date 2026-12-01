@@ -40,6 +40,7 @@ public sealed class StorySceneController : MonoBehaviour
         theme = Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
         titleLabel.gameObject.SetActive(false);
         dialogueTools=new RuruDialogueTools((RectTransform)nextButton.transform.parent,Next,SkipStory);
+        RuruDialogueLayout.AddShortcutHint(nextButton,nextLabel,"ENTER");
         nextButton.onClick.AddListener(Next);
         routed = StoryFlow.HasRoute;
         StoryData selected = routed ? StoryFlow.Current.story : previewStory;
@@ -161,7 +162,7 @@ public sealed class StorySceneController : MonoBehaviour
     private void Update()
     {
         if (leaving) return;
-        if(dialogueTools!=null){dialogueTools.HandleEscape(!finished);dialogueTools.Tick(true,visible>=total,!finished);}
+        if(dialogueTools!=null){dialogueTools.HandleEscape(!finished || dialogueTools.Busy || RuruDialogueTools.SubmitPressed() || Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.A));dialogueTools.Tick(true,visible>=total,!finished);}
         var save = SaveManager.Instance;
         if (save != null && save.Data != null)
         {

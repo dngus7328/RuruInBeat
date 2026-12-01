@@ -306,6 +306,19 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.AreEqual(end, Call(player, "JudgedEchoScale", grade, 2f));
     }
 
+    [TestCase("TitleScene",false,false,false,true)]
+    [TestCase("SongSelectScene",false,false,false,true)]
+    [TestCase("StoryScene",false,false,false,true)]
+    [TestCase("Mouse",false,false,false,false)]
+    [TestCase("Mouse",true,false,false,true)]
+    [TestCase("Mouse",false,false,true,true)]
+    [TestCase("Tutorial",false,false,false,false)]
+    [TestCase("Tutorial",false,true,false,true)]
+    public void MenuClickEffectsNeverSubstituteForRhythmJudgement(string scene,bool pause,bool dialogue,bool result,bool expected)
+    {
+        Assert.AreEqual(expected,Call(Resolve("RuruMenuClickFX"),"AllowsScene",scene,pause,dialogue,result));
+    }
+
     [Test]
     public void RealNotesHaveDedicatedEventSeparateFromEmptyClickFeedback()
     {

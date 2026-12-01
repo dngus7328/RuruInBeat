@@ -105,6 +105,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     private Button[] practiceSkipButtons;
     private int practiceSkipIndex=1, skipInputFrame=-1;
     public bool BlocksPauseInput => (practiceSkipConfirm!=null&&practiceSkipConfirm.activeSelf)||skipInputFrame==Time.frameCount;
+    public bool IsMenuClickSurface => !changingScene && ((dialogueOverlay!=null&&dialogueOverlay.activeInHierarchy)||(practiceSkipConfirm!=null&&practiceSkipConfirm.activeInHierarchy));
     private bool CanExitPractice => allStepsPassed || (SaveManager.Instance!=null && SaveManager.Instance.Data!=null && (SaveManager.Instance.Data.tutorialCompleted||SaveManager.Instance.Data.tutorialSkipped));
     private TextMeshProUGUI dialogueButtonLabel;
     private Image luluPortrait, pinoPortrait;
@@ -250,7 +251,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         {
             if(!dialogueTools.Busy&&RuruDialogueTools.SubmitPressed()){if(CanExitPractice)GoToSongSelect();else RepeatTutorial();return;}
             if(!dialogueTools.Busy&&Input.GetKeyDown(KeyCode.R)){RepeatTutorial();return;}
-            if(dialogueTools.Busy||Input.GetKeyDown(KeyCode.Escape)) { dialogueTools.HandleEscape(true); return; }
+            if(dialogueTools.Busy||Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.H)||Input.GetKeyDown(KeyCode.A)) { dialogueTools.HandleEscape(true); return; }
         }
         if(dialogueTools!=null)
         {
@@ -912,7 +913,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         guideBody.characterSpacing=0f;
         guideBody.wordSpacing=2f;
         guideBody.lineSpacing=5f;
-        var skipGuide=RuruDialogueLayout.Action(root,"PracticeSkip","스킵 [Tab]",.63f,.97f,RequestPracticeSkip,out var skipLabel);
+        var skipGuide=RuruDialogueLayout.Action(root,"PracticeSkip","스킵",.63f,.97f,RequestPracticeSkip,out var skipLabel);
         skipLabel.fontSize=18f;skipLabel.fontSizeMin=16f;skipLabel.fontSizeMax=18f;
         FitGuide();
         // The power mask is inside HUDLayer. Place the practice guide below
