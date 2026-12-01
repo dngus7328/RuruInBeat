@@ -386,7 +386,7 @@ public static class RuruDialogueLayout
 {
     public const float SecondsPerCharacter = .05f;
     public static readonly Color Cream = new Color32(252,234,226,255);
-    public static readonly Color Surface = new Color32(30,25,43,242);
+    public static readonly Color Surface = new Color32(30,25,43,179);
 
     public static void Space(TMP_Text label)
     {
@@ -511,11 +511,11 @@ public static class RuruDialogueLayout
     {
         if(actor==null)return;
         var rt=actor.rectTransform;
-        // Scale around the visible bottom edge so the portrait stays seated on the dialogue band.
+        // Restore the pre-crop portrait geometry; let its lower part extend behind the translucent dialogue band.
         const float portraitScale=.8f;
         float center=(left+right)*.5f;
         float halfWidth=(right-left)*.5f*portraitScale;
-        rt.anchorMin=new Vector2(center-halfWidth,0f);
+        rt.anchorMin=new Vector2(center-halfWidth,-.48f*portraitScale);
         rt.anchorMax=new Vector2(center+halfWidth,portraitScale);
         rt.offsetMin=rt.offsetMax=Vector2.zero;
         actor.preserveAspect=true;
@@ -524,7 +524,8 @@ public static class RuruDialogueLayout
     public static RectTransform PortraitStage(Transform stage)
     {
         var actors=RuruConsoleUI.Region(stage,"PortraitClip",.055f,.25f,.945f,.91f);
-        actors.gameObject.AddComponent<RectMask2D>();
+        // This is a registration rectangle, not a clipping boundary.
+        // Portraits extend behind the independently translucent dialogue band.
         return actors;
     }
 }
