@@ -161,6 +161,7 @@ public sealed class RuruStoryWorkspace : EditorWindow
             }
         }
         var lines=so.FindProperty(asset is StoryData?"lines":section==0?"opening":"closing");
+        selected=Mathf.Clamp(selected,0,Mathf.Max(0,lines.arraySize-1));
         using(new EditorGUILayout.HorizontalScope())
         {
             using(new EditorGUILayout.VerticalScope(GUILayout.Width(position.width*.43f)))
@@ -170,7 +171,22 @@ public sealed class RuruStoryWorkspace : EditorWindow
                     if(GUILayout.Button("+")){int i=lines.arraySize;lines.InsertArrayElementAtIndex(i);selected=i;var el=lines.GetArrayElementAtIndex(i);el.FindPropertyRelative("speaker").stringValue="루루";el.FindPropertyRelative("text").stringValue="";el.FindPropertyRelative("expression").intValue=1;el.FindPropertyRelative("hideLeft").boolValue=false;el.FindPropertyRelative("hideRight").boolValue=true;foreach(string k in new[]{"leftPortrait","rightPortrait","background","sound"})el.FindPropertyRelative(k).objectReferenceValue=null;}
                     using(new EditorGUI.DisabledScope(lines.arraySize==0))
                     {
-                        if(GUILayout.Button("복제")){lines.InsertArrayElementAtIndex(selected);selected=Mathf.Min(selected+1,lines.arraySize-1);}
+                        if(GUILayout.Button("복제"))
+                        {
+                            var src=lines.GetArrayElementAtIndex(selected);
+                            string who=src.FindPropertyRelative("speaker").stringValue, words=src.FindPropertyRelative("text").stringValue;
+                            int expression=src.FindPropertyRelative("expression").intValue;
+                            bool left=src.FindPropertyRelative("hideLeft").boolValue,right=src.FindPropertyRelative("hideRight").boolValue;
+                            string[] keys={"leftPortrait","rightPortrait","background","sound"};
+                            var refs=new UnityEngine.Object[keys.Length];
+                            for(int i=0;i<keys.Length;i++)refs[i]=src.FindPropertyRelative(keys[i]).objectReferenceValue;
+                            lines.InsertArrayElementAtIndex(selected+1);selected++;
+                            var dst=lines.GetArrayElementAtIndex(selected);
+                            dst.FindPropertyRelative("speaker").stringValue=who;dst.FindPropertyRelative("text").stringValue=words;
+                            dst.FindPropertyRelative("expression").intValue=expression;
+                            dst.FindPropertyRelative("hideLeft").boolValue=left;dst.FindPropertyRelative("hideRight").boolValue=right;
+                            for(int i=0;i<keys.Length;i++)dst.FindPropertyRelative(keys[i]).objectReferenceValue=refs[i];
+                        }
                         if(GUILayout.Button("삭제")){lines.DeleteArrayElementAtIndex(selected);selected=Mathf.Max(0,selected-1);}
                         if(GUILayout.Button("↑")&&selected>0){lines.MoveArrayElement(selected,selected-1);selected--;}
                         if(GUILayout.Button("↓")&&selected<lines.arraySize-1){lines.MoveArrayElement(selected,selected+1);selected++;}

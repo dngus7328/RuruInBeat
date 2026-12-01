@@ -107,7 +107,8 @@ public sealed class MouseTutorialController : MonoBehaviour
     private RuruDialogueTools dialogueTools;
     private static bool retryPracticeOnly;
     private bool allStepsPassed;
-    private string currentView;
+    private bool enteringPractice;
+    private bool CanExitPractice => allStepsPassed || (SaveManager.Instance!=null && SaveManager.Instance.Data!=null && SaveManager.Instance.Data.tutorialCompleted);
     private TextMeshProUGUI dialogueButtonLabel;
     private Image luluPortrait, pinoPortrait;
     private Image openingBackdrop;
@@ -415,7 +416,7 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void NextDialogue()
     {
-        if (changingScene || (dialogueTools!=null&&dialogueTools.Busy))
+        if (changingScene || enteringPractice || (dialogueTools!=null&&dialogueTools.Busy))
             return;
         if (FinishCurrentDialogueReveal())
             return;
@@ -444,18 +445,22 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void SkipOpening()
     {
-        if(playStarted||completed||changingScene||dialogueTools.Busy)return;
+        if(playStarted||completed||changingScene||enteringPractice||dialogueTools.Busy)return;
         FinishCurrentDialogueReveal();
         StartCoroutine(EnterPractice());
     }
 
     private IEnumerator EnterPractice()
     {
+        if(enteringPractice)yield break;
+        enteringPractice=true;
         dialogueTools.StopAuto();
         dialogueTools.SetSkipAllowed(false);
-        yield return StartCoroutine(dialogueTools.Cut(()=>{}));
-        while(!Application.isFocused||Input.GetMouseButton(0)||Input.GetMouseButton(1)||Mathf.Abs(Input.mouseScrollDelta.y)>.01f)yield return null;
-        BeginPractice();
+        nextButton.interactable=false;
+        do {yield return null;} while(!Application.isFocused||Input.GetMouseButton(0)||Input.GetMouseButton(1)||Mathf.Abs(Input.mouseScrollDelta.y)>.01f);
+        // Switch under the opaque mask, then let the existing boot effect reveal gameplay.
+        yield return StartCoroutine(dialogueTools.Cut(BeginPractice,false));
+        enteringPractice=false;
     }
 
     private void BeginPractice()
@@ -551,7 +556,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         dialogueTools.StopAuto();
         nextButton.gameObject.SetActive(false);
         replayButton.gameObject.SetActive(true);
-        songSelectButton.gameObject.SetActive(allStepsPassed);
+        songSelectButton.gameObject.SetActive(CanExitPractice);
     }
 
     private void ShowClosingLine()
@@ -701,12 +706,9 @@ public sealed class MouseTutorialController : MonoBehaviour
             save.Save();
         }
 
-        int count = 0;
-        foreach (bool chapter in passed)
-            if (chapter) count++;
-
         dialogueOverlay.SetActive(true);
         guideRoot.SetActive(false);
+        nextButton.interactable=true;
         nextButton.gameObject.SetActive(true);
         replayButton.gameObject.SetActive(false);
         songSelectButton.gameObject.SetActive(false);
@@ -735,7 +737,7 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void GoToSongSelect()
     {
-        if (changingScene || !allStepsPassed) return;
+        if (changingScene || !CanExitPractice) return;
         changingScene = StoryFlow.Load(StoryTrigger.AfterTutorial, SongSelectScene);
     }
 
@@ -781,16 +783,13 @@ public sealed class MouseTutorialController : MonoBehaviour
     {
         switch (chapter)
         {
-            case 0: return "이동  " +
-                Mathf.Min(110, Mathf.FloorToInt(distanceMoved[0])) + " / 110";
+            case 0: return "마우스로 자유롭게 이동";
             case 1:
             case 2:
             case 3: return "성공  " + Mathf.Min(1, noteSuccesses[chapter]) + " / 1";
             case 4: return "회피 진행  " +
                 Mathf.FloorToInt(ChapterProgress(chapter) * 100f) + "%";
-            case 5: return "입력 종류  " + MixedInputCount() +
-                " / 3   ·   이동  " +
-                Mathf.Min(60, Mathf.FloorToInt(distanceMoved[5])) + " / 60";
+            case 5: return "조작 종류  " + MixedInputCount() + " / 3";
             default: return "";
         }
     }

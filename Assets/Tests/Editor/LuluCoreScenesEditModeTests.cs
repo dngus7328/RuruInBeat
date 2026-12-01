@@ -145,4 +145,29 @@ public sealed class LuluCoreScenesEditModeTests
         float expected=Mathf.Min(width/1920f,height/1080f);
         Assert.That(fit*canvasScale,Is.EqualTo(expected).Within(.001f));
     }
+    [Test]
+    public void TutorialStoryUsesSeparatePerspectivesAndValidOriginalExpressions()
+    {
+        var asset=AssetDatabase.LoadMainAssetAtPath("Assets/Resources/TutorialStory.asset");
+        Assert.IsNotNull(asset);
+        var so=new SerializedObject(asset);
+        foreach(string name in new[]{"opening","closing"})
+        {
+            var lines=so.FindProperty(name);
+            Assert.IsNotNull(lines);
+            Assert.Greater(lines.arraySize, name=="opening"?30:5);
+            for(int i=0;i<lines.arraySize;i++)
+            {
+                var line=lines.GetArrayElementAtIndex(i);
+                string who=line.FindPropertyRelative("speaker").stringValue;
+                Assert.That(who,Is.EqualTo("루루").Or.EqualTo("피노"));
+                Assert.IsFalse(string.IsNullOrWhiteSpace(line.FindPropertyRelative("text").stringValue));
+                bool pino=who=="피노";
+                Assert.AreEqual(pino,line.FindPropertyRelative("hideLeft").boolValue);
+                Assert.AreEqual(!pino,line.FindPropertyRelative("hideRight").boolValue);
+                Assert.That(line.FindPropertyRelative("expression").intValue,Is.InRange(0,pino?4:3));
+            }
+        }
+    }
+
 }

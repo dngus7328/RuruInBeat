@@ -475,7 +475,7 @@ public sealed class RuruDialogueTools
         if(readyTime>=1.1f){readyTime=0;advance();}
     }
     public void StopAuto(){automatic=false;readyTime=0;UpdateAuto();}
-    public System.Collections.IEnumerator Cut(System.Action swap)
+    public System.Collections.IEnumerator Cut(System.Action swap,bool reveal=true)
     {
         if(Busy)yield break;
         fading=true;
@@ -483,6 +483,7 @@ public sealed class RuruDialogueTools
         for(float t=0;t<.16f;t+=Time.unscaledDeltaTime){mask.color=new Color(.075f,.055f,.105f,Mathf.Clamp01(t/.16f));yield return null;}
         mask.color=new Color(.075f,.055f,.105f,1f);
         swap();
+        if(!reveal){mask.color=Color.clear;mask.raycastTarget=false;mask.gameObject.SetActive(false);fading=false;yield break;}
         for(float t=0;t<.20f;t+=Time.unscaledDeltaTime){mask.color=new Color(.075f,.055f,.105f,1-Mathf.Clamp01(t/.20f));yield return null;}
         mask.color=Color.clear;mask.raycastTarget=false;mask.gameObject.SetActive(false);fading=false;
     }
