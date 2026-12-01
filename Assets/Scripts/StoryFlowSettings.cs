@@ -63,7 +63,6 @@ public static class StoryFlow
     public static bool Load(StoryTrigger trigger, string fallback, MouseModeChartAsset chart = null)
     {
         if (SceneLoadingTransition.IsLoading) return false;
-        if(RuruDialogueTools.SkipAllForSession)return SceneLoadingTransition.Load(fallback);
         var save = SaveManager.Instance;
         var settings = Resources.Load<StoryFlowSettings>("StoryFlowSettings");
         var routes = SelectRoutes(settings, trigger, chart,

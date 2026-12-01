@@ -341,7 +341,7 @@ public class TitleMenuController : MonoBehaviour
         // the same Start button opens the normal song list.
         SaveManager save = SaveManager.Instance;
         bool needsTutorial = save == null || save.Data == null ||
-            !save.Data.tutorialCompleted;
+            (!save.Data.tutorialCompleted && !save.Data.tutorialSkipped);
         string destination = needsTutorial ? "Tutorial" : songSelectSceneName;
         bool loaded = needsTutorial
             ? StoryFlow.Load(StoryTrigger.BeforeTutorial, destination)

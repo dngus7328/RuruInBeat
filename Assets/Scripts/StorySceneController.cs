@@ -214,7 +214,6 @@ public sealed class StorySceneController : MonoBehaviour
     {
         if(leaving||finished||dialogueTools.Busy)return;
         dialogueTools.StopAuto();
-        if(RuruDialogueTools.SkipAllForSession){leaving=StoryFlow.Leave(directExitScene);return;}
         index=story.lines.Length-1;
         while(index>0&&story.lines[index]==null)index--;
         visible=total;

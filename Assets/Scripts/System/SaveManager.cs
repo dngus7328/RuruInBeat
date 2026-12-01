@@ -73,6 +73,8 @@ public class SaveManager : MonoBehaviour
         // Per-song rhythm records, serialized with JsonUtility.
         // Persist the first-play story/tutorial without blocking song records.
         public bool tutorialCompleted = false;
+        // Explicit opt-out is not a successful practice record.
+        public bool tutorialSkipped = false;
         public List<string> completedStoryIds = new List<string>();
 
         public List<SongBestRecord> songBestRecords = new List<SongBestRecord>();

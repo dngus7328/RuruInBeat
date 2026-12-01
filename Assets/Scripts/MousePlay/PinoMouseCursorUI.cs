@@ -201,9 +201,12 @@ public class PinoMouseCursorUI : MonoBehaviour
         ApplyCursorState();
     }
 
+    private MouseTutorialController tutorialController;
+    private int pauseKeyboardIndex=-1;
     private void Update()
     {
         if (SceneLoadingTransition.IsLoading) return;
+        if(tutorialController!=null&&tutorialController.BlocksPauseInput)return;
         if (Application.isFocused != hasFocus)
             HandleFocusChange(Application.isFocused);
 
@@ -219,6 +222,11 @@ public class PinoMouseCursorUI : MonoBehaviour
             return;
         }
 
+        if(pauseState==PauseState.Manual&&hasFocus&&pauseMenuContent!=null&&pauseAnimationProgress>=.99f)
+        {
+            HandlePauseKeyboard();
+            return;
+        }
         if (!CanControlGameplay() || IsPaused || !hasFocus)
             return;
 
@@ -265,6 +273,9 @@ public class PinoMouseCursorUI : MonoBehaviour
 
         Vector2 movement = new Vector2(mouseX, mouseY) * mouseSensitivity;
         float maxStep = maxMoveSpeed * Time.unscaledDeltaTime;
+        float x=(Input.GetKey(KeyCode.RightArrow)||Input.GetKey(KeyCode.D)?1f:0f)-(Input.GetKey(KeyCode.LeftArrow)||Input.GetKey(KeyCode.A)?1f:0f);
+        float y=(Input.GetKey(KeyCode.UpArrow)||Input.GetKey(KeyCode.W)?1f:0f)-(Input.GetKey(KeyCode.DownArrow)||Input.GetKey(KeyCode.S)?1f:0f);
+        movement += Vector2.ClampMagnitude(new Vector2(x,y),1f)*maxStep;
         movement = Vector2.ClampMagnitude(movement, maxStep);
 
         if (movement.sqrMagnitude < 0.000001f)
@@ -668,6 +679,7 @@ public class PinoMouseCursorUI : MonoBehaviour
         if (pauseWantsToShow && !pausePanel.activeSelf)
         {
             // Start from the current progress if pause was reopened mid-exit.
+            pauseKeyboardIndex=-1;
             pausePanel.SetActive(true);
             if(gameObject.scene.name=="Tutorial")pausePanel.transform.SetAsLastSibling();
             ApplyPauseVisual();
@@ -693,7 +705,35 @@ public class PinoMouseCursorUI : MonoBehaviour
         RuruPauseMenuVisual.Prepare(pauseMenuContent);
         BindPauseButton("ResumeFromPause", ResumeGame);
         BindPauseButton("RestartFromPause", () => LeavePausedScene(gameObject.scene.name, false));
-        BindPauseButton("SongSelectFromPause", () => LeavePausedScene("SongSelectScene", true));
+        if(gameObject.scene.name=="Tutorial")
+        {
+            tutorialController=FindObjectOfType<MouseTutorialController>();
+            var row=pauseMenuContent.Find("SongSelectFromPause");
+            var button=row!=null?row.GetComponent<Button>():null;
+            if(button!=null){button.onClick=new Button.ButtonClickedEvent();button.onClick.AddListener(()=>{if(tutorialController!=null)tutorialController.RequestPracticeSkip();});}
+        }
+        else BindPauseButton("SongSelectFromPause", () => LeavePausedScene("SongSelectScene", true));
+    }
+
+    private void HandlePauseKeyboard()
+    {
+        var buttons=new System.Collections.Generic.List<Button>();
+        foreach(string name in new[]{"ResumeFromPause","RestartFromPause","SongSelectFromPause"})
+        {
+            var row=pauseMenuContent.Find(name);
+            var button=row!=null?row.GetComponent<Button>():null;
+            if(button!=null&&button.isActiveAndEnabled)buttons.Add(button);
+        }
+        if(buttons.Count==0)return;
+        if(pauseKeyboardIndex<0)
+        {
+            if(!Input.GetKeyDown(KeyCode.UpArrow)&&!Input.GetKeyDown(KeyCode.DownArrow)&&!Input.GetKeyDown(KeyCode.Tab)&&!RuruDialogueTools.SubmitPressed())return;
+            pauseKeyboardIndex=0;
+            if(RuruDialogueTools.SubmitPressed()){buttons[0].onClick.Invoke();return;}
+            RuruDialogueTools.ShowKeyboardChoice(buttons.ToArray(),pauseKeyboardIndex);
+            return;
+        }
+        RuruDialogueTools.NavigateButtons(buttons.ToArray(),ref pauseKeyboardIndex);
     }
 
     private void BindPauseButton(string name, UnityEngine.Events.UnityAction action)
@@ -830,6 +870,11 @@ public class PinoMouseCursorUI : MonoBehaviour
 
         bool sideMenu = pauseMenuContent != null && pauseMenuContent.name == "PauseSideMenu";
         if (sideMenu) RuruPauseMenuVisual.UpdateFeedback(pauseMenuContent, canClick);
+        if(sideMenu&&canClick&&pauseKeyboardIndex>=0)
+        {
+            var rows=pauseMenuContent.GetComponentsInChildren<Button>();
+            RuruDialogueTools.ShowKeyboardChoice(rows,pauseKeyboardIndex);
+        }
         for (int i = 0; i < pauseItems.Count; i++)
         {
             PauseAnimatedItem item = pauseItems[i];

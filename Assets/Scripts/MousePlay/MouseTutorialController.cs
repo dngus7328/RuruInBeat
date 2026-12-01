@@ -28,7 +28,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     };
     // Short, action-first instructions. The current action always remains visible
     // beside the play field while the dialogue window is closed.
-    private static readonly string[] ChapterGuides = { "마우스를 움직여 봐.", "원이 겹치면 왼쪽 클릭!", "원이 겹치면 오른쪽 클릭!", "시작부터 끝까지\n휠을 계속 돌려 줘.", "붉은 탄막을 피해 줘.", "노트를 맞히며\n탄막을 피해 줘." };
+    private static readonly string[] ChapterGuides = { "마우스 / 방향키로 이동", "원이 겹치면\n왼쪽 클릭 / Z", "원이 겹치면\n오른쪽 클릭 / X", "끝까지 휠을 돌리거나\nC / V 연타", "마우스 / 방향키로\n붉은 탄막 회피", "노트를 맞히며\n탄막을 피해 줘." };
     private static readonly string[] ChapterSuccess =
     {
         "피노가 움직였어! 이제 손에 익었지?",
@@ -101,7 +101,11 @@ public sealed class MouseTutorialController : MonoBehaviour
     public static void RequestPracticeRetry(bool enabled=true){retryPracticeOnly=enabled;}
     private bool allStepsPassed;
     private bool enteringPractice;
-    private bool CanExitPractice => allStepsPassed || (SaveManager.Instance!=null && SaveManager.Instance.Data!=null && SaveManager.Instance.Data.tutorialCompleted);
+    private GameObject practiceSkipConfirm;
+    private Button[] practiceSkipButtons;
+    private int practiceSkipIndex=1, skipInputFrame=-1;
+    public bool BlocksPauseInput => (practiceSkipConfirm!=null&&practiceSkipConfirm.activeSelf)||skipInputFrame==Time.frameCount;
+    private bool CanExitPractice => allStepsPassed || (SaveManager.Instance!=null && SaveManager.Instance.Data!=null && (SaveManager.Instance.Data.tutorialCompleted||SaveManager.Instance.Data.tutorialSkipped));
     private TextMeshProUGUI dialogueButtonLabel;
     private Image luluPortrait, pinoPortrait;
     private Image openingBackdrop;
@@ -209,7 +213,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         LoadStoryData();
         BuildDialogue();
         BuildGuide();
-        if(retryPracticeOnly||RuruDialogueTools.SkipAllForSession){retryPracticeOnly=false;ShowOpening();SkipOpening();}
+        if(retryPracticeOnly){retryPracticeOnly=false;ShowOpening();SkipOpening();}
         else ShowOpening();
     }
 
@@ -233,6 +237,19 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void Update()
     {
+        if(changingScene)return;
+        if(practiceSkipConfirm!=null&&practiceSkipConfirm.activeSelf)
+        {
+            if(Input.GetKeyDown(KeyCode.Escape))ClosePracticeSkip();
+            else RuruDialogueTools.NavigateButtons(practiceSkipButtons,ref practiceSkipIndex);
+            return;
+        }
+        if(playStarted&&!completed&&Input.GetKeyDown(KeyCode.Tab)){RequestPracticeSkip();return;}
+        if(dialogueOverlay!=null&&dialogueOverlay.activeInHierarchy&&completed&&nextButton!=null&&!nextButton.gameObject.activeSelf)
+        {
+            if(RuruDialogueTools.SubmitPressed()){if(CanExitPractice)GoToSongSelect();else RepeatTutorial();return;}
+            if(Input.GetKeyDown(KeyCode.R)){RepeatTutorial();return;}
+        }
         if(dialogueTools!=null)
         {
             dialogueTools.HandleEscape(dialogueOverlay.activeInHierarchy&&!enteringPractice&&!changingScene&&nextButton.gameObject.activeSelf);
@@ -720,12 +737,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         songSelectButton.gameObject.SetActive(false);
         dialogueButtonLabel.text = "다음";
         outroIndex = 0;
-        dialogueTools.SetSkipAllowed(allStepsPassed&&closingLines.Length>0);
-        if(allStepsPassed&&RuruDialogueTools.SkipAllForSession)
-        {
-            GoToSongSelect();
-            if(changingScene)return;
-        }
+        dialogueTools.SetSkipAllowed(true);
         if(!allStepsPassed)
         {
             speakerText.text="루루";
@@ -745,6 +757,51 @@ public sealed class MouseTutorialController : MonoBehaviour
             dialogueText.text = "";
             dialogueText.maxVisibleCharacters = int.MaxValue;
             ShowClosingActions();
+        }
+    }
+
+    public void RequestPracticeSkip()
+    {
+        if(changingScene||completed||!playStarted||enteringPractice||pinoController==null)return;
+        if(!pinoController.IsPaused)pinoController.PauseGame();
+        if(!pinoController.IsPaused)return;
+        if(practiceSkipConfirm==null)
+        {
+            var stage=RuruConsoleUI.Stage(transform,"PracticeSkipStage");
+            var overlay=RuruConsoleUI.Strip(stage,"PracticeSkipConfirm",0,0,1,1,new Color(.075f,.055f,.105f,.94f));
+            overlay.raycastTarget=true;
+            practiceSkipConfirm=stage.gameObject;
+            var prompt=RuruConsoleUI.Region(overlay.transform,"Prompt",.23f,.28f,.77f,.74f);
+            RuruConsoleUI.Text(prompt,"Question","튜토리얼을 건너뛸까요?",0,.75f,1,1,36f,RuruDialogueLayout.Cream,TextAlignmentOptions.Center);
+            RuruConsoleUI.Text(prompt,"Description","연습을 생략하고 곡 선택으로 이동합니다.",0,.48f,1,.74f,24f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
+            var yes=RuruDialogueLayout.Action(prompt,"Confirm","건너뛰기",.12f,.46f,SkipEntireTutorial,out _);
+            var no=RuruDialogueLayout.Action(prompt,"Cancel","취소",.54f,.88f,ClosePracticeSkip,out _);
+            practiceSkipButtons=new[]{yes,no};
+        }
+        practiceSkipConfirm.SetActive(true);
+        practiceSkipConfirm.transform.SetAsLastSibling();
+        practiceSkipIndex=1;
+        RuruDialogueTools.ShowKeyboardChoice(practiceSkipButtons,practiceSkipIndex);
+        skipInputFrame=Time.frameCount;
+    }
+
+    private void ClosePracticeSkip()
+    {
+        if(practiceSkipConfirm!=null)practiceSkipConfirm.SetActive(false);
+        skipInputFrame=Time.frameCount;
+    }
+
+    private void SkipEntireTutorial()
+    {
+        if(changingScene)return;
+        // Do not run the after-tutorial story route or award a successful practice.
+        changingScene=SceneLoadingTransition.Load(SongSelectScene);
+        if(!changingScene)return;
+        var save=SaveManager.Instance;
+        if(save!=null&&save.Data!=null&&!save.Data.tutorialCompleted)
+        {
+            save.Data.tutorialSkipped=true;
+            save.Save();
         }
     }
 
@@ -786,7 +843,7 @@ public sealed class MouseTutorialController : MonoBehaviour
             guideIcon.sprite=sprite;
             guideIcon.gameObject.SetActive(sprite!=null);
             float left=sprite!=null?.29f:.055f;
-            guideBody.rectTransform.anchorMin=new Vector2(left,.10f);
+            guideBody.rectTransform.anchorMin=new Vector2(left,.25f);
             guideBody.rectTransform.anchorMax=new Vector2(.965f,.64f);
             guideTitle.rectTransform.anchorMin=new Vector2(left,.68f);
             guideTitle.rectTransform.anchorMax=new Vector2(.965f,.94f);
@@ -823,7 +880,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         replayButton=RuruDialogueLayout.Action(panel,"RetryTutorial","다시 연습",.69f,.80f,RepeatTutorial,out _);
         songSelectButton=RuruDialogueLayout.Action(panel,"LeaveTutorial","곡 선택",.82f,.925f,GoToSongSelect,out _);
 
-        dialogueTools=new RuruDialogueTools(panel,NextDialogue,SkipDialogue);
+        dialogueTools=new RuruDialogueTools(panel,NextDialogue,SkipDialogue,SkipEntireTutorial);
         screen.SetAsLastSibling();
     }
 
@@ -832,10 +889,10 @@ public sealed class MouseTutorialController : MonoBehaviour
         // Non-interactive, compact guidance; never change the gameplay CanvasScaler.
         RectTransform root = AddRect("TutorialGuide", transform, Vector2.right, Vector2.right);
         root.pivot = Vector2.right;
-        root.sizeDelta = new Vector2(416f,136f);
+        root.sizeDelta = new Vector2(440f,160f);
         root.anchoredPosition = new Vector2(-64f,64f);
         guideRoot = root.gameObject;
-        var shade=AddRect("GuideShade",root,new Vector2(-.14f,-.10f),new Vector2(1f+64f/416f,1.10f));
+        var shade=AddRect("GuideShade",root,new Vector2(-.14f,-.10f),new Vector2(1f+64f/440f,1.10f));
         var backing=AddImage(shade,Color.white,false);
         backing.sprite=Resources.Load<Sprite>("RuruArt/UI/TutorialGuideShade");
         if(backing.sprite==null)backing.color=new Color(.10f,.08f,.15f,.80f);
@@ -846,13 +903,15 @@ public sealed class MouseTutorialController : MonoBehaviour
         guideIcon.preserveAspect=true;
         guideTitle=AddLabel(AddRect("ChapterTitle",root,new Vector2(.29f,.68f),new Vector2(.965f,.94f)),23f,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
         guideTitle.fontSizeMin=19f;
-        guideBody=AddLabel(AddRect("ChapterDescription",root,new Vector2(.29f,.10f),new Vector2(.965f,.64f)),20f,RuruDialogueLayout.Cream,TextAlignmentOptions.TopLeft);
+        guideBody=AddLabel(AddRect("ChapterDescription",root,new Vector2(.29f,.25f),new Vector2(.965f,.64f)),20f,RuruDialogueLayout.Cream,TextAlignmentOptions.TopLeft);
         guideBody.enableWordWrapping=true;
         guideBody.fontSizeMin=17f;
         guideBody.overflowMode=TextOverflowModes.Truncate;
         guideBody.characterSpacing=0f;
         guideBody.wordSpacing=2f;
         guideBody.lineSpacing=5f;
+        var skipGuide=RuruDialogueLayout.Action(root,"PracticeSkip","스킵 [Tab]",.63f,.97f,RequestPracticeSkip,out var skipLabel);
+        skipLabel.fontSize=18f;skipLabel.fontSizeMin=16f;skipLabel.fontSizeMax=18f;
         FitGuide();
         root.SetAsLastSibling();
     }

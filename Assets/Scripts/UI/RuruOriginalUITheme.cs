@@ -224,10 +224,10 @@ public static class RuruPauseMenuVisual
             var button=row.GetComponent<Button>();
             var label=row.Find("ButtonText")?.GetComponent<TMP_Text>();
             if(button==null||label==null)continue;
-            row.gameObject.SetActive(!tutorial||i<2);
+            row.gameObject.SetActive(true);
             label.gameObject.SetActive(true);
             label.enabled=true;
-            label.text=tutorial&&i==1?"다시 연습":Labels[i];
+            label.text=tutorial?(i==1?"다시 연습":i==2?"튜토리얼 스킵":Labels[i]):Labels[i];
             label.color=tutorial?Cream:i==0?Primary:Cream;
             RuruDialogueLayout.Space(label);
             label.alignment=tutorial?TextAlignmentOptions.Center:TextAlignmentOptions.MidlineLeft;
@@ -258,10 +258,10 @@ public static class RuruPauseMenuVisual
 
     private static void PrepareTutorialPause(RectTransform area)
     {
-        // Dedicated two-action tutorial menu. No song navigation or floating card.
+        // Dedicated tutorial menu, with an explicit skip action.
         area.anchorMin=area.anchorMax=new Vector2(.5f,.5f);
         area.pivot=new Vector2(.5f,.5f);
-        area.sizeDelta=new Vector2(360f,264f);
+        area.sizeDelta=new Vector2(400f,328f);
         area.anchoredPosition=Vector2.zero;
         var shade=area.parent.Find("PauseEdgeShade");
         if(shade!=null)shade.gameObject.SetActive(false);
@@ -275,12 +275,12 @@ public static class RuruPauseMenuVisual
             var label=heading.GetComponent<TMP_Text>();
             if(label!=null){label.text="일시정지";label.alignment=TextAlignmentOptions.Center;label.fontSize=34;label.fontSizeMax=34;}
         }
-        for(int i=0;i<2;i++)
+        for(int i=0;i<3;i++)
         {
             var row=area.Find(Names[i]) as RectTransform;
             if(row==null)continue;
-            float top=.58f-i*.31f;
-            row.anchorMin=new Vector2(.16f,top-.22f);row.anchorMax=new Vector2(.84f,top);
+            float top=.65f-i*.25f;
+            row.anchorMin=new Vector2(.12f,top-.19f);row.anchorMax=new Vector2(.84f,top);
             row.offsetMin=row.offsetMax=Vector2.zero;
             var text=row.Find("ButtonText") as RectTransform;
             if(text!=null){text.anchorMin=Vector2.zero;text.anchorMax=Vector2.one;text.offsetMin=text.offsetMax=Vector2.zero;}
@@ -515,8 +515,9 @@ public static class RuruDialogueLayout
         const float portraitScale=.8f;
         float center=(left+right)*.5f;
         float halfWidth=(right-left)*.5f*portraitScale;
-        rt.anchorMin=new Vector2(center-halfWidth,-.48f*portraitScale);
-        rt.anchorMax=new Vector2(center+halfWidth,portraitScale);
+        const float lower=.135f;
+        rt.anchorMin=new Vector2(center-halfWidth,-.48f*portraitScale-lower);
+        rt.anchorMax=new Vector2(center+halfWidth,portraitScale-lower);
         rt.offsetMin=rt.offsetMax=Vector2.zero;
         actor.preserveAspect=true;
     }
@@ -538,19 +539,20 @@ public sealed class RuruDialogueTools
     private readonly GameObject log, skipConfirm;
     private readonly CanvasGroup dialogueGroup;
     private const float HistoryOpacity=.82f;
-    public static bool SkipAllForSession { get; private set; }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetSkipPreference(){SkipAllForSession=false;}
+    private readonly UnityAction skipTutorial;
+    private readonly Button[] confirmButtons;
+    private int confirmIndex;
     private readonly TMP_Text logText, autoLabel;
     private readonly Button skipButton;
     private readonly UnityAction advance, skip;
     private bool automatic, fading;
     private float readyTime;
     public bool Busy => fading || log.activeSelf || skipConfirm.activeSelf;
-    public RuruDialogueTools(RectTransform panel, UnityAction next, UnityAction skip)
+    public RuruDialogueTools(RectTransform panel, UnityAction next, UnityAction skip, UnityAction skipTutorial=null)
     {
         advance=next;
         this.skip=skip;
+        this.skipTutorial=skipTutorial;
         dialogueGroup=panel.GetComponent<CanvasGroup>();
         if(dialogueGroup==null)dialogueGroup=panel.gameObject.AddComponent<CanvasGroup>();
         RuruDialogueLayout.Action(panel,"History","기록",.075f,.16f,OpenLog,out _);
@@ -579,11 +581,12 @@ public sealed class RuruDialogueTools
         skipConfirm=confirm.gameObject;
         var prompt=RuruConsoleUI.Region(confirm.transform,"Prompt",.23f,.28f,.77f,.74f);
         RuruConsoleUI.Text(prompt,"Question","스토리를 건너뛸까요?",0,.75f,1,1,36f,RuruDialogueLayout.Cream,TextAlignmentOptions.Center);
-        var detail=RuruConsoleUI.Text(prompt,"Description","이번 실행의 모든 스토리를 건너뛸 수도 있어요.\n튜토리얼 실습은 계속 진행됩니다.",.02f,.48f,.98f,.74f,24f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
+        var detail=RuruConsoleUI.Text(prompt,"Description",skipTutorial!=null?"스토리만 건너뛰거나 실습까지 생략할 수 있습니다.":"현재 스토리를 건너뜁니다.",.02f,.48f,.98f,.74f,24f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
         detail.enableWordWrapping=true;
-        RuruDialogueLayout.Action(prompt,"SkipCurrent","이번 스토리",.03f,.31f,()=>ConfirmSkip(false),out _);
-        RuruDialogueLayout.Action(prompt,"SkipAll","전체 스토리",.34f,.66f,()=>ConfirmSkip(true),out _);
-        RuruDialogueLayout.Action(prompt,"Cancel","취소",.69f,.97f,CloseSkipConfirm,out _);
+        var current=RuruDialogueLayout.Action(prompt,"SkipCurrent","스토리 스킵",.03f,skipTutorial!=null?.31f:.48f,()=>ConfirmSkip(false),out _);
+        var all=skipTutorial!=null?RuruDialogueLayout.Action(prompt,"SkipTutorial","전체 튜토리얼 스킵",.33f,.69f,()=>ConfirmSkip(true),out _):null;
+        var cancel=RuruDialogueLayout.Action(prompt,"Cancel","취소",skipTutorial!=null?.71f:.52f,.97f,CloseSkipConfirm,out _);
+        confirmButtons=all!=null?new[]{current,all,cancel}:new[]{current,cancel};
         skipConfirm.SetActive(false);
         mask=RuruConsoleUI.Strip(stage,"StoryCutMask",0,0,1,1,Color.clear);
         mask.raycastTarget=false;mask.gameObject.SetActive(false);
@@ -604,6 +607,8 @@ public sealed class RuruDialogueTools
         dialogueGroup.blocksRaycasts=false;
         skipConfirm.SetActive(true);
         skipConfirm.transform.SetAsLastSibling();
+        confirmIndex=confirmButtons.Length-1;
+        ShowKeyboardChoice(confirmButtons,confirmIndex);
     }
     private void CloseSkipConfirm()
     {
@@ -617,15 +622,56 @@ public sealed class RuruDialogueTools
         if(!skipConfirm.activeSelf)return;
         CloseSkipConfirm();
         StopAuto();
-        if(all)SkipAllForSession=true;
-        skip?.Invoke();
+        if(all)skipTutorial?.Invoke();else skip?.Invoke();
+    }
+    public static bool SubmitPressed()=>Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter)||Input.GetKeyDown(KeyCode.Space);
+    public static void ShowKeyboardChoice(Button[] buttons,int selected)
+    {
+        for(int i=0;i<buttons.Length;i++)
+        {
+            var label=buttons[i]!=null?buttons[i].GetComponentInChildren<TMP_Text>(true):null;
+            if(label==null)continue;
+            if(i==selected)label.fontStyle|=FontStyles.Underline;
+            else label.fontStyle&=~FontStyles.Underline;
+        }
+    }
+    public static bool NavigateButtons(Button[] buttons,ref int selected)
+    {
+        if(buttons==null||buttons.Length==0)return false;
+        int step=(Input.GetKeyDown(KeyCode.RightArrow)||Input.GetKeyDown(KeyCode.DownArrow)||Input.GetKeyDown(KeyCode.Tab))?1:
+            (Input.GetKeyDown(KeyCode.LeftArrow)||Input.GetKeyDown(KeyCode.UpArrow))?-1:0;
+        if(step!=0){selected=(selected+step+buttons.Length)%buttons.Length;ShowKeyboardChoice(buttons,selected);return true;}
+        if(SubmitPressed()&&selected>=0&&selected<buttons.Length&&buttons[selected]!=null&&buttons[selected].isActiveAndEnabled&&buttons[selected].IsInteractable())
+        {buttons[selected].onClick.Invoke();return true;}
+        return false;
     }
     public void HandleEscape(bool visible)
     {
-        if(!visible||!Application.isFocused||!Input.GetKeyDown(KeyCode.Escape)||fading)return;
-        if(skipConfirm.activeSelf){CloseSkipConfirm();return;}
-        if(log.activeSelf){CloseLog();return;}
-        OpenSkipConfirm();
+        if(!visible||!Application.isFocused||fading)return;
+        if(skipConfirm.activeSelf)
+        {
+            if(Input.GetKeyDown(KeyCode.Escape))CloseSkipConfirm();
+            else NavigateButtons(confirmButtons,ref confirmIndex);
+            return;
+        }
+        if(log.activeSelf)
+        {
+            if(Input.GetKeyDown(KeyCode.Escape)||SubmitPressed())CloseLog();
+            else
+            {
+                var scroll=log.GetComponentInChildren<ScrollRect>();
+                if(scroll!=null)
+                {
+                    if(Input.GetKeyDown(KeyCode.UpArrow))scroll.verticalNormalizedPosition=Mathf.Clamp01(scroll.verticalNormalizedPosition+.12f);
+                    if(Input.GetKeyDown(KeyCode.DownArrow))scroll.verticalNormalizedPosition=Mathf.Clamp01(scroll.verticalNormalizedPosition-.12f);
+                }
+            }
+            return;
+        }
+        if(Input.GetKeyDown(KeyCode.Escape)){OpenSkipConfirm();return;}
+        if(Input.GetKeyDown(KeyCode.H)){OpenLog();return;}
+        if(Input.GetKeyDown(KeyCode.A)){ToggleAuto();return;}
+        if(SubmitPressed())advance?.Invoke();
     }
 
     private void CloseLog()
