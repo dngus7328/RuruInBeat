@@ -168,6 +168,7 @@ public static class RuruPauseMenuVisual
     private static readonly Color Cream = new Color32(252,234,226,255);
     private static readonly Color Ink = new Color32(36,29,52,255);
     private static readonly Color Rule = new Color32(200,173,191,255);
+    private static readonly Color PanelTint = new Color(.94f,.96f,.98f,1f);
     private static readonly Color Rose = new Color32(247,166,183,255);
     private static readonly Color HoverPrimary = new Color32(73,52,84,255);
     private static readonly Color HoverSecondary = new Color32(244,216,224,255);
@@ -184,18 +185,18 @@ public static class RuruPauseMenuVisual
         if (scrim != null) { scrim.sprite = null; scrim.color = new Color(24f/255f,20f/255f,36f/255f,.48f); }
         var area = RuruConsoleUI.Region(panel, "PauseSideMenu", 1f, .5f, 1f, .5f);
         area.pivot = new Vector2(1f,.5f);
-        area.sizeDelta = new Vector2(520f,460f);
+        area.sizeDelta = new Vector2(440f,360f);
         area.anchoredPosition = new Vector2(-86f,0f);
-        RuruConsoleUI.Text(area,"PauseHeading","일시정지",60f/520f,364f/460f,460f/520f,428f/460f,48f,Ink);
+        RuruConsoleUI.Text(area,"PauseHeading","일시정지",32f/440f,286f/360f,408f/440f,334f/360f,36f,Ink).fontSizeMin=28f;
         for(int i=0;i<Names.Length;i++)
         {
-            float top=(332f-i*104f)/460f;
-            var row=RuruConsoleUI.Region(area,Names[i],60f/520f,top-80f/460f,460f/520f,top);
+            float top=(260f-i*80f)/360f;
+            var row=RuruConsoleUI.Region(area,Names[i],32f/440f,top-64f/360f,408f/440f,top);
             var hit=row.gameObject.AddComponent<Image>();
             hit.raycastTarget=true;
-            var label=RuruConsoleUI.Text(row,"ButtonText",Labels[i],.12f,0f,.88f,1f,40f,i==0?Cream:Ink,TextAlignmentOptions.Center);
+            var label=RuruConsoleUI.Text(row,"ButtonText",Labels[i],.12f,0f,.88f,1f,30f,i==0?Cream:Ink,TextAlignmentOptions.Center);
             label.overflowMode=TextOverflowModes.Overflow;
-            label.fontSizeMin=32f;
+            label.fontSizeMin=24f;
             row.gameObject.AddComponent<Button>().targetGraphic=label;
         }
         return area;
@@ -253,15 +254,19 @@ public static class RuruPauseMenuVisual
     private static void EnsureSurface(RectTransform area)
     {
         if(area.Find("PauseBorder")==null)
-            RuruConsoleUI.Frame(area,"PauseBorder",0f,0f,1f,1f,PanelSprite).transform.SetAsFirstSibling();
+        {
+            var border=RuruConsoleUI.Frame(area,"PauseBorder",0f,0f,1f,1f,PanelSprite);
+            border.color=PanelTint;
+            border.transform.SetAsFirstSibling();
+        }
         if(area.Find("PauseDivider")==null)
-            RuruConsoleUI.Strip(area,"PauseDivider",60f/520f,354f/460f,432f/520f,355f/460f,Rule).transform.SetSiblingIndex(1);
+            RuruConsoleUI.Strip(area,"PauseDivider",32f/440f,276f/360f,380f/440f,277f/360f,Rule).transform.SetSiblingIndex(1);
         if(area.Find("PauseRhythmLong")==null)
-            RuruConsoleUI.Strip(area,"PauseRhythmLong",436f/520f,354f/460f,452f/520f,356f/460f,Ink).transform.SetSiblingIndex(2);
+            RuruConsoleUI.Strip(area,"PauseRhythmLong",384f/440f,275f/360f,400f/440f,277f/360f,Ink).transform.SetSiblingIndex(2);
         if(area.Find("PauseRhythmShort")==null)
-            RuruConsoleUI.Strip(area,"PauseRhythmShort",456f/520f,354f/460f,462f/520f,356f/460f,Ink).transform.SetSiblingIndex(3);
+            RuruConsoleUI.Strip(area,"PauseRhythmShort",404f/440f,275f/360f,410f/440f,277f/360f,Ink).transform.SetSiblingIndex(3);
         if(area.Find("PauseSecondaryDivider")==null)
-            RuruConsoleUI.Strip(area,"PauseSecondaryDivider",60f/520f,136f/460f,460f/520f,137f/460f,Rule).transform.SetSiblingIndex(4);
+            RuruConsoleUI.Strip(area,"PauseSecondaryDivider",32f/440f,108f/360f,408f/440f,109f/360f,Rule).transform.SetSiblingIndex(4);
     }
 
     public static void UpdateFeedback(RectTransform area,bool canClick)

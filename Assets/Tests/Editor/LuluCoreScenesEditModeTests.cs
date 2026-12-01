@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
 
 public sealed class LuluCoreScenesEditModeTests
 {
@@ -59,5 +61,43 @@ public sealed class LuluCoreScenesEditModeTests
             Assert.IsNotNull(
                 charts.GetArrayElementAtIndex(i).objectReferenceValue,
                 "Chart catalog entry " + i + " refers to a missing asset.");
+    }
+
+    [TestCase("Assets/Scene/Mouse.unity")]
+    [TestCase("Assets/Scene/Tutorial.unity")]
+    public void PauseMenuMaintainsCompactPanelAndReadableHitAreas(string path)
+    {
+        var scene = EditorSceneManager.OpenPreviewScene(path);
+        try
+        {
+            var panel = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<RectTransform>(true))
+                .Single(t => t.name == "PauseSideMenu" && t.parent.name == "PausePanel");
+            Assert.That(panel.sizeDelta.x, Is.EqualTo(440f).Within(.01f));
+            Assert.That(panel.sizeDelta.y, Is.EqualTo(360f).Within(.01f));
+            Assert.That(panel.anchoredPosition.x, Is.EqualTo(-86f).Within(.01f));
+            Assert.That(panel.sizeDelta.x * panel.sizeDelta.y / (1920f * 1080f), Is.LessThan(.08f));
+            Assert.That(panel.pivot.x, Is.EqualTo(1f).Within(.01f));
+            var names = new[] { "ResumeFromPause", "RestartFromPause", "SongSelectFromPause" };
+            var labels = new[] { "계속하기", "다시 도전", "곡 선택" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var row = panel.Find(names[i]) as RectTransform;
+                Assert.IsNotNull(row, names[i]);
+                Vector2 size = Vector2.Scale(row.anchorMax - row.anchorMin, panel.sizeDelta) + row.sizeDelta;
+                Assert.That(size.x, Is.EqualTo(376f).Within(.01f));
+                Assert.That(size.y, Is.EqualTo(64f).Within(.01f));
+                Assert.That(row.anchorMin.y * panel.sizeDelta.y, Is.EqualTo(196f - 80f * i).Within(.01f));
+                Assert.IsNotNull(row.GetComponent("Button"));
+                var label = row.Find("ButtonText");
+                Assert.IsNotNull(label);
+                var tmp = label.GetComponent("TextMeshProUGUI");
+                Assert.IsNotNull(tmp);
+                var serialized = new SerializedObject(tmp);
+                Assert.AreEqual(labels[i], serialized.FindProperty("m_text").stringValue);
+                Assert.That(serialized.FindProperty("m_fontSize").floatValue, Is.EqualTo(30f).Within(.01f));
+            }
+        }
+        finally { EditorSceneManager.ClosePreviewScene(scene); }
     }
 }
