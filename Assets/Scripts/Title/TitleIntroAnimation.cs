@@ -27,7 +27,7 @@ public class TitleIntroAnimation : MonoBehaviour
 
     [Header("Title menu layout (reference canvas pixels)")]
     [SerializeField, Min(0f)] private float menuTopGapAdjustment = 48f;
-    [SerializeField, Min(1f)] private float menuRowSpacing = 156f;
+    [SerializeField, Min(1f)] private float menuRowSpacing = 144f;
 
     [Header("ÀÔ·Â")]
     [SerializeField] private TitleMenuController menuController;

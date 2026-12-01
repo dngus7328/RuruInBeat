@@ -17,10 +17,10 @@ public class TitleButtonAnimation : MonoBehaviour,
     [SerializeField] private Image selectionBurst;
 
     [Header("Menu presentation (reference canvas pixels)")]
-    [SerializeField, Min(1f)] private float artworkWidth = 500f;
-    [SerializeField, Min(1f)] private float selectedArtworkWidth = 540f;
-    [SerializeField, Range(0.75f, 1f)] private float selectedHeightRatio = 0.86f;
-    [SerializeField, Min(1f)] private float labelFontSize = 46f;
+    [SerializeField, Min(1f)] private float artworkWidth = 420f;
+    [SerializeField, Min(1f)] private float selectedArtworkWidth = 450f;
+    [SerializeField, Range(0.75f, 1f)] private float selectedHeightRatio = 0.94f;
+    [SerializeField, Min(1f)] private float labelFontSize = 44f;
     [SerializeField] private Color labelInk = new Color32(98, 67, 138, 255);
     [SerializeField] private Color selectedLabelInk = new Color32(113, 59, 120, 255);
     [SerializeField, Min(1f)] private float burstWidth = 60f;
@@ -231,7 +231,8 @@ public class TitleButtonAnimation : MonoBehaviour,
         float height = width * face.sprite.rect.height / face.sprite.rect.width;
         // The selected artwork includes extra diagonal ornament and shadow.
         // A modest vertical fit keeps it in the same visual row as normal.
-        if (selected) height *= selectedHeightRatio;
+        // Keep the compact normal button from becoming overly thin.
+        height *= selected ? selectedHeightRatio : 1.10f;
         plate = new Rect(normal.center.x - width * 0.5f,
             normal.center.y - height * 0.5f, width, height);
         return true;
@@ -272,7 +273,7 @@ public class TitleButtonAnimation : MonoBehaviour,
 
         if (!selected || selectionBurst == null || !canPlaceBurst) return;
         RectTransform burstRect = selectionBurst.rectTransform;
-        float widthBurst = Mathf.Min(burstWidth, plate.width * 0.13f);
+        float widthBurst = Mathf.Min(burstWidth, plate.width * 0.14f);
         Sprite sprite = selectionBurst.sprite;
         float heightBurst = sprite != null && sprite.rect.width > 0f
             ? widthBurst * sprite.rect.height / sprite.rect.width
