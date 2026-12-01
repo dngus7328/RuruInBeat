@@ -1,9 +1,10 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using TMPro;
 
-// Animate the artwork mesh, not the Button's RectTransform or text.
-// The scene owns all layout and existing image references.
+// Animate only the existing title artwork, label and selection burst.
+// The scene owns button positions, hitboxes, hierarchy and sprite references.
 [RequireComponent(typeof(Button), typeof(Image))]
 public class TitleButtonAnimation : MonoBehaviour,
     IPointerDownHandler, IPointerUpHandler, IPointerExitHandler,
@@ -15,9 +16,16 @@ public class TitleButtonAnimation : MonoBehaviour,
     [SerializeField] private Sprite selectedSprite;
     [SerializeField] private Image selectionBurst;
 
+    [Header("Menu presentation (reference canvas pixels)")]
+    [SerializeField, Min(1f)] private float artworkWidth = 520f;
+    [SerializeField, Min(1f)] private float labelFontSize = 38f;
+    [SerializeField] private Color labelInk = new Color32(36, 29, 52, 255);
+    [SerializeField, Min(1f)] private float burstWidth = 60f;
+    [SerializeField] private float selectedDrop = 10f;
+
     [Header("Selection feedback")]
     [SerializeField, Min(0.01f)] private float burstDuration = 0.22f;
-    [SerializeField, Min(0f)] private float selectionSlide = 14f;
+    [SerializeField, Min(0f)] private float selectionSlide = 9f;
     [SerializeField, Min(0.01f)] private float selectionDuration = 0.16f;
     [SerializeField, Min(0.01f)] private float pressDuration = 0.065f;
     [SerializeField, Min(0.01f)] private float releaseDuration = 0.16f;
@@ -34,6 +42,9 @@ public class TitleButtonAnimation : MonoBehaviour,
     private float burstElapsed;
     private Vector3 burstBaseScale = Vector3.one;
     private Vector2 burstBasePosition;
+    private TMP_Text label;
+    private Vector3 labelBaseScale = Vector3.one;
+    private bool canPlaceBurst;
 
     private void Awake()
     {
@@ -43,15 +54,43 @@ public class TitleButtonAnimation : MonoBehaviour,
         if (normalSprite == null) normalSprite = face.sprite;
         if (selectedSprite == null) selectedSprite = normalSprite;
         button.transition = Selectable.Transition.None;
+        face.preserveAspect = true;
+
+        // Reuse only the existing menu caption. Do not touch fonts or wording.
+        label = GetComponentInChildren<TMP_Text>(true);
+        if (label != null && label.rectTransform.parent == face.rectTransform)
+        {
+            labelBaseScale = label.rectTransform.localScale;
+            label.color = labelInk;
+            label.fontStyle = FontStyles.Normal;
+            label.fontSize = labelFontSize;
+            label.enableAutoSizing = false;
+            label.enableWordWrapping = false;
+            label.alignment = TextAlignmentOptions.Center;
+            label.raycastTarget = false;
+            label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            label.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        }
+        else label = null;
+
         if (selectionBurst != null)
         {
             selectionBurst.raycastTarget = false;
-            burstBaseScale = selectionBurst.rectTransform.localScale;
-            burstBasePosition = selectionBurst.rectTransform.anchoredPosition;
+            RectTransform burstRect = selectionBurst.rectTransform;
+            burstBaseScale = burstRect.localScale;
+            burstBasePosition = burstRect.anchoredPosition;
+            canPlaceBurst = burstRect.parent == face.rectTransform;
+            if (canPlaceBurst)
+            {
+                burstRect.anchorMin = burstRect.anchorMax = new Vector2(0.5f, 0.5f);
+                burstRect.pivot = new Vector2(0.5f, 0.5f);
+                selectionBurst.preserveAspect = true;
+            }
         }
         releaseElapsed = releaseDuration;
         ApplyFace();
         HideBurst();
+        UpdateDecorations(false);
     }
 
     // Preview is visual only: it never enables the button or changes EventSystem.
@@ -64,6 +103,7 @@ public class TitleButtonAnimation : MonoBehaviour,
             // Already selected on the first visible frame of the intro.
             selectionMotion = 1f;
             if (face != null) face.SetVerticesDirty();
+            UpdateDecorations(false);
         }
     }
 
@@ -83,6 +123,7 @@ public class TitleButtonAnimation : MonoBehaviour,
         ApplyFace();
         if (face != null) face.SetVerticesDirty();
         HideBurst();
+        UpdateDecorations(false);
     }
 
     private void RefreshSelection()
@@ -123,18 +164,10 @@ public class TitleButtonAnimation : MonoBehaviour,
             oldPress != pressMotion || oldRelease != releaseElapsed))
             face.SetVerticesDirty();
 
-        if (!selected || selectionBurst == null || !visible) return;
-        burstElapsed = Mathf.Min(burstElapsed + dt, burstDuration);
-        float t = Mathf.Clamp01(burstElapsed / Mathf.Max(0.01f, burstDuration));
-        float pop = t < 0.45f
-            ? Mathf.Lerp(0.72f, 1.10f, 1f - Mathf.Pow(1f - t / 0.45f, 3f))
-            : Mathf.Lerp(1.10f, 1f, (t - 0.45f) / 0.55f);
-        // A directional flick outward, followed by a settle outside the button.
-        float flick = Mathf.Sin(Mathf.PI * t) * 7f;
-        float pressKick = 0.10f * pressMotion;
-        selectionBurst.rectTransform.localScale = burstBaseScale * (pop + pressKick);
-        selectionBurst.rectTransform.anchoredPosition = burstBasePosition +
-            new Vector2(flick + 3f * pressMotion, flick * 0.45f);
+        if (selected && selectionBurst != null && visible)
+            burstElapsed = Mathf.Min(burstElapsed + dt, burstDuration);
+
+        UpdateDecorations(visible);
     }
 
     private void SetSelected(bool value)
@@ -147,11 +180,10 @@ public class TitleButtonAnimation : MonoBehaviour,
         if (selected && selectionBurst != null)
         {
             burstElapsed = 0f;
-            selectionBurst.rectTransform.localScale = burstBaseScale * 0.72f;
-            selectionBurst.rectTransform.anchoredPosition = burstBasePosition;
             selectionBurst.gameObject.SetActive(true);
         }
         else HideBurst();
+        UpdateDecorations(false);
     }
 
     private void SetPressed(bool value)
@@ -171,47 +203,106 @@ public class TitleButtonAnimation : MonoBehaviour,
         // Preserve the authored Image color; feedback comes from movement.
     }
 
-    // The selected sprite is taller than the normal sprite. Match its displayed
-    // width and preserve the original ratio; no SetNativeSize or layout edits.
-    public void ModifyMesh(VertexHelper vertices)
+    // Fit both sprites to the same authored visual width. Cap it rather than
+    // enlarging a smaller user-defined button or changing its RectTransform.
+    private bool TryGetPlate(out Rect plate, out Rect fittedSprite)
     {
-        if (!isActiveAndEnabled || face == null || face.gameObject != gameObject ||
-            !face.preserveAspect || normalSprite == null || face.sprite == null ||
-            vertices.currentVertCount == 0)
-            return;
+        plate = fittedSprite = new Rect();
+        if (face == null || normalSprite == null || face.sprite == null ||
+            face.gameObject != gameObject || !face.preserveAspect)
+            return false;
 
         Rect bounds = face.GetPixelAdjustedRect();
         if (bounds.width <= 0f || bounds.height <= 0f ||
             normalSprite.rect.width <= 0f || normalSprite.rect.height <= 0f ||
             face.sprite.rect.width <= 0f || face.sprite.rect.height <= 0f)
-            return;
+            return false;
 
         Vector2 pivot = face.rectTransform.pivot;
         Rect normal = FitSprite(bounds, normalSprite.rect.size, pivot);
-        Rect active = FitSprite(bounds, face.sprite.rect.size, pivot);
-        if (active.width <= 0f) return;
-        float fit = normal.width / active.width;
+        fittedSprite = FitSprite(bounds, face.sprite.rect.size, pivot);
+        float width = Mathf.Min(normal.width, artworkWidth);
+        if (width <= 0f || fittedSprite.width <= 0f) return false;
 
-        // Ease out with a small positional kick, not a generic scale-up.
+        float height = width * face.sprite.rect.height / face.sprite.rect.width;
+        plate = new Rect(normal.center.x - width * 0.5f,
+            normal.center.y - height * 0.5f, width, height);
+        return true;
+    }
+
+    private void GetMotion(out Vector2 shift, out Vector2 scale)
+    {
         float s = 1f - Mathf.Pow(1f - selectionMotion, 3f);
-        float kick = selected ? Mathf.Sin(Mathf.PI * selectionMotion) * 5f : 0f;
-        float slide = -selectionSlide * s - kick;
+        float kick = selected ? Mathf.Sin(Mathf.PI * selectionMotion) * 4f : 0f;
         float releaseT = Mathf.Clamp01(releaseElapsed / Mathf.Max(0.01f, releaseDuration));
         float rebound = Mathf.Sin(Mathf.PI * releaseT) * (1f - releaseT);
-        float scaleX = 1f - 0.025f * pressMotion + 0.025f * rebound;
-        float scaleY = 1f - 0.085f * pressMotion + 0.07f * rebound;
-        float shiftX = slide + 9f * pressMotion - 4f * rebound;
-        float shiftY = -5f * pressMotion + 3f * rebound;
 
+        // Keep motion crisp and compact: do not make the chosen button jump
+        // vertically into the logo or separate its label from the plate.
+        scale = new Vector2(1f - 0.015f * pressMotion + 0.012f * rebound,
+            1f - 0.045f * pressMotion + 0.035f * rebound);
+        shift = new Vector2(-selectionSlide * s - kick + 7f * pressMotion - 3f * rebound,
+            -selectedDrop * s - 4f * pressMotion + 2f * rebound);
+    }
+
+    private void UpdateDecorations(bool visible)
+    {
+        if (!TryGetPlate(out Rect plate, out Rect ignored)) return;
+        GetMotion(out Vector2 shift, out Vector2 scale);
+        Vector2 rootCenter = face.rectTransform.rect.center;
+
+        // The light area of both sprites is centered near 61% of the width.
+        // Move with the same animation as the plate, not independently.
+        if (label != null)
+        {
+            RectTransform rt = label.rectTransform;
+            float width = plate.width * 0.55f;
+            rt.sizeDelta = new Vector2(width, 60f);
+            rt.anchoredPosition = plate.center - rootCenter + shift +
+                new Vector2(plate.width * 0.105f * scale.x, 0f);
+            rt.localScale = labelBaseScale * (1f - 0.015f * pressMotion);
+        }
+
+        if (!selected || selectionBurst == null || !canPlaceBurst) return;
+        RectTransform burstRect = selectionBurst.rectTransform;
+        float widthBurst = Mathf.Min(burstWidth, plate.width * 0.13f);
+        Sprite sprite = selectionBurst.sprite;
+        float heightBurst = sprite != null && sprite.rect.width > 0f
+            ? widthBurst * sprite.rect.height / sprite.rect.width
+            : widthBurst * 0.82f;
+        burstRect.sizeDelta = new Vector2(widthBurst, heightBurst);
+
+        float t = Mathf.Clamp01(burstElapsed / Mathf.Max(0.01f, burstDuration));
+        float pop = t < 0.45f
+            ? Mathf.Lerp(0.82f, 1.08f, 1f - Mathf.Pow(1f - t / 0.45f, 3f))
+            : Mathf.Lerp(1.08f, 1f, (t - 0.45f) / 0.55f);
+        float flick = Mathf.Sin(Mathf.PI * t) * 5f;
+        if (!visible && burstElapsed <= 0f) flick = 0f;
+        burstRect.localScale = burstBaseScale * pop;
+
+        // Anchor to the rendered sprite, not the oversized button hitbox.
+        // The marker's lower edge sits just above the top-right corner.
+        burstRect.anchoredPosition = plate.center - rootCenter + shift +
+            new Vector2(plate.width * 0.5f * scale.x + 10f + flick,
+                plate.height * 0.5f * scale.y + heightBurst * 0.5f + 1f + flick * 0.3f);
+    }
+
+    public void ModifyMesh(VertexHelper vertices)
+    {
+        if (!Application.isPlaying || !isActiveAndEnabled ||
+            button == null || vertices.currentVertCount == 0 ||
+            !TryGetPlate(out Rect plate, out Rect fittedSprite))
+            return;
+
+        GetMotion(out Vector2 shift, out Vector2 scale);
+        float fit = plate.width / fittedSprite.width;
         UIVertex vertex = new UIVertex();
         for (int i = 0; i < vertices.currentVertCount; i++)
         {
             vertices.PopulateUIVertex(ref vertex, i);
             Vector3 p = vertex.position;
-            float x = normal.xMax + (p.x - active.xMax) * fit;
-            float y = normal.center.y + (p.y - active.center.y) * fit;
-            p.x = normal.center.x + (x - normal.center.x) * scaleX + shiftX;
-            p.y = normal.center.y + (y - normal.center.y) * scaleY + shiftY;
+            p.x = plate.center.x + (p.x - fittedSprite.center.x) * fit * scale.x + shift.x;
+            p.y = plate.center.y + (p.y - fittedSprite.center.y) * fit * scale.y + shift.y;
             vertex.position = p;
             vertices.SetUIVertex(vertex, i);
         }
