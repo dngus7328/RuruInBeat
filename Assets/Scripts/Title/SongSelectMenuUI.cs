@@ -347,6 +347,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         // Compatibility for scenes saved before the one-time editor bake.
         // Once baked, never run the layout constructor in Play Mode again.
         if (!sceneLayoutBaked) BuildBeatDeckLayout();
+        else if (arcadeMotion != null) arcadeMotion.enabled = false;
         if (useArcadeLocalization)
             ApplyArcadeLabels();
         else
@@ -1276,9 +1277,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 ? song.jacket : fallbackJacket;
             bool hasArt = art != null;
             jacketImage.sprite = art;
-            jacketImage.color = hasArt ? Color.white :
-                new Color(.19f, .175f, .26f, 1f);
-            jacketImage.preserveAspect = hasArt;
+            if (!sceneLayoutBaked)
+                jacketImage.color = hasArt ? Color.white : new Color(.19f, .175f, .26f, 1f);
+            if (!sceneLayoutBaked) jacketImage.preserveAspect = hasArt;
             if (jacketPlaceholder != null)
                 jacketPlaceholder.SetActive(!hasArt);
         }
@@ -1286,7 +1287,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(bestRecord!=null)
         {
             int best=valid && SaveManager.Instance!=null ? SaveManager.Instance.GetBestScore(chart.data.songId):0;
-            bestRecord.text="BEST  "+(best>0?best.ToString("D7"):"-------");
+            bestRecord.gameObject.SetActive(best > 0);
+            bestRecord.text = best > 0 ? "BEST  " + best.ToString("D7") : "";
         }
         StartPreview();
     }

@@ -67,6 +67,9 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         language=initialLanguage;
         if (!controlsBaked && !menu.SceneLayoutBaked) BuildControls();
         if (filterPanel != null) filterRestPosition = filterPanel.anchoredPosition;
+        if (search != null && search.textViewport != null &&
+            search.textViewport.GetComponent<RectMask2D>() == null)
+            search.textViewport.gameObject.AddComponent<RectMask2D>();
         BindControls();
         SetLanguage(initialLanguage);
         Refresh(1,15,60,240,60,240,0,0,1,0);
