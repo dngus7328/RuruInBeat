@@ -63,6 +63,64 @@ public sealed class MouseSixSongScenePlayModeTests
     }
 
     [UnityTest]
+    public IEnumerator PowerMaskCoversHudAndTutorialGuideBeforeGameplayStarts()
+    {
+        foreach (string sceneName in new[] { "Mouse", "Tutorial" })
+        {
+            AsyncOperation load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+            Assert.IsNotNull(load);
+            yield return load;
+
+            Type bootType = RuntimeType("MouseBootSequenceUI");
+            var boot = UnityEngine.Object.FindObjectOfType(bootType) as MonoBehaviour;
+            Assert.IsNotNull(boot);
+            boot.StopAllCoroutines();
+            boot.enabled = false;
+
+            var mask = Field(bootType, "overlayRoot").GetValue(boot) as RectTransform;
+            Assert.IsNotNull(mask);
+            var hud = GameObject.Find("HUDLayer").transform;
+            var readouts = hud.Find("HUD_Readouts");
+            Assert.IsNotNull(readouts);
+            Assert.AreSame(hud, mask.parent);
+            Assert.Greater(mask.GetSiblingIndex(), readouts.GetSiblingIndex());
+
+            if (sceneName == "Tutorial")
+            {
+                var guide = hud.parent.Find("TutorialGuide");
+                Assert.IsNotNull(guide);
+                Assert.Less(guide.GetSiblingIndex(), hud.GetSiblingIndex());
+            }
+
+            // Test the actual runtime mask and HUD rather than wall-clock/focus timing.
+            Canvas.ForceUpdateCanvases();
+            Invoke(boot, "SyncOverlayRect");
+            var canvas = hud.GetComponentInParent<Canvas>().transform as RectTransform;
+            var maskCorners = new Vector3[4];
+            var canvasCorners = new Vector3[4];
+            mask.GetWorldCorners(maskCorners);
+            canvas.GetWorldCorners(canvasCorners);
+            for (int i = 0; i < 4; i++)
+                Assert.Less(Vector3.Distance(maskCorners[i], canvasCorners[i]), .1f,
+                    "Frameless mask must cover the entire canvas.");
+
+            var setOpening = bootType.GetMethod("SetOpening", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(setOpening);
+            setOpening.Invoke(boot, new object[] { .5f });
+            var top = Field(bootType, "blackTop").GetValue(boot) as RectTransform;
+            var bottom = Field(bootType, "blackBottom").GetValue(boot) as RectTransform;
+            Assert.AreEqual(.75f, top.anchorMin.y, .0001f);
+            Assert.AreEqual(.25f, bottom.anchorMax.y, .0001f);
+            Field(bootType, "hudRevealStarted").SetValue(boot, true);
+            yield return null;
+            Assert.AreEqual(1f, readouts.GetComponent<CanvasGroup>().alpha, .0001f,
+                "HUD must be ready under the mask before READY.");
+            Assert.IsFalse((bool)bootType.GetProperty("IsDisplayPowered").GetValue(boot));
+            Assert.IsFalse((bool)bootType.GetProperty("IsGameplayStarted").GetValue(boot));
+        }
+    }
+
+    [UnityTest]
     public IEnumerator EverySelectedSongCreatesPlayableBulletScheduleInRealMouseScene()
     {
 #if UNITY_EDITOR

@@ -75,7 +75,10 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
     private bool initialGoFinished;
     private bool shutdownStarted;
     private bool bootCompleted;
+    private bool hudRevealStarted;
 
+    // HUD visibility follows the opening mask, not the gameplay/READY gate.
+    public bool IsHudRevealed => (hudRevealStarted || bootCompleted) && !shutdownStarted;
     public bool IsGameplayStarted { get { return gameplayStarted; } }
     public bool IsDisplayPowered { get { return bootCompleted && !shutdownStarted; } }
     public bool IsInitialGoFinished { get { return initialGoFinished; } }
@@ -148,6 +151,9 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         SetLineAlpha(topEdgeImage, 0f);
         SetLineAlpha(bottomEdgeImage, 0f);
 
+        // Prepare the HUD while the screen is still completely black.
+        // The moving black halves, not a separate HUD fade, reveal its content.
+        hudRevealStarted = true;
         yield return WaitUnscaled(offHoldSeconds);
 
         // A short, horizontal power line appears in the screen center.
@@ -430,6 +436,13 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         bottomEdge = CreateSolid("PowerEdge_Bottom", overlayRoot, powerLineColor);
         bottomEdgeImage = bottomEdge.GetComponent<Image>();
         ConfigureHorizontalLine(bottomEdge, openingEdgeThickness);
+
+        // Initialize the closed display in Awake, including during loading
+        // and the tutorial conversation. No illuminated edges before power-on.
+        SetOpening(0f);
+        SetLineAlpha(centerLineImage, 0f);
+        SetLineAlpha(topEdgeImage, 0f);
+        SetLineAlpha(bottomEdgeImage, 0f);
     }
 
     // Canvas UI siblings render from back to front. Even if another UI script
@@ -593,7 +606,8 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
 
         // A small inner safety margin also protects against subpixel rounding
         // and the opening-edge thickness at different Canvas scale factors.
-        const float safetyMargin = 2f;
+        // With no decorative frame, cover the entire canvas without edge leaks.
+        float safetyMargin = visibleFrame ? 2f : 0f;
         float minX = playable.xMin + safetyMargin;
         float maxX = playable.xMax - safetyMargin;
         float minY = playable.yMin + safetyMargin;

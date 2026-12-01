@@ -915,7 +915,11 @@ public sealed class MouseTutorialController : MonoBehaviour
         var skipGuide=RuruDialogueLayout.Action(root,"PracticeSkip","스킵 [Tab]",.63f,.97f,RequestPracticeSkip,out var skipLabel);
         skipLabel.fontSize=18f;skipLabel.fontSizeMin=16f;skipLabel.fontSizeMax=18f;
         FitGuide();
-        root.SetAsLastSibling();
+        // The power mask is inside HUDLayer. Place the practice guide below
+        // that layer so it opens with the playfield rather than over black.
+        Transform hudLayer = transform.Find("HUDLayer");
+        if (hudLayer != null) root.SetSiblingIndex(hudLayer.GetSiblingIndex());
+        else root.SetAsLastSibling();
     }
 
     private void FitGuide()

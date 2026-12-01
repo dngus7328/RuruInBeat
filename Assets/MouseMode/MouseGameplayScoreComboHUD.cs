@@ -32,7 +32,7 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         if (readoutVisibility == null) readoutVisibility = root.gameObject.AddComponent<CanvasGroup>();
         readoutVisibility.interactable = false;
         readoutVisibility.blocksRaycasts = false;
-        readoutVisibility.alpha = bootSequence == null || bootSequence.IsDisplayPowered ? 1f : 0f;
+        readoutVisibility.alpha = bootSequence == null || bootSequence.IsHudRevealed ? 1f : 0f;
 
         // Never rebuild an authored object or overwrite its Inspector layout.
         GetText(root, "Combo_Label", "COMBO", .69f,.60f,.80f,.92f,17,TextAlignmentOptions.Center);
@@ -83,7 +83,7 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         if (comboValue == null || scoreValue == null) return;
         if (chartPlayer == null) ResolveChartPlayer();
         if (readoutVisibility != null)
-            readoutVisibility.alpha = bootSequence == null || bootSequence.IsDisplayPowered ? 1f : 0f;
+            readoutVisibility.alpha = bootSequence == null || bootSequence.IsHudRevealed ? 1f : 0f;
         RefreshValues(false);
         RefreshSongReadout();
         if (Mathf.Abs(comboPop - 1f) > .001f)

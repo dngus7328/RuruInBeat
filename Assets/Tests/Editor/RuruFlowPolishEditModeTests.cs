@@ -52,6 +52,31 @@ public sealed class RuruFlowPolishEditModeTests
         }
     }
 
+    [TestCase(false, false, false, false)]
+    [TestCase(true, false, false, true)]
+    [TestCase(true, true, false, true)]
+    [TestCase(false, true, false, true)]
+    [TestCase(true, true, true, false)]
+    public void HudRevealIsIndependentOfGameplayStart(bool opening, bool complete, bool closing, bool expected)
+    {
+        var host = new GameObject("HudRevealTest", typeof(RectTransform));
+        host.SetActive(false);
+        try
+        {
+            Type type = RuntimeType("MouseBootSequenceUI");
+            var boot = host.AddComponent(type);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            type.GetField("hudRevealStarted", flags).SetValue(boot, opening);
+            type.GetField("bootCompleted", flags).SetValue(boot, complete);
+            type.GetField("shutdownStarted", flags).SetValue(boot, closing);
+            Assert.AreEqual(expected, type.GetProperty("IsHudRevealed").GetValue(boot));
+            Assert.IsFalse((bool)type.GetProperty("IsGameplayStarted").GetValue(boot));
+            Assert.IsFalse((bool)type.GetProperty("IsInitialGoFinished").GetValue(boot));
+            Assert.AreEqual(complete && !closing, type.GetProperty("IsDisplayPowered").GetValue(boot));
+        }
+        finally { UnityEngine.Object.DestroyImmediate(host); }
+    }
+
     [TestCase(-1)]
     [TestCase(0)]
     [TestCase(599999)]
