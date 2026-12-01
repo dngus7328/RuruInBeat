@@ -393,36 +393,11 @@ public sealed class MouseRhythmPauseUI : MonoBehaviour
     {
         if (pausePanel == null) return;
         if (pausePanel.transform.childCount == 0)
-        {
-            // Compatibility for older scenes without authored pause controls.
-            var scrim = pausePanel.GetComponent<Image>();
-            if (scrim != null) scrim.color = new Color(24f/255f, 20f/255f, 36f/255f, .48f);
-            var area = RuruConsoleUI.Region(pausePanel.transform, "PauseSideMenu",
-                .75f, 488f/1080f, 1760f/1920f, 656f/1080f);
-            pauseMenuContent = area;
-            string[] names = { "ResumeFromPause", "RestartFromPause", "SongSelectFromPause" };
-            string[] labels = { "계속하기", "다시 도전", "곡 선택" };
-            for (int i = 0; i < names.Length; i++)
-            {
-                float top = (168f - i * 60f) / 168f;
-                var row = RuruConsoleUI.Region(area, names[i], 0f, top - 48f/168f, 1f, top);
-                var hit = row.gameObject.AddComponent<Image>();
-                hit.color = Color.clear;
-                hit.raycastTarget = true;
-                var caption = RuruConsoleUI.Text(row, "ButtonText", labels[i],
-                    28f/320f, 0f, 1f, 1f, 36f, RuruConsoleUI.Paper);
-                var button = row.gameObject.AddComponent<Button>();
-                button.targetGraphic = caption;
-                var colors = button.colors;
-                colors.highlightedColor = new Color(1f,.68f,.82f,1f);
-                colors.selectedColor = colors.highlightedColor;
-                colors.pressedColor = new Color(.78f,.68f,.92f,1f);
-                button.colors = colors;
-            }
-        }
+            pauseMenuContent = RuruPauseMenuVisual.Build(pausePanel.transform);
         if (pauseMenuContent == null)
             pauseMenuContent = pausePanel.transform.Find("PauseSideMenu") as RectTransform;
         if (pauseMenuContent == null) return;
+        RuruPauseMenuVisual.Prepare(pauseMenuContent);
         BindPauseButton("ResumeFromPause", ResumeGame);
         BindPauseButton("RestartFromPause", () => LeavePausedScene(gameObject.scene.name, false));
         BindPauseButton("SongSelectFromPause", () => LeavePausedScene("SongSelectScene", true));
@@ -459,7 +434,12 @@ public sealed class MouseRhythmPauseUI : MonoBehaviour
             scope = pausePanel.transform as RectTransform;
         if (scope == null) return;
 
-        foreach (Button button in scope.GetComponentsInChildren<Button>(true))
+        if (scope.name == "PauseSideMenu")
+            {
+                var heading = scope.Find("PauseHeading") as RectTransform;
+                if (heading != null) RegisterItem(heading);
+            }
+            foreach (Button button in scope.GetComponentsInChildren<Button>(true))
             RegisterItem(button.transform as RectTransform);
         foreach (TextMeshProUGUI label in scope.GetComponentsInChildren<TextMeshProUGUI>(true))
             if (label.GetComponentInParent<Button>() == null)
@@ -514,6 +494,7 @@ public sealed class MouseRhythmPauseUI : MonoBehaviour
         panelGroup.blocksRaycasts = panelOriginalBlocksRaycasts && canClick;
 
         bool sideMenu = pauseMenuContent != null && pauseMenuContent.name == "PauseSideMenu";
+        if (sideMenu) RuruPauseMenuVisual.UpdateFeedback(pauseMenuContent, canClick);
         for (int i = 0; i < items.Count; i++)
         {
             AnimatedItem item = items[i];

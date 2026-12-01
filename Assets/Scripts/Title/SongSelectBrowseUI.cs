@@ -26,7 +26,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     [SerializeField] private TMP_Text filterToggleCaption;
     [SerializeField] private RectTransform filterPanel;
     [SerializeField] private CanvasGroup filterPanelGroup;
-    [SerializeField] private Vector2 filterOpenOffset = new Vector2(22f, 0f);
+    [SerializeField] private Vector2 filterOpenOffset = new Vector2(0f, 8f);
     private Vector2 filterRestPosition;
     private float filterEnter = 1f;
     [SerializeField] private Button[] levelChoices;
@@ -247,8 +247,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     // a click on the filter panel to pass through to a cartridge below.
     public bool BlocksCartridgeClick(Vector2 screenPoint)
     {
-        // The panel is docked on the *right*, not floating above the
-        // left-hand cartridges. Only clicks on it are consumed.
+        // The compact popover overlays the list; do not pass clicks through.
         return filterPanel != null && filterPanel.gameObject.activeSelf &&
             RectTransformUtility.RectangleContainsScreenPoint(
                 filterPanel,screenPoint,null);
@@ -281,12 +280,14 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
 
     public bool MountPreviewPreference(Button button)
     {
-        if (button == null || filterPanel == null) return false;
+        if (button == null) return false;
         var rt = button.transform as RectTransform;
-        if (rt == null) return false;
-        rt.SetParent(filterPanel, false);
-        rt.anchorMin = new Vector2(.335f, .065f);
-        rt.anchorMax = new Vector2(.705f, .170f);
+        var detail = transform.Find("SelectedTrackPanel") as RectTransform;
+        if (rt == null || detail == null) return false;
+        // Preview preference is independent of difficulty filtering.
+        rt.SetParent(detail, false);
+        rt.anchorMin = new Vector2(.67f, 0f);
+        rt.anchorMax = new Vector2(.98f, .065f);
         rt.offsetMin = rt.offsetMax = Vector2.zero;
         rt.localScale = Vector3.one;
         rt.localRotation = Quaternion.identity;
@@ -304,13 +305,13 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
 
     private void BuildFilterPanel()
     {
-        // A docked right-hand drawer temporarily replaces the selected
-        // record sleeve. It never blocks the 2x3 cartridge browsing area.
-        RectTransform detail = transform.Find("SelectedTrackPanel")
-            as RectTransform;
-        if (detail == null) return;
-        filterPanel=Root("SongFilterPanel",detail,
-            .026f,.055f,.974f,.958f);
+        // A compact popover aligned under the filter button.
+        RectTransform shelf = transform.Find("TrackListPanel") as RectTransform;
+        if (shelf == null) return;
+        filterPanel=Root("SongFilterPanel",shelf,.83f,.79f,.83f,.79f);
+        filterPanel.pivot = Vector2.one;
+        filterPanel.sizeDelta = new Vector2(400f, 160f);
+        filterPanel.anchoredPosition = new Vector2(0f, -8f);
 
         Image background=filterPanel.gameObject.AddComponent<Image>();
         background.sprite=RuruConsoleUI.Shell;
@@ -322,39 +323,38 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
 
         // A narrow accent line is enough to indicate a separate mode.
         RectTransform edge=Root("TopAccent",filterPanel,
-            .045f,.784f,.955f,.789f);
+            .04f,.73f,.96f,.74f);
         Image line=edge.gameObject.AddComponent<Image>();
         line.color=RuruConsoleUI.Lilac;
         line.raycastTarget=false;
 
         filterTitle=Label("FilterTitle",filterPanel,
-            .057f,.824f,.440f,.951f,25,Ink,
+            .04f,.77f,.40f,.95f,20,Ink,
             TextAlignmentOptions.MidlineLeft);
         matchesCaption=Label("ResultCount",filterPanel,
-            .480f,.835f,.940f,.935f,18,SoftInk,
+            .43f,.77f,.96f,.95f,18,SoftInk,
             TextAlignmentOptions.MidlineRight);
 
         levelHeading=Label("LevelHeading",filterPanel,
-            .059f,.68f,.50f,.76f,28,Ink,TextAlignmentOptions.MidlineLeft);
+            .04f,.59f,.40f,.72f,18,Ink,TextAlignmentOptions.MidlineLeft);
         levelChoices = new Button[4];
         levelChoiceCaptions = new TMP_Text[4];
         string[] names = { "LevelAll", "Level1To5", "Level6To10", "Level11To15" };
-        string[] labels = { "전체", "Lv. 1–5", "Lv. 6–10", "Lv. 11–15" };
+        string[] labels = { "전체", "1–5", "6–10", "11–15" };
         for (int i = 0; i < 4; i++)
         {
-            float left = .059f + (i % 2) * .455f;
-            float bottom = .46f - (i / 2) * .17f;
-            levelChoices[i] = ButtonAt(names[i], filterPanel, left, bottom,
-                left + .425f, bottom + .125f, out levelChoiceCaptions[i], 28);
+            float left = (16f + 92f * i) / 400f;
+            levelChoices[i] = ButtonAt(names[i], filterPanel, left, .35f,
+                left + .21f, .575f, out levelChoiceCaptions[i], 20);
             levelChoiceCaptions[i].text = labels[i];
             Image image = levelChoices[i].targetGraphic as Image;
             if (image != null) { image.sprite = null; image.type = Image.Type.Simple; }
         }
 
         resetButton=ButtonAt("ResetFilter",filterPanel,
-            .059f,.065f,.315f,.170f,out resetCaption,18);
+            .04f,.065f,.265f,.265f,out resetCaption,18);
         doneButton=ButtonAt("DoneFilter",filterPanel,
-            .723f,.065f,.941f,.170f,out doneCaption,19);
+            .735f,.065f,.96f,.265f,out doneCaption,18);
         var doneImage=doneButton.targetGraphic as Image;
         if(doneImage!=null) doneImage.sprite=RuruConsoleUI.MainKey;
         doneCaption.color=RuruConsoleUI.Ink;

@@ -157,3 +157,93 @@ public static class RuruConsoleUI
         return button;
     }
 }
+
+
+// Shared text-only pause layout. Authored scene controls keep their own
+// RectTransforms and serialized callbacks; only legacy empty panels are built.
+public static class RuruPauseMenuVisual
+{
+    private static readonly string[] Names = { "ResumeFromPause", "RestartFromPause", "SongSelectFromPause" };
+    private static readonly string[] Labels = { "계속하기", "다시 도전", "곡 선택" };
+    private static readonly Color Cream = new Color32(247, 244, 238, 255);
+
+    public static RectTransform Build(Transform panel)
+    {
+        var scrim = panel.GetComponent<Image>();
+        if (scrim != null) { scrim.sprite = null; scrim.color = new Color(24f/255f,20f/255f,36f/255f,.48f); }
+        var area = RuruConsoleUI.Region(panel, "PauseSideMenu", .82f, .5f, .82f, .5f);
+        area.sizeDelta = new Vector2(400f, 376f);
+        area.anchoredPosition = Vector2.zero;
+        RuruConsoleUI.Text(area, "PauseHeading", "일시정지", .08f, 312f/376f, .96f, 1f, 46f, Cream);
+        for (int i = 0; i < Names.Length; i++)
+        {
+            float top = (288f - i * 104f) / 376f;
+            var row = RuruConsoleUI.Region(area, Names[i], 0f, top - 80f/376f, 1f, top);
+            var hit = row.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            hit.raycastTarget = true;
+            var label = RuruConsoleUI.Text(row, "ButtonText", Labels[i], .08f, 0f, .96f, 1f, 36f, Cream);
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.fontSizeMin = 28f;
+            row.gameObject.AddComponent<Button>().targetGraphic = label;
+        }
+        return area;
+    }
+
+    public static void Prepare(RectTransform area)
+    {
+        if (area == null || area.name != "PauseSideMenu") return;
+        for (int i = 0; i < Names.Length; i++)
+        {
+            var row = area.Find(Names[i]) as RectTransform;
+            if (row == null) continue;
+            var button = row.GetComponent<Button>();
+            var label = row.GetComponentInChildren<TMP_Text>(true);
+            if (button == null || label == null) continue;
+            button.targetGraphic = label;
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f,.68f,.82f,1f);
+            colors.selectedColor = colors.highlightedColor;
+            colors.pressedColor = new Color(.78f,.68f,.92f,1f);
+            colors.fadeDuration = .10f;
+            button.colors = colors;
+            var marker = row.Find("HoverMark") as RectTransform;
+            if (marker == null)
+            {
+                marker = RuruConsoleUI.Region(row, "HoverMark", .025f, .5f, .025f, .5f);
+                marker.sizeDelta = new Vector2(12f, 12f);
+                marker.anchoredPosition = new Vector2(-4f, 0f);
+                // Two short strokes, not an extra interactive control.
+                var a = RuruConsoleUI.Strip(marker, "Upper", .15f,.55f,.85f,.72f, RuruConsoleUI.Rose);
+                var b = RuruConsoleUI.Strip(marker, "Lower", .15f,.28f,.85f,.45f, RuruConsoleUI.Rose);
+                a.rectTransform.localEulerAngles = new Vector3(0f,0f,-35f);
+                b.rectTransform.localEulerAngles = new Vector3(0f,0f,35f);
+                var group = marker.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = 0f;
+                group.interactable = false;
+                group.blocksRaycasts = false;
+            }
+        }
+    }
+
+    public static void UpdateFeedback(RectTransform area, bool canClick)
+    {
+        if (area == null || !area.gameObject.activeInHierarchy) return;
+        var canvas = area.GetComponentInParent<Canvas>();
+        Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        foreach (string name in Names)
+        {
+            var row = area.Find(name) as RectTransform;
+            if (row == null) continue;
+            var mark = row.Find("HoverMark") as RectTransform;
+            if (mark == null) continue;
+            var group = mark.GetComponent<CanvasGroup>();
+            var button = row.GetComponent<Button>();
+            bool hover = canClick && button != null && button.IsInteractable() &&
+                RectTransformUtility.RectangleContainsScreenPoint(row, Input.mousePosition, cam);
+            if (group != null) group.alpha = canClick ? Mathf.MoveTowards(group.alpha, hover ? 1f : 0f, Time.unscaledDeltaTime * 10f) : 0f;
+            mark.anchoredPosition = new Vector2(canClick ? Mathf.MoveTowards(mark.anchoredPosition.x, hover ? 0f : -4f, Time.unscaledDeltaTime * 40f) : -4f, 0f);
+        }
+    }
+}
