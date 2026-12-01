@@ -29,7 +29,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
 
     [Header("탄막 외형: 읽기 쉬운 무광 탄환 (자동 생성)")]
     [SerializeField, Range(26f, 32f)] private float bulletSize = 30f;
-    [SerializeField] private Color bulletColor = new Color(0.82f, 0.37f, 0.43f, 1f);
+    [SerializeField] private Color bulletColor = new Color32(255,174,166,255);
     [SerializeField] private Color bulletBorderColor = new Color(0.20f, 0.13f, 0.22f, 1f);
     [SerializeField] private Color warningColor = new Color(0.92f, 0.64f, 0.67f, 0.62f);
 
@@ -1556,9 +1556,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 img.sprite = GetProjectileSprite(
                     shot.colorIndex, shot.burstFragment);
                 img.raycastTarget = false;
-                Color tint = shot.colorIndex == 1 ? new Color(.70f, .58f, .90f, 1f) :
-                    shot.colorIndex == 2 ? new Color(.97f, .72f, .43f, 1f) :
-                    shot.colorIndex == 3 ? new Color(.53f, .80f, .89f, 1f) : bulletColor;
+                Color tint = shot.colorIndex == 1 ? new Color32(216,193,255,255) :
+                    shot.colorIndex == 2 ? new Color32(255,207,113,255) :
+                    shot.colorIndex == 3 ? new Color32(153,232,250,255) : bulletColor;
                 img.color = tint;
                 shot.body = rt;
                 shot.image = img;
@@ -1878,7 +1878,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         bulletRt.sizeDelta = new Vector2(size, size);
         Image bulletImage = bulletRt.gameObject.AddComponent<Image>();
         bulletImage.sprite = shardSprite;
-        bulletImage.color = Color.white;
+        bulletImage.color = bulletColor;
         bulletImage.raycastTarget = false;
         bulletRt.gameObject.SetActive(false);
         shot.body = bulletRt;
@@ -2956,11 +2956,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 float radius = Mathf.Sqrt(nx * nx + ny * ny);
                 float alpha = Mathf.Clamp01((.84f - radius) * 32f);
                 // Opaque readable disk, one dark rim and a plain inset.
-                Color c = radius > .63f
-                    ? new Color(.19f, .13f, .23f, 1f)
-                    : radius < .32f
-                        ? new Color(1f, .98f, .98f, 1f)
-                        : new Color(.86f, .77f, .91f, 1f);
+                Color c = radius > .73f ? bulletBorderColor :
+                    radius > .60f || radius < .34f ? Color.white :
+                    new Color(.78f,.78f,.78f,1f);
                 c.a = alpha;
                 pixels[y * size + x] = c;
             }
@@ -2986,12 +2984,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 float shape = Mathf.Abs(nx) / .70f +
                     Mathf.Abs(ny) / .88f;
                 float alpha = Mathf.Clamp01((1f - shape) * 24f);
-                Color c = shape > .77f
-                    ? new Color(.17f, .15f, .23f, 1f)
-                    : new Color(.93f, .94f, .98f, 1f);
-                // A short flat seam improves identification at 26-32px.
-                if (Mathf.Abs(ny) < .09f && shape < .58f)
-                    c = new Color(.36f, .35f, .44f, 1f);
+                Color c = shape > .86f ? bulletBorderColor :
+                    shape > .70f || (nx < 0f && ny > 0f) ? Color.white :
+                    new Color(.80f,.80f,.80f,1f);
                 c.a = alpha;
                 pixels[y * size + x] = c;
             }
@@ -3014,26 +3009,19 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             {
                 float nx = (x + .5f - size * .5f) / (size * .5f);
                 float ny = (y + .5f - size * .5f) / (size * .5f);
-                // Broad, rounded head, tapering into one downward spear point.
-                float width = ny > .15f ? .62f - (.30f * (ny - .15f)) :
-                    .62f + .56f * ny;
-                width = Mathf.Max(.035f, width);
-                float edge = Mathf.Abs(nx) / width;
-                bool inside = ny > -.94f && ny < .79f && edge < 1f;
-                float aa = Mathf.Clamp01((1f - edge) * 15f) *
-                    Mathf.Clamp01((ny + .94f) * 30f) * Mathf.Clamp01((.79f - ny) * 30f);
-                Color c = Color.clear;
-                if (inside)
-                {
-                    c = edge > .80f || ny < -.80f || ny > .69f ?
-                        bulletBorderColor : bulletColor;
-                    // Two clean facets, no gradient/glow.
-                    if (edge < .5f && ny > .14f && ny < .36f)
-                        c = new Color(.97f, .78f, .75f, 1f);
-                    if (Mathf.Abs(nx) < .10f && ny > -.10f && ny < .08f)
-                        c = new Color(.30f, .14f, .24f, 1f);
-                    c.a *= aa;
-                }
+                // Solid directional capsule: broad shoulder and one clear
+                // forward tip. Neutral facets receive the Image tint only once.
+                float width = ny < .05f ? .70f * (ny + .94f) / .99f :
+                    .70f - .36f * Mathf.Max(0f, ny - .05f);
+                float shape = Mathf.Max(Mathf.Abs(nx) / Mathf.Max(.035f,width),
+                    Mathf.Max(-ny / .94f, ny / .86f));
+                float aa = Mathf.Clamp01((1f - shape) * 24f);
+                Color c = shape > .86f ? bulletBorderColor :
+                    shape > .70f ? Color.white :
+                    new Color(.88f,.88f,.88f,1f);
+                if (shape < .70f && nx < -.05f && ny > -.02f)
+                    c = Color.white;
+                c.a = aa;
                 pixels[y * size + x] = c;
             }
         shardTexture.SetPixels(pixels);
@@ -3061,11 +3049,11 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                     Mathf.Max(Mathf.Abs(ny) / 0.84f,
                         (Mathf.Abs(nx) + 0.54f * Mathf.Abs(ny)) / 0.94f));
                 float alpha = Mathf.Clamp01((1.0f - edge) * 25f);
-                // Dark central stamp, not a transparent safe spot: the full hex is dangerous.
-                float center = Mathf.Max(Mathf.Abs(nx), Mathf.Abs(ny));
-                Color fill = center < 0.15f
-                    ? new Color(0.22f, 0.18f, 0.20f, alpha)
-                    : new Color(1f, 1f, 1f, alpha);
+                // Keep the center opaque and visibly dangerous.
+                Color fill = edge > .86f ? bulletBorderColor :
+                    edge > .68f || edge < .34f ? Color.white :
+                    new Color(.79f,.79f,.79f,1f);
+                fill.a = alpha;
                 pixels[y * size + x] = fill;
             }
         blastTexture.SetPixels(pixels);

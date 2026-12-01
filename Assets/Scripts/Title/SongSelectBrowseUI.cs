@@ -29,11 +29,10 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     [SerializeField] private Vector2 filterOpenOffset = new Vector2(22f, 0f);
     private Vector2 filterRestPosition;
     private float filterEnter = 1f;
-    [SerializeField] private SongSelectRangeBar levelRange;
-    [SerializeField] private SongSelectRangeBar bpmRange;
+    [SerializeField] private Button[] levelChoices;
+    [SerializeField] private TMP_Text[] levelChoiceCaptions;
     [SerializeField] private TMP_Text filterTitle;
-    [SerializeField] private TMP_Text levelHeading, bpmHeading;
-    [SerializeField] private TMP_Text levelValues, bpmValues;
+    [SerializeField] private TMP_Text levelHeading;
     [SerializeField] private TMP_Text resetCaption, doneCaption, matchesCaption;
     private bool eventsBound;
     private SongSelectLanguage language;
@@ -72,7 +71,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             search.textViewport.gameObject.AddComponent<RectMask2D>();
         BindControls();
         SetLanguage(initialLanguage);
-        Refresh(1,15,60,240,60,240,0,0,1,0);
+        Refresh(1,int.MaxValue,60,240,60,240,0,0,1,0);
     }
 
 #if UNITY_EDITOR
@@ -86,7 +85,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         controlsBaked = true;
         SetLanguage(initialLanguage);
         // Show the library as it will appear for the six demo songs.
-        Refresh(1,15,60,240,60,240,0,0,1,6);
+        Refresh(1,int.MaxValue,60,240,60,240,0,0,1,6);
     }
 #endif
 
@@ -136,8 +135,13 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if (nextPage != null) nextPage.onClick.AddListener(()=>owner.ChangePage(1));
         if (resetButton != null) resetButton.onClick.AddListener(owner.ResetBrowseFilters);
         if (doneButton != null) doneButton.onClick.AddListener(()=>TryCloseFilterPanel());
-        if (levelRange != null) levelRange.Changed=(low,high)=>owner.SetLevelRange(low,high);
-        if (bpmRange != null) bpmRange.Changed=(low,high)=>owner.SetBpmRange(low,high);
+        if (levelChoices != null)
+            for (int i = 0; i < levelChoices.Length; i++)
+            {
+                int category = i;
+                if (levelChoices[i] != null)
+                    levelChoices[i].onClick.AddListener(() => owner.SetLevelCategory(category));
+            }
         if (search != null)
         {
             search.onSelect.AddListener(_ => SetSearchFocusAppearance(true));
@@ -155,8 +159,9 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             filterTitle.text=Get("filter");
         if(levelHeading != null)
             levelHeading.text=Get("filterLevelHeading");
-        if(bpmHeading != null)
-            bpmHeading.text=Get("filterBpmHeading");
+        if (levelChoiceCaptions != null && levelChoiceCaptions.Length > 0 &&
+            levelChoiceCaptions[0] != null)
+            levelChoiceCaptions[0].text = Get("filterAll");
         if(resetCaption != null)
             resetCaption.text=Get("filterReset");
         if(doneCaption != null)
@@ -165,7 +170,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             emptyCaption.text=Get("noMatches");
 
         Refresh(owner != null ? owner.LevelMin : 1,
-            owner != null ? owner.LevelMax : 15,
+            owner != null ? owner.LevelMax : int.MaxValue,
             owner != null ? owner.BpmMin : 60,
             owner != null ? owner.BpmMax : 240,
             owner != null ? owner.BpmBoundMin : 60,
@@ -182,12 +187,11 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     {
         if(sortCaption != null)
         {
-            string key=sort==1?"sortLevel":sort==2?"sortBpm":"sortTitle";
             sortCaption.text=Get(sort==1 ? "sortLevelShort" :
                 sort==2 ? "sortBpmShort" : "sortTitleShort");
         }
 
-        bool levelActive=levelMin>1||levelMax<15;
+        bool levelActive=levelMin>1||levelMax<int.MaxValue;
         bool bpmActive=bpmMin>bpmBoundMin||bpmMax<bpmBoundMax;
         if(filterToggleCaption != null)
             filterToggleCaption.text=Get("filter")+
@@ -201,15 +205,21 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             if(filterToggleCaption!=null) filterToggleCaption.color=levelActive||bpmActive ? RuruConsoleUI.Ink : RuruConsoleUI.Paper;
         }
 
-        if(levelRange != null)
-            levelRange.Configure(1,15,levelMin,levelMax);
-        if(bpmRange != null)
-            bpmRange.Configure(bpmBoundMin,bpmBoundMax,bpmMin,bpmMax);
-        if(levelValues != null)
-            levelValues.text=levelMin.ToString("00")+" — "+
-                levelMax.ToString("00");
-        if(bpmValues != null)
-            bpmValues.text=bpmMin.ToString()+" — "+bpmMax.ToString();
+        int selected = levelMin >= 11 ? 3 : levelMin >= 6 ? 2 :
+            levelMax <= 5 ? 1 : 0;
+        if (levelChoices != null)
+            for (int i = 0; i < levelChoices.Length; i++)
+            {
+                if (levelChoices[i] == null) continue;
+                Image face = levelChoices[i].targetGraphic as Image;
+                if (face != null)
+                    face.color = i == selected ? new Color32(247,239,224,255) :
+                        new Color32(49,48,55,255);
+                if (levelChoiceCaptions != null && i < levelChoiceCaptions.Length &&
+                    levelChoiceCaptions[i] != null)
+                    levelChoiceCaptions[i].color = i == selected ? new Color32(34,32,36,255) :
+                        new Color32(247,244,238,255);
+            }
         if(matchesCaption != null)
             matchesCaption.text=Get("filterMatches")+"  "+matches;
 
@@ -324,32 +334,23 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             .480f,.835f,.940f,.935f,18,SoftInk,
             TextAlignmentOptions.MidlineRight);
 
-        // The range labels occupy their own rows; values are at the far
-        // right and the full-width handles sit below each caption.
         levelHeading=Label("LevelHeading",filterPanel,
-            .059f,.668f,.305f,.750f,22,Ink,
-            TextAlignmentOptions.MidlineLeft);
-        levelValues=Label("LevelValues",filterPanel,
-            .607f,.668f,.941f,.750f,21,Ink,
-            TextAlignmentOptions.MidlineRight);
-        RectTransform levelAnchor=Root("LevelRange",filterPanel,
-            .071f,.518f,.929f,.650f);
-        levelAnchor.gameObject.AddComponent<CanvasRenderer>();
-        levelRange=levelAnchor.gameObject.AddComponent<SongSelectRangeBar>();
-        levelRange.color=Color.white;
- 
-        bpmHeading=Label("BpmHeading",filterPanel,
-            .059f,.403f,.305f,.485f,22,Ink,
-            TextAlignmentOptions.MidlineLeft);
-        bpmValues=Label("BpmValues",filterPanel,
-            .607f,.403f,.941f,.485f,21,Ink,
-            TextAlignmentOptions.MidlineRight);
-        RectTransform bpmAnchor=Root("BpmRange",filterPanel,
-            .071f,.255f,.929f,.387f);
-        bpmAnchor.gameObject.AddComponent<CanvasRenderer>();
-        bpmRange=bpmAnchor.gameObject.AddComponent<SongSelectRangeBar>();
-        bpmRange.color=Color.white;
- 
+            .059f,.68f,.50f,.76f,28,Ink,TextAlignmentOptions.MidlineLeft);
+        levelChoices = new Button[4];
+        levelChoiceCaptions = new TMP_Text[4];
+        string[] names = { "LevelAll", "Level1To5", "Level6To10", "Level11Plus" };
+        string[] labels = { "전체", "Lv. 1–5", "Lv. 6–10", "Lv. 11+" };
+        for (int i = 0; i < 4; i++)
+        {
+            float left = .059f + (i % 2) * .455f;
+            float bottom = .46f - (i / 2) * .17f;
+            levelChoices[i] = ButtonAt(names[i], filterPanel, left, bottom,
+                left + .425f, bottom + .125f, out levelChoiceCaptions[i], 28);
+            levelChoiceCaptions[i].text = labels[i];
+            Image image = levelChoices[i].targetGraphic as Image;
+            if (image != null) { image.sprite = null; image.type = Image.Type.Simple; }
+        }
+
         resetButton=ButtonAt("ResetFilter",filterPanel,
             .059f,.065f,.315f,.170f,out resetCaption,18);
         doneButton=ButtonAt("DoneFilter",filterPanel,
