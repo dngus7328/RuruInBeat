@@ -367,13 +367,14 @@ public static class RuruDialogueLayout
         var band=RuruConsoleUI.Strip(stage,"DialoguePanel",0f,0f,1f,.25f,Surface);
         // Only the band, not an extra nameplate or nested dialogue card.
         var panel=band.rectTransform;
-        RuruConsoleUI.Strip(panel,"TopRule",.065f,.965f,.935f,.970f,new Color32(192,172,229,180));
-        speaker=RuruConsoleUI.Text(panel,"Speaker","",.085f,.72f,.62f,.94f,30f,RuruConsoleUI.Lilac);
+        // The scene and typography provide hierarchy; no redundant title or ornamental rule.
+        speaker=RuruConsoleUI.Text(panel,"Speaker","",.085f,.72f,.62f,.94f,30f,RuruConsoleUI.Lilac,TextAlignmentOptions.MidlineLeft);
         body=RuruConsoleUI.Text(panel,"Dialogue","",.085f,.25f,.915f,.70f,32f,Cream,TextAlignmentOptions.TopLeft);
         body.enableWordWrapping=true;
         body.fontSizeMin=24f;
-        body.overflowMode=TextOverflowModes.Ellipsis;
+        body.overflowMode=TextOverflowModes.Overflow;
         Space(speaker);Space(body);
+        body.characterSpacing=2f; body.wordSpacing=8f; body.lineSpacing=10f;
         return panel;
     }
 
@@ -391,7 +392,7 @@ public static class RuruDialogueLayout
         var colors=button.colors;
         colors.normalColor=Color.white;
         colors.highlightedColor=new Color32(220,188,255,255);
-        colors.selectedColor=colors.highlightedColor;
+        colors.selectedColor=Color.white;
         colors.pressedColor=new Color32(247,166,183,255);
         colors.disabledColor=new Color(.6f,.6f,.6f,.5f);
         colors.fadeDuration=.09f;
@@ -405,5 +406,84 @@ public static class RuruDialogueLayout
         var actors=RuruConsoleUI.Region(stage,"PortraitClip",.055f,.25f,.945f,.91f);
         actors.gameObject.AddComponent<RectMask2D>();
         return actors;
+    }
+}
+
+// Shared controls used by both story and tutorial. No gameplay objects are touched.
+public sealed class RuruDialogueTools
+{
+    private readonly System.Collections.Generic.List<string> history = new System.Collections.Generic.List<string>();
+    private readonly Image mask;
+    private readonly GameObject log;
+    private readonly TMP_Text logText, autoLabel;
+    private readonly Button skipButton;
+    private readonly UnityAction advance;
+    private bool automatic, fading;
+    private float readyTime;
+    public bool Busy => fading || log.activeSelf;
+    public RuruDialogueTools(RectTransform panel, UnityAction next, UnityAction skip)
+    {
+        advance=next;
+        RuruDialogueLayout.Action(panel,"History","기록",.075f,.16f,OpenLog,out _);
+        RuruDialogueLayout.Action(panel,"Auto","자동",.17f,.26f,ToggleAuto,out autoLabel);
+        skipButton=RuruDialogueLayout.Action(panel,"Skip","스킵",.27f,.36f,()=>{if(!Busy){automatic=false;UpdateAuto();skip();}},out _);
+        Transform stage=panel.parent;
+        var bg=RuruConsoleUI.Strip(stage,"DialogueHistory",0,0,1,1,new Color32(30,25,43,255));
+        bg.raycastTarget=true;
+        log=bg.gameObject;
+        var title=RuruConsoleUI.Text(bg.transform,"HistoryTitle","대화 기록",.08f,.86f,.78f,.96f,32f,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
+        var close=RuruDialogueLayout.Action(bg.transform,"CloseHistory","닫기",.81f,.93f,()=>log.SetActive(false),out _);
+        // Keep controls at the bottom; use a masked scrollable viewport for long stories.
+        var viewport=RuruConsoleUI.Region(bg.transform,"HistoryViewport",.085f,.25f,.915f,.84f);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        var scroll=viewport.gameObject.AddComponent<ScrollRect>();
+        var hit=viewport.gameObject.AddComponent<Image>();hit.color=Color.clear;hit.raycastTarget=true;
+        var content=RuruConsoleUI.Region(viewport,"HistoryContent",0,1,1,1);
+        content.pivot=new Vector2(.5f,1f);
+        logText=RuruConsoleUI.Text(content,"Lines","",0,0,1,1,26f,RuruDialogueLayout.Cream,TextAlignmentOptions.TopLeft);
+        logText.enableAutoSizing=false;logText.enableWordWrapping=true;logText.overflowMode=TextOverflowModes.Overflow;
+        RuruDialogueLayout.Space(logText);
+        scroll.viewport=viewport;scroll.content=content;scroll.horizontal=false;scroll.vertical=true;scroll.movementType=ScrollRect.MovementType.Clamped;
+        log.SetActive(false);
+        mask=RuruConsoleUI.Strip(stage,"StoryCutMask",0,0,1,1,Color.clear);
+        mask.raycastTarget=false;mask.gameObject.SetActive(false);
+    }
+    private void UpdateAuto(){autoLabel.text=automatic?"자동 ON":"자동";}
+    private void ToggleAuto(){if(Busy)return;automatic=!automatic;readyTime=0;UpdateAuto();}
+    public void SetSkipAllowed(bool allowed){skipButton.gameObject.SetActive(allowed);}
+    public void Record(string speaker,string text)
+    {
+        if(!string.IsNullOrWhiteSpace(text))history.Add((speaker??"")+"    "+text);
+        readyTime=0;
+    }
+    private void OpenLog()
+    {
+        if(fading)return;
+        logText.text=string.Join("\n\n",history);
+        log.SetActive(true);log.transform.SetAsLastSibling();
+        Canvas.ForceUpdateCanvases();
+        var rect=logText.rectTransform.parent as RectTransform;
+        rect.sizeDelta=new Vector2(0,Mathf.Max(1,logText.GetPreferredValues(logText.text,Mathf.Max(1,rect.rect.width),0).y+20));
+        var scroll=rect.parent.GetComponent<ScrollRect>();
+        Canvas.ForceUpdateCanvases();scroll.verticalNormalizedPosition=0;
+        readyTime=0;
+    }
+    public void Tick(bool visible,bool lineComplete,bool canAdvance)
+    {
+        if(!visible||!automatic||Busy||!lineComplete||!canAdvance||!Application.isFocused){readyTime=0;return;}
+        readyTime+=Time.unscaledDeltaTime;
+        if(readyTime>=1.1f){readyTime=0;advance();}
+    }
+    public void StopAuto(){automatic=false;readyTime=0;UpdateAuto();}
+    public System.Collections.IEnumerator Cut(System.Action swap)
+    {
+        if(Busy)yield break;
+        fading=true;
+        mask.gameObject.SetActive(true);mask.transform.SetAsLastSibling();mask.raycastTarget=true;
+        for(float t=0;t<.16f;t+=Time.unscaledDeltaTime){mask.color=new Color(.075f,.055f,.105f,Mathf.Clamp01(t/.16f));yield return null;}
+        mask.color=new Color(.075f,.055f,.105f,1f);
+        swap();
+        for(float t=0;t<.20f;t+=Time.unscaledDeltaTime){mask.color=new Color(.075f,.055f,.105f,1-Mathf.Clamp01(t/.20f));yield return null;}
+        mask.color=Color.clear;mask.raycastTarget=false;mask.gameObject.SetActive(false);fading=false;
     }
 }

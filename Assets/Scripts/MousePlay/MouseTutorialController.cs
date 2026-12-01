@@ -55,27 +55,9 @@ public sealed class MouseTutorialController : MonoBehaviour
         "빨간 건 노트가 아니야. 피노를 움직여 탄막을 피해!",
         "마지막이야. 노트 판정과 탄막 회피를 함께 해 보자."
     };
-    private static readonly string[] Speaker =
-    {
-        "루루", "피노", "루루", "피노",
-        "루루", "피노", "루루", "피노"
-    };
-    private static readonly string[] Opening =
-    {
-        "…이상하네. 평소에 하던 리듬게임이랑 화면이 달라.",
-        "루루! 게임 안에 바이러스 반응이 있어! 조심해야겠어.",
-        "…피노, 괜찮아? 너도 저 안에서 움직일 수 있어?",
-        "응! 마우스를 움직이면 내가 따라가. 먼저 같이 연습해 보자.",
-        "저 원은… 노트에 가까워질수록 겹치는 것 같아.",
-        "맞아! 원이 겹칠 때 눌러 줘. L은 왼쪽, R은 오른쪽 클릭이야.",
-        "…W는 휠이고, 빨간 공격은 피해 가면서 연주하면 되는 거네.",
-        "정답! 준비됐으면 연습을 시작하자. 내가 옆에서 알려 줄게!"
-    };
-    private static readonly string[] Closing =
-    {
-        "…응. 이제 어떻게 움직이고 연주하는지 알겠어.",
-        "잘했어! 곡을 고르러 가자. 다시 익히고 싶으면 연습도 할 수 있어."
-    };
+    private static readonly string[] Speaker = { "루루", "루루", "루루", "루루", "피노", "피노", "피노", "피노", "피노", "피노", "피노", "피노", "루루", "루루", "루루", "루루", "루루", "피노", "피노", "피노", "피노", "피노", "피노", "루루", "루루", "루루", "피노", "피노", "피노", "루루", "루루", "루루", "루루", "피노", "피노", "피노", "루루" };
+    private static readonly string[] Opening = { "오늘은 세 곡만 하고 자야지.", "어제도 그렇게 말했던 것 같은데…", "뭐, 오늘은 진짜니까.", "새로운 곡이 있으면 그건 별개고.", "좋아, 오늘도 점검 시작!", "음악 데이터 정상. 연결 상태도 정상.", "오늘은 별일 없겠는데?", "…응? 잠깐.", "여기 있어야 할 신호가 왜 두 개지?", "이상하다. 조금 전까지만 해도 멀쩡했는데.", "이건… 바이러스 반응?!", "큰일 나기 전에 처리해야겠어!", "어디 보자… 오늘은 뭘 해 볼까.", "어라. 화면이 조금 달라졌네.", "조작 방식도 바뀐 건가?", "이런 업데이트는 공지라도 좀 해 주지.", "뭐, 해 보면 알겠지.", "이상 신호가 계속 늘고 있어.", "하나씩 확인해 보자. 아직 손쓸 수 있을 거야.", "엇? 연결이 들어왔다!", "화면 밖에서 누군가 게임을 시작했구나.", "저 움직임… 입력 신호랑 내 움직임이 연결된 건가?", "잘됐어! 이 신호를 이용하면 이상 데이터를 처리할 수 있겠는데?", "마우스로 움직이는 방식인가 봐.", "키보드에 손 올려 놨는데.", "이것도 나름 재미있겠네.", "잠깐, 이렇게 빠르게 움직인다고?!", "아직 아무것도 준비 안 됐는데…", "으음, 침착하자. 입력에 맞춰 움직이면 돼.", "처음 보는 방식이니까 연습부터 해야겠다.", "처음부터 어려운 곡에 들어가는 건 좀 그렇고.", "…아니, 사실 조금 해 보고 싶긴 한데.", "일단 연습 모드부터.", "이상 신호가 있는 구역부터 살펴볼까.", "좋아! 움직임을 익히고, 박자에 맞춰 데이터를 처리하자.", "이번에는 내가 먼저 지켜내 보겠어!", "그럼 시작해 볼까." };
+    private static readonly string[] Closing = { "…이제 조작법은 알겠어.", "이 구역의 이상 반응이 잠잠해졌어!" };
 
     private TutorialStoryData storyData;
     private StoryLine[] openingLines, closingLines;
@@ -85,7 +67,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         var result = new StoryLine[lines.Length];
         for (int i = 0; i < lines.Length; i++)
             result[i] = new StoryLine { speaker = speakers[i], text = lines[i],
-                expression = expressions != null ? expressions[i] : -1 };
+                expression = expressions != null ? expressions[i] : -1, hideLeft=speakers[i]=="피노", hideRight=speakers[i]=="루루" };
         return result;
     }
 
@@ -122,7 +104,10 @@ public sealed class MouseTutorialController : MonoBehaviour
     private GameObject guideRoot;
     private TextMeshProUGUI speakerText;
     private TextMeshProUGUI dialogueText;
-    private TextMeshProUGUI dialogueHeading;
+    private RuruDialogueTools dialogueTools;
+    private static bool retryPracticeOnly;
+    private bool allStepsPassed;
+    private string currentView;
     private TextMeshProUGUI dialogueButtonLabel;
     private Image luluPortrait, pinoPortrait;
     private Image openingBackdrop;
@@ -131,7 +116,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     // Indices refer to the authored expression sprites in the shared theme.
     // Lulu: thinking, neutral, dissatisfied, encouraging.
     // Pino: worried, neutral, confident, introducing, questioning.
-    private static readonly int[] OpeningPortraits = { 2, 0, 0, 3, 1, 1, 1, 2 };
+    private static readonly int[] OpeningPortraits = { 1, 0, 1, 1, 1, 2, 1, 4, 0, 4, 0, 2, 1, 0, 0, 1, 1, 0, 2, 4, 1, 4, 2, 0, 1, 1, 4, 0, 2, 1, 0, 1, 1, 0, 2, 1, 1 };
     private TextMeshProUGUI guideTitle;
     private TextMeshProUGUI guideBody;
     private TextMeshProUGUI guideProgress;
@@ -234,7 +219,8 @@ public sealed class MouseTutorialController : MonoBehaviour
         LoadStoryData();
         BuildDialogue();
         BuildGuide();
-        ShowOpening();
+        if(retryPracticeOnly){retryPracticeOnly=false;ShowOpening();SkipOpening();}
+        else ShowOpening();
     }
 
     private void OnDestroy()
@@ -257,6 +243,7 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void Update()
     {
+        if(dialogueTools!=null)dialogueTools.Tick(dialogueOverlay.activeSelf,dialogueRevealRoutine==null,nextButton.gameObject.activeSelf);
         if (!playStarted || completed || changingScene || checkpointOpen ||
             chartPlayer == null || !chartPlayer.IsChartPlaying ||
             boot == null || !boot.IsGameplayStarted ||
@@ -291,11 +278,8 @@ public sealed class MouseTutorialController : MonoBehaviour
             if (currentChapter == 4)
                 hitsAtDodgeStart = bullets != null ? bullets.HitCount : 0;
             UpdateGuide();
-            if (chapter > 0)
-            {
-                ShowCheckpoint(chapter);
-                return;
-            }
+            // Teaching instructions stay on the non-blocking guide. No story or
+            // portrait overlay interrupts the music during practice.
         }
 
         if (hasPreviousPosition && pinoRect != null)
@@ -421,9 +405,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         StoryLine line = openingLines[introIndex];
         speakerText.text = line.speaker ?? "";
         dialogueText.text = line.text ?? "";
-        dialogueHeading.text = (storyData != null ? storyData.openingTitle : "게임 속 이상 현상") + "  /  " +
-            (introIndex + 1).ToString("00") + " - " +
-            openingLines.Length.ToString("00");
+        dialogueTools.Record(speakerText.text,dialogueText.text);
         dialogueButtonLabel.text =
             introIndex == openingLines.Length - 1 ? "연습 시작" : "다음";
         ApplyStoryBackground(line, true);
@@ -433,7 +415,7 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void NextDialogue()
     {
-        if (changingScene)
+        if (changingScene || (dialogueTools!=null&&dialogueTools.Busy))
             return;
         if (FinishCurrentDialogueReveal())
             return;
@@ -450,11 +432,29 @@ public sealed class MouseTutorialController : MonoBehaviour
 
         if (introIndex + 1 < openingLines.Length)
         {
+            string previous=openingLines[introIndex].speaker;
             introIndex++;
-            ShowOpeningLine();
+            if(previous!=openingLines[introIndex].speaker)StartCoroutine(dialogueTools.Cut(ShowOpeningLine));
+            else ShowOpeningLine();
             return;
         }
 
+        StartCoroutine(EnterPractice());
+    }
+
+    private void SkipOpening()
+    {
+        if(playStarted||completed||changingScene||dialogueTools.Busy)return;
+        FinishCurrentDialogueReveal();
+        StartCoroutine(EnterPractice());
+    }
+
+    private IEnumerator EnterPractice()
+    {
+        dialogueTools.StopAuto();
+        dialogueTools.SetSkipAllowed(false);
+        yield return StartCoroutine(dialogueTools.Cut(()=>{}));
+        while(!Application.isFocused||Input.GetMouseButton(0)||Input.GetMouseButton(1)||Mathf.Abs(Input.mouseScrollDelta.y)>.01f)yield return null;
         BeginPractice();
     }
 
@@ -483,8 +483,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         nextButton.gameObject.SetActive(true);
         replayButton.gameObject.SetActive(false);
         songSelectButton.gameObject.SetActive(false);
-        dialogueHeading.text = "훈련 안내  /  " +
-            (chapter + 1).ToString("00") + " - 06";
+        // Legacy checkpoint path has no story title or dialogue counter.
         bool previousDone = passed[chapter - 1];
         speakerText.text = previousDone && chapter % 2 == 0 ? "루루" : "피노";
         string reaction = previousDone ? ChapterText(storyData != null ? storyData.chapterSuccess : null, ChapterSuccess, chapter - 1) :
@@ -538,8 +537,10 @@ public sealed class MouseTutorialController : MonoBehaviour
     {
         if (outroIndex + 1 < closingLines.Length)
         {
+            string previous=closingLines[outroIndex].speaker;
             outroIndex++;
-            ShowClosingLine();
+            if(previous!=closingLines[outroIndex].speaker)StartCoroutine(dialogueTools.Cut(ShowClosingLine));
+            else ShowClosingLine();
             return;
         }
         ShowClosingActions();
@@ -547,9 +548,10 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void ShowClosingActions()
     {
+        dialogueTools.StopAuto();
         nextButton.gameObject.SetActive(false);
         replayButton.gameObject.SetActive(true);
-        songSelectButton.gameObject.SetActive(true);
+        songSelectButton.gameObject.SetActive(allStepsPassed);
     }
 
     private void ShowClosingLine()
@@ -562,6 +564,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         dialogueText.text = outroIndex == 0 && !allPassed && !string.IsNullOrEmpty(incomplete)
             ? incomplete : line.text ?? "";
         dialogueButtonLabel.text = outroIndex == closingLines.Length - 1 ? "마무리" : "다음";
+        dialogueTools.Record(speakerText.text,dialogueText.text);
         ApplyStoryBackground(line, false);
         UpdatePortrait(line);
         StartDialogueReveal();
@@ -660,6 +663,12 @@ public sealed class MouseTutorialController : MonoBehaviour
         UpdateActor(pinoPortrait,conversationTheme!=null?conversationTheme.pinoDialoguePortraits:null,pinoExpression,pinoSpeaking,
             line != null ? line.rightPortrait : null, line != null && line.hideRight);
         speakerText.color = pinoSpeaking ? RuruConsoleUI.Mint : RuruConsoleUI.Lilac;
+        if(line!=null && (line.hideLeft||line.hideRight))
+        {
+            var shown=pinoSpeaking?pinoPortrait:luluPortrait;
+            shown.rectTransform.anchorMin=new Vector2(.25f,-.48f);
+            shown.rectTransform.anchorMax=new Vector2(.75f,1f);
+        }
     }
 
     private static void UpdateActor(Image actor, Sprite[] sprites, int index, bool speaking, Sprite custom, bool hide)
@@ -669,7 +678,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         actor.sprite=sprite;
         actor.gameObject.SetActive(!hide && sprite!=null);
         actor.color=speaking?Color.white:new Color(.68f,.64f,.73f,1f);
-        actor.rectTransform.localScale=Vector3.one*(speaking?1f:.975f);
+        actor.rectTransform.localScale=Vector3.one;
     }
 
     private void FinishTutorial()
@@ -684,8 +693,9 @@ public sealed class MouseTutorialController : MonoBehaviour
         if (bullets != null)
             bullets.enabled = false;
 
+        allStepsPassed=Array.TrueForAll(passed,value=>value);
         SaveManager save = SaveManager.Instance;
-        if (save != null && save.Data != null)
+        if (allStepsPassed && save != null && save.Data != null)
         {
             save.Data.tutorialCompleted = true;
             save.Save();
@@ -702,9 +712,18 @@ public sealed class MouseTutorialController : MonoBehaviour
         songSelectButton.gameObject.SetActive(false);
         dialogueButtonLabel.text = "다음";
         outroIndex = 0;
-        dialogueHeading.text = "연습 결과  /  " +
-            count + " - " + passed.Length + "단계 달성";
-        if (closingLines.Length > 0) ShowClosingLine();
+        dialogueTools.SetSkipAllowed(false);
+        if(!allStepsPassed)
+        {
+            speakerText.text="루루";
+            dialogueText.text=storyData!=null&&!string.IsNullOrWhiteSpace(storyData.incompleteClosing)?storyData.incompleteClosing:"…연습을 한 번 더 해 볼까.";
+            UpdatePortrait(new StoryLine{speaker="루루",expression=0,hideRight=true});
+            dialogueTools.Record(speakerText.text,dialogueText.text);
+            outroIndex=closingLines.Length;
+            dialogueButtonLabel.text="다음";
+            StartDialogueReveal();
+        }
+        else if (closingLines.Length > 0) ShowClosingLine();
         else
         {
             speakerText.text = "";
@@ -716,14 +735,16 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void GoToSongSelect()
     {
-        if (changingScene) return;
+        if (changingScene || !allStepsPassed) return;
         changingScene = StoryFlow.Load(StoryTrigger.AfterTutorial, SongSelectScene);
     }
 
     private void RepeatTutorial()
     {
         if (changingScene) return;
+        retryPracticeOnly=true;
         changingScene = SceneLoadingTransition.Load(TutorialScene);
+        if(!changingScene)retryPracticeOnly=false;
     }
 
     private void ShowLiveFeedback(string message, float duration)
@@ -851,12 +872,6 @@ public sealed class MouseTutorialController : MonoBehaviour
         pinoPortrait=AddImage(right,Color.white,false);pinoPortrait.preserveAspect=true;
         luluPortrait.gameObject.SetActive(false);pinoPortrait.gameObject.SetActive(false);
 
-        RectTransform heading = AddRect("SceneLabel", stage,
-            new Vector2(.065f, .935f), new Vector2(.935f, .975f));
-        dialogueHeading = AddLabel(heading, 22f, RuruConsoleUI.Paper,
-            TextAlignmentOptions.MidlineLeft);
-        RuruDialogueLayout.Space(dialogueHeading);
-
         TMP_Text sharedSpeaker,sharedBody,sharedNext;
         RectTransform panel = RuruDialogueLayout.Build(stage,out sharedSpeaker,out sharedBody);
         speakerText=(TextMeshProUGUI)sharedSpeaker;
@@ -866,6 +881,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         replayButton=RuruDialogueLayout.Action(panel,"RetryTutorial","다시 연습",.69f,.80f,RepeatTutorial,out _);
         songSelectButton=RuruDialogueLayout.Action(panel,"LeaveTutorial","곡 선택",.82f,.925f,GoToSongSelect,out _);
 
+        dialogueTools=new RuruDialogueTools(panel,NextDialogue,SkipOpening);
         screen.SetAsLastSibling();
     }
 

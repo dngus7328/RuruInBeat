@@ -120,3 +120,98 @@ public sealed class RuruTutorialStoryInspector : Editor
         DrawDefaultInspector();
     }
 }
+
+public sealed class RuruStoryWorkspace : EditorWindow
+{
+    private UnityEngine.Object asset;
+    private int section, selected;
+    private Vector2 listScroll, detailScroll;
+    private RuruOriginalUITheme theme;
+    [MenuItem("Tools/Lulu In Beat/스토리/0. 스토리 편집기")]
+    public static void Open()
+    {
+        var window=GetWindow<RuruStoryWorkspace>("스토리 편집기");
+        window.minSize=new Vector2(720,420);
+        if(window.asset==null)window.asset=AssetDatabase.LoadAssetAtPath<TutorialStoryData>("Assets/Resources/TutorialStory.asset");
+        window.Show();
+    }
+    private void OnGUI()
+    {
+        if(theme==null)theme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
+        using(new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
+        {
+            EditorGUI.BeginChangeCheck();
+            asset=EditorGUILayout.ObjectField(asset,typeof(ScriptableObject),false);
+            if(EditorGUI.EndChangeCheck()){selected=0;section=0;}
+            if(GUILayout.Button("튜토리얼",EditorStyles.toolbarButton)){asset=Resources.Load<TutorialStoryData>("TutorialStory");selected=0;section=0;}
+            if(GUILayout.Button("저장",EditorStyles.toolbarButton))AssetDatabase.SaveAssets();
+        }
+        if(!(asset is TutorialStoryData)&&!(asset is StoryData)){EditorGUILayout.HelpBox("TutorialStory 또는 StoryData 에셋을 선택하세요.",MessageType.Info);return;}
+        var so=new SerializedObject(asset);so.Update();
+        if(asset is TutorialStoryData)
+        {
+            int before=section;section=GUILayout.Toolbar(section,new[]{"도입부","종료 대사","실습 안내"});
+            if(before!=section)selected=0;
+            if(section==2)
+            {
+                detailScroll=EditorGUILayout.BeginScrollView(detailScroll);
+                foreach(string k in new[]{"chapterNames","chapterGuides","chapterSuccess","chapterLead","checkpointFailure","incompleteClosing"})
+                    EditorGUILayout.PropertyField(so.FindProperty(k),true);
+                EditorGUILayout.EndScrollView();so.ApplyModifiedProperties();return;
+            }
+        }
+        var lines=so.FindProperty(asset is StoryData?"lines":section==0?"opening":"closing");
+        using(new EditorGUILayout.HorizontalScope())
+        {
+            using(new EditorGUILayout.VerticalScope(GUILayout.Width(position.width*.43f)))
+            {
+                using(new EditorGUILayout.HorizontalScope())
+                {
+                    if(GUILayout.Button("+")){int i=lines.arraySize;lines.InsertArrayElementAtIndex(i);selected=i;var el=lines.GetArrayElementAtIndex(i);el.FindPropertyRelative("speaker").stringValue="루루";el.FindPropertyRelative("text").stringValue="";el.FindPropertyRelative("expression").intValue=1;el.FindPropertyRelative("hideLeft").boolValue=false;el.FindPropertyRelative("hideRight").boolValue=true;foreach(string k in new[]{"leftPortrait","rightPortrait","background","sound"})el.FindPropertyRelative(k).objectReferenceValue=null;}
+                    using(new EditorGUI.DisabledScope(lines.arraySize==0))
+                    {
+                        if(GUILayout.Button("복제")){lines.InsertArrayElementAtIndex(selected);selected=Mathf.Min(selected+1,lines.arraySize-1);}
+                        if(GUILayout.Button("삭제")){lines.DeleteArrayElementAtIndex(selected);selected=Mathf.Max(0,selected-1);}
+                        if(GUILayout.Button("↑")&&selected>0){lines.MoveArrayElement(selected,selected-1);selected--;}
+                        if(GUILayout.Button("↓")&&selected<lines.arraySize-1){lines.MoveArrayElement(selected,selected+1);selected++;}
+                    }
+                }
+                listScroll=EditorGUILayout.BeginScrollView(listScroll);
+                for(int i=0;i<lines.arraySize;i++)
+                {
+                    var el=lines.GetArrayElementAtIndex(i);string text=el.FindPropertyRelative("text").stringValue??"";
+                    string who=el.FindPropertyRelative("speaker").stringValue;
+                    if(GUILayout.Toggle(selected==i,(i+1).ToString("00")+"  "+who+"   "+text.Replace("\n"," ").Substring(0,Mathf.Min(text.Length,30)),"Button"))selected=i;
+                }
+                EditorGUILayout.EndScrollView();
+            }
+            using(new EditorGUILayout.VerticalScope())
+            {
+                detailScroll=EditorGUILayout.BeginScrollView(detailScroll);
+                if(lines.arraySize>0)
+                {
+                    selected=Mathf.Clamp(selected,0,lines.arraySize-1);
+                    var el=lines.GetArrayElementAtIndex(selected);var who=el.FindPropertyRelative("speaker");
+                    EditorGUILayout.PropertyField(who,new GUIContent("화자"));
+                    var exp=el.FindPropertyRelative("expression");
+                    bool pino=who.stringValue=="피노";
+                    string[] names=pino?new[]{"기본값","고민","기본","당당","소개","의문"}:new[]{"기본값","고민","기본","불만","응원"};
+                    exp.intValue=EditorGUILayout.Popup("화자 표정",Mathf.Clamp(exp.intValue+1,0,names.Length-1),names)-1;
+                    Sprite sprite=theme==null?null:StorySceneController.Portrait(null,pino?theme.pinoDialoguePortraits:theme.luluDialoguePortraits,exp.intValue);
+                    if(sprite!=null)
+                    {
+                        var tex=AssetPreview.GetAssetPreview(sprite);
+                        if(tex!=null)GUILayout.Label(tex,GUILayout.Width(145),GUILayout.Height(145));else Repaint();
+                    }
+                    EditorGUILayout.PropertyField(el.FindPropertyRelative("text"),new GUIContent("대사"));
+                    foreach(string k in new[]{"hideLeft","hideRight","leftPortrait","rightPortrait","background","sound"})EditorGUILayout.PropertyField(el.FindPropertyRelative(k),true);
+                    if(string.IsNullOrWhiteSpace(el.FindPropertyRelative("text").stringValue))EditorGUILayout.HelpBox("빈 대사입니다.",MessageType.Warning);
+                    if(who.stringValue=="루루"&&!el.FindPropertyRelative("hideRight").boolValue||who.stringValue=="피노"&&!el.FindPropertyRelative("hideLeft").boolValue)
+                        EditorGUILayout.HelpBox("현실과 게임 내부를 분리할 경우 상대 인물을 숨기세요.",MessageType.Info);
+                }
+                EditorGUILayout.EndScrollView();
+            }
+        }
+        so.ApplyModifiedProperties();
+    }
+}

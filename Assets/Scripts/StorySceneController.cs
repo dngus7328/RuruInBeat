@@ -24,6 +24,7 @@ public sealed class StorySceneController : MonoBehaviour
     private float elapsed;
     private bool leaving, finished;
     private bool routed;
+    private RuruDialogueTools dialogueTools;
 
     private void Start()
     {
@@ -37,6 +38,8 @@ public sealed class StorySceneController : MonoBehaviour
             return;
         }
         theme = Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
+        titleLabel.gameObject.SetActive(false);
+        dialogueTools=new RuruDialogueTools((RectTransform)nextButton.transform.parent,Next,SkipStory);
         nextButton.onClick.AddListener(Next);
         routed = StoryFlow.HasRoute;
         StoryData selected = routed ? StoryFlow.Current.story : previewStory;
@@ -103,8 +106,9 @@ public sealed class StorySceneController : MonoBehaviour
     private void ShowLine()
     {
         var line = story.lines[index];
-        titleLabel.text = string.IsNullOrWhiteSpace(story.title) ? story.name : story.title;
+        // Title and line numbers are authoring data, not visible story UI.
         speakerLabel.text = line.speaker ?? "";
+        dialogueTools.Record(speakerLabel.text,line.text);
         speakerLabel.color = line.speaker == "피노" ? RuruConsoleUI.Mint : RuruConsoleUI.Lilac;
         bodyLabel.maxVisibleCharacters = int.MaxValue;
         bodyLabel.text = line.text ?? "";
@@ -123,6 +127,17 @@ public sealed class StorySceneController : MonoBehaviour
             leftExpression, line.hideLeft, !pino);
         SetPortrait(rightPortrait, line.rightPortrait, theme != null ? theme.pinoDialoguePortraits : null,
             rightExpression, line.hideRight, !lulu);
+        if(line.hideLeft||line.hideRight)
+        {
+            var shown=line.hideLeft?rightPortrait:leftPortrait;
+            shown.rectTransform.anchorMin=new Vector2(.25f,-.48f);
+            shown.rectTransform.anchorMax=new Vector2(.75f,1f);
+        }
+        else
+        {
+            leftPortrait.rectTransform.anchorMin=new Vector2(.055f,-.48f);leftPortrait.rectTransform.anchorMax=new Vector2(.475f,1f);
+            rightPortrait.rectTransform.anchorMin=new Vector2(.525f,-.48f);rightPortrait.rectTransform.anchorMax=new Vector2(.945f,1f);
+        }
         background.sprite = line.background != null ? line.background : story.background;
         background.color = background.sprite != null ? Color.white : RuruConsoleUI.Ink;
         bool more = false;
@@ -156,6 +171,7 @@ public sealed class StorySceneController : MonoBehaviour
     private void Update()
     {
         if (leaving) return;
+        if(dialogueTools!=null)dialogueTools.Tick(true,visible>=total,!finished);
         var save = SaveManager.Instance;
         if (save != null && save.Data != null)
         {
@@ -174,7 +190,7 @@ public sealed class StorySceneController : MonoBehaviour
 
     public void Next()
     {
-        if (leaving || SceneLoadingTransition.IsLoading) return;
+        if (leaving || SceneLoadingTransition.IsLoading || (dialogueTools!=null&&dialogueTools.Busy)) return;
         if (visible < total)
         {
             visible = total;
@@ -183,9 +199,17 @@ public sealed class StorySceneController : MonoBehaviour
         }
         if (!finished && story != null && story.HasLines)
         {
+            var previous=story.lines[index];
             index++;
             SkipNullLines();
-            if (index < story.lines.Length) { ShowLine(); return; }
+            if (index < story.lines.Length)
+            {
+                var current=story.lines[index];
+                if(previous.hideLeft!=current.hideLeft||previous.hideRight!=current.hideRight||previous.background!=current.background)
+                    StartCoroutine(dialogueTools.Cut(ShowLine));
+                else ShowLine();
+                return;
+            }
             finished = true;
             if (routed)
             {
@@ -194,6 +218,16 @@ public sealed class StorySceneController : MonoBehaviour
             }
         }
         leaving = StoryFlow.Leave(directExitScene);
+    }
+
+    private void SkipStory()
+    {
+        if(leaving||finished||dialogueTools.Busy)return;
+        dialogueTools.StopAuto();
+        index=story.lines.Length-1;
+        while(index>0&&story.lines[index]==null)index--;
+        visible=total;
+        Next();
     }
 
     // Also invoked by the editor command to create a persistent, editable hierarchy.
