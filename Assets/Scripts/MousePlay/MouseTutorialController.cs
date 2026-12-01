@@ -127,7 +127,6 @@ public sealed class MouseTutorialController : MonoBehaviour
     private Image luluPortrait, pinoPortrait;
     private Image openingBackdrop;
     private int luluExpression = 1, pinoExpression = 1;
-    private RectTransform conversationNameplate;
     private RuruOriginalUITheme conversationTheme;
     // Indices refer to the authored expression sprites in the shared theme.
     // Lulu: thinking, neutral, dissatisfied, encouraging.
@@ -136,6 +135,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     private TextMeshProUGUI guideTitle;
     private TextMeshProUGUI guideBody;
     private TextMeshProUGUI guideProgress;
+    private TextMeshProUGUI guideDetail;
     private Image guideIcon;
     private Image guideProgressTrack;
     private Image guideProgressFill;
@@ -478,6 +478,8 @@ public sealed class MouseTutorialController : MonoBehaviour
         pinoController.ExitGameplay();
 
         dialogueOverlay.SetActive(true);
+        guideRoot.SetActive(false);
+        dialogueOverlay.transform.SetAsLastSibling();
         nextButton.gameObject.SetActive(true);
         replayButton.gameObject.SetActive(false);
         songSelectButton.gameObject.SetActive(false);
@@ -516,6 +518,7 @@ public sealed class MouseTutorialController : MonoBehaviour
 
         RestoreGameplayClock();
         dialogueOverlay.SetActive(false);
+        guideRoot.SetActive(true);
         pinoController.EnterGameplay();
         previousPinoPosition = pinoRect != null
             ? pinoRect.anchoredPosition : Vector2.zero;
@@ -615,9 +618,9 @@ public sealed class MouseTutorialController : MonoBehaviour
         while (visible < total)
         {
             timer += Time.unscaledDeltaTime;
-            while (timer >= .028f && visible < total)
+            while (timer >= RuruDialogueLayout.SecondsPerCharacter && visible < total)
             {
-                timer -= .028f;
+                timer -= RuruDialogueLayout.SecondsPerCharacter;
                 visible++;
                 dialogueText.maxVisibleCharacters = visible;
             }
@@ -656,12 +659,7 @@ public sealed class MouseTutorialController : MonoBehaviour
             line != null ? line.leftPortrait : null, line != null && line.hideLeft);
         UpdateActor(pinoPortrait,conversationTheme!=null?conversationTheme.pinoDialoguePortraits:null,pinoExpression,pinoSpeaking,
             line != null ? line.rightPortrait : null, line != null && line.hideRight);
-        if (conversationNameplate != null)
-        {
-            var image = conversationNameplate.GetComponent<Image>();
-            if (image != null)
-                image.color = pinoSpeaking ? Color.white : new Color32(205,183,231,255);
-        }
+        speakerText.color = pinoSpeaking ? RuruConsoleUI.Mint : RuruConsoleUI.Lilac;
     }
 
     private static void UpdateActor(Image actor, Sprite[] sprites, int index, bool speaking, Sprite custom, bool hide)
@@ -779,11 +777,13 @@ public sealed class MouseTutorialController : MonoBehaviour
     private void UpdateGuide()
     {
         if (guideRoot == null) return;
+        FitGuide();
         if (currentChapter < 0)
         {
             guideTitle.text = "훈련 준비";
             guideBody.text = "READY 신호 뒤에 마우스를 움직여 봐.";
             guideProgress.text = "01 / 06   ·   준비";
+            guideDetail.text = "";
             if (guideProgressFill != null) guideProgressFill.fillAmount = 0f;
             if (guideIcon != null && guideIconChapter < 0)
             {
@@ -806,8 +806,8 @@ public sealed class MouseTutorialController : MonoBehaviour
         guideBody.text = good
             ? ChapterText(storyData != null ? storyData.chapterSuccess : null, ChapterSuccess, currentChapter)
             : temporary ? feedbackMessage
-            : ChapterText(storyData != null ? storyData.chapterGuides : null, ChapterGuides, currentChapter) + "\n" +
-                ChapterProgressDetail(currentChapter);
+            : ChapterText(storyData != null ? storyData.chapterGuides : null, ChapterGuides, currentChapter);
+        guideDetail.text = good ? "" : ChapterProgressDetail(currentChapter);
         if (guideProgressFill != null)
         {
             guideProgressFill.fillAmount = ChapterProgress(currentChapter);
@@ -817,14 +817,14 @@ public sealed class MouseTutorialController : MonoBehaviour
         if (guideIcon != null && guideIconChapter != currentChapter)
         {
             string[] icons = { "Guide_MouseMove", "Guide_LeftClick",
-                "Guide_RightClick", "Guide_Wheel", "Guide_Dodge", "Guide_Mix" };
-            Sprite iconSprite = Resources.Load<Sprite>(
-                "RuruArt/Tutorial/" + icons[currentChapter]);
+                "Guide_RightClick", "Guide_Wheel", "Guide_MouseMove", null };
+            Sprite iconSprite = icons[currentChapter] != null ? Resources.Load<Sprite>(
+                "RuruArt/Tutorial/" + icons[currentChapter]) : null;
             guideIcon.sprite = iconSprite;
             guideIcon.gameObject.SetActive(iconSprite != null);
             RectTransform bodyRect = guideBody.rectTransform;
-            bodyRect.anchorMin = new Vector2(iconSprite != null ? .34f : .075f, .14f);
-            bodyRect.anchorMax = new Vector2(.93f, .48f);
+            bodyRect.anchorMin = new Vector2(iconSprite != null ? .27f : .075f, .23f);
+            bodyRect.anchorMax = new Vector2(.94f, .67f);
             bodyRect.offsetMin = Vector2.zero;
             bodyRect.offsetMax = Vector2.zero;
             guideIconChapter = currentChapter;
@@ -839,9 +839,9 @@ public sealed class MouseTutorialController : MonoBehaviour
         dialogueOverlay = screen.gameObject;
         AddImage(screen, new Color(.075f, .055f, .105f, .57f), true);
         RectTransform stage = RuruConsoleUI.Stage(screen, "DialogueStage");
-        openingBackdrop=RuruConsoleUI.Strip(stage,"OpeningStoryBackdrop",.026f,.066f,.974f,.951f,new Color32(36,27,52,255));
-        var actorStage=AddRect("PortraitClip",stage,new Vector2(.035f,.315f),new Vector2(.965f,.935f));
-        actorStage.gameObject.AddComponent<RectMask2D>();
+        openingBackdrop=RuruConsoleUI.Strip(stage,"OpeningStoryBackdrop",0f,0f,1f,1f,new Color32(36,27,52,255));
+        openingBackdrop.preserveAspect=true;
+        var actorStage=RuruDialogueLayout.PortraitStage(stage);
 
         // Original transparent character illustrations, not the gameplay cursor
         // or a flattened generated dialogue image.
@@ -852,103 +852,74 @@ public sealed class MouseTutorialController : MonoBehaviour
         luluPortrait.gameObject.SetActive(false);pinoPortrait.gameObject.SetActive(false);
 
         RectTransform heading = AddRect("SceneLabel", stage,
-            new Vector2(.050f, .903f), new Vector2(.955f, .948f));
-        dialogueHeading = AddLabel(heading, 24f, RuruConsoleUI.Paper,
+            new Vector2(.065f, .935f), new Vector2(.935f, .975f));
+        dialogueHeading = AddLabel(heading, 22f, RuruConsoleUI.Paper,
             TextAlignmentOptions.MidlineLeft);
+        RuruDialogueLayout.Space(dialogueHeading);
 
-        RectTransform panel = AddRect("DialoguePanel", stage,
-            new Vector2(.045f, .086f), new Vector2(.955f, .321f));
-        var surface = AddImage(panel, new Color(.13f,.095f,.20f,.96f), true);
-        surface.sprite = Resources.Load<Sprite>("RuruArt/UI/StudioDialogue");
-        surface.type = Image.Type.Simple;
-        surface.color = Color.white;
-        
-
-        conversationNameplate = AddRect("Nameplate", panel,
-            new Vector2(.025f,.93f), new Vector2(.178f,1.18f));
-        var nameArt = AddImage(conversationNameplate, Color.white, false);
-        nameArt.sprite=RuruConsoleUI.AltKey;
-        nameArt.type=Image.Type.Sliced;
-        RectTransform speaker = AddRect("Speaker", conversationNameplate,
-            new Vector2(.12f,.10f), new Vector2(.88f,.90f));
-        speakerText = AddLabel(speaker, 32f, RuruConsoleUI.Paper,
-            TextAlignmentOptions.Center);
-
-        RectTransform body = AddRect("Dialogue", panel,
-            new Vector2(.035f,.28f), new Vector2(.965f,.85f));
-        dialogueText = AddLabel(body, 43f, RuruConsoleUI.Ink,
-            TextAlignmentOptions.TopLeft);
-        dialogueText.enableWordWrapping = true;
-        dialogueText.overflowMode = TextOverflowModes.Ellipsis;
-
-        nextButton = CreateButton("NextDialogue", panel,
-            new Vector2(.79f,.055f), new Vector2(.965f,.235f),
-            "다음", NextDialogue, out dialogueButtonLabel);
-        replayButton = CreateButton("RetryTutorial", panel,
-            new Vector2(.60f,.055f), new Vector2(.78f,.235f),
-            "다시 연습", RepeatTutorial, out _);
-        songSelectButton = CreateButton("LeaveTutorial", panel,
-            new Vector2(.79f,.055f), new Vector2(.965f,.235f),
-            "곡 선택", GoToSongSelect, out _);
+        TMP_Text sharedSpeaker,sharedBody,sharedNext;
+        RectTransform panel = RuruDialogueLayout.Build(stage,out sharedSpeaker,out sharedBody);
+        speakerText=(TextMeshProUGUI)sharedSpeaker;
+        dialogueText=(TextMeshProUGUI)sharedBody;
+        nextButton=RuruDialogueLayout.Action(panel,"NextDialogue","다음",.82f,.925f,NextDialogue,out sharedNext);
+        dialogueButtonLabel=(TextMeshProUGUI)sharedNext;
+        replayButton=RuruDialogueLayout.Action(panel,"RetryTutorial","다시 연습",.69f,.80f,RepeatTutorial,out _);
+        songSelectButton=RuruDialogueLayout.Action(panel,"LeaveTutorial","곡 선택",.82f,.925f,GoToSongSelect,out _);
 
         screen.SetAsLastSibling();
     }
 
     private void BuildGuide()
     {
-        // The guidance is placed to the right of the existing play field.
-        // It must not intercept mouse movement, clicks or wheel input.
-        RectTransform root = AddRect("TutorialGuide", transform,
-            new Vector2(.715f, .17f), new Vector2(.969f, .405f));
+        // Non-interactive, compact guidance; never change the gameplay CanvasScaler.
+        RectTransform root = AddRect("TutorialGuide", transform, Vector2.right, Vector2.right);
+        root.pivot = Vector2.right;
+        root.sizeDelta = new Vector2(384f,184f);
+        root.anchoredPosition = new Vector2(-64f,64f);
         guideRoot = root.gameObject;
-        Image guideBackground = AddImage(root,
-            new Color(.14f, .11f, .19f, .93f), false);
-        Sprite panelArt = Resources.Load<Sprite>("RuruArt/UI/TrainingCard");
-        if(panelArt==null) panelArt=RuruConsoleUI.Shell;
-        if (panelArt != null)
-        {
-            guideBackground.sprite = panelArt;
-            guideBackground.type = HasBorders(panelArt)
-                ? Image.Type.Sliced : Image.Type.Simple;
-            guideBackground.color = Color.white;
-        }
-        RectTransform iconArea = AddRect("ControlIcon", root,
-            new Vector2(.055f, .10f), new Vector2(.33f, .50f));
-        guideIcon = AddImage(iconArea, Color.white, false);
-        guideIcon.preserveAspect = true;
+        var shade=AddRect("GuideShade",root,new Vector2(-.14f,-.10f),new Vector2(1f+64f/384f,1.10f));
+        var backing=AddImage(shade,Color.white,false);
+        backing.sprite=Resources.Load<Sprite>("RuruArt/UI/TutorialGuideShade");
+        if(backing.sprite==null)backing.color=new Color(.10f,.08f,.15f,.80f);
+        backing.type=Image.Type.Simple;
 
-        RectTransform number = AddRect("ChapterIndex", root,
-            new Vector2(.075f, .79f), new Vector2(.925f, .96f));
-        guideProgress = AddLabel(number, 24f,
-            RuruConsoleUI.Ink,
-            TextAlignmentOptions.MidlineLeft);
+        RectTransform iconArea=AddRect("ControlIcon",root,new Vector2(.045f,.30f),new Vector2(.235f,.70f));
+        guideIcon=AddImage(iconArea,Color.white,false);
+        guideIcon.preserveAspect=true;
 
-        RectTransform title = AddRect("ChapterTitle", root,
-            new Vector2(.075f, .55f), new Vector2(.925f, .75f));
-        guideTitle = AddLabel(title, 26f,
-            RuruConsoleUI.Paper,
-            TextAlignmentOptions.MidlineLeft);
-
-        RectTransform body = AddRect("ChapterDescription", root,
-            new Vector2(.34f, .10f), new Vector2(.93f, .48f));
-        guideBody = AddLabel(body, 22f,
-            RuruConsoleUI.Paper,
-            TextAlignmentOptions.MidlineLeft);
-        guideBody.enableWordWrapping = true;
-
-        // A live, non-interactive progress meter: the player sees the goal
-        // advancing without another blocking tutorial popup.
-        RectTransform track = AddRect("LessonProgressTrack", root,
-            new Vector2(.355f, .065f), new Vector2(.925f, .105f));
-        guideProgressTrack = AddImage(track, new Color(.31f,.24f,.41f,1f), false);
-        RectTransform fill = AddRect("LessonProgressFill", track,
-            Vector2.zero, Vector2.one);
-        guideProgressFill = AddImage(fill, RuruConsoleUI.Lilac, false);
-        guideProgressFill.type = Image.Type.Filled;
-        guideProgressFill.fillMethod = Image.FillMethod.Horizontal;
-        guideProgressFill.fillOrigin = (int)Image.OriginHorizontal.Left;
-        guideProgressFill.fillAmount = 0f;
+        guideProgress=AddLabel(AddRect("ChapterIndex",root,new Vector2(.27f,.87f),new Vector2(.94f,.99f)),
+            17f,RuruConsoleUI.Lilac,TextAlignmentOptions.MidlineLeft);
+        guideTitle=AddLabel(AddRect("ChapterTitle",root,new Vector2(.27f,.69f),new Vector2(.94f,.86f)),
+            24f,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
+        guideBody=AddLabel(AddRect("ChapterDescription",root,new Vector2(.27f,.23f),new Vector2(.94f,.67f)),
+            20f,RuruDialogueLayout.Cream,TextAlignmentOptions.TopLeft);
+        guideBody.enableWordWrapping=true;
+        guideBody.fontSizeMin=17f;
+        guideDetail=AddLabel(AddRect("ChapterDetail",root,new Vector2(.27f,.095f),new Vector2(.94f,.22f)),
+            16f,RuruConsoleUI.Lilac,TextAlignmentOptions.MidlineLeft);
+        foreach(var label in new TMP_Text[]{guideProgress,guideTitle,guideBody,guideDetail})RuruDialogueLayout.Space(label);
+        // Preserve actual progress display without an extra framed card.
+        var track=AddRect("LessonProgressTrack",root,new Vector2(.27f,.04f),new Vector2(.94f,.065f));
+        guideProgressTrack=AddImage(track,new Color(.31f,.24f,.41f,1f),false);
+        var fill=AddRect("LessonProgressFill",track,Vector2.zero,Vector2.one);
+        guideProgressFill=AddImage(fill,RuruConsoleUI.Lilac,false);
+        guideProgressFill.type=Image.Type.Filled;
+        guideProgressFill.fillMethod=Image.FillMethod.Horizontal;
+        guideProgressFill.fillOrigin=(int)Image.OriginHorizontal.Left;
+        guideProgressFill.fillAmount=0f;
+        FitGuide();
         root.SetAsLastSibling();
+    }
+
+    private void FitGuide()
+    {
+        if(guideRoot==null||gameplayCanvas==null)return;
+        var canvas=gameplayCanvas.rootCanvas;
+        var viewport=canvas.pixelRect;
+        float fit=RuruPauseMenuVisual.CalculateFitScale(viewport.width,viewport.height,canvas.scaleFactor);
+        var rect=guideRoot.transform as RectTransform;
+        rect.localScale=new Vector3(fit,fit,1f);
+        rect.anchoredPosition=new Vector2(-64f*fit,64f*fit);
     }
 
     private static bool HasBorders(Sprite sprite)

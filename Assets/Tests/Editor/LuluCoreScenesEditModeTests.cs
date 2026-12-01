@@ -86,6 +86,11 @@ public sealed class LuluCoreScenesEditModeTests
             Assert.That(panel.anchoredPosition.x, Is.EqualTo(-86f).Within(.01f));
             Assert.That(panel.sizeDelta.x * panel.sizeDelta.y / (1920f * 1080f), Is.LessThan(.08f));
             Assert.That(panel.pivot.x, Is.EqualTo(1f).Within(.01f));
+            Assert.IsNull(panel.Find("PauseBorder"), "A floating menu card must not return.");
+            var shade=panel.parent.Find("PauseEdgeShade") as RectTransform;
+            Assert.IsNotNull(shade);
+            Assert.That(shade.anchorMin.y,Is.EqualTo(0f));
+            Assert.That(shade.anchorMax.y,Is.EqualTo(1f));
             var names = new[] { "ResumeFromPause", "RestartFromPause", "SongSelectFromPause" };
             var labels = new[] { "계속하기", "다시 도전", "곡 선택" };
             for (int i = 0; i < names.Length; i++)
@@ -95,12 +100,12 @@ public sealed class LuluCoreScenesEditModeTests
                 Vector2 size = Vector2.Scale(row.anchorMax - row.anchorMin, panel.sizeDelta) + row.sizeDelta;
                 Assert.That(size.x, Is.EqualTo(336f).Within(.01f));
                 Assert.That(size.y, Is.EqualTo(60f).Within(.01f));
-                Assert.That(row.anchorMin.y * panel.sizeDelta.y, Is.EqualTo(172f - 72f * i).Within(.01f));
+                Assert.That(row.anchorMin.y * panel.sizeDelta.y, Is.EqualTo(172f - 76f * i).Within(.01f));
                 Assert.IsNotNull(row.GetComponent("Button"));
                 var visual = row.Find("RowVisual") as RectTransform;
                 Assert.IsNotNull(visual);
                 Vector2 artSize = Vector2.Scale(visual.anchorMax - visual.anchorMin, size) + visual.sizeDelta;
-                Assert.That(artSize.x, Is.EqualTo(288f).Within(.01f));
+                Assert.That(artSize.x, Is.EqualTo(224f).Within(.01f));
                 Assert.That(artSize.y, Is.EqualTo(48f).Within(.01f));
                 var visualImage = visual.GetComponent("Image");
                 Assert.IsNotNull(visualImage);
@@ -112,6 +117,8 @@ public sealed class LuluCoreScenesEditModeTests
                 var serialized = new SerializedObject(tmp);
                 Assert.AreEqual(labels[i], serialized.FindProperty("m_text").stringValue);
                 Assert.That(serialized.FindProperty("m_fontSize").floatValue, Is.EqualTo(28f).Within(.01f));
+                Assert.That(serialized.FindProperty("m_characterSpacing").floatValue,Is.EqualTo(4f));
+                Assert.That(serialized.FindProperty("m_wordSpacing").floatValue,Is.EqualTo(12f));
             }
         }
         finally

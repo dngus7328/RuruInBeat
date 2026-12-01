@@ -17,6 +17,7 @@ public sealed class StorySceneController : MonoBehaviour
     [SerializeField] private AudioSource musicSource, soundSource;
 
     private StoryData story;
+    private StoryData editorPreview;
     private RuruOriginalUITheme theme;
     private int index, visible, total;
     private int leftExpression = 1, rightExpression = 1;
@@ -38,12 +39,29 @@ public sealed class StorySceneController : MonoBehaviour
         theme = Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
         nextButton.onClick.AddListener(Next);
         routed = StoryFlow.HasRoute;
-        Begin(routed ? StoryFlow.Current.story : previewStory);
+        StoryData selected = routed ? StoryFlow.Current.story : previewStory;
+        // Direct editor preview only: reuse authored tutorial dialogue without adding
+        // a story route or modifying completion data.
+        if(selected==null&&!routed&&Application.isEditor)
+        {
+            var tutorial=Resources.Load<TutorialStoryData>("TutorialStory");
+            if(tutorial!=null&&tutorial.opening!=null)
+            {
+                editorPreview=ScriptableObject.CreateInstance<StoryData>();
+                editorPreview.title=tutorial.openingTitle;
+                editorPreview.background=tutorial.openingBackground;
+                editorPreview.lines=tutorial.opening;
+                editorPreview.secondsPerCharacter=RuruDialogueLayout.SecondsPerCharacter;
+                selected=editorPreview;
+            }
+        }
+        Begin(selected);
     }
 
     private void OnDestroy()
     {
         if (nextButton != null) nextButton.onClick.RemoveListener(Next);
+        if(editorPreview!=null)Destroy(editorPreview);
     }
 
     private void Begin(StoryData data)
@@ -87,6 +105,7 @@ public sealed class StorySceneController : MonoBehaviour
         var line = story.lines[index];
         titleLabel.text = string.IsNullOrWhiteSpace(story.title) ? story.name : story.title;
         speakerLabel.text = line.speaker ?? "";
+        speakerLabel.color = line.speaker == "피노" ? RuruConsoleUI.Mint : RuruConsoleUI.Lilac;
         bodyLabel.maxVisibleCharacters = int.MaxValue;
         bodyLabel.text = line.text ?? "";
         bodyLabel.ForceMeshUpdate();
@@ -207,23 +226,16 @@ public sealed class StorySceneController : MonoBehaviour
         }
         var stage = RuruConsoleUI.Stage(storyCanvas.transform, "StoryStage");
         background = RuruConsoleUI.Strip(stage,"Background",0,0,1,1,RuruConsoleUI.Ink);
-        leftPortrait = RuruConsoleUI.Strip(stage,"LeftPortrait",.06f,.26f,.48f,.93f,Color.white);
-        rightPortrait = RuruConsoleUI.Strip(stage,"RightPortrait",.52f,.26f,.94f,.93f,Color.white);
-        leftPortrait.preserveAspect = rightPortrait.preserveAspect = true;
-        leftPortrait.enabled = rightPortrait.enabled = false;
-        titleLabel = RuruConsoleUI.Text(stage,"StoryTitle","STORY",.065f,.92f,.94f,.975f,28,RuruConsoleUI.Paper);
-        var surface = Resources.Load<Sprite>("RuruArt/UI/StudioDialogue");
-        var panel = RuruConsoleUI.Region(stage,"DialoguePanel",.045f,.065f,.955f,.31f);
-        var panelImage = panel.gameObject.AddComponent<Image>();
-        panelImage.sprite = surface;
-        panelImage.color = surface != null ? Color.white : RuruConsoleUI.Paper;
-        panelImage.raycastTarget = false;
-        var nameplate = RuruConsoleUI.Frame(panel,"Nameplate",.025f,.89f,.20f,1.15f,RuruConsoleUI.AltKey).rectTransform;
-        speakerLabel = RuruConsoleUI.Text(nameplate,"Speaker","",.05f,.1f,.95f,.9f,32,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
-        bodyLabel = RuruConsoleUI.Text(panel,"Dialogue","",.035f,.26f,.965f,.86f,43,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
-        bodyLabel.enableWordWrapping = true;
-        nextButton = RuruConsoleUI.Key(panel,"NextDialogue","다음",.79f,.04f,.965f,.22f,true,()=>{});
-        nextLabel = nextButton.GetComponentInChildren<TMP_Text>();
+        background.preserveAspect=true;
+        var actors=RuruDialogueLayout.PortraitStage(stage);
+        leftPortrait=RuruConsoleUI.Strip(actors,"LeftPortrait",.055f,-.48f,.475f,1f,Color.white);
+        rightPortrait=RuruConsoleUI.Strip(actors,"RightPortrait",.525f,-.48f,.945f,1f,Color.white);
+        leftPortrait.preserveAspect=rightPortrait.preserveAspect=true;
+        leftPortrait.enabled=rightPortrait.enabled=false;
+        titleLabel=RuruConsoleUI.Text(stage,"StoryTitle","STORY",.065f,.935f,.935f,.975f,22f,RuruConsoleUI.Paper);
+        RuruDialogueLayout.Space(titleLabel);
+        var panel=RuruDialogueLayout.Build(stage,out speakerLabel,out bodyLabel);
+        nextButton=RuruDialogueLayout.Action(panel,"NextDialogue","다음",.82f,.925f,null,out nextLabel);
         musicSource = gameObject.AddComponent<AudioSource>();
         musicSource.playOnAwake = false;
         musicSource.loop = true;

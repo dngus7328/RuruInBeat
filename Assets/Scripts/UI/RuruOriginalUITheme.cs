@@ -189,14 +189,14 @@ public static class RuruPauseMenuVisual
         area.pivot = new Vector2(1f,.5f);
         area.sizeDelta = new Vector2(400f,320f);
         area.anchoredPosition = new Vector2(-86f,0f);
-        RuruConsoleUI.Text(area,"PauseHeading","일시정지",56f/400f,252f/320f,344f/400f,296f/320f,34f,Cream).fontSizeMin=28f;
+        RuruConsoleUI.Text(area,"PauseHeading","일시정지",92f/400f,252f/320f,344f/400f,296f/320f,34f,Cream).fontSizeMin=28f;
         for(int i=0;i<Names.Length;i++)
         {
-            float top=(232f-i*72f)/320f;
+            float top=(232f-i*76f)/320f;
             var row=RuruConsoleUI.Region(area,Names[i],32f/400f,top-60f/320f,368f/400f,top);
             var hit=row.gameObject.AddComponent<Image>();
             hit.raycastTarget=true;
-            var label=RuruConsoleUI.Text(row,"ButtonText",Labels[i],60f/336f,0f,300f/336f,1f,28f,i==0?Ink:Cream,TextAlignmentOptions.MidlineLeft);
+            var label=RuruConsoleUI.Text(row,"ButtonText",Labels[i],60f/336f,0f,300f/336f,1f,28f,i==0?Primary:Cream,TextAlignmentOptions.MidlineLeft);
             label.overflowMode=TextOverflowModes.Overflow;
             label.fontSizeMin=24f;
             row.gameObject.AddComponent<Button>().targetGraphic=label;
@@ -208,6 +208,7 @@ public static class RuruPauseMenuVisual
     {
         if(area==null || area.name!="PauseSideMenu")return;
         EnsureSurface(area);
+        RuruDialogueLayout.Space(area.Find("PauseHeading")?.GetComponent<TMP_Text>());
         for(int i=0;i<Names.Length;i++)
         {
             var row=area.Find(Names[i]) as RectTransform;
@@ -219,7 +220,8 @@ public static class RuruPauseMenuVisual
             label.gameObject.SetActive(true);
             label.enabled=true;
             label.text=Labels[i];
-            label.color=i==0?Ink:Cream;
+            label.color=i==0?Primary:Cream;
+            RuruDialogueLayout.Space(label);
             label.alignment=TextAlignmentOptions.MidlineLeft;
             label.maskable=false;
             label.overflowMode=TextOverflowModes.Overflow;
@@ -245,7 +247,7 @@ public static class RuruPauseMenuVisual
                 mark.anchoredPosition=Vector2.zero;
                 var image=mark.gameObject.AddComponent<Image>();
                 image.sprite=MarkSprite;
-                image.color=i==0?Ink:Rose;
+                image.color=i==0?Primary:Rose;
                 image.raycastTarget=false;
                 var group=mark.gameObject.AddComponent<CanvasGroup>();
                 group.alpha=0f;
@@ -261,7 +263,7 @@ public static class RuruPauseMenuVisual
         var rt=row.Find("RowVisual") as RectTransform;
         if(rt==null)
         {
-            rt=RuruConsoleUI.Region(row,"RowVisual",24f/336f,6f/60f,312f/336f,54f/60f);
+            rt=RuruConsoleUI.Region(row,"RowVisual",24f/336f,6f/60f,248f/336f,54f/60f);
             rt.SetAsFirstSibling();
         }
         var image=rt.GetComponent<Image>();
@@ -269,7 +271,7 @@ public static class RuruPauseMenuVisual
         image.sprite=RowSprite;
         image.type=Image.Type.Sliced;
         image.raycastTarget=false;
-        image.color=index==0?Primary:Color.clear;
+        image.color=Color.clear;
     }
 
     // Keep a reference 16:9 scale within other aspect ratios without changing
@@ -282,18 +284,27 @@ public static class RuruPauseMenuVisual
 
     private static void EnsureSurface(RectTransform area)
     {
-        if(area.Find("PauseBorder")==null)
+        // No floating panel: blend a transparent-to-dark shade into the right screen edge.
+        var shade=area.parent.Find("PauseEdgeShade") as RectTransform;
+        if(shade==null)
         {
-            var border=RuruConsoleUI.Frame(area,"PauseBorder",0f,0f,1f,1f,PanelSprite);
-            border.color=PanelTint;
-            border.transform.SetAsFirstSibling();
+            var old=area.Find("PauseBorder");
+            if(old!=null)old.gameObject.SetActive(false);
+            var image=RuruConsoleUI.Strip(area.parent,"PauseEdgeShade",1f,0f,1f,1f,Color.white);
+            image.sprite=PanelSprite;
+            image.type=Image.Type.Simple;
+            shade=image.rectTransform;
+            shade.pivot=new Vector2(1f,.5f);
+            shade.sizeDelta=new Vector2(660f,0f);
+            shade.anchoredPosition=Vector2.zero;
+            shade.SetAsFirstSibling();
         }
         if(area.Find("PauseDivider")==null)
-            RuruConsoleUI.Strip(area,"PauseDivider",56f/400f,244f/320f,314f/400f,245f/320f,Rule).transform.SetSiblingIndex(1);
+            RuruConsoleUI.Strip(area,"PauseDivider",92f/400f,244f/320f,270f/400f,245f/320f,Rule).transform.SetSiblingIndex(1);
         if(area.Find("PauseRhythmLong")==null)
-            RuruConsoleUI.Strip(area,"PauseRhythmLong",318f/400f,243f/320f,334f/400f,245f/320f,Lilac).transform.SetSiblingIndex(2);
+            RuruConsoleUI.Strip(area,"PauseRhythmLong",274f/400f,243f/320f,290f/400f,245f/320f,Lilac).transform.SetSiblingIndex(2);
         if(area.Find("PauseRhythmShort")==null)
-            RuruConsoleUI.Strip(area,"PauseRhythmShort",338f/400f,243f/320f,344f/400f,245f/320f,Rose).transform.SetSiblingIndex(3);
+            RuruConsoleUI.Strip(area,"PauseRhythmShort",294f/400f,243f/320f,300f/400f,245f/320f,Rose).transform.SetSiblingIndex(3);
         var secondary=area.Find("PauseSecondaryDivider");
         if(secondary!=null)secondary.gameObject.SetActive(false);
     }
@@ -308,6 +319,9 @@ public static class RuruPauseMenuVisual
             var viewport=root.pixelRect;
             float fit=CalculateFitScale(viewport.width,viewport.height,root.scaleFactor);
             area.localScale=new Vector3(fit,fit,1f);
+            area.anchoredPosition=new Vector2(-86f*fit,0f);
+            var shade=area.parent.Find("PauseEdgeShade") as RectTransform;
+            if(shade!=null)shade.sizeDelta=new Vector2(660f*fit,0f);
         }
         Camera cam=canvas!=null&&canvas.renderMode!=RenderMode.ScreenSpaceOverlay?canvas.worldCamera:null;
         for(int i=0;i<Names.Length;i++)
@@ -326,13 +340,14 @@ public static class RuruPauseMenuVisual
                 UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject==row.gameObject;
             bool active=hover||focus;
             bool pressed=hover&&Input.GetMouseButton(0);
-            Color normal=i==0?Primary:new Color(0f,0f,0f,0f);
-            Color target=pressed?(i==0?PressPrimary:PressSecondary):active?(i==0?HoverPrimary:HoverSecondary):normal;
+            Color normal=Color.clear;
+            Color target=pressed?PressSecondary:active?HoverSecondary:normal;
             if(hit!=null)hit.color=canClick?Color.Lerp(hit.color,target,Mathf.Clamp01(Time.unscaledDeltaTime*15f)):normal;
             if(group!=null)group.alpha=canClick?Mathf.MoveTowards(group.alpha,active?1f:0f,Time.unscaledDeltaTime*10f):0f;
             if(label!=null)
             {
-                Color text=i==0?Ink:Cream;
+                Color text=i==0?Primary:Cream;
+                if(active)text=Cream;
                 if(!enabled&&canClick)text.a=.45f;
                 label.color=text;
                 var rt=label.rectTransform;
@@ -341,5 +356,67 @@ public static class RuruPauseMenuVisual
                 rt.localScale=Vector3.one*scale;
             }
         }
+    }
+}
+
+// Shared visual-novel layout: a single bottom-aligned text surface,
+// short typographic actions, and a consistent 16:9 content stage.
+public static class RuruDialogueLayout
+{
+    public const float SecondsPerCharacter = .05f;
+    public static readonly Color Cream = new Color32(252,234,226,255);
+    public static readonly Color Surface = new Color32(30,25,43,242);
+
+    public static void Space(TMP_Text label)
+    {
+        if(label==null)return;
+        label.characterSpacing=4f;
+        label.wordSpacing=12f;
+        label.lineSpacing=8f;
+    }
+
+    public static RectTransform Build(Transform stage,out TMP_Text speaker,out TMP_Text body)
+    {
+        var band=RuruConsoleUI.Strip(stage,"DialoguePanel",0f,0f,1f,.25f,Surface);
+        // Only the band, not an extra nameplate or nested dialogue card.
+        var panel=band.rectTransform;
+        RuruConsoleUI.Strip(panel,"TopRule",.065f,.965f,.935f,.970f,new Color32(192,172,229,180));
+        speaker=RuruConsoleUI.Text(panel,"Speaker","",.085f,.72f,.62f,.94f,30f,RuruConsoleUI.Lilac);
+        body=RuruConsoleUI.Text(panel,"Dialogue","",.085f,.25f,.915f,.70f,32f,Cream,TextAlignmentOptions.TopLeft);
+        body.enableWordWrapping=true;
+        body.fontSizeMin=24f;
+        body.overflowMode=TextOverflowModes.Ellipsis;
+        Space(speaker);Space(body);
+        return panel;
+    }
+
+    public static Button Action(Transform panel,string name,string title,float left,float right,UnityAction callback,out TMP_Text label)
+    {
+        // A compact text action with generous hit area, no permanent filled button.
+        var image=RuruConsoleUI.Strip(panel,name,left,.045f,right,.235f,Color.clear);
+        image.raycastTarget=true;
+        label=RuruConsoleUI.Text(image.transform,"Caption",title,.06f,0f,.94f,1f,24f,Cream,TextAlignmentOptions.Center);
+        label.fontSizeMin=20f;
+        Space(label);
+        var button=image.gameObject.AddComponent<Button>();
+        button.targetGraphic=label;
+        button.navigation=new Navigation{mode=Navigation.Mode.None};
+        var colors=button.colors;
+        colors.normalColor=Color.white;
+        colors.highlightedColor=new Color32(220,188,255,255);
+        colors.selectedColor=colors.highlightedColor;
+        colors.pressedColor=new Color32(247,166,183,255);
+        colors.disabledColor=new Color(.6f,.6f,.6f,.5f);
+        colors.fadeDuration=.09f;
+        button.colors=colors;
+        if(callback!=null)button.onClick.AddListener(callback);
+        return button;
+    }
+
+    public static RectTransform PortraitStage(Transform stage)
+    {
+        var actors=RuruConsoleUI.Region(stage,"PortraitClip",.055f,.25f,.945f,.91f);
+        actors.gameObject.AddComponent<RectMask2D>();
+        return actors;
     }
 }

@@ -28,7 +28,7 @@ public sealed class StoryData : ScriptableObject
     public string title;
     public Sprite background;
     public AudioClip music;
-    [Min(0)] public float secondsPerCharacter = .028f;
+    [Min(0)] public float secondsPerCharacter = RuruDialogueLayout.SecondsPerCharacter;
     [Tooltip("위에서 아래로 재생됩니다. Size 또는 + / - 로 추가·삭제하고 순서를 바꿀 수 있습니다.")]
     public StoryLine[] lines = new StoryLine[0];
 
