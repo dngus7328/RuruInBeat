@@ -440,55 +440,81 @@ public static class RuruDialogueLayout
         return button;
     }
 
-    // Independent, high-contrast keyboard keycap. Use real nested faces,
-    // not UI Outline: Outline duplicates the whole translucent Image quad.
-    public static void AddShortcutHint(Button button, TMP_Text label, string key)
+    // Compact keyboard hints, styled as part of the dialogue typography.
+    // The reusable rounded silhouette has no heavy frame or bright bevel.
+    private static Sprite shortcutShape;
+    private static Sprite ShortcutShape()
     {
-        if (button == null || label == null || string.IsNullOrEmpty(key) ||
-            button.transform.Find("ShortcutKey") != null) return;
-        RectTransform rt = label.rectTransform;
-        if (rt.parent != button.transform) return;
+        if (shortcutShape != null) return shortcutShape;
+        const int size=32;
+        const float radius=7f;
+        var tex=new Texture2D(size,size,TextureFormat.RGBA32,false);
+        tex.name="DialogueShortcutRounded";
+        tex.hideFlags=HideFlags.HideAndDontSave;
+        tex.wrapMode=TextureWrapMode.Clamp;
+        tex.filterMode=FilterMode.Bilinear;
+        var pixels=new Color32[size*size];
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++)
+        {
+            float dx=Mathf.Max(0f,Mathf.Abs(x+.5f-size*.5f)-(size*.5f-radius));
+            float dy=Mathf.Max(0f,Mathf.Abs(y+.5f-size*.5f)-(size*.5f-radius));
+            float coverage=Mathf.Clamp01(radius+.5f-Mathf.Sqrt(dx*dx+dy*dy));
+            pixels[y*size+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(coverage*255f));
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(false,true);
+        shortcutShape=Sprite.Create(tex,new Rect(0,0,size,size),new Vector2(.5f,.5f),
+            100f,0,SpriteMeshType.FullRect,new Vector4(8,8,8,8));
+        shortcutShape.hideFlags=HideFlags.HideAndDontSave;
+        return shortcutShape;
+    }
 
-        // Reference-canvas pixels, with space for changing captions such as
-        // "자동 ON", "연습 시작" and "다시 연습". Center the caption/key pair.
-        float keyWidth = key == "ENTER" ? 78f : key.Length == 3 ? 54f : 34f;
-        float captionWidth = key == "ENTER" || key == "R" ? 100f :
-            key == "A" ? 88f : key == "TAB" ? 50f : 58f;
-        const float gap = 10f;
-        const float height = 34f;
-        rt.anchorMin = new Vector2(.5f,0f);
-        rt.anchorMax = new Vector2(.5f,1f);
-        rt.pivot = new Vector2(.5f,.5f);
-        rt.sizeDelta = new Vector2(captionWidth,0f);
-        rt.anchoredPosition = new Vector2(-(keyWidth+gap)*.5f,0f);
-        label.characterSpacing = 0f;
-        label.wordSpacing = 2f;
-        label.fontSizeMin = 18f;
-        label.alignment = TextAlignmentOptions.MidlineRight;
+    public static void AddShortcutHint(Button button,TMP_Text label,string key)
+    {
+        if(button==null||label==null||string.IsNullOrEmpty(key)||
+            button.transform.Find("ShortcutKey")!=null)return;
+        RectTransform rt=label.rectTransform;
+        if(rt.parent!=button.transform)return;
 
-        var cap = RuruConsoleUI.Strip(button.transform,"ShortcutKey",.5f,.5f,.5f,.5f,
-            new Color32(174,155,210,255));
-        var capRect = cap.rectTransform;
-        capRect.pivot = new Vector2(.5f,.5f);
-        capRect.sizeDelta = new Vector2(keyWidth,height);
-        capRect.anchoredPosition = new Vector2((captionWidth+gap)*.5f,0f);
-        cap.raycastTarget = false;
-
-        // Actual border and dark face are separate quads, so neither changes
-        // the other's alpha. The slightly deeper bottom edge reads as a key.
-        var face = RuruConsoleUI.Strip(cap.transform,"KeyFace",0f,0f,1f,1f,
-            new Color32(48,38,65,255));
-        face.rectTransform.offsetMin = new Vector2(2f,4f);
-        face.rectTransform.offsetMax = new Vector2(-2f,-2f);
-        face.raycastTarget = false;
-
-        var keyText = RuruConsoleUI.Text(face.transform,"Key",key,0f,0f,1f,1f,
-            key.Length == 1 ? 24f : 22f,new Color32(252,246,255,255),TextAlignmentOptions.Center);
-        keyText.rectTransform.offsetMin = new Vector2(3f,0f);
-        keyText.rectTransform.offsetMax = new Vector2(-3f,0f);
-        keyText.fontSizeMin = 20f;
-        keyText.characterSpacing = 0f;
-        keyText.raycastTarget = false;
+        string shown=key=="ENTER"?"Enter":key=="ESC"?"Esc":key=="TAB"?"Tab":key;
+        const float height=32f;
+        const float gap=9f;
+        const float textSize=21f;
+        // Fit the complete key name rather than truncate it with an ellipsis.
+        var cap=RuruConsoleUI.Strip(button.transform,"ShortcutKey",.5f,.5f,.5f,.5f,
+            new Color32(66,54,87,255));
+        cap.sprite=ShortcutShape();
+        cap.type=Image.Type.Sliced;
+        cap.raycastTarget=false;
+        var keyText=RuruConsoleUI.Text(cap.transform,"Key",shown,0f,0f,1f,1f,textSize,
+            new Color32(235,223,249,255),TextAlignmentOptions.Center);
+        keyText.enableAutoSizing=false;
+        keyText.enableWordWrapping=false;
+        keyText.overflowMode=TextOverflowModes.Overflow;
+        keyText.fontSize=textSize;
+        keyText.characterSpacing=0f;
+        keyText.wordSpacing=0f;
+        keyText.margin=Vector4.zero;
+        keyText.raycastTarget=false;
+        float minimum=key=="ENTER"?86f:key.Length==3?58f:36f;
+        float keyWidth=Mathf.Max(minimum,Mathf.Ceil(keyText.GetPreferredValues(shown).x+18f));
+        float captionWidth=key=="ENTER"||key=="R"?96f:key=="A"?88f:key=="TAB"?50f:58f;
+        // Preserve full-sized hit areas, and align the caption and guide as a pair.
+        rt.anchorMin=new Vector2(.5f,0f);
+        rt.anchorMax=new Vector2(.5f,1f);
+        rt.pivot=new Vector2(.5f,.5f);
+        rt.sizeDelta=new Vector2(captionWidth,0f);
+        rt.anchoredPosition=new Vector2(-(keyWidth+gap)*.5f,0f);
+        label.characterSpacing=0f;
+        label.wordSpacing=2f;
+        label.fontSizeMin=18f;
+        label.alignment=TextAlignmentOptions.MidlineRight;
+        var cr=cap.rectTransform;
+        cr.pivot=new Vector2(.5f,.5f);
+        cr.sizeDelta=new Vector2(keyWidth,height);
+        cr.anchoredPosition=new Vector2((captionWidth+gap)*.5f,0f);
+        keyText.rectTransform.offsetMin=new Vector2(6f,0f);
+        keyText.rectTransform.offsetMax=new Vector2(-6f,0f);
     }
 
     public static Sprite StoryBackground(StoryLine line, Sprite defaultBackground)
@@ -612,6 +638,8 @@ public sealed class RuruDialogueTools
     private readonly Image mask;
     private readonly GameObject log, skipConfirm;
     private readonly CanvasGroup dialogueGroup;
+    private float dialogueBeforeModalAlpha;
+    private bool dialogueBeforeModalInteractable, dialogueBeforeModalRaycasts, dialogueHiddenForModal;
     private const float HistoryOpacity=.82f;
     private readonly UnityAction skipTutorial;
     private readonly Button[] confirmButtons;
@@ -676,12 +704,32 @@ public sealed class RuruDialogueTools
         if(!string.IsNullOrWhiteSpace(text))history.Add((speaker??"")+"    "+text);
         readyTime=0;
     }
+    private void HideDialogueForModal()
+    {
+        if(dialogueHiddenForModal)return;
+        dialogueBeforeModalAlpha=dialogueGroup.alpha;
+        dialogueBeforeModalInteractable=dialogueGroup.interactable;
+        dialogueBeforeModalRaycasts=dialogueGroup.blocksRaycasts;
+        dialogueHiddenForModal=true;
+        dialogueGroup.alpha=0f;
+        dialogueGroup.interactable=false;
+        dialogueGroup.blocksRaycasts=false;
+    }
+
+    private void RestoreDialogueAfterModal()
+    {
+        if(!dialogueHiddenForModal)return;
+        dialogueHiddenForModal=false;
+        dialogueGroup.alpha=dialogueBeforeModalAlpha;
+        dialogueGroup.interactable=dialogueBeforeModalInteractable;
+        dialogueGroup.blocksRaycasts=dialogueBeforeModalRaycasts;
+    }
+
     private void OpenSkipConfirm()
     {
         if(Busy||!skipButton.gameObject.activeInHierarchy||!skipButton.interactable||!TryAcceptAction(.25f))return;
         readyTime=0;
-        dialogueGroup.interactable=false;
-        dialogueGroup.blocksRaycasts=false;
+        HideDialogueForModal();
         skipConfirm.SetActive(true);
         skipConfirm.transform.SetAsLastSibling();
         confirmIndex=confirmButtons.Length-1;
@@ -695,8 +743,7 @@ public sealed class RuruDialogueTools
     private void HideSkipConfirm()
     {
         skipConfirm.SetActive(false);
-        dialogueGroup.interactable=true;
-        dialogueGroup.blocksRaycasts=true;
+        RestoreDialogueAfterModal();
         readyTime=0;
     }
     private void ConfirmSkip(bool all)
@@ -760,15 +807,14 @@ public sealed class RuruDialogueTools
     {
         if(!log.activeSelf||!TryAcceptAction(.25f))return;
         log.SetActive(false);
-        dialogueGroup.alpha=1f;
-        dialogueGroup.blocksRaycasts=true;
+        RestoreDialogueAfterModal();
         readyTime=0;
     }
     private void OpenLog()
     {
         if(Busy||!TryAcceptAction(.25f))return;
         logText.text=string.Join("\n\n",history);
-        dialogueGroup.alpha=0f;dialogueGroup.blocksRaycasts=false;
+        HideDialogueForModal();
         log.SetActive(true);log.transform.SetAsLastSibling();
         Canvas.ForceUpdateCanvases();
         var rect=logText.rectTransform.parent as RectTransform;

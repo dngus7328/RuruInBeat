@@ -102,6 +102,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     private bool allStepsPassed;
     private bool enteringPractice;
     private GameObject practiceSkipConfirm;
+    private bool guideWasVisibleBeforeSkip;
     private Button[] practiceSkipButtons;
     private int practiceSkipIndex=1, skipInputFrame=-1;
     private readonly RuruMenuInputGate practiceSkipGate = new RuruMenuInputGate();
@@ -784,6 +785,9 @@ public sealed class MouseTutorialController : MonoBehaviour
             var no=RuruDialogueLayout.Action(prompt,"Cancel","취소",.54f,.88f,ClosePracticeSkip,out _);
             practiceSkipButtons=new[]{yes,no};
         }
+        guideWasVisibleBeforeSkip=guideRoot!=null&&guideRoot.activeSelf;
+        if(guideRoot!=null)guideRoot.SetActive(false);
+        pinoController.SetPauseCoveredByConfirmation(true);
         practiceSkipConfirm.SetActive(true);
         practiceSkipConfirm.transform.SetAsLastSibling();
         practiceSkipIndex=1;
@@ -795,6 +799,8 @@ public sealed class MouseTutorialController : MonoBehaviour
     {
         if(practiceSkipConfirm==null||!practiceSkipConfirm.activeSelf||!practiceSkipGate.TryAccept(.25f))return;
         practiceSkipConfirm.SetActive(false);
+        if(pinoController!=null)pinoController.SetPauseCoveredByConfirmation(false);
+        if(guideRoot!=null)guideRoot.SetActive(guideWasVisibleBeforeSkip);
         skipInputFrame=Time.frameCount;
     }
 

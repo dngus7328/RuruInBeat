@@ -330,41 +330,73 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.IsTrue((bool)accept.Invoke(gate,new object[]{10.25f,102,.25f}));
     }
 
-    [TestCase("H",34f)]
-    [TestCase("ESC",54f)]
-    [TestCase("ENTER",78f)]
-    public void DialogueKeycapsHaveOpaqueDarkFacesAndReadableText(string key,float width)
+    [TestCase("H","H",36f)]
+    [TestCase("ESC","Esc",58f)]
+    [TestCase("ENTER","Enter",86f)]
+    public void DialogueKeycapsFitCompleteShortcutWithoutEllipsis(string key,string shown,float minimumWidth)
     {
-        var host = new UnityEngine.GameObject("KeycapTest",typeof(UnityEngine.RectTransform),
+        var host=new UnityEngine.GameObject("KeycapTest",typeof(UnityEngine.RectTransform),
             typeof(UnityEngine.UI.Image),typeof(UnityEngine.UI.Button));
         try
         {
-            var caption = new UnityEngine.GameObject("Caption",typeof(UnityEngine.RectTransform),
+            var caption=new UnityEngine.GameObject("Caption",typeof(UnityEngine.RectTransform),
                 typeof(TMPro.TextMeshProUGUI));
             caption.transform.SetParent(host.transform,false);
-            var label = caption.GetComponent<TMPro.TextMeshProUGUI>();
-            label.fontSize = 24f;
-            label.fontSizeMax = 24f;
-            var button = host.GetComponent<UnityEngine.UI.Button>();
+            var label=caption.GetComponent<TMPro.TextMeshProUGUI>();
+            label.fontSize=24f;
+            label.fontSizeMax=24f;
+            var button=host.GetComponent<UnityEngine.UI.Button>();
             Call(Resolve("RuruDialogueLayout"),"AddShortcutHint",button,label,key);
-            var cap = host.transform.Find("ShortcutKey");
+            var cap=host.transform.Find("ShortcutKey");
             Assert.IsNotNull(cap);
-            var face = cap.Find("KeyFace").GetComponent<UnityEngine.UI.Image>();
-            var text = face.transform.Find("Key").GetComponent<TMPro.TMP_Text>();
-            Assert.AreEqual(width,((UnityEngine.RectTransform)cap).sizeDelta.x,.001f);
-            Assert.AreEqual(34f,((UnityEngine.RectTransform)cap).sizeDelta.y,.001f);
+            var face=cap.GetComponent<UnityEngine.UI.Image>();
+            var text=cap.Find("Key").GetComponent<TMPro.TMP_Text>();
+            var rect=(UnityEngine.RectTransform)cap;
+            Assert.GreaterOrEqual(rect.sizeDelta.x,minimumWidth);
+            Assert.AreEqual(32f,rect.sizeDelta.y,.001f);
+            Assert.IsNotNull(face.sprite);
+            Assert.AreEqual(UnityEngine.UI.Image.Type.Sliced,face.type);
             Assert.IsNull(cap.GetComponent<UnityEngine.UI.Outline>());
             Assert.AreEqual(1f,face.color.a);
-            Assert.Less(face.color.grayscale,.25f);
-            Assert.Greater(text.color.grayscale,.9f);
-            Assert.AreEqual(key,text.text);
-            Assert.GreaterOrEqual(text.fontSizeMin,20f);
+            Assert.Less(face.color.grayscale,.35f);
+            Assert.Greater(text.color.grayscale,.8f);
+            Assert.AreEqual(shown,text.text);
+            Assert.AreEqual(TMPro.TextOverflowModes.Overflow,text.overflowMode);
+            Assert.GreaterOrEqual(rect.sizeDelta.x,text.GetPreferredValues(shown).x+12f);
             Assert.IsFalse(face.raycastTarget);
             Assert.IsFalse(text.raycastTarget);
             Call(Resolve("RuruDialogueLayout"),"AddShortcutHint",button,label,key);
             Assert.AreEqual(2,host.transform.childCount);
         }
-        finally { UnityEngine.Object.DestroyImmediate(host); }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
+    }
+
+    [Test]
+    public void DialogueModalHidesAndRestoresUnderlyingPanel()
+    {
+        var stage=new UnityEngine.GameObject("DialogueStage",typeof(UnityEngine.RectTransform));
+        try
+        {
+            Type layout=Resolve("RuruDialogueLayout");
+            object[] buildArgs={stage.transform,null,null};
+            var panel=(UnityEngine.RectTransform)layout.GetMethod("Build").Invoke(null,buildArgs);
+            var tools=Activator.CreateInstance(Resolve("RuruDialogueTools"),
+                new object[]{panel,null,null,null});
+            var group=panel.GetComponent<UnityEngine.CanvasGroup>();
+            group.alpha=.72f;
+            group.interactable=true;
+            group.blocksRaycasts=true;
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            tools.GetType().GetMethod("HideDialogueForModal",flags).Invoke(tools,null);
+            Assert.AreEqual(0f,group.alpha);
+            Assert.IsFalse(group.interactable);
+            Assert.IsFalse(group.blocksRaycasts);
+            tools.GetType().GetMethod("RestoreDialogueAfterModal",flags).Invoke(tools,null);
+            Assert.AreEqual(.72f,group.alpha,.0001f);
+            Assert.IsTrue(group.interactable);
+            Assert.IsTrue(group.blocksRaycasts);
+        }
+        finally{UnityEngine.Object.DestroyImmediate(stage);}
     }
 
     [Test]

@@ -92,6 +92,7 @@ public class PinoMouseCursorUI : MonoBehaviour
     private bool pauseOriginalBlocksRaycasts = true;
     private float pauseAnimationProgress;
     private bool pauseWantsToShow;
+    private bool pauseCoveredByConfirmation;
     private bool pauseVisualInitialized;
     private bool warnedExternalPausePanel;
 
@@ -865,6 +866,14 @@ public class PinoMouseCursorUI : MonoBehaviour
             pausePanel.SetActive(false);
     }
 
+    // Hide the lower pause surface without unpausing, changing selection,
+    // or restarting its entrance animation. The modal owns its own scrim.
+    public void SetPauseCoveredByConfirmation(bool covered)
+    {
+        pauseCoveredByConfirmation=covered;
+        ApplyPauseVisual();
+    }
+
     private void ApplyPauseVisual()
     {
         if (!pauseVisualInitialized || pausePanelGroup == null)
@@ -875,9 +884,9 @@ public class PinoMouseCursorUI : MonoBehaviour
 
         // IMPORTANT: root alpha stays fixed. This protects any existing
         // GameDeviceFrame, PausePanel background, and menu-window frame.
-        pausePanelGroup.alpha = pauseOriginalAlpha;
+        pausePanelGroup.alpha = pauseCoveredByConfirmation ? 0f : pauseOriginalAlpha;
 
-        bool canClick = pauseWantsToShow && t >= 0.99f;
+        bool canClick = !pauseCoveredByConfirmation && pauseWantsToShow && t >= 0.99f;
         pausePanelGroup.interactable = pauseOriginalInteractable && canClick;
         pausePanelGroup.blocksRaycasts = pauseOriginalBlocksRaycasts && canClick;
 
@@ -914,6 +923,7 @@ public class PinoMouseCursorUI : MonoBehaviour
             return;
 
         pauseWantsToShow = false;
+        pauseCoveredByConfirmation = false;
         pauseAnimationProgress = 0f;
         if (pauseVisualInitialized && pausePanelGroup != null)
         {
