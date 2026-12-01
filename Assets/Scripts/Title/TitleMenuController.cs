@@ -87,6 +87,11 @@ public class TitleMenuController : MonoBehaviour
         {
             SelectCurrentButton();
         }
+        else if (startButton != null)
+        {
+            var animation = startButton.GetComponent<TitleButtonAnimation>();
+            if (animation != null) animation.SetIntroSelection(true);
+        }
     }
 
     private void Update()
@@ -218,6 +223,8 @@ public class TitleMenuController : MonoBehaviour
             return;
         }
 
+        var animation = button.GetComponent<TitleButtonAnimation>();
+        if (animation != null) animation.PlaySubmitFeedback();
         button.onClick.Invoke();
     }
 
@@ -300,8 +307,14 @@ public class TitleMenuController : MonoBehaviour
     public void SelectStartButton()
     {
         currentIndex = 0;
-
         SelectCurrentButton();
+
+        // Transfer the intro's visual preview to the real EventSystem selection.
+        if (startButton != null)
+        {
+            var animation = startButton.GetComponent<TitleButtonAnimation>();
+            if (animation != null) animation.SetIntroSelection(false);
+        }
     }
 
     public void StartGame()
