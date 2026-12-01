@@ -168,7 +168,7 @@ public sealed class RuruStoryWorkspace : EditorWindow
             {
                 using(new EditorGUILayout.HorizontalScope())
                 {
-                    if(GUILayout.Button("+")){int i=lines.arraySize;lines.InsertArrayElementAtIndex(i);selected=i;var el=lines.GetArrayElementAtIndex(i);el.FindPropertyRelative("speaker").stringValue="루루";el.FindPropertyRelative("text").stringValue="";el.FindPropertyRelative("expression").intValue=1;el.FindPropertyRelative("hideLeft").boolValue=false;el.FindPropertyRelative("hideRight").boolValue=true;foreach(string k in new[]{"leftPortrait","rightPortrait","background","sound"})el.FindPropertyRelative(k).objectReferenceValue=null;}
+                    if(GUILayout.Button("+")){int i=lines.arraySize;lines.InsertArrayElementAtIndex(i);selected=i;var el=lines.GetArrayElementAtIndex(i);el.FindPropertyRelative("speaker").stringValue="루루";el.FindPropertyRelative("text").stringValue="";el.FindPropertyRelative("expression").intValue=1;el.FindPropertyRelative("portraitPlacement").enumValueIndex=0;el.FindPropertyRelative("hideLeft").boolValue=false;el.FindPropertyRelative("hideRight").boolValue=true;foreach(string k in new[]{"leftPortrait","rightPortrait","background","sound"})el.FindPropertyRelative(k).objectReferenceValue=null;}
                     using(new EditorGUI.DisabledScope(lines.arraySize==0))
                     {
                         if(GUILayout.Button("복제"))
@@ -176,6 +176,7 @@ public sealed class RuruStoryWorkspace : EditorWindow
                             var src=lines.GetArrayElementAtIndex(selected);
                             string who=src.FindPropertyRelative("speaker").stringValue, words=src.FindPropertyRelative("text").stringValue;
                             int expression=src.FindPropertyRelative("expression").intValue;
+                            int placement=src.FindPropertyRelative("portraitPlacement").enumValueIndex;
                             bool left=src.FindPropertyRelative("hideLeft").boolValue,right=src.FindPropertyRelative("hideRight").boolValue;
                             string[] keys={"leftPortrait","rightPortrait","background","sound"};
                             var refs=new UnityEngine.Object[keys.Length];
@@ -184,6 +185,7 @@ public sealed class RuruStoryWorkspace : EditorWindow
                             var dst=lines.GetArrayElementAtIndex(selected);
                             dst.FindPropertyRelative("speaker").stringValue=who;dst.FindPropertyRelative("text").stringValue=words;
                             dst.FindPropertyRelative("expression").intValue=expression;
+                            dst.FindPropertyRelative("portraitPlacement").enumValueIndex=placement;
                             dst.FindPropertyRelative("hideLeft").boolValue=left;dst.FindPropertyRelative("hideRight").boolValue=right;
                             for(int i=0;i<keys.Length;i++)dst.FindPropertyRelative(keys[i]).objectReferenceValue=refs[i];
                         }
@@ -220,6 +222,8 @@ public sealed class RuruStoryWorkspace : EditorWindow
                         if(tex!=null)GUILayout.Label(tex,GUILayout.Width(145),GUILayout.Height(145));else Repaint();
                     }
                     EditorGUILayout.PropertyField(el.FindPropertyRelative("text"),new GUIContent("대사"));
+                    var placementProperty=el.FindPropertyRelative("portraitPlacement");
+                    placementProperty.enumValueIndex=EditorGUILayout.Popup("단독 인물 위치",placementProperty.enumValueIndex,new[]{"자동 (루루 오른쪽 / 피노 왼쪽)","왼쪽","중앙","오른쪽"});
                     foreach(string k in new[]{"hideLeft","hideRight","leftPortrait","rightPortrait","background","sound"})EditorGUILayout.PropertyField(el.FindPropertyRelative(k),true);
                     if(string.IsNullOrWhiteSpace(el.FindPropertyRelative("text").stringValue))EditorGUILayout.HelpBox("빈 대사입니다.",MessageType.Warning);
                     if(who.stringValue=="루루"&&!el.FindPropertyRelative("hideRight").boolValue||who.stringValue=="피노"&&!el.FindPropertyRelative("hideLeft").boolValue)

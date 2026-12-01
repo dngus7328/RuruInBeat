@@ -127,18 +127,8 @@ public sealed class StorySceneController : MonoBehaviour
             leftExpression, line.hideLeft, !pino);
         SetPortrait(rightPortrait, line.rightPortrait, theme != null ? theme.pinoDialoguePortraits : null,
             rightExpression, line.hideRight, !lulu);
-        if(line.hideLeft||line.hideRight)
-        {
-            var shown=line.hideLeft?rightPortrait:leftPortrait;
-            shown.rectTransform.anchorMin=new Vector2(.25f,-.48f);
-            shown.rectTransform.anchorMax=new Vector2(.75f,1f);
-        }
-        else
-        {
-            leftPortrait.rectTransform.anchorMin=new Vector2(.055f,-.48f);leftPortrait.rectTransform.anchorMax=new Vector2(.475f,1f);
-            rightPortrait.rectTransform.anchorMin=new Vector2(.525f,-.48f);rightPortrait.rectTransform.anchorMax=new Vector2(.945f,1f);
-        }
-        background.sprite = line.background != null ? line.background : story.background;
+        RuruDialogueLayout.PlaceStoryPortraits(leftPortrait,rightPortrait,line);
+        background.sprite=RuruDialogueLayout.StoryBackground(line,story.background);
         background.color = background.sprite != null ? Color.white : RuruConsoleUI.Ink;
         bool more = false;
         for (int i = index + 1; i < story.lines.Length; i++)
@@ -205,7 +195,7 @@ public sealed class StorySceneController : MonoBehaviour
             if (index < story.lines.Length)
             {
                 var current=story.lines[index];
-                if(previous.hideLeft!=current.hideLeft||previous.hideRight!=current.hideRight||previous.background!=current.background)
+                if(previous.hideLeft!=current.hideLeft||previous.hideRight!=current.hideRight||previous.portraitPlacement!=current.portraitPlacement||RuruDialogueLayout.StoryBackground(previous,story.background)!=RuruDialogueLayout.StoryBackground(current,story.background))
                     StartCoroutine(dialogueTools.Cut(ShowLine));
                 else ShowLine();
                 return;

@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 
+public enum StoryPortraitPlacement { Automatic, Left, Center, Right }
+
 [Serializable]
 public sealed class StoryLine
 {
@@ -14,6 +16,8 @@ public sealed class StoryLine
     public Sprite rightPortrait;
     public bool hideLeft;
     public bool hideRight;
+    [Tooltip("단독 인물 위치: 자동은 루루 오른쪽, 피노 왼쪽. 두 인물의 장면은 기존 위치 유지.")]
+    public StoryPortraitPlacement portraitPlacement;
     [Tooltip("배경 이미지. 비워 두면 스토리 기본 배경을 사용합니다.")]
     public Sprite background;
     [Tooltip("독립 스토리 씬에서 이 대사가 표시될 때 재생되는 효과음.")]

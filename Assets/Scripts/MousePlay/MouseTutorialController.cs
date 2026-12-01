@@ -435,7 +435,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         {
             string previous=openingLines[introIndex].speaker;
             introIndex++;
-            if(previous!=openingLines[introIndex].speaker)StartCoroutine(dialogueTools.Cut(ShowOpeningLine));
+            if(previous!=openingLines[introIndex].speaker||NeedsStoryCut(openingLines[introIndex-1],openingLines[introIndex]))StartCoroutine(dialogueTools.Cut(ShowOpeningLine));
             else ShowOpeningLine();
             return;
         }
@@ -544,7 +544,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         {
             string previous=closingLines[outroIndex].speaker;
             outroIndex++;
-            if(previous!=closingLines[outroIndex].speaker)StartCoroutine(dialogueTools.Cut(ShowClosingLine));
+            if(previous!=closingLines[outroIndex].speaker||NeedsStoryCut(closingLines[outroIndex-1],closingLines[outroIndex]))StartCoroutine(dialogueTools.Cut(ShowClosingLine));
             else ShowClosingLine();
             return;
         }
@@ -575,11 +575,16 @@ public sealed class MouseTutorialController : MonoBehaviour
         StartDialogueReveal();
     }
 
+    private static bool NeedsStoryCut(StoryLine previous, StoryLine current)
+    {
+        return previous.hideLeft!=current.hideLeft||previous.hideRight!=current.hideRight||previous.background!=current.background||previous.portraitPlacement!=current.portraitPlacement;
+    }
+
     private void ApplyStoryBackground(StoryLine line, bool opening)
     {
         if (openingBackdrop == null) return;
-        Sprite sprite = line.background != null ? line.background :
-            opening && storyData != null ? storyData.openingBackground : null;
+        Sprite sprite = RuruDialogueLayout.StoryBackground(line,
+            opening && storyData != null ? storyData.openingBackground : null);
         openingBackdrop.sprite = sprite;
         openingBackdrop.color = sprite != null ? Color.white : new Color32(36,27,52,255);
         openingBackdrop.enabled = opening || sprite != null;
@@ -668,12 +673,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         UpdateActor(pinoPortrait,conversationTheme!=null?conversationTheme.pinoDialoguePortraits:null,pinoExpression,pinoSpeaking,
             line != null ? line.rightPortrait : null, line != null && line.hideRight);
         speakerText.color = pinoSpeaking ? RuruConsoleUI.Mint : RuruConsoleUI.Lilac;
-        if(line!=null && (line.hideLeft||line.hideRight))
-        {
-            var shown=pinoSpeaking?pinoPortrait:luluPortrait;
-            shown.rectTransform.anchorMin=new Vector2(.25f,-.48f);
-            shown.rectTransform.anchorMax=new Vector2(.75f,1f);
-        }
+        RuruDialogueLayout.PlaceStoryPortraits(luluPortrait,pinoPortrait,line);
     }
 
     private static void UpdateActor(Image actor, Sprite[] sprites, int index, bool speaking, Sprite custom, bool hide)
@@ -719,7 +719,9 @@ public sealed class MouseTutorialController : MonoBehaviour
         {
             speakerText.text="루루";
             dialogueText.text=storyData!=null&&!string.IsNullOrWhiteSpace(storyData.incompleteClosing)?storyData.incompleteClosing:"…연습을 한 번 더 해 볼까.";
-            UpdatePortrait(new StoryLine{speaker="루루",expression=0,hideRight=true});
+            var failureLine=new StoryLine{speaker="루루",expression=0,hideRight=true};
+            ApplyStoryBackground(failureLine,false);
+            UpdatePortrait(failureLine);
             dialogueTools.Record(speakerText.text,dialogueText.text);
             outroIndex=closingLines.Length;
             dialogueButtonLabel.text="다음";

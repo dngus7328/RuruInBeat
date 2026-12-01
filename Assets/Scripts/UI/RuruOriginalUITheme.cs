@@ -401,6 +401,46 @@ public static class RuruDialogueLayout
         return button;
     }
 
+    public static Sprite StoryBackground(StoryLine line, Sprite defaultBackground)
+    {
+        if(line!=null && line.background!=null)return line.background;
+        if(defaultBackground!=null)return defaultBackground;
+        if(line==null)return null;
+        // Independent perspectives; future episode-specific artwork still overrides these defaults.
+        if(line.speaker=="루루" && line.hideRight && !line.hideLeft)
+            return Resources.Load<Sprite>("RuruArt/Story/Story_Lulu");
+        if(line.speaker=="피노" && line.hideLeft && !line.hideRight)
+            return Resources.Load<Sprite>("RuruArt/Story/Story_Pino");
+        return null;
+    }
+
+    public static void PlaceStoryPortraits(Image lulu, Image pino, StoryLine line)
+    {
+        // Restore both defaults first so previous solo placements never leak into later cuts.
+        PlacePortrait(lulu,.055f,.475f);
+        PlacePortrait(pino,.525f,.945f);
+        if(line==null || line.hideLeft==line.hideRight)return;
+        Image solo=line.hideLeft?pino:lulu;
+        var placement=line.portraitPlacement;
+        if(placement==StoryPortraitPlacement.Automatic)
+            placement=line.hideLeft?StoryPortraitPlacement.Left:StoryPortraitPlacement.Right;
+        switch(placement)
+        {
+            case StoryPortraitPlacement.Left: PlacePortrait(solo,.045f,.495f);break;
+            case StoryPortraitPlacement.Center: PlacePortrait(solo,.275f,.725f);break;
+            case StoryPortraitPlacement.Right: PlacePortrait(solo,.505f,.955f);break;
+        }
+    }
+    private static void PlacePortrait(Image actor,float left,float right)
+    {
+        if(actor==null)return;
+        var rt=actor.rectTransform;
+        rt.anchorMin=new Vector2(left,-.48f);
+        rt.anchorMax=new Vector2(right,1f);
+        rt.offsetMin=rt.offsetMax=Vector2.zero;
+        actor.preserveAspect=true;
+    }
+
     public static RectTransform PortraitStage(Transform stage)
     {
         var actors=RuruConsoleUI.Region(stage,"PortraitClip",.055f,.25f,.945f,.91f);
