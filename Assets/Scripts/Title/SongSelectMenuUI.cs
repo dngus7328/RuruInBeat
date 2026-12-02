@@ -539,7 +539,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         // No duplicate header trim.
         // The casing already identifies the game.
         var heading=ChildText("PageHeading");
-        if(heading!=null){Place(heading.rectTransform,.145f,.887f,.51f,.974f);heading.color=RuruConsoleUI.Paper;heading.alignment=TextAlignmentOptions.MidlineLeft;heading.font=RuruConsoleUI.Font();heading.enableAutoSizing=true;heading.fontSizeMin=30;heading.fontSizeMax=72;}
+        if(heading!=null){Place(heading.rectTransform,.145f,.887f,.51f,.974f);heading.color=RuruConsoleUI.Paper;heading.alignment=TextAlignmentOptions.MidlineLeft;heading.font=RuruConsoleUI.Font();heading.enableAutoSizing=true;heading.fontSizeMin=30;heading.fontSizeMax=56;}
         var subtitle=transform.Find("PageSubtitle");if(subtitle!=null) subtitle.gameObject.SetActive(false);
         var footnote=transform.Find("Footnote") as RectTransform;
         Place(footnote,.057f,.022f,.97f,.065f);
@@ -560,9 +560,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         mat.transform.SetSiblingIndex(shade.transform.GetSiblingIndex()+1);
         mat.gameObject.SetActive(false);
         RuruConsoleUI.Strip(detail,"MetadataRule",.604f,.550f,1,.553f,RuruConsoleUI.Lilac);
-        RuruConsoleUI.Strip(detail,"RecordRule",0,.160f,1,.162f,new Color32(135,112,169,255));
-        selectedSongLevelCaption=RuruConsoleUI.Text(detail,"LevelCaption","LEVEL",.61f,.825f,.99f,.91f,29,RuruConsoleUI.Lilac);
-        selectedSongOriginalName=RuruConsoleUI.Text(detail,"OriginalSongTitle","",0,.172f,1,.224f,26,RuruConsoleUI.Muted);
+        RuruConsoleUI.Strip(detail,"RecordRule",0,.222f,1,.224f,new Color32(135,112,169,255));
+        selectedSongLevelCaption=RuruConsoleUI.Text(detail,"LevelCaption","LEVEL",.61f,.825f,.99f,.91f,25,RuruConsoleUI.Lilac);
+        selectedSongOriginalName=RuruConsoleUI.Text(detail,"OriginalSongTitle","",0,.24f,1,.30f,24,RuruConsoleUI.Muted);
         var backText=backButton!=null ? backButton.GetComponentInChildren<TMP_Text>(true):null;
         if(backText!=null){backText.color=RuruConsoleUI.Paper;backText.enableAutoSizing=true;}
         if(backButton!=null) StyleDeckButton(backButton,false);
@@ -622,17 +622,17 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             {
                 Place(rowLevelLabels[i].rectTransform,.835f,.11f,.98f,.89f);
                 rowLevelLabels[i].font=RuruConsoleUI.Font(true);
-                rowLevelLabels[i].fontSize=30;rowLevelLabels[i].enableAutoSizing=true;rowLevelLabels[i].fontSizeMin=18;rowLevelLabels[i].fontSizeMax=36;rowLevelLabels[i].alignment=TextAlignmentOptions.Center;
+                rowLevelLabels[i].fontSize=30;rowLevelLabels[i].enableAutoSizing=true;rowLevelLabels[i].fontSizeMin=18;rowLevelLabels[i].fontSizeMax=30;rowLevelLabels[i].alignment=TextAlignmentOptions.Center;
             }
         }
 
         if(jacketImage!=null)
         {
-            Place(jacketImage.rectTransform,.009f,.364f,.548f,.946f);
+            Place(jacketImage.rectTransform,.009f,.43f,.49f,.946f);
             jacketImage.preserveAspect=true;
         }
         Place(artistLabel!=null ? artistLabel.rectTransform:null,.61f,.355f,1,.418f);
-        Place(selectedTitle!=null ? selectedTitle.rectTransform:null,0,.230f,1,.342f);
+        Place(selectedTitle!=null ? selectedTitle.rectTransform:null,0,.30f,1,.41f);
         Place(selectedDifficulty!=null ? selectedDifficulty.rectTransform:null,.60f,.78f,.92f,.88f);
         Place(selectedLevel!=null ? selectedLevel.rectTransform:null,.60f,.66f,.92f,.77f);
         Place(selectedBpm!=null ? selectedBpm.rectTransform:null,.60f,.58f,.92f,.66f);
@@ -642,20 +642,20 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             {
                 text.gameObject.SetActive(true);
                 text.color=RuruConsoleUI.Paper;text.enableAutoSizing=true;
-                text.fontSizeMin=18;text.fontSizeMax=text==selectedTitle?44:28;
+                text.fontSizeMin=18;text.fontSizeMax=text==selectedTitle?50:28;
                 text.alignment=TextAlignmentOptions.MidlineLeft;
             }
         if(selectedTitle!=null){selectedTitle.font=RuruConsoleUI.Font();selectedTitle.color=RuruConsoleUI.Paper;selectedTitle.enableWordWrapping=false;selectedTitle.overflowMode=TextOverflowModes.Ellipsis;}
         if(artistLabel!=null) artistLabel.color=RuruConsoleUI.Muted;
         // Each song currently has one chart. Do not present fake difficulty buttons.
         if(selectedDifficulty!=null) selectedDifficulty.gameObject.SetActive(false);
-        if(selectedLevel!=null){Place(selectedLevel.rectTransform,.605f,.660f,1,.825f);selectedLevel.fontSizeMax=96;selectedLevel.fontSizeMin=48;selectedLevel.color=RuruConsoleUI.Paper;selectedLevel.font=RuruConsoleUI.Font(true);}
+        if(selectedLevel!=null){Place(selectedLevel.rectTransform,.605f,.660f,1,.825f);selectedLevel.fontSizeMax=70;selectedLevel.fontSizeMin=38;selectedLevel.color=RuruConsoleUI.Paper;selectedLevel.font=RuruConsoleUI.Font(true);}
         if(selectedBpm!=null) Place(selectedBpm.rectTransform,.610f,.462f,1,.545f);
         if(selectedDuration!=null) Place(selectedDuration.rectTransform,.610f,.380f,1,.462f);
         if(previousDifficultyButton!=null) previousDifficultyButton.gameObject.SetActive(false);
         if(nextDifficultyButton!=null) nextDifficultyButton.gameObject.SetActive(false);
-        bestRecord=RuruConsoleUI.Text(detail,"BestRecord","BEST  -------",0,.108f,.44f,.154f,30,RuruConsoleUI.Paper,display:true);
-        bestRankBadge=DeckImage(detail,"BestRankBadge",.445f,.108f,.60f,.159f,null);
+        bestRecord=RuruConsoleUI.Text(detail,"BestRecord","BEST  -------",.145f,.112f,.61f,.218f,32,RuruConsoleUI.Paper,display:true);
+        bestRankBadge=DeckImage(detail,"BestRankBadge",0,.112f,.13f,.218f,null);
         bestRankBadge.preserveAspect=true;bestRankBadge.enabled=false;
         if(previewStatus!=null)
         {
@@ -1338,7 +1338,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(bestRecord==null)return;
         int best=DisplayBestScore(chart);
         bestRecord.gameObject.SetActive(best>=600000);
-        bestRecord.text=best>=600000?"BEST  "+best.ToString("D7"):"";
+        bestRecord.text=best>=600000?"BEST  "+MouseModeResultFlow.FormatScoreDisplay(best):"";
     }
 
 #if UNITY_EDITOR

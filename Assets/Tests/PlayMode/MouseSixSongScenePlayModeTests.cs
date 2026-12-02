@@ -574,7 +574,7 @@ public sealed class MouseSixSongScenePlayModeTests
             Assert.IsNotNull(record);
             Assert.IsTrue(detail.isActiveAndEnabled);
             Assert.IsTrue(record.gameObject.activeInHierarchy);
-            Assert.AreEqual("BEST  1000000",record.GetType().GetProperty("text").GetValue(record));
+            Assert.AreEqual("BEST  1,000,000",record.GetType().GetProperty("text").GetValue(record));
             SessionState.SetInt(modeKey,2);
             refresh.Invoke(menu,null);
             foreach(Behaviour badge in badges) Assert.IsFalse(badge.isActiveAndEnabled);
