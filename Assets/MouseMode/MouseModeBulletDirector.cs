@@ -320,6 +320,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         new Stack<RectTransform>(256);
     private const int MaxPooledAdvancedBulletVisuals = 512;
     private RectTransform bulletLayer;
+    private Rect projectileViewport;
+    private RectTransform viewportRoot;
+    private readonly Vector3[] viewportCorners = new Vector3[4];
     private RectTransform virusEmitter;
 
     [Header("Chart projectile source (optional: VirusRoot / emitter transform)")]
@@ -1527,15 +1530,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         for (int i = advancedShots.Count - 1; i >= 0; i--)
         {
             AdvancedShot shot = advancedShots[i];
-            // An on-screen pellet never expires by lifetime. Lifetime is used
-            // only to discard shots that started offscreen and never entered.
-            // Seeds continue moving even after releasing their child pellets.
-            if (now >= shot.end && !shot.hasEnteredStage)
-            {
-                RecycleAdvancedBulletVisual(shot);
-                advancedShots.RemoveAt(i);
-                continue;
-            }
+            // Lifetime is only a fallback for a shot that never enters
+            // the visible viewport. Evaluate its actual position first.
             if (now < shot.launch) continue;
             if (!shot.initialized)
             {
@@ -1602,13 +1598,12 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             }
             shot.lastPosition = current;
             shot.hasLastPosition = true;
-            // 진입 전의 화면 밖 위치를 "퇴장"으로 오인해 바로 삭제하지 않습니다.
-            // Remove only after the entire rendered sprite leaves camera view.
-            float w = bulletLayer.rect.width * .5f + size * .5f;
-            float h = bulletLayer.rect.height * .5f + size * .5f;
-            bool inside = Mathf.Abs(current.x) <= w && Mathf.Abs(current.y) <= h;
+            // The authored trajectory uses the inset BulletLayer, not the
+            // screen boundary. A rotated square fits inside its half diagonal.
+            bool inside = ProjectileIntersectsViewport(projectileViewport,
+                current, size * .707107f);
             if (inside) shot.hasEnteredStage = true;
-            if (!inside && shot.hasEnteredStage)
+            if (!inside && (shot.hasEnteredStage || now >= shot.end))
             {
                 RecycleAdvancedBulletVisual(shot);
                 advancedShots.RemoveAt(i);
@@ -1964,6 +1959,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         // still prevent combat updates while actually paused.
         if (Time.timeScale <= 0f || AudioListener.pause) return;
         if (bulletLayer == null) return;
+        projectileViewport = ResolveProjectileViewport();
         if (enemy01 != null) enemy01.Tick(now);
 
         Vector2 pinoLocal = PinoLocalCenter();
@@ -1982,7 +1978,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         {
             Shot shot = shots[i];
             // The end time defines flight speed after impact, not deletion.
-            // Only complete exit from BulletLayer may remove the projectile.
+            // Continue the same trajectory until the actual viewport is clear.
             if (now < shot.warningStart) continue;
             if (shot.body == null) CreateShotVisuals(shot);
 
@@ -2077,7 +2073,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 RegisterHit(now);
                 if (failed) break;
             }
-            if (y < -bulletLayer.rect.height * .5f - VisibleBulletSize() * .5f)
+            if (now >= shot.launchTime &&
+                y + VisibleBulletSize() * .707107f < projectileViewport.yMin)
             {
                 DestroyShot(shot);
                 shots.RemoveAt(i);
@@ -2095,19 +2092,55 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             (0.5f - y) * bulletLayer.rect.height);
     }
 
-    // Exact ray-to-viewport intersection: the laser NEVER ends halfway down.
+    // Root Canvas corners converted to the original BulletLayer coordinates.
+    // Do not stretch the layer: authored trajectories and Pino geometry depend
+    // on its size. Recompute after resolution/aspect changes, once per update.
+    private Rect ResolveProjectileViewport()
+    {
+        if (viewportRoot == null)
+        {
+            var canvas = bulletLayer.GetComponentInParent<Canvas>();
+            if (canvas != null) viewportRoot = canvas.rootCanvas.transform as RectTransform;
+        }
+        if (viewportRoot == null)
+            return bulletLayer.rect;
+        viewportRoot.GetWorldCorners(viewportCorners);
+        Vector2 lo = new Vector2(float.PositiveInfinity,float.PositiveInfinity);
+        Vector2 hi = new Vector2(float.NegativeInfinity,float.NegativeInfinity);
+        for(int i=0;i<4;i++)
+        {
+            Vector2 local=bulletLayer.InverseTransformPoint(viewportCorners[i]);
+            lo=Vector2.Min(lo,local);
+            hi=Vector2.Max(hi,local);
+        }
+        if(hi.x-lo.x<1f||hi.y-lo.y<1f)return bulletLayer.rect;
+        return Rect.MinMaxRect(lo.x,lo.y,hi.x,hi.y);
+    }
+
+    public static bool ProjectileIntersectsViewport(Rect viewport,Vector2 center,float extent)
+    {
+        extent=Mathf.Max(0f,extent);
+        return center.x+extent>=viewport.xMin&&center.x-extent<=viewport.xMax&&
+            center.y+extent>=viewport.yMin&&center.y-extent<=viewport.yMax;
+    }
+
+    public static Vector2 ProjectileRayExit(Rect viewport,Vector2 origin,Vector2 direction)
+    {
+        if(direction.sqrMagnitude<.000001f)return origin;
+        float travel=float.PositiveInfinity;
+        if(direction.x>.000001f)travel=Mathf.Min(travel,(viewport.xMax-origin.x)/direction.x);
+        else if(direction.x<-.000001f)travel=Mathf.Min(travel,(viewport.xMin-origin.x)/direction.x);
+        if(direction.y>.000001f)travel=Mathf.Min(travel,(viewport.yMax-origin.y)/direction.y);
+        else if(direction.y<-.000001f)travel=Mathf.Min(travel,(viewport.yMin-origin.y)/direction.y);
+        return origin+direction*Mathf.Max(0f,travel);
+    }
+
+    // Warning, live beam and collision share the same visible endpoint.
     private Vector2 LaserEnd(Vector2 origin, float angle)
     {
         float rad = angle * Mathf.Deg2Rad;
         Vector2 direction = new Vector2(Mathf.Sin(rad), -Mathf.Cos(rad));
-        float halfW = bulletLayer.rect.width * 0.5f;
-        float halfH = bulletLayer.rect.height * 0.5f;
-        float travel = (-halfH - origin.y) / Mathf.Min(-0.01f, direction.y);
-        if (direction.x > 0.001f)
-            travel = Mathf.Min(travel, (halfW - origin.x) / direction.x);
-        else if (direction.x < -0.001f)
-            travel = Mathf.Min(travel, (-halfW - origin.x) / direction.x);
-        return origin + direction * Mathf.Max(0f, travel);
+        return ProjectileRayExit(projectileViewport,origin,direction);
     }
 
     private static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)

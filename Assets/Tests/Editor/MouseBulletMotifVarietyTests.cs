@@ -30,6 +30,36 @@ public sealed class MouseBulletMotifVarietyTests
     }
 
     [Test]
+    public void ProjectileExitUsesVisibleViewportRatherThanInsetChartBounds()
+    {
+        Type director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
+        Assert.IsNotNull(director);
+        var visible=director.GetMethod("ProjectileIntersectsViewport");
+        var rayExit=director.GetMethod("ProjectileRayExit");
+        Assert.IsNotNull(visible);
+        Assert.IsNotNull(rayExit);
+        // Mouse scene at 1920x1080: BulletLayer centered 34.36px below
+        // the canvas center and inset 127.46px horizontally / 220.74px vertically.
+        var viewport=Rect.MinMaxRect(-961.06836f,-505.63538f,958.93164f,574.36462f);
+        const float extent=20f;
+        foreach(var center in new[]{new Vector2(920f,0f),new Vector2(0f,-480f),
+            new Vector2(0f,550f),new Vector2(-930f,0f),
+            new Vector2(0f,viewport.yMin-extent+1f)})
+            Assert.AreEqual(true,visible.Invoke(null,new object[]{viewport,center,extent}));
+        foreach(var center in new[]{new Vector2(0f,viewport.yMin-extent-1f),
+            new Vector2(viewport.xMax+extent+1f,0f),
+            new Vector2(viewport.xMin-extent-1f,0f),new Vector2(0f,viewport.yMax+extent+1f)})
+            Assert.AreEqual(false,visible.Invoke(null,new object[]{viewport,center,extent}));
+        var origin=new Vector2(0f,400f);
+        Vector2 bottom=(Vector2)rayExit.Invoke(null,new object[]{viewport,origin,Vector2.down});
+        Assert.AreEqual(viewport.yMin,bottom.y,.001f);
+        Vector2 side=(Vector2)rayExit.Invoke(null,new object[]{viewport,origin,new Vector2(1f,-.1f)});
+        Assert.AreEqual(viewport.xMax,side.x,.001f);
+        Vector2 left=(Vector2)rayExit.Invoke(null,new object[]{viewport,origin,new Vector2(-1f,-.1f)});
+        Assert.AreEqual(viewport.xMin,left.x,.001f);
+    }
+
+    [Test]
     public void EveryNewMotifHasReadableDensityAndFullWidthCoverage()
     {
         MethodInfo generate = PatternType.GetMethod("Generate",
