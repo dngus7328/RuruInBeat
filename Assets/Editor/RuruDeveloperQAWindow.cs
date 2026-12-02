@@ -13,7 +13,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
     private static readonly string[] Grades={"PERFECT","GREAT","GOOD","MISS"};
     private MouseModeChartAsset[] charts=Array.Empty<MouseModeChartAsset>();
     private string[] chartLabels=Array.Empty<string>();
-    private int selected,chapter,rank,kind;
+    private int selected,chapter,rank,kind,sampleAchievement;
     private float seconds;
     private bool invincible=true,autoJudge,newRecord;
     private Vector2 scroll;
@@ -75,7 +75,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         var request=new RuruEditorQARunner.Request{
             mode=mode,chartPath=charts.Length>0?AssetDatabase.GetAssetPath(charts[selected]):"",
             seconds=seconds,chapter=chapter,rank=Ranks[rank],
-            invincible=invincible,autoJudge=autoJudge,newRecord=newRecord};
+            invincible=invincible,autoJudge=autoJudge,newRecord=newRecord,sampleAchievement=sampleAchievement};
         if(EditorApplication.isPlaying)
         {
             RuruEditorQARunner.Begin(request);return;
@@ -145,7 +145,8 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             }
             EditorGUILayout.Space(12);
             EditorGUILayout.LabelField("결과 화면 (샘플 기록)",EditorStyles.boldLabel);
-            rank=GUILayout.SelectionGrid(rank,Ranks,6);
+            sampleAchievement=EditorGUILayout.Popup("달성 연출",sampleAchievement,new[]{"랭크별 기본 결과","FULL COMBO","PERFECT COMBO","ALL PERFECT"});
+            using(new EditorGUI.DisabledScope(sampleAchievement!=0))rank=GUILayout.SelectionGrid(rank,Ranks,6);
             newRecord=EditorGUILayout.Toggle("신기록 표시",newRecord);
             using(new EditorGUI.DisabledScope(charts.Length==0))
                 if(GUILayout.Button("결과 바로 보기",GUILayout.Height(30)))Launch("result");

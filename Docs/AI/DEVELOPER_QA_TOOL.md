@@ -13,3 +13,6 @@ Assets/Editor/RuruDeveloperQAWindow.cs는 Editor 전용. RuruEditorQARunner 전�
 
 ## 2026-12-02 — 미리보기 배율 수정
 해상도 변경은 Unity 2022.3 GameView SizeSelectionCallback 및 내부 맞춤 배율 계산/중앙 재정렬을 사용. 720p/1080p/1440p/4K 및 16:10(1920×1200), 21:9 계열(2560×1080), 4:3(1440×1080), 전체 맞춤 버튼 제공. 에디터 확대율만 변경하며 출시용 CanvasScaler/저장 해상도는 변경하지 않는다. 내부 API 실패 시 수동 Scale 조정. 실제 에디터 검증 NOT_RUN.
+
+### 달성 연출 미리보기 (2026-12-02)
+결과 화면의 달성 연출 목록: 랭크별 기본 결과 / FULL COMBO / PERFECT COMBO / ALL PERFECT. 달성 샘플은 실제 판정 가중치와 피격 감점으로 점수·랭크 산출, 임의 랭크 선택 비활성. 신기록 토글과 다시 재생 가능. 샘플 저장 금지 유지.
