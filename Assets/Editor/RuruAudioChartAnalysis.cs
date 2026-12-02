@@ -41,9 +41,11 @@ public static class RuruAudioChartAnalysis
         public List<Section> sections=new List<Section>();
         [NonSerialized] public float[] rmsFrames;
         [NonSerialized] public float[] noveltyFrames;
+        [NonSerialized] public float[] spectrumDb, waveformMin, waveformMax, spectrumEdgesHz;
+        [NonSerialized] public int spectrumBands, spectrumStride;
     }
 
-    public static Analysis AnalyzeAsset(MouseModeChartAsset asset)
+    public static Analysis AnalyzeAsset(MouseModeChartAsset asset, bool detailed = false)
     {
         if(asset==null||asset.song==null||asset.data==null)
             throw new InvalidOperationException("Chart or source AudioClip missing.");
@@ -76,7 +78,7 @@ public static class RuruAudioChartAnalysis
             if(clip.loadState!=AudioDataLoadState.Loaded)throw new InvalidOperationException("PCM failed to load synchronously.");
             int rate;
             float[] pcm=ReadMono(clip,out rate);
-            Analysis analysis=AnalyzePcm(pcm,rate,asset.data);
+            Analysis analysis=AnalyzePcm(pcm,rate,asset.data,detailed);
             analysis.audioPath=source;
             analysis.audioDependencyHash=AssetDatabase.GetAssetDependencyHash(source).ToString();
             analysis.originalSampleRate=clip.frequency;
@@ -116,11 +118,24 @@ public static class RuruAudioChartAnalysis
     }
 
     private const int N=1024, Hop=128;
-    public static Analysis AnalyzePcm(float[] mono,int rate,MouseModeChartData prior)
+    public static Analysis AnalyzePcm(float[] mono,int rate,MouseModeChartData prior, bool detailed = false)
     {
         if(mono==null||rate<8000||mono.Length<rate||prior==null||prior.bpm<=0)
             throw new ArgumentException("At least one second of PCM and a valid tempo-map prior are required.");
         int count=1+(mono.Length-1)/Hop;
+        const int bands=32, stride=4;
+        int cells=(count+stride-1)/stride;
+        float[] spectrum=detailed?new float[cells*bands]:null;
+        float[] edges=detailed?new float[bands+1]:null;
+        float[] waveMin=detailed?new float[cells]:null,waveMax=detailed?new float[cells]:null;
+        int[] binBand=detailed?new int[N/2+1]:null;
+        if(detailed)
+        {
+            for(int b=0;b<=bands;b++)edges[b]=45f*Mathf.Pow(Mathf.Min(11000f,rate*.5f)/45f,b/(float)bands);
+            for(int k=1;k<=N/2;k++)binBand[k]=Mathf.Clamp(Mathf.FloorToInt(bands*Mathf.Log((k*rate/(float)N)/45f)/Mathf.Log(edges[bands]/45f)),0,bands-1);
+            for(int i=0;i<spectrum.Length;i++)spectrum[i]=-100f;
+            for(int i=0;i<mono.Length;i++){int f=i/(Hop*stride);waveMin[f]=Mathf.Min(waveMin[f],mono[i]);waveMax[f]=Mathf.Max(waveMax[f],mono[i]);}
+        }
         float[] flux=new float[count],rms=new float[count],lo=new float[count],mid=new float[count],hi=new float[count];
         float[] real=new float[N],imag=new float[N],prev=new float[N/2+1],window=new float[N];
         int[] bitReverse=new int[N];
@@ -164,6 +179,11 @@ public static class RuruAudioChartAnalysis
                 float hz=k*rate/(float)N;
                 if(hz<45||hz>11000)continue;
                 float magnitude=Mathf.Sqrt(real[k]*real[k]+imag[k]*imag[k])/N;
+                if(detailed)
+                {
+                    int index=(f/stride)*bands+binBand[k];
+                    spectrum[index]=Mathf.Max(spectrum[index],20f*Mathf.Log10(Mathf.Max(.00001f,magnitude*4f)));
+                }
                 float log=Mathf.Log(1f+80f*magnitude);
                 float delta=Mathf.Max(0f,log-prev[k]);
                 prev[k]=log;
@@ -178,7 +198,8 @@ public static class RuruAudioChartAnalysis
         }
         float frameSeconds=Hop/(float)rate;
         var result=new Analysis{sampleRate=rate,fftSize=N,hopSamples=Hop,duration=mono.Length/(float)rate,
-            priorBpm=prior.bpm,rmsFrames=rms,noveltyFrames=new float[count]};
+            priorBpm=prior.bpm,rmsFrames=rms,noveltyFrames=new float[count],spectrumDb=spectrum,
+            waveformMin=waveMin,waveformMax=waveMax,spectrumEdgesHz=edges,spectrumBands=detailed?bands:0,spectrumStride=detailed?stride:0};
         float noise=Percentile(rms,.12f);
         if(flux.Max()<.0001f||rms.Max()<.00001f)
             return result; // silence must not produce fabricated beat/onset events

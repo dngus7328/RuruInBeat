@@ -10,6 +10,7 @@
 - 모든 제작·기획: [공통 제작 표준 v1.0](Docs/AI/PRODUCTION_STANDARD_V1.md)을 읽고 LOCKED/BASELINE/VERIFIED/OPEN을 구분한다. 공통 좌표·색·크기·모션 기본값은 임의 변경하지 않는다. 기획 요청에서는 이미지·구현 작업을 임의 수행하지 않는다. 배경·캐릭터·UI 독립 제작 및 인수 규격을 공유한다.
 - 모든 작업: 본 파일 및 통합 명세의 관련 절을 실제로 읽는다. 파일명만 확인하고 읽었다고 간주하지 않는다. [AI 제작 오류·변경 통제](Docs/AI/AI_FAILURE_AND_CHANGE_CONTROL.md)를 모든 작업에 적용한다.
 - 채보·탄막 및 플레이 밸런스: [채보·탄막 설계와 공정성 규칙](Docs/AI/CHART_BULLET_DESIGN.md)을 필수로 읽고 기존 입력·시간·충돌·곡 데이터를 검증한다. 새 곡은 [곡별 제작 카드](Docs/AI/SONG_CHART_PRODUCTION_TEMPLATE.md)를 작성하고 공통 설계·등록·QA 절차를 적용한다.
+- 음원·채보 분석: [정밀 분석기 사용법 및 AI 전용 프롬프트](Docs/AI/AUDIO_CHART_INSPECTOR.md)를 읽고 실제 PCM 자료·원본/후보 해시·시간축을 대조한다. 정적 분석과 실제 청취·플레이 QA를 구분한다.
 - 모든 시각 제작: [전면 UI 리디자인 및 실제 이미지 납품 기준](Docs/AI/VISUAL_REDESIGN_AND_DELIVERY.md)을 우선 적용한다. 참고 부족 시 기존 UI를 강제 사용하지 않고 확정 원화·실제 상용 화면·신규 디자인 시스템에서 제작한다. 실제 화면별 PNG·독립 부품·합성 검수로 납품한다.
 - UI, 일러스트, 그래픽, 화면 연출: [아트·UI·모션 실행 지침](Docs/AI/ART_UI_MOTION_WORKFLOW.md)을 추가로 읽는다. 특히 통합 명세 §5–9, §11–12, §22–24를 대조한다.
 - 이미지 생성: [이미지 생성 및 납품 지침](Docs/AI/IMAGE_PRODUCTION.md)을 추가로 읽는다. 실제 참조 이미지가 확인되지 않으면 일치 검증을 보류한다.

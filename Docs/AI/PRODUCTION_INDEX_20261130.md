@@ -18,6 +18,7 @@
 | 전면 UI 리디자인·납품 | [전면 UI 리디자인 및 실제 이미지 납품 기준](VISUAL_REDESIGN_AND_DELIVERY.md) (기존 UI 재사용 지시보다 우선) |
 | 화면/캐릭터/부품 제작 | [아트·UI·모션](ART_UI_MOTION_WORKFLOW.md), [이미지 제작 요구서](IMAGE_PRODUCTION.md), [리소스 작업표](RESOURCE_REGISTER.md) |
 | Unity UI | [UI 구현 명세](UNITY_UI_IMPLEMENTATION.md), 세부 명세, 실제 코드 |
+| 음원·채보 정밀 검수 및 AI 프롬프트 | [정밀 분석기 사용법 및 AI 전용 프롬프트](AUDIO_CHART_INSPECTOR.md) — 실제 PCM/스펙트럼/노트·탄막 비교 및 전곡 보고서 추출 |
 | 모션/사운드 | [모션·사운드 명세](MOTION_AUDIO_SPEC.md) |
 | QA | [검수 명세](QA_ACCEPTANCE.md), 기존 master §9·§17 |
 

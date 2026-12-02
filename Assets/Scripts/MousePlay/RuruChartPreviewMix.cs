@@ -14,7 +14,7 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
     // preview path is designed for imported audio assets, and can be silent
     // for AudioClip.Create objects even when PlayPreviewClip returns normally.
     // The disposable WAV lives in an ignored, Editor-only directory.
-    internal static class RuruChartPreviewMix
+    public static class RuruChartPreviewMix
     {
         internal struct Cue
         {
@@ -49,7 +49,7 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
             return cues;
         }
 
-        internal static AudioClip Create(AudioClip music,MouseModeChartData data,float volume)
+        public static AudioClip Create(AudioClip music,MouseModeChartData data,float volume)
         {
             var palette=Resources.Load<MouseNoteAudioPalette>("MouseNoteAudioPalette");
             if(palette==null)throw new InvalidOperationException("게임 타격음 에셋이 없습니다.");
@@ -107,7 +107,7 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
 
         internal const string CacheFolder="Assets/Editor/RuruPreviewCache";
 
-        internal static AudioClip ImportPreview(float[] pcm,int channels,int rate)
+        public static AudioClip ImportPreview(float[] pcm,int channels,int rate)
         {
             Directory.CreateDirectory(CacheFolder);
             string path=CacheFolder+"/Preview_"+Guid.NewGuid().ToString("N")+".wav";
@@ -152,7 +152,7 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
             }
         }
 
-        internal static void Release(AudioClip clip)
+        public static void Release(AudioClip clip)
         {
             if(clip==null)return;
             string path=AssetDatabase.GetAssetPath(clip);
