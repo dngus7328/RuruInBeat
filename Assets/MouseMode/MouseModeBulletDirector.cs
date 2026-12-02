@@ -236,6 +236,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public RectTransform root;
         public Image outer, face, core, warning, source, ring, orb;
         public Image chargeBand, tickA, tickB, bombTrail, reticleH, reticleV;
+        public Image[] laserStreaks;
+        public Image muzzleCore;
         public readonly List<RectTransform> pellets = new List<RectTransform>();
         public bool wasFiring;
     }
@@ -255,6 +257,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private RectTransform safeGateRight;
     private Texture2D attackRingTexture;
     private Sprite attackRingSprite;
+    private Texture2D laserBodyTexture, laserStreakTexture, laserMuzzleTexture;
+    private Sprite laserBodySprite, laserStreakSprite, laserMuzzleSprite;
+    private const float LaserAfterglowSeconds = .16f;
 
     private void EnsureAttackRingSprite()
     {
@@ -2228,33 +2233,21 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         attack.root = MakeRect("Attack_" + attack.spec.kind, bulletLayer);
         if (attack.spec.kind == AttackKind.Laser)
         {
-            // Matte outline / tinted body / thin bright core / charging trace.
-            RectTransform outer = MakeImage("BeamOutline", attack.root, null,
-                new Color(0.14f, 0.10f, 0.17f, 0.96f));
-            RectTransform face = MakeImage("BeamBody", attack.root, null,
-                new Color(0.78f, 0.45f, 0.83f, 0.88f));
-            RectTransform core = MakeImage("BeamCore", attack.root, null,
-                new Color(1.0f, 0.90f, 1.0f, 0.86f));
-            RectTransform warning = MakeImage("FullLengthWarning", attack.root, null,
-                new Color(0.87f, 0.69f, 0.95f, 0.42f));
-            // A hollow emitter ring distinguishes lasers from falling shots.
-            RectTransform source = MakeImage("LaserEmitterRing", attack.root, attackRingSprite,
-                new Color(0.94f, 0.76f, 0.98f, 0.94f));
-            attack.outer = outer.GetComponent<Image>();
-            attack.face = face.GetComponent<Image>();
-            attack.core = core.GetComponent<Image>();
-            attack.warning = warning.GetComponent<Image>();
-            attack.source = source.GetComponent<Image>();
-            source.sizeDelta = Vector2.one * (VisibleBulletSize() * 1.50f);
-            RectTransform band = MakeImage("FullDangerWidthPreview", attack.root, null,
-                new Color(.79f, .50f, .90f, .09f));
-            attack.chargeBand = band.GetComponent<Image>();
-            RectTransform tick1 = MakeImage("ChargeNotchA", attack.root, null,
-                new Color(.96f, .83f, 1f, .86f));
-            RectTransform tick2 = MakeImage("ChargeNotchB", attack.root, null,
-                new Color(.96f, .83f, 1f, .86f));
-            attack.tickA = tick1.GetComponent<Image>();
-            attack.tickB = tick2.GetComponent<Image>();
+            EnsureLaserArtwork();
+            // Ordered back-to-front: warning footprint, live body, interior
+            // flow, and the emitter. All live beam layers share one axis.
+            attack.chargeBand=MakeImage("FullDangerWidthPreview",attack.root,null,Color.clear).GetComponent<Image>();
+            attack.outer=MakeImage("BeamOutline",attack.root,null,Color.clear).GetComponent<Image>();
+            attack.face=MakeImage("BeamBody",attack.root,laserBodySprite,Color.white).GetComponent<Image>();
+            attack.core=MakeImage("BeamCore",attack.root,null,Color.clear).GetComponent<Image>();
+            attack.warning=MakeImage("FullLengthWarning",attack.root,null,Color.clear).GetComponent<Image>();
+            attack.tickA=MakeImage("DangerBoundaryLeft",attack.root,null,Color.clear).GetComponent<Image>();
+            attack.tickB=MakeImage("DangerBoundaryRight",attack.root,null,Color.clear).GetComponent<Image>();
+            attack.laserStreaks=new Image[6];
+            for(int i=0;i<attack.laserStreaks.Length;i++)
+                attack.laserStreaks[i]=MakeImage("BeamFlow"+i,attack.root,laserStreakSprite,Color.clear).GetComponent<Image>();
+            attack.source=MakeImage("LaserEmitterRing",attack.root,laserMuzzleSprite,Color.white).GetComponent<Image>();
+            attack.muzzleCore=MakeImage("LaserEmitterCore",attack.root,laserMuzzleSprite,Color.white).GetComponent<Image>();
         }
         else
         {
@@ -2372,10 +2365,14 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             fireAt = firstFire,
             lastShotAt = lastFire,
             disappearAt = Math.Max(0.01d, lastFire + enemyLeaveAfterAttack),
-            fixedSource = spec.kind == AttackKind.Legacy &&
-                MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId),
-            sourceY = MouseModeBulletPatternLibrary.ChoreographySourceY,
-            sourceX = spec.kind == AttackKind.Legacy
+            fixedSource = spec.kind == AttackKind.Laser ||
+                (spec.kind == AttackKind.Legacy &&
+                MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId)),
+            sourceY = spec.kind == AttackKind.Laser
+                ? LaserSourceNormalized(spec.x).y
+                : MouseModeBulletPatternLibrary.ChoreographySourceY,
+            sourceX = spec.kind == AttackKind.Laser ? LaserSourceNormalized(spec.x).x :
+                spec.kind == AttackKind.Legacy
                 ? (MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId)
                     ? MouseModeBulletPatternLibrary.ChoreographySourceX(spec.legacyId) : .5f)
                 : Mathf.Clamp(spec.x, .14f, .86f)
@@ -2611,6 +2608,14 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             SpecialAttack a = specialAttacks[i];
             if (now >= a.fireEnd)
             {
+                if (a.spec.kind==AttackKind.Laser && a.root!=null &&
+                    now<a.fireEnd+LaserAfterglowSeconds)
+                {
+                    // Non-damaging residual light starts ONLY after the live
+                    // window. Never shorten the visible active danger width.
+                    RenderLaserAfterglow(a,now);
+                    continue;
+                }
                 if (a.root != null) Destroy(a.root.gameObject);
                 specialAttacks.RemoveAt(i);
                 continue;
@@ -2630,65 +2635,208 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         }
     }
 
+    // Enemy01 and the beam share exactly this normalized center. The
+    // stationary source also keeps warning and collision geometry identical.
+    public static Vector2 LaserSourceNormalized(float x)
+    {
+        return new Vector2(Mathf.Clamp01(x),MouseModeBulletPatternLibrary.ChoreographySourceY);
+    }
+
+    public static float LaserResidualAlpha(float progress)
+    {
+        return 1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(progress));
+    }
+
+    private void LaserGeometry(SpecialAttack a,out Vector2 start,out Vector2 end,out float width)
+    {
+        Vector2 source=LaserSourceNormalized(a.spec.x);
+        start=LocalPoint(source.x,source.y);
+        end=LaserEnd(start,a.spec.angle);
+        width=Mathf.Max(30f,a.spec.width*bulletLayer.rect.width*1.15f);
+    }
+
+    private static bool LaserOptionalMotion()
+    {
+        var save=SaveManager.Instance;
+        return save==null||save.Data==null||save.Data.effectDisplay;
+    }
+
     private void UpdateLaser(SpecialAttack a, bool firing, float prep,
         float active, double now, Vector2 pinoLocal,
         Vector2 previousPinoLocalFrame)
     {
-        Vector2 start = LocalPoint(a.spec.x, 0.015f);
-        Vector2 end = LaserEnd(start, a.spec.angle);
-        float width = Mathf.Max(30f, a.spec.width * bulletLayer.rect.width * 1.15f);
-        SetLine(a.outer.rectTransform, start, end, width * 1.23f);
-        SetLine(a.face.rectTransform, start, end, width);
-        SetLine(a.core.rectTransform, start, end, width * 0.28f);
-        SetLine(a.warning.rectTransform, start, end,
-            Mathf.Max(2.5f, width * 0.15f));
-        SetLine(a.chargeBand.rectTransform, start, end, width);
-        Vector2 vec = (end - start).normalized;
-        Vector2 across = new Vector2(-vec.y, vec.x);
-        float notchWidth = Mathf.Max(11f, width * 1.20f);
-        Vector2 anchorA = Vector2.Lerp(start, end, .33f);
-        Vector2 anchorB = Vector2.Lerp(start, end, .67f);
-        SetLine(a.tickA.rectTransform, anchorA - across * notchWidth * .5f,
-            anchorA + across * notchWidth * .5f, 3.0f);
-        SetLine(a.tickB.rectTransform, anchorB - across * notchWidth * .5f,
-            anchorB + across * notchWidth * .5f, 3.0f);
-        a.chargeBand.enabled = !firing;
-        a.tickA.enabled = !firing;
-        a.tickB.enabled = !firing;
-        a.outer.enabled = firing;
-        a.face.enabled = firing;
-        a.core.enabled = firing;
-        a.warning.enabled = !firing;
-        a.source.rectTransform.anchoredPosition = start;
-        a.source.rectTransform.localScale = Vector3.one *
-            (firing ? 1.0f : 0.85f + 0.15f * prep);
-        if (firing)
+        LaserGeometry(a,out Vector2 start,out Vector2 end,out float width);
+        Vector2 direction=(end-start).normalized;
+        Vector2 across=new Vector2(-direction.y,direction.x);
+        float length=Vector2.Distance(start,end);
+        bool motion=LaserOptionalMotion();
+        float elapsed=(float)Math.Max(0d,now-a.fireStart);
+        float onset=1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(elapsed/.09f));
+
+        a.chargeBand.enabled=!firing;
+        a.warning.enabled=!firing;
+        a.tickA.enabled=!firing;
+        a.tickB.enabled=!firing;
+        a.outer.enabled=firing;
+        a.face.enabled=firing;
+        a.core.enabled=firing;
+        a.source.enabled=true;
+        a.muzzleCore.enabled=true;
+        a.source.rectTransform.anchoredPosition=start;
+        a.muzzleCore.rectTransform.anchoredPosition=start;
+        float muzzleSize=Mathf.Clamp(width*.84f,34f,100f);
+        float ringSize=firing?muzzleSize*(1f+onset*.20f):
+            muzzleSize*Mathf.Lerp(1.22f,.78f,prep);
+        a.source.rectTransform.sizeDelta=Vector2.one*ringSize;
+        a.source.rectTransform.localRotation=Quaternion.Euler(0f,0f,
+            motion?(firing?elapsed*35f:prep*105f):0f);
+        a.source.color=firing?new Color(1f,.83f,.86f,.98f):
+            new Color(1f,.63f,.70f,Mathf.Lerp(.52f,.98f,prep));
+        a.muzzleCore.rectTransform.sizeDelta=Vector2.one*muzzleSize*
+            (firing?.56f:Mathf.Lerp(.35f,.66f,prep));
+        a.muzzleCore.rectTransform.localRotation=Quaternion.Euler(0f,0f,45f);
+        a.muzzleCore.color=new Color(1f,.90f,.84f,firing?.94f:Mathf.Lerp(.24f,.85f,prep));
+
+        if(firing)
         {
-            Color body = new Color(0.79f, 0.43f, 0.84f, 0.84f);
-            body.a *= Mathf.Clamp01((float)((a.fireEnd - now) / 0.13d));
-            a.face.color = body;
-            float tail = Mathf.Clamp01((float)((a.fireEnd - now) / .12d));
-            a.outer.color = new Color(.14f, .10f, .17f, .96f * tail);
-            a.core.color = new Color(1f, .91f, .99f, .86f * tail);
-            // Laser danger is the FULL rendered path, not only a moving head.
-            Vector2 fromPino = a.wasFiring && hasPreviousPinoLocal
-                ? previousPinoLocalFrame : pinoLocal;
-            if (pino != null && now >= invulnerableUntil &&
-                DistanceBetweenSegments(fromPino, pinoLocal, start, end)
-                    < width * 0.50f + PinoRadiusInBulletLayer())
+            // Strong instant strike; a stable, fully visible collision band
+            // persists until the authored fireEnd. Detail flows inside it.
+            SetLine(a.outer.rectTransform,start,end,width);
+            SetLine(a.face.rectTransform,start,end,width);
+            SetLine(a.core.rectTransform,start,end,width*(.115f+.10f*onset));
+            a.outer.color=new Color(.16f,.075f,.17f,1f);
+            a.face.color=Color.Lerp(Color.white,new Color(1f,.86f,.78f,1f),onset*.45f);
+            a.core.color=new Color(1f,.94f,.86f,.66f+onset*.32f);
+            for(int i=0;i<a.laserStreaks.Length;i++)
+            {
+                Image streak=a.laserStreaks[i];
+                streak.enabled=motion&&length>1f;
+                if(!streak.enabled)continue;
+                float phase=Mathf.Repeat(elapsed*(1.30f+(i%3)*.13f)+i*.173f,1f);
+                float span=Mathf.Min(length*.13f,width*(1.05f+(i%3)*.32f));
+                float along=Mathf.Lerp(span*.5f,Mathf.Max(span*.5f,length-span*.5f),phase);
+                float lane=(i%2==0?-1f:1f)*width*(.20f+(i%3)*.042f);
+                Vector2 center=start+direction*along+across*lane;
+                SetLine(streak.rectTransform,center-direction*span*.5f,
+                    center+direction*span*.5f,Mathf.Max(1.5f,width*.055f));
+                float edgeFade=Mathf.SmoothStep(0f,1f,phase/.10f)*
+                    Mathf.SmoothStep(0f,1f,(1f-phase)/.10f);
+                streak.color=new Color(1f,.88f,.79f,.72f*edgeFade);
+            }
+            // The full-width rendered path, and only the live interval,
+            // remains authoritative for collision.
+            Vector2 fromPino=a.wasFiring&&hasPreviousPinoLocal?previousPinoLocalFrame:pinoLocal;
+            if(pino!=null&&now>=invulnerableUntil&&
+                DistanceBetweenSegments(fromPino,pinoLocal,start,end)<width*.50f+PinoRadiusInBulletLayer())
                 RegisterHit(now);
-            a.wasFiring = true;
+            a.wasFiring=true;
         }
         else
         {
-            a.wasFiring = false;
-            float alpha = .18f + prep * .38f;
-            a.warning.color = new Color(.89f, .67f, .96f, alpha);
-            a.chargeBand.color = new Color(.73f, .45f, .85f, .05f + .15f * prep);
-            float blink = (Mathf.Sin(Time.unscaledTime * (5f + prep * 7f)) + 1f) * .5f;
-            a.tickA.color = new Color(1f, .87f, .99f, .42f + blink * .46f);
-            a.tickB.color = new Color(1f, .87f, .99f, .42f + (1f - blink) * .46f);
+            a.wasFiring=false;
+            foreach(Image streak in a.laserStreaks)streak.enabled=false;
+            // Entire eventual danger footprint stays legible from the first
+            // warning frame. Both rails mark the exact collision-band edges.
+            SetLine(a.chargeBand.rectTransform,start,end,width);
+            SetLine(a.warning.rectTransform,start,end,Mathf.Max(2f,width*.055f));
+            Vector2 side=across*(width*.5f);
+            SetLine(a.tickA.rectTransform,start-side,end-side,Mathf.Clamp(width*.035f,1.5f,3f));
+            SetLine(a.tickB.rectTransform,start+side,end+side,Mathf.Clamp(width*.035f,1.5f,3f));
+            a.chargeBand.color=new Color(.80f,.29f,.42f,Mathf.Lerp(.12f,.27f,prep));
+            a.warning.color=new Color(1f,.73f,.74f,Mathf.Lerp(.30f,.80f,prep));
+            Color rail=new Color(1f,.53f,.62f,Mathf.Lerp(.62f,.98f,prep));
+            a.tickA.color=rail;
+            a.tickB.color=rail;
         }
+    }
+
+    private void RenderLaserAfterglow(SpecialAttack a,double now)
+    {
+        LaserGeometry(a,out Vector2 start,out Vector2 end,out float width);
+        float t=Mathf.Clamp01((float)((now-a.fireEnd)/LaserAfterglowSeconds));
+        float opacity=LaserResidualAlpha(t);
+        a.outer.enabled=false;
+        a.face.enabled=false;
+        a.chargeBand.enabled=false;
+        a.warning.enabled=false;
+        a.tickA.enabled=false;
+        a.tickB.enabled=false;
+        foreach(Image streak in a.laserStreaks)streak.enabled=false;
+        a.core.enabled=true;
+        SetLine(a.core.rectTransform,start,end,Mathf.Max(1f,width*.11f*opacity));
+        a.core.color=new Color(1f,.78f,.78f,.63f*opacity);
+        a.source.color=new Color(1f,.70f,.74f,.68f*opacity);
+        a.muzzleCore.color=new Color(1f,.90f,.84f,.52f*opacity);
+        a.wasFiring=false;
+    }
+
+    private void EnsureLaserArtwork()
+    {
+        if(laserBodySprite!=null)return;
+        const int w=256,h=512;
+        laserBodyTexture=new Texture2D(w,h,TextureFormat.RGBA32,true);
+        laserBodyTexture.name="RuruLaserFacetAA";
+        laserBodyTexture.filterMode=FilterMode.Trilinear;
+        laserBodyTexture.wrapMode=TextureWrapMode.Clamp;
+        var pixels=new Color32[w*h];
+        Color ink=new Color32(64,27,56,255),shell=new Color32(220,75,112,255);
+        Color inner=new Color32(245,154,158,255),light=new Color32(255,226,205,255);
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+        {
+            float u=Mathf.Abs((x+.5f-w*.5f)/(w*.5f));
+            // A restrained layered cross-section, not a flat rectangular tint.
+            // Longitudinal facets are subtle and never break the danger edge.
+            float v=(y+.5f)/h;
+            float facet=Mathf.SmoothStep(0f,1f,Mathf.PingPong(v*8f+u*.45f,1f));
+            Color col=Color.Lerp(inner,light,Mathf.Clamp01((.42f-u)*2.4f));
+            col=Color.Lerp(col,shell,Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.52f,.82f,u)));
+            col=Color.Lerp(col,ink,Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.89f,.97f,u)));
+            col=Color.Lerp(col,light,facet*.09f*(1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.65f,.91f,u))));
+            col.a=1f;
+            pixels[y*w+x]=col;
+        }
+        laserBodyTexture.SetPixels32(pixels);laserBodyTexture.Apply(true,true);
+        laserBodySprite=Sprite.Create(laserBodyTexture,new Rect(0,0,w,h),
+            new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect);
+
+        const int sw=32,sh=128;
+        laserStreakTexture=new Texture2D(sw,sh,TextureFormat.RGBA32,true);
+        laserStreakTexture.name="RuruLaserFlowAA";
+        laserStreakTexture.filterMode=FilterMode.Trilinear;
+        laserStreakTexture.wrapMode=TextureWrapMode.Clamp;
+        var streaks=new Color32[sw*sh];
+        for(int y=0;y<sh;y++)for(int x=0;x<sw;x++)
+        {
+            float u=Mathf.Abs((x+.5f-sw*.5f)/(sw*.5f));
+            float v=(y+.5f)/sh;
+            float half=Mathf.Sin(v*Mathf.PI);
+            float alpha=Mathf.Clamp01((half-u)*sw*.5f)*Mathf.Sin(v*Mathf.PI);
+            streaks[y*sw+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(alpha*255f));
+        }
+        laserStreakTexture.SetPixels32(streaks);laserStreakTexture.Apply(true,true);
+        laserStreakSprite=Sprite.Create(laserStreakTexture,new Rect(0,0,sw,sh),new Vector2(.5f,.5f),
+            100f,0,SpriteMeshType.FullRect);
+
+        const int n=256;
+        laserMuzzleTexture=new Texture2D(n,n,TextureFormat.RGBA32,true);
+        laserMuzzleTexture.name="RuruLaserEmitterAA";
+        laserMuzzleTexture.filterMode=FilterMode.Trilinear;
+        laserMuzzleTexture.wrapMode=TextureWrapMode.Clamp;
+        var ring=new Color32[n*n];
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+        {
+            float dx=(x+.5f-n*.5f)/(n*.5f),dy=(y+.5f-n*.5f)/(n*.5f);
+            float r=Mathf.Sqrt(dx*dx+dy*dy);
+            float angle=Mathf.Abs(Mathf.Repeat(Mathf.Atan2(dy,dx)*Mathf.Rad2Deg+45f,90f)-45f);
+            float main=Mathf.Clamp01((.88f-r)*n*.5f)*Mathf.Clamp01((r-.67f)*n*.5f);
+            float notch=Mathf.Clamp01((.99f-r)*n*.5f)*Mathf.Clamp01((r-.58f)*n*.5f)*
+                (1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((angle-9f)/6f)));
+            float alpha=Mathf.Max(main,notch);
+            ring[y*n+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(alpha*255f));
+        }
+        laserMuzzleTexture.SetPixels32(ring);laserMuzzleTexture.Apply(true,true);
+        laserMuzzleSprite=Sprite.Create(laserMuzzleTexture,new Rect(0,0,n,n),new Vector2(.5f,.5f),
+            100f,0,SpriteMeshType.FullRect);
     }
 
     private void UpdateBurst(SpecialAttack a, bool firing, float prep,
@@ -3234,6 +3382,12 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         if (blastTexture != null) Destroy(blastTexture);
         if (attackRingSprite != null) Destroy(attackRingSprite);
         if (attackRingTexture != null) Destroy(attackRingTexture);
+        if(laserBodySprite!=null)Destroy(laserBodySprite);
+        if(laserStreakSprite!=null)Destroy(laserStreakSprite);
+        if(laserMuzzleSprite!=null)Destroy(laserMuzzleSprite);
+        if(laserBodyTexture!=null)Destroy(laserBodyTexture);
+        if(laserStreakTexture!=null)Destroy(laserStreakTexture);
+        if(laserMuzzleTexture!=null)Destroy(laserMuzzleTexture);
         if (temporaryChart != null) Destroy(temporaryChart);
         for(int i=0;i<dangerPelletSprites.Length;i++)
         {

@@ -30,6 +30,34 @@ public sealed class MouseBulletMotifVarietyTests
     }
 
     [Test]
+    public void LaserSourceMatchesEnemyChoreographyAndResidualFades()
+    {
+        var director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
+        Assert.IsNotNull(director);
+        var source=director.GetMethod("LaserSourceNormalized");
+        var residual=director.GetMethod("LaserResidualAlpha");
+        Assert.IsNotNull(source);
+        Assert.IsNotNull(residual);
+        var y=(float)PatternType.GetField("ChoreographySourceY").GetValue(null);
+        foreach(float x in new[]{.14f,.5f,.86f})
+        {
+            var v=(Vector2)source.Invoke(null,new object[]{x});
+            Assert.AreEqual(x,v.x,.00001f);
+            Assert.AreEqual(y,v.y,.00001f);
+            Assert.Greater(v.y,.10f,"Beam originates inside the playfield, not at the top edge.");
+        }
+        float previous=1f;
+        for(int i=0;i<=100;i++)
+        {
+            float a=(float)residual.Invoke(null,new object[]{i/100f});
+            Assert.That(a,Is.InRange(0f,1f));
+            Assert.LessOrEqual(a,previous+.00001f);
+            previous=a;
+        }
+        Assert.AreEqual(0f,previous,.00001f);
+    }
+
+    [Test]
     public void ProjectileExitUsesVisibleViewportRatherThanInsetChartBounds()
     {
         Type director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
