@@ -26,6 +26,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private CanvasGroup outcomeReveal, portraitReveal;
     private Image outcomeAccent, outcomeEcho, scoreSweep;
     private RectTransform outcomeMotion;
+    private RectTransform beatWaveRoot;
+    private Image[][] beatWaveLines;
+    private const int WaveSegments=24;
+    private AudioSource resultBeatSource;
+    private AudioClip resultBeatClip;
+    private bool beatCuePlayed;
     private Vector2 outcomeRest;
     private string achievement="CLEAR";
     private Color achievementColor=Color.white;
@@ -116,6 +122,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private void OnDestroy()
     {
+        ReleaseBeatCue();
         if (chartPlayer != null)
             chartPlayer.SongCompleted -= OnSongCompleted;
         if (bulletDirector != null)
@@ -137,8 +144,14 @@ public sealed class MouseModeResultFlow : MonoBehaviour
                  RuruDialogueTools.SubmitPressed()||Input.GetKeyDown(KeyCode.Escape));
             if(skip)
             {
+                if(resultBeatSource!=null)resultBeatSource.Stop();
                 CompleteReveal();
                 return; // Never interpret the same input as a result action.
+            }
+            if(!beatCuePlayed&&elapsed>=OutcomeStart()&&elapsed<RevealDuration())
+            {
+                beatCuePlayed=true;
+                PlayBeatCue(elapsed-OutcomeStart());
             }
             ApplyReveal(elapsed);
             if(elapsed>=RevealDuration())
@@ -235,12 +248,204 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         switch(outcome)
         {
-            case "ALL PERFECT!":return RankColor("SS");
-            case "PERFECT COMBO!":return RankColor("S");
+            case "ALL PERFECT!":return new Color32(191,232,225,255);
+            case "PERFECT COMBO!":return new Color32(223,171,225,255);
             case "FULL COMBO!":return RankColor("C");
             case "FAILED":return RankColor("F");
             default:return RuruConsoleUI.Paper;
         }
+    }
+
+    // Result-only visual and audio timing. Never changes score or chart time.
+    public static int ResultBeatCount(string outcome)
+    {
+        return outcome=="ALL PERFECT!"||outcome=="PERFECT COMBO!"?2:1;
+    }
+
+    public static float ResultBeatOffset(string outcome,int index)
+    {
+        if(index==0)return .025f;
+        return outcome=="ALL PERFECT!"?.245f:.205f;
+    }
+
+    private static float BeatStrength(string outcome)
+    {
+        switch(outcome)
+        {
+            case "ALL PERFECT!":return 1f;
+            case "PERFECT COMBO!":return .66f;
+            case "FULL COMBO!":return .48f;
+            case "FAILED":return .18f;
+            default:return .23f;
+        }
+    }
+
+    public static float ResultBeatPulse(string outcome,float seconds)
+    {
+        float duration=AchievementDuration(outcome);
+        if(seconds<0f||seconds>=duration)return 0f;
+        float energy=0f;
+        for(int i=0;i<ResultBeatCount(outcome);i++)
+        {
+            float age=seconds-ResultBeatOffset(outcome,i);
+            float life=Mathf.Min(.28f,duration-ResultBeatOffset(outcome,i));
+            if(age<=0f||age>=life)continue;
+            float rise=Mathf.Min(.045f,life*.25f);
+            float pulse=age<rise?age/rise:Mathf.Pow(1f-(age-rise)/(life-rise),2f);
+            energy=Mathf.Max(energy,pulse*(i==0?.85f:1f));
+        }
+        return energy*BeatStrength(outcome);
+    }
+
+    public static Color ResultGradientColor(string value,bool top)
+    {
+        switch(value)
+        {
+            case "ALL PERFECT!":return top?new Color32(244,235,255,255):new Color32(151,224,207,255);
+            case "PERFECT COMBO!":return top?new Color32(232,219,255,255):new Color32(235,143,190,255);
+            case "FULL COMBO!":return top?new Color32(229,255,246,255):new Color32(124,205,182,255);
+            case "CLEAR":return RuruConsoleUI.Paper;
+            case "FAILED":return top?new Color32(255,191,198,255):new Color32(239,113,133,255);
+            default:
+                Color rank=RankColor(value);
+                return top?Color.Lerp(rank,Color.white,.48f):rank;
+        }
+    }
+
+    private static void SetResultGradient(TMP_Text label,string value)
+    {
+        if(label==null)return;
+        Color top=ResultGradientColor(value,true),bottom=ResultGradientColor(value,false);
+        label.color=Color.white;
+        label.colorGradient=new VertexGradient(top,top,bottom,bottom);
+        label.enableVertexGradient=true;
+    }
+
+    private Color WaveColor(int index)
+    {
+        if(achievement=="ALL PERFECT!")
+            return index==0?new Color32(192,172,229,255):new Color32(157,222,201,255);
+        return ResultGradientColor(achievement,index==0);
+    }
+
+    private void BuildBeatWave(RectTransform stage)
+    {
+        // Transient geometry along the existing header rule; not a new panel.
+        beatWaveRoot=RuruConsoleUI.Region(stage,"BeatResonance",.055f,.870f,.945f,.900f);
+        beatWaveLines=new Image[2][];
+        for(int wave=0;wave<2;wave++)
+        {
+            beatWaveLines[wave]=new Image[WaveSegments];
+            for(int i=0;i<WaveSegments;i++)
+            {
+                var go=new GameObject("Wave"+wave+"_"+i,typeof(RectTransform),typeof(Image));
+                go.layer=stage.gameObject.layer;
+                var line=go.GetComponent<Image>();
+                var rt=line.rectTransform;
+                rt.SetParent(beatWaveRoot,false);
+                rt.anchorMin=rt.anchorMax=rt.pivot=new Vector2(.5f,.5f);
+                line.raycastTarget=false;
+                line.enabled=false;
+                beatWaveLines[wave][i]=line;
+            }
+        }
+    }
+
+    private void ApplyBeatWave(float seconds)
+    {
+        if(beatWaveLines==null||beatWaveRoot==null)return;
+        float width=beatWaveRoot.rect.width,height=beatWaveRoot.rect.height;
+        float duration=AchievementDuration(achievement);
+        for(int w=0;w<beatWaveLines.Length;w++)
+        {
+            float age=seconds-ResultBeatOffset(achievement,w);
+            float life=Mathf.Min(.30f,duration-ResultBeatOffset(achievement,w));
+            bool visible=fullMotion&&w<ResultBeatCount(achievement)&&age>0f&&age<life&&width>0f&&height>0f;
+            float t=visible?Mathf.Clamp01(age/life):0f;
+            float envelope=visible?Mathf.Sin(Mathf.PI*t)*BeatStrength(achievement):0f;
+            float center=w==0?Mathf.Lerp(.91f,.09f,t):Mathf.Lerp(.09f,.91f,t);
+            float span=Mathf.Lerp(.10f,.24f,t);
+            for(int i=0;i<WaveSegments;i++)
+            {
+                var line=beatWaveLines[w][i];
+                float u0=i/(float)WaveSegments,u1=(i+1)/(float)WaveSegments;
+                float x0=center+(u0-.5f)*span,x1=center+(u1-.5f)*span;
+                bool show=visible&&x0>=0f&&x1<=1f;
+                line.enabled=show;
+                if(!show)continue;
+                float amp=height*.43f*envelope;
+                // A damped wave packet with soft endpoints, rather than ECG peaks.
+                float y0=amp*Mathf.Sin(u0*Mathf.PI*4f)*Mathf.Pow(Mathf.Sin(u0*Mathf.PI),2f);
+                float y1=amp*Mathf.Sin(u1*Mathf.PI*4f)*Mathf.Pow(Mathf.Sin(u1*Mathf.PI),2f);
+                var a=new Vector2((x0-.5f)*width,y0);
+                var b=new Vector2((x1-.5f)*width,y1);
+                var d=b-a;
+                var rt=line.rectTransform;
+                rt.anchoredPosition=(a+b)*.5f;
+                rt.sizeDelta=new Vector2(d.magnitude+1f,Mathf.Max(1f,height*.075f));
+                rt.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
+                line.color=WithAlpha(WaveColor(w),envelope*.92f);
+            }
+        }
+    }
+
+    // Short original synthesized UI cue, not music or a hitsound. One source
+    // per result screen, with the same offsets as the visible beat packets.
+    private void PlayBeatCue(float late)
+    {
+        var save=SaveManager.Instance;
+        float volume=save!=null&&save.Data!=null?
+            Mathf.Clamp01(save.Data.masterVolume)*Mathf.Clamp01(save.Data.sfxVolume):1f;
+        if(volume<=0f||resultPanel==null)return;
+        if(resultBeatSource==null)
+        {
+            var go=new GameObject("ResultBeatAudio",typeof(AudioSource));
+            go.transform.SetParent(resultPanel.transform,false);
+            resultBeatSource=go.GetComponent<AudioSource>();
+            resultBeatSource.playOnAwake=false;
+            resultBeatSource.loop=false;
+            resultBeatSource.spatialBlend=0f;
+        }
+        ReleaseBeatCue();
+        const int rate=44100;
+        float duration=OutcomeDuration();
+        int length=Mathf.Max(1,Mathf.CeilToInt(duration*rate));
+        var samples=new float[length];
+        int count=fullMotion?ResultBeatCount(achievement):1;
+        for(int i=0;i<count;i++)
+        {
+            int start=Mathf.RoundToInt(ResultBeatOffset(achievement,i)*rate);
+            float strength=BeatStrength(achievement)*(i==0?.85f:1f);
+            float baseHz=achievement=="FAILED"?78f:i==0?105f:130f;
+            for(int k=start;k<length;k++)
+            {
+                float t=(k-start)/(float)rate;
+                if(t>=.19f)break;
+                float attack=Mathf.Min(1f,t/.007f);
+                float tail=Mathf.Clamp01((duration-k/(float)rate)/.015f);
+                float decay=Mathf.Exp(-t*24f);
+                float thump=Mathf.Sin(2f*Mathf.PI*(baseHz*t+1.7f*(1f-Mathf.Exp(-t*35f))));
+                float chime=achievement=="FAILED"?0f:Mathf.Sin(2f*Mathf.PI*(i==0?440f:660f)*t)*Mathf.Exp(-t*37f);
+                samples[k]+=attack*tail*strength*(.49f*decay*thump+.12f*chime);
+            }
+        }
+        for(int i=0;i<samples.Length;i++)samples[i]=Mathf.Clamp(samples[i],-.75f,.75f);
+        resultBeatClip=AudioClip.Create("Ruru_ResultBeat",length,1,rate,false);
+        resultBeatClip.SetData(samples,0);
+        resultBeatSource.clip=resultBeatClip;
+        resultBeatSource.volume=volume*.72f;
+        resultBeatSource.timeSamples=Mathf.Clamp(Mathf.RoundToInt(late*rate),0,length-1);
+        resultBeatSource.Play();
+    }
+
+    private void ReleaseBeatCue()
+    {
+        if(resultBeatSource!=null)
+        {
+            resultBeatSource.Stop();
+            resultBeatSource.clip=null;
+        }
+        if(resultBeatClip!=null){Destroy(resultBeatClip);resultBeatClip=null;}
     }
 
     private static Vector2 PortraitReactionOffset(string rank,float t)
@@ -298,15 +503,21 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(scoreFill!=null)scoreFill.anchorMax=new Vector2(shown/1000000f,1f);
         float rankTime=elapsed-ScoreDuration(finalScore);
         float p=Mathf.Clamp01(rankTime/RankDuration());
-        float q=Mathf.Clamp01((elapsed-OutcomeStart())/OutcomeDuration());
+        float beatTime=elapsed-OutcomeStart();
+        float q=Mathf.Clamp01(beatTime/OutcomeDuration());
+        float beat=fullMotion?ResultBeatPulse(achievement,beatTime):0f;
+        ApplyBeatWave(beatTime);
         if(rankReveal!=null)
         {
             rankReveal.alpha=rankTime<0f?0f:Ease(p*3f);
-            rankReveal.transform.localScale=Vector3.one*(fullMotion?RankRevealScale(finalRank,p):1f);
+            rankReveal.transform.localScale=Vector3.one*(fullMotion?RankRevealScale(finalRank,p)*(1f+.045f*beat):1f);
         }
         if(outcomeReveal!=null)outcomeReveal.alpha=Ease(q*2.8f);
-        if(outcomeMotion!=null)outcomeMotion.anchoredPosition=outcomeRest+
-            (fullMotion?AchievementOffset(achievement,q):Vector2.zero);
+        if(outcomeMotion!=null)
+        {
+            outcomeMotion.anchoredPosition=outcomeRest+(fullMotion?AchievementOffset(achievement,q):Vector2.zero);
+            outcomeMotion.localScale=Vector3.one*(1f+.035f*beat);
+        }
         if(newRecordLabel!=null)newRecordLabel.color=WithAlpha(RuruConsoleUI.Mint,Ease((q-.25f)/.75f));
         bool combo=achievement=="FULL COMBO!"||achievement=="PERFECT COMBO!"||achievement=="ALL PERFECT!";
         if(outcomeAccent!=null)
@@ -316,27 +527,27 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         if(outcomeEcho!=null)
         {
-            float beat=achievement=="ALL PERFECT!"?Mathf.Pow(Mathf.Sin(q*Mathf.PI),2f):
-                achievement=="PERFECT COMBO!"?Mathf.Pow(Mathf.Sin(q*2f*Mathf.PI),2f):0f;
-            outcomeEcho.color=WithAlpha(achievementColor,fullMotion?.20f*beat:0f);
-            outcomeEcho.rectTransform.anchorMin=new Vector2(Mathf.Lerp(.96f,.04f,Ease(q)),.12f);
+            outcomeEcho.color=WithAlpha(achievementColor,beat*.80f);
+            outcomeEcho.rectTransform.anchorMin=new Vector2(Mathf.Lerp(.96f,.04f,Ease(q)),.10f);
         }
         if(scoreSweep!=null)
         {
             float fill=shown/1000000f;
-            float lead=fill*Ease(p);
+            float lead=fill*(beat>0f?Ease(Mathf.Repeat(Mathf.Max(0f,beatTime-.025f)*4.5f,1f)):Ease(p));
             scoreSweep.rectTransform.anchorMin=new Vector2(Mathf.Max(0f,lead-.16f),0f);
             scoreSweep.rectTransform.anchorMax=new Vector2(lead,1f);
             float strength=finalRank=="SS"?.85f:finalRank=="S"?.65f:finalRank=="A"?.35f:0f;
-            scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,fullMotion?strength*Mathf.Max(0f,Mathf.Sin(p*Mathf.PI)):0f);
+            scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,fullMotion?Mathf.Max(beat*.88f,strength*Mathf.Max(0f,Mathf.Sin(p*Mathf.PI))):0f);
         }
+        if(scoreFill!=null)
+            scoreFill.GetComponent<Image>().color=Color.Lerp(RankColor(finalRank),achievementColor,beat*.55f);
         if(failedOverlay!=null)
             failedOverlay.color=WithAlpha(failedOverlay.color,finalRank=="F"?Ease(q):0f);
         if(portraitMotion!=null)
         {
             float t=Mathf.Clamp01(elapsed/PortraitSlideSeconds);
             Vector2 response=PortraitReactionOffset(finalRank,p);
-            if(achievement=="ALL PERFECT!"&&q>0f&&q<1f)response+=Vector2.up*(8f*Mathf.Sin(q*Mathf.PI));
+            response+=(achievement=="FAILED"?Vector2.down:Vector2.up)*(14f*beat);
             portraitMotion.anchoredPosition=portraitRest+(fullMotion?
                 Vector2.left*(110f*Mathf.Pow(1f-t,3f))+response:Vector2.zero);
             if(portraitReveal!=null)portraitReveal.alpha=Ease(fullMotion?t*1.5f:elapsed/.12f);
@@ -359,7 +570,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(portraitMotion!=null)portraitMotion.anchoredPosition=portraitRest;
         if(portraitReveal!=null)portraitReveal.alpha=1f;
         if(outcomeReveal!=null)outcomeReveal.alpha=1f;
-        if(outcomeMotion!=null)outcomeMotion.anchoredPosition=outcomeRest;
+        if(outcomeMotion!=null){outcomeMotion.anchoredPosition=outcomeRest;outcomeMotion.localScale=Vector3.one;}
+        ApplyBeatWave(-1f);
         if(outcomeEcho!=null)outcomeEcho.color=WithAlpha(achievementColor,0f);
         if(scoreSweep!=null)scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,0f);
         revealComplete=true;
@@ -437,7 +649,11 @@ public sealed class MouseModeResultFlow : MonoBehaviour
                 ? MouseModeSongSelection.DisplayTitle(selection) : "SONG RESULT";
         achievement=AchievementForResult(failed,totalJudgements,perfect,great,good,miss,emptyClick,hitCount,maxCombo);
         achievementColor=AchievementColor(achievement);
-        if(resultLabel!=null){resultLabel.text=achievement;resultLabel.color=achievementColor;}
+        ReleaseBeatCue();
+        beatCuePlayed=false;
+        ApplyBeatWave(-1f);
+        if(outcomeMotion!=null)outcomeMotion.localScale=Vector3.one;
+        if(resultLabel!=null){resultLabel.text=achievement;SetResultGradient(resultLabel,achievement);}
         if(newRecordLabel!=null)
         {
             newRecordLabel.text=!failed&&newBest?"NEW RECORD!":string.Empty;
@@ -480,7 +696,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(rankLabel!=null)
         {
             rankLabel.text=finalRank;
-            rankLabel.color=RankColor(finalRank);
+            SetResultGradient(rankLabel,finalRank);
         }
         if(rankReveal!=null){rankReveal.alpha=0f;rankReveal.transform.localScale=Vector3.one;}
         if(failedOverlay!=null)failedOverlay.color=WithAlpha(RankColor("F"),0f);
@@ -701,6 +917,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         var heading=RuruConsoleUI.Text(stage,"DeviceId","플레이 결과",.055f,.899f,.45f,.958f,34,paper,display:true);
         heading.characterSpacing=2f;
         RuruConsoleUI.Strip(stage,"HeaderRule",.055f,.885f,.945f,.887f,new Color32(192,172,229,130));
+        BuildBeatWave(stage);
 
         // Match the story dialogue surface, drawn in front of the portrait.
         // Its lower edge remains behind the translucent dialogue band.
@@ -738,7 +955,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         outcomeReveal=outcome.gameObject.AddComponent<CanvasGroup>();
         outcomeReveal.blocksRaycasts=false;outcomeReveal.interactable=false;
         outcomeReveal.alpha=0f;
-        outcomeEcho=RuruConsoleUI.Strip(outcome,"Echo",.04f,.12f,.96f,.84f,Color.clear);
+        outcomeEcho=RuruConsoleUI.Strip(outcome,"Echo",.04f,.10f,.96f,.13f,Color.clear);
         outcomeAccent=RuruConsoleUI.Strip(outcome,"Accent",.04f,.04f,.96f,.075f,Color.clear);
         resultLabel=RuruConsoleUI.Text(outcome,"Label","RESULT",.03f,.12f,.97f,.96f,38,paper,TextAlignmentOptions.MidlineRight,true);
         resultLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
@@ -811,6 +1028,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         if (!actionsReady || SceneLoadingTransition.IsLoading)
             return;
+        if(resultBeatSource!=null)resultBeatSource.Stop();
         SceneLoadingTransition.Load("Mouse");
     }
 
@@ -818,6 +1036,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         if (!actionsReady || SceneLoadingTransition.IsLoading)
             return;
+        if(resultBeatSource!=null)resultBeatSource.Stop();
         bool loaded = clearedForStory
             ? StoryFlow.Load(StoryTrigger.AfterSongClear, "SongSelectScene", storyChart)
             : SceneLoadingTransition.Load("SongSelectScene");

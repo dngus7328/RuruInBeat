@@ -186,6 +186,46 @@ public sealed class MouseModeResultFlowEditModeTests
         Assert.Less(end.magnitude,.001f);
     }
 
+    [TestCase("ALL PERFECT!",2)]
+    [TestCase("PERFECT COMBO!",2)]
+    [TestCase("FULL COMBO!",1)]
+    [TestCase("CLEAR",1)]
+    [TestCase("FAILED",1)]
+    public void ResultBeatUsesBoundedTimedPulses(string outcome,int count)
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        var pulse=type.GetMethod("ResultBeatPulse");
+        var offset=type.GetMethod("ResultBeatOffset");
+        float duration=(float)type.GetMethod("AchievementDuration").Invoke(null,new object[]{outcome});
+        Assert.AreEqual(count,(int)type.GetMethod("ResultBeatCount").Invoke(null,new object[]{outcome}));
+        Assert.AreEqual(0f,(float)pulse.Invoke(null,new object[]{outcome,-.1f}));
+        Assert.AreEqual(0f,(float)pulse.Invoke(null,new object[]{outcome,duration}));
+        for(int i=0;i<count;i++)
+        {
+            float start=(float)offset.Invoke(null,new object[]{outcome,i});
+            Assert.Less(start+.045f,duration);
+            Assert.Greater((float)pulse.Invoke(null,new object[]{outcome,start+.045f}),0f);
+        }
+        for(int i=0;i<=100;i++)
+        {
+            float value=(float)pulse.Invoke(null,new object[]{outcome,duration*i/100f});
+            Assert.That(value,Is.InRange(0f,1f));
+        }
+    }
+
+    [Test]
+    public void AllPerfectUsesPearlRatherThanGoldAndClearStaysFlat()
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        var gradient=type.GetMethod("ResultGradientColor");
+        Color top=(Color)gradient.Invoke(null,new object[]{"ALL PERFECT!",true});
+        Color bottom=(Color)gradient.Invoke(null,new object[]{"ALL PERFECT!",false});
+        Assert.Greater(top.b,top.g);
+        Assert.Greater(bottom.g,bottom.r);
+        Assert.AreNotEqual(bottom,(Color)type.GetMethod("RankColor").Invoke(null,new object[]{"SS"}));
+        Assert.AreEqual(gradient.Invoke(null,new object[]{"CLEAR",true}),gradient.Invoke(null,new object[]{"CLEAR",false}));
+    }
+
     [Test]
     public void ResultConsoleSeparatesLiveStatisticsAndActions()
     {
@@ -234,6 +274,14 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.Less(visual.anchorMax.x+(portrait.anchorMax.x-1f)*(visual.anchorMax.x-visual.anchorMin.x),
                 ((RectTransform)stage.Find("ResultStatisticsCard")).anchorMin.x,"Portrait cannot reach statistics");
             Assert.IsNotNull(stage.Find("SongArtwork"));
+            var wave=stage.Find("BeatResonance");
+            Assert.IsNotNull(wave);
+            Assert.AreEqual(48,wave.childCount);
+            foreach(Transform segment in wave)
+            {
+                var graphic=segment.GetComponent("Image");
+                Assert.IsFalse((bool)graphic.GetType().GetProperty("raycastTarget").GetValue(graphic));
+            }
             Assert.AreEqual(0f,stage.Find("ResultStatisticsCard/ScoreDisplay/RankBadge").GetComponent<CanvasGroup>().alpha);
             var flags=BindingFlags.Instance|BindingFlags.NonPublic;
             var buttons=(Array)type.GetField("resultKeyboardButtons",flags).GetValue(flow);
@@ -245,6 +293,11 @@ public sealed class MouseModeResultFlowEditModeTests
             var scoreText=type.GetField("scoreLabel",flags).GetValue(flow);
             Assert.AreEqual("772,927",scoreText.GetType().GetProperty("text").GetValue(scoreText));
             Assert.AreEqual(1f,stage.Find("ResultStatisticsCard/ScoreDisplay/RankBadge").GetComponent<CanvasGroup>().alpha);
+            foreach(Transform segment in wave)
+            {
+                var graphic=segment.GetComponent("Image");
+                Assert.IsFalse((bool)graphic.GetType().GetProperty("enabled").GetValue(graphic));
+            }
             // Completing/skip must not enable actions on the same input frame.
             foreach(var button in buttons)
                 Assert.IsFalse((bool)button.GetType().GetProperty("interactable").GetValue(button));
