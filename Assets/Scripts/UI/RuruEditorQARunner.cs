@@ -20,6 +20,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
     private static RuruEditorQARunner instance;
     private bool busy;
     private Request lastResult;
+    private MouseModeChartAsset patternPreview;
 
     [Serializable]
     public sealed class Request
@@ -28,6 +29,41 @@ public sealed class RuruEditorQARunner : MonoBehaviour
         public float seconds;
         public int chapter,sampleAchievement,songRankPreview,storyClears=-1;
         public bool autoJudge,invincible,newRecord;
+        public string[] patterns;
+        public float patternBpm=132f,patternSpacing;
+    }
+
+    // Editor-only isolated chart. Never modify selected.data or persist it.
+    // One attack event per requested pattern, including repeated identical IDs.
+    public static MouseModeChartData BuildPatternPreviewData(MouseModeChartData source,
+        string[] patterns,float bpm,float spacingSeconds)
+    {
+        if(source==null||patterns==null||patterns.Length<1||patterns.Length>3)
+            throw new ArgumentException("Choose one to three patterns.");
+        bpm=Mathf.Clamp(bpm,60f,220f);
+        float lead=0f;
+        foreach(string id in patterns)
+        {
+            if(string.IsNullOrWhiteSpace(id))throw new ArgumentException("Empty pattern ID.");
+            var spec=MouseModeBulletDirector.ParseAttack(id);
+            if(spec.kind==MouseModeBulletDirector.AttackKind.Rain)
+                lead=Mathf.Max(lead,8f+spec.warning);
+            else if(spec.kind!=MouseModeBulletDirector.AttackKind.Legacy)
+                lead=Mathf.Max(lead,spec.warning);
+            else if(MouseModeBulletPatternLibrary.AlignDanger(id))
+                lead=Mathf.Max(lead,MouseModeBulletPatternLibrary.FirstRiskCrossingBeat(id));
+        }
+        // Allow enemy entrance and pre-fire warning even for a lead-aligned attack.
+        float firstBeat=Mathf.Ceil(lead)+Mathf.Max(4f,bpm/30f);
+        float spacing=Mathf.Clamp(spacingSeconds,0f,8f)*bpm/60f;
+        var data=new MouseModeChartData
+        {
+            songId=source.songId,level=source.level,difficulty=source.difficulty,
+            bpm=bpm,beatZeroSeconds=0f,approachSeconds=source.approachSeconds
+        };
+        for(int i=0;i<patterns.Length;i++)
+            data.attacks.Add(new MouseModeChartAttack{beat=firstBeat+i*spacing,patternId=patterns[i]});
+        return data;
     }
 
     // UI-only sample, never passed to SaveManager.RecordClearedSong.
@@ -101,7 +137,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
                 case "songs":scene="SongSelectScene";break;
                 case "story":case "storyLibrary":scene="StoryScene";break;
                 case "tutorial":case "practice":case "closing":scene="Tutorial";break;
-                case "play":case "pause":case "result":scene="Mouse";break;
+                case "play":case "pause":case "result":case "patterns":scene="Mouse";break;
                 default:SetStatus("지원하지 않는 화면");yield break;
             }
             if(!Application.CanStreamedLevelBeLoaded(scene))
@@ -122,18 +158,33 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             UnityEditor.SessionState.SetInt("Ruru.QA.StoryClears",r.mode=="storyLibrary"?r.storyClears:-1);
             if(r.mode=="storyLibrary")StoryFlow.PrepareLibraryPreview();
             else StoryFlow.PrepareDirectPreview();
-            MouseModeSongSelection.Choose(scene=="Mouse"?selected:null);
+            var previousPreview=patternPreview;
+            if(r.mode=="patterns")
+            {
+                if(r.patterns==null||r.patterns.Length==0||r.patterns.Length>3)
+                {SetStatus("탄막 패턴을 1~3개 선택하세요.");yield break;}
+                var data=BuildPatternPreviewData(selected.data,r.patterns,r.patternBpm,r.patternSpacing);
+                patternPreview=Instantiate(selected);
+                patternPreview.hideFlags=HideFlags.DontSave;
+                patternPreview.name="QA_PatternPreview";
+                patternPreview.hideFromSongSelect=true;
+                patternPreview.data=data;
+            }
+            else patternPreview=null;
+            MouseModeSongSelection.Choose(scene=="Mouse"?(patternPreview!=null?patternPreview:selected):null);
             if(scene=="SongSelectScene"&&selected!=null)MouseModeSongSelection.RememberBrowse(selected);
             if(scene=="SongSelectScene"&&SceneManager.GetActiveScene().name==scene)
             {
                 var currentMenu=FindObjectOfType<SongSelectMenuUI>();
                 if(currentMenu!=null)
                 {
+                    if(previousPreview!=null)Destroy(previousPreview);
                     SetStatus(currentMenu.EditorQARefreshRankRecords());
                     yield break;
                 }
             }
             yield return SceneManager.LoadSceneAsync(scene,LoadSceneMode.Single);
+            if(previousPreview!=null)Destroy(previousPreview);
             yield return null;
             Canvas.ForceUpdateCanvases();
 
@@ -166,7 +217,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
                 result.EditorQAPreview(r.rank,r.newRecord,r.sampleAchievement);
                 lastResult=r;
             }
-            else if(r.mode=="play"||r.mode=="pause"||r.mode=="practice")
+            else if(r.mode=="play"||r.mode=="pause"||r.mode=="practice"||r.mode=="patterns")
             {
                 float offset=r.seconds;
                 if(r.mode=="practice")
@@ -183,9 +234,16 @@ public sealed class RuruEditorQARunner : MonoBehaviour
                 if(boot==null||chart==null||pino==null)
                 {SetStatus("플레이 시스템 연결 누락");yield break;}
                 if(bullets!=null)bullets.EditorQAInvincible=r.invincible;
+                if(r.mode=="patterns")
+                {
+                    if(bullets==null){SetStatus("탄막 컨트롤러 없음");yield break;}
+                    offset=0f;
+                    var audio=chart.GetComponent<AudioSource>();
+                    if(audio!=null)audio.mute=true;
+                }
                 boot.EditorQAOpenGameplay();
                 yield return null;
-                chart.EditorQASeek(offset,r.autoJudge);
+                chart.EditorQASeek(offset,r.mode=="patterns"?false:r.autoJudge);
                 pino.EnterGameplay();
                 if(r.mode=="pause")
                 {
@@ -194,7 +252,9 @@ public sealed class RuruEditorQARunner : MonoBehaviour
                     if(!pino.IsPaused){SetStatus("일시정지 진입 실패: Game 뷰 포커스 확인");yield break;}
                 }
             }
-            SetStatus("검수 중 · "+scene+" / "+r.mode+" · 저장 차단");
+            SetStatus(r.mode=="patterns"?"탄막 검수 · "+r.patterns.Length+"개 패턴 · "+
+                r.patternBpm.ToString("0.#")+" BPM · 기록 차단":
+                "검수 중 · "+scene+" / "+r.mode+" · 저장 차단");
         }
         finally{busy=false;}
     }
@@ -240,6 +300,14 @@ public sealed class RuruEditorQARunner : MonoBehaviour
         EditorUtility.RevealInFinder(path);
     }
 
-    private void OnDestroy(){if(instance==this)instance=null;}
+    private void OnDestroy()
+    {
+        if(instance==this)instance=null;
+        if(patternPreview!=null)
+        {
+            if(MouseModeSongSelection.CurrentChart==patternPreview)MouseModeSongSelection.Choose(null);
+            Destroy(patternPreview);
+        }
+    }
 }
 #endif

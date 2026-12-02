@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -20,6 +21,10 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
     private float seconds;
     private bool invincible=true,autoJudge,newRecord;
     private Vector2 scroll;
+    private string[] patternIds=Array.Empty<string>(),patternLabels=Array.Empty<string>();
+    [SerializeField] private int firstPattern,secondPattern,thirdPattern;
+    [SerializeField] private float patternBpm=132f,patternSpacing=0f;
+    [SerializeField] private bool multiplePatterns,thirdEnabled;
 
     static RuruDeveloperQAWindow()
     {
@@ -73,6 +78,55 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             .OrderBy(c=>c.data.level).ThenBy(c=>c.displayTitle).ToArray();
         chartLabels=charts.Select(c=>"Lv."+c.data.level+"  "+SongSelectLocalization.DisplayChartTitle(SongSelectLanguage.Korean,c)).ToArray();
         selected=Mathf.Max(0,Array.FindIndex(charts,c=>AssetDatabase.GetAssetPath(c)==previous));
+        RefreshPatterns();
+    }
+
+    private void RefreshPatterns()
+    {
+        var ids=new List<string>();
+        var labels=new List<string>();
+        var seen=new HashSet<string>(StringComparer.Ordinal);
+        void Add(string id,string label)
+        {
+            if(string.IsNullOrWhiteSpace(id)||!seen.Add(id))return;
+            ids.Add(id);labels.Add(label);
+        }
+        // Use the full authored parameter string, not just its family ID.
+        foreach(var chart in charts)
+        {
+            if(chart.data.attacks==null)continue;
+            foreach(var attack in chart.data.attacks)
+            {
+                if(attack==null||string.IsNullOrWhiteSpace(attack.patternId))continue;
+                Add(attack.patternId,"[수록곡] "+chart.displayTitle+" · "+
+                    attack.patternId.Split('|')[0]+" · "+attack.beat.ToString("0.##")+"박");
+            }
+        }
+        for(int i=0;i<MouseModeBulletPatternLibrary.Ids.Length;i++)
+            Add(MouseModeBulletPatternLibrary.Ids[i],"[공통] "+MouseModeBulletPatternLibrary.Labels[i]);
+        for(int i=0;i<MouseModeBulletDirector.AdvancedPatternIds.Length;i++)
+            Add(MouseModeBulletDirector.AdvancedPatternIds[i],"[고급] "+MouseModeBulletDirector.AdvancedPatternLabels[i]);
+        foreach(var custom in MouseModeBulletPatternLibrary.CustomPatterns())
+            if(custom!=null)Add(custom.Id,"[사용자] "+custom.displayName);
+        foreach(string id in new[]{"basic","left","right","split","spread","fan","aim","ex_fan",
+            "ex_weave","ex_cross","ex_gate","ex_sweep","ex_spiral","ex_pincer","ex_aim","ex_burst"})
+            Add(id,"[기존] "+id);
+        Add("laser|x=0.35|angle=15|width=0.055|warning=1.5|duration=1.5","[특수] 레이저 · 왼쪽");
+        Add("laser|x=0.65|angle=-15|width=0.055|warning=1.5|duration=1.5","[특수] 레이저 · 오른쪽");
+        Add("burst|x=0.55|y=0.60|radius=0.32|count=12|warning=1.5|duration=2","[특수] 폭발 방사");
+        Add("rain|rows=7|gap=3|warning=1.5|duration=3","[특수] 비 탄막");
+        patternIds=ids.ToArray();patternLabels=labels.ToArray();
+        int last=Mathf.Max(0,patternIds.Length-1);
+        firstPattern=Mathf.Clamp(firstPattern,0,last);
+        secondPattern=Mathf.Clamp(secondPattern,0,last);
+        thirdPattern=Mathf.Clamp(thirdPattern,0,last);
+    }
+
+    private void PatternPicker(string title,ref int index)
+    {
+        index=EditorGUILayout.Popup(title,index,patternLabels);
+        EditorGUILayout.SelectableLabel(patternIds[index],EditorStyles.wordWrappedMiniLabel,
+            GUILayout.MinHeight(34),GUILayout.MaxHeight(70));
     }
 
     private void Launch(string mode)
@@ -81,6 +135,16 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             mode=mode,chartPath=charts.Length>0?AssetDatabase.GetAssetPath(charts[selected]):"",
             seconds=seconds,chapter=chapter,rank=Ranks[rank],
             invincible=invincible,autoJudge=autoJudge,newRecord=newRecord,sampleAchievement=sampleAchievement,songRankPreview=songRankPreview,storyClears=storyClears};
+        if(mode=="patterns")
+        {
+            if(patternIds.Length==0)return;
+            var list=new List<string>{patternIds[firstPattern]};
+            if(multiplePatterns)list.Add(patternIds[secondPattern]);
+            if(multiplePatterns&&thirdEnabled)list.Add(patternIds[thirdPattern]);
+            request.patterns=list.ToArray();
+            request.patternBpm=patternBpm;
+            request.patternSpacing=patternSpacing;
+        }
         if(EditorApplication.isPlaying)
         {
             RuruEditorQARunner.Begin(request);return;
@@ -149,6 +213,28 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             EditorGUILayout.HelpBox("중간 진입은 해당 시간부터 시작합니다. 이전 입력/유도탄 상태를 재연하지 않으며 자동 판정은 실제 입력 테스트가 아닙니다.",MessageType.None);
             using(new EditorGUI.DisabledScope(charts.Length==0))Pair("인게임 바로 시작","play","일시정지 확인","pause");
 
+            EditorGUILayout.Space(12);
+            EditorGUILayout.LabelField("바이러스 · 탄막 단독 검수",EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox("선택곡 배경 + 실제 탄막/적/피노. 노트와 음악은 제외됩니다. 패턴당 적 한 마리, 최대 세 패턴을 겹쳐 확인합니다.",MessageType.Info);
+            if(patternIds.Length>0)
+            {
+                PatternPicker("패턴 1",ref firstPattern);
+                multiplePatterns=EditorGUILayout.Toggle("두 번째 패턴",multiplePatterns);
+                if(multiplePatterns)
+                {
+                    PatternPicker("패턴 2",ref secondPattern);
+                    thirdEnabled=EditorGUILayout.Toggle("세 번째 패턴",thirdEnabled);
+                    if(thirdEnabled)PatternPicker("패턴 3",ref thirdPattern);
+                    patternSpacing=EditorGUILayout.Slider("공격 기준 간격 (초)",patternSpacing,0f,8f);
+                }
+                patternBpm=EditorGUILayout.Slider("검수 BPM",patternBpm,60f,220f);
+                if(charts.Length>0&&GUILayout.Button("선택곡 BPM 사용"))
+                    patternBpm=Mathf.Clamp(charts[selected].data.bpm,60f,220f);
+                using(new EditorGUI.DisabledScope(charts.Length==0))
+                    if(GUILayout.Button("탄막 재생 / 다시 재생",GUILayout.Height(32)))Launch("patterns");
+                EditorGUILayout.HelpBox("위의 피격 무효 옵션을 사용합니다. 0초 간격은 공격 기준 박자를 맞추며 패턴마다 예고/실제 발사 시각은 다를 수 있습니다. 같은 위치의 고정 발사원은 겹칠 수 있습니다. 기록 및 원본 채보에 반영하지 않습니다.",MessageType.None);
+            }
+            else EditorGUILayout.LabelField("등록된 패턴 없음");
             EditorGUILayout.Space(12);
             EditorGUILayout.LabelField("타격 효과",EditorStyles.boldLabel);
             kind=EditorGUILayout.Popup("입력 종류",kind,new[]{"L (왼쪽)","R (오른쪽)","W (휠)"});

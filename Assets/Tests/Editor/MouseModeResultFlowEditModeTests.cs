@@ -22,6 +22,40 @@ public sealed class MouseModeResultFlowEditModeTests
         return method.Invoke(null, new[] { argument }) as string;
     }
 
+    [Test]
+    public void PatternPreviewPreservesSourceAndSchedulesOneEventPerPattern()
+    {
+        var runner=Type.GetType("RuruEditorQARunner, Assembly-CSharp");
+        var dataType=Type.GetType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartData, Assembly-CSharp");
+        Assert.IsNotNull(runner);
+        Assert.IsNotNull(dataType);
+        var source=Activator.CreateInstance(dataType);
+        dataType.GetField("songId").SetValue(source,"ORIGINAL");
+        var sourceAttacks=(System.Collections.IList)dataType.GetField("attacks").GetValue(source);
+        var method=runner.GetMethod("BuildPatternPreviewData");
+        Assert.IsNotNull(method);
+        var ids=new[]{"laser|x=0.35|warning=1.5","laser|x=0.65|warning=1.5","laser|x=0.35|warning=1.5"};
+        var data=method.Invoke(null,new object[]{source,ids,120f,0f});
+        Assert.AreNotSame(source,data);
+        Assert.AreEqual(0,sourceAttacks.Count);
+        Assert.AreEqual(0,((System.Collections.IList)dataType.GetField("notes").GetValue(data)).Count);
+        var attacks=(System.Collections.IList)dataType.GetField("attacks").GetValue(data);
+        Assert.AreEqual(3,attacks.Count);
+        var aType=attacks[0].GetType();
+        float first=(float)aType.GetField("beat").GetValue(attacks[0]);
+        Assert.Greater(first,1.5f);
+        for(int i=0;i<3;i++)
+        {
+            Assert.AreEqual(ids[i],aType.GetField("patternId").GetValue(attacks[i]));
+            Assert.AreEqual(first,(float)aType.GetField("beat").GetValue(attacks[i]),.0001f);
+        }
+        var spaced=method.Invoke(null,new object[]{source,ids,120f,1.5f});
+        var list=(System.Collections.IList)dataType.GetField("attacks").GetValue(spaced);
+        Assert.AreEqual(3f,(float)aType.GetField("beat").GetValue(list[1])-
+            (float)aType.GetField("beat").GetValue(list[0]),.0001f);
+        Assert.AreEqual("ORIGINAL",dataType.GetField("songId").GetValue(source));
+    }
+
     [TestCase(1000000, "SS")]
     [TestCase(999999, "S")]
     [TestCase(900000, "S")]
