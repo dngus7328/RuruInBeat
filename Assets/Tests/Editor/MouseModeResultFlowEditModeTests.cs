@@ -220,6 +220,14 @@ public sealed class MouseModeResultFlowEditModeTests
             foreach(var button in buttons)
                 Assert.IsFalse((bool)button.GetType().GetProperty("interactable").GetValue(button));
             var stats=stage.Find("ResultStatisticsCard");
+            Assert.IsNull(stage.Find("Outcome"),"Do not detach the result status from the statistics group");
+            var outcome=(RectTransform)stats.Find("Outcome");
+            var title=(RectTransform)stats.Find("SongTitle");
+            Assert.IsNotNull(outcome);
+            Assert.IsNotNull(title);
+            Assert.AreEqual(title.anchorMin.y,outcome.anchorMin.y,.0001f);
+            Assert.AreEqual(title.anchorMax.y,outcome.anchorMax.y,.0001f);
+            Assert.Less(title.anchorMax.x,outcome.anchorMin.x,"Song title and result status need separate space");
             var scoreStyle=stats.Find("ScoreDisplay/ScoreValue").GetComponent("TextMeshProUGUI");
             var rankStyle=stats.Find("ScoreDisplay/RankBadge/RankValue").GetComponent("TextMeshProUGUI");
             var scoreCaption=stats.Find("ScoreDisplay/ScoreCaption").GetComponent("TextMeshProUGUI");
@@ -229,8 +237,29 @@ public sealed class MouseModeResultFlowEditModeTests
                 (float)scoreStyle.GetType().GetProperty("fontSizeMax").GetValue(scoreStyle));
             Assert.Greater((float)scoreCaption.GetType().GetProperty("characterSpacing").GetValue(scoreCaption),
                 (float)scoreStyle.GetType().GetProperty("characterSpacing").GetValue(scoreStyle));
-            foreach(string name in new[]{"PERFECT","GREAT","GOOD","MISS"})
-                Assert.IsNotNull(stats.Find("Judgment_"+name+"/Value"));
+            var counts=new[]{"PERFECT","GREAT","GOOD","MISS","HIT"};
+            for(int i=0;i<counts.Length;i++)
+            {
+                var cell=(RectTransform)stats.Find("Judgment_"+counts[i]);
+                Assert.IsNotNull(cell);
+                Assert.IsNotNull(cell.Find("Value"));
+                Assert.LessOrEqual(cell.anchorMax.x,1f);
+                if(i>0)
+                    Assert.Less(((RectTransform)stats.Find("Judgment_"+counts[i-1])).anchorMax.x,cell.anchorMin.x);
+            }
+            var details=new[]{"MAX COMBO","정확도","최고 기록"};
+            for(int i=0;i<details.Length;i++)
+            {
+                var caption=stats.Find("DetailCaption"+i).GetComponent("TextMeshProUGUI");
+                Assert.AreEqual(details[i],caption.GetType().GetProperty("text").GetValue(caption));
+                Assert.IsNotNull(stats.Find("DetailValue"+i));
+            }
+            Assert.IsNull(stats.Find("DetailCaption3"));
+            Assert.IsNull(stats.Find("DetailValue3"));
+            CollectionAssert.AreEqual(new[]{133,36,22,21,1},
+                (int[])type.GetMethod("DisplayedJudgments").Invoke(null,new object[]{133,36,22,14,7,1}));
+            CollectionAssert.AreEqual(new[]{205,0,0,0,0},
+                (int[])type.GetMethod("DisplayedJudgments").Invoke(null,new object[]{205,0,0,0,0,0}));
             Assert.AreEqual(2,stage.GetComponentsInChildren<Component>(true).Count(c=>c!=null && c.GetType().FullName=="UnityEngine.UI.Button"));
             foreach(RectTransform rt in stats.GetComponentsInChildren<RectTransform>(true))
             {

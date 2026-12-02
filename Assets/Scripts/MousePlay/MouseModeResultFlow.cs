@@ -266,7 +266,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         // clear. A C rank (600,000) is the minimum passing score; anything
         // below it fails and must not be recorded as a cleared song.
         bool failed = stabilityFailed || score < 600000;
-        float elapsed = chartPlayer.SongElapsedSeconds;
         int hitCount = bulletDirector != null ? bulletDirector.HitCount : 0;
         int perfect = chartPlayer.PerfectCount;
         int great = chartPlayer.GreatCount;
@@ -284,7 +283,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             save.RecordClearedSong(songId, score, chartPlayer.MaxCombo);
         int bestScore = save != null ? save.GetBestScore(songId) : score;
 
-        PresentResult(selection,score,failed,newBest,bestScore,elapsed,hitCount,
+        PresentResult(selection,score,failed,newBest,bestScore,hitCount,
             perfect,great,good,miss,chartPlayer.MaxCombo,chartPlayer.EmptyClickCount,chartPlayer.AccuracyPercent);
 
         chartPlayer.StopChart();
@@ -303,7 +302,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     }
 
     private void PresentResult(MouseModeChartAsset selection,int score,bool failed,bool newBest,int bestScore,
-        float elapsed,int hitCount,int perfect,int great,int good,int miss,int maxCombo,int emptyClick,float accuracy)
+        int hitCount,int perfect,int great,int good,int miss,int maxCombo,int emptyClick,float accuracy)
     {
         if (songLabel != null)
             songLabel.text = selection != null
@@ -353,14 +352,13 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         SetResultActionsEnabled(false);
         if (judgmentValues != null)
         {
-            int[] values={perfect,great,good,miss};
+            int[] values=DisplayedJudgments(perfect,great,good,miss,emptyClick,hitCount);
             for(int i=0;i<values.Length;i++) judgmentValues[i].text=values[i].ToString("N0");
         }
         if(detailValues!=null)
         {
-            string[] values={maxCombo.ToString("N0"),hitCount.ToString("N0"),
-                emptyClick.ToString("N0"),accuracy.ToString("0.0")+"%",
-                bestScore.ToString("N0"),FormatTime(elapsed)};
+            string[] values={maxCombo.ToString("N0"),accuracy.ToString("0.0")+"%",
+                bestScore.ToString("N0")};
             for(int i=0;i<values.Length;i++) detailValues[i].text=values[i];
         }
         if(scoreFill!=null)
@@ -395,9 +393,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         int miss=count-perfect-great-good;
         int hitCount=rank=="SS"?0:failed?5:1;
         float accuracy=(perfect+.8f*great+.5f*good)*100f/count;
-        float duration=selection!=null&&selection.song!=null?selection.song.length:128f;
         PresentResult(selection,score,failed,newBest&&!failed,newBest&&!failed?score:Mathf.Max(score,900000),
-            duration,hitCount,perfect,great,good,miss,rank=="SS"?count:Mathf.Max(1,perfect/2),rank=="SS"?0:7,accuracy);
+            hitCount,perfect,great,good,miss,rank=="SS"?count:Mathf.Max(1,perfect/2),rank=="SS"?0:7,accuracy);
         chartPlayer.StopChart();
         chartPlayer.enabled=false;
         if(bulletDirector!=null)bulletDirector.enabled=false;
@@ -501,6 +498,13 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         return lines;
     }
 
+    // Only the result presentation combines empty inputs and note misses.
+    // The chart tracks the two independently and already applies penalties.
+    public static int[] DisplayedJudgments(int perfect,int great,int good,int miss,int emptyClick,int hitCount)
+    {
+        return new[]{perfect,great,good,miss+emptyClick,hitCount};
+    }
+
     public static string FormatScoreDisplay(int score)
     {
         return Mathf.Clamp(score,0,1000000).ToString("N0",System.Globalization.CultureInfo.InvariantCulture);
@@ -543,9 +547,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         RuruConsoleUI.Strip(stage,"ArtworkShade",0,0,1,1,new Color32(19,16,30,216));
         var heading=RuruConsoleUI.Text(stage,"DeviceId","플레이 결과",.055f,.899f,.45f,.958f,34,paper,display:true);
         heading.characterSpacing=2f;
-        resultLabel=RuruConsoleUI.Text(stage,"Outcome","RESULT",.62f,.899f,.945f,.958f,38,paper,TextAlignmentOptions.MidlineRight,true);
-        resultLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
-        resultLabel.characterSpacing=2.5f;
         RuruConsoleUI.Strip(stage,"HeaderRule",.055f,.885f,.945f,.887f,new Color32(192,172,229,130));
 
         // Match the story dialogue surface, drawn in front of the portrait.
@@ -573,8 +574,14 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
         // One continuous information surface, not nested console cards.
         var stats=RuruConsoleUI.Strip(stage,"ResultStatisticsCard",.435f,.18f,.945f,.86f,new Color32(27,23,41,246)).rectTransform;
-        songLabel=RuruConsoleUI.Text(stats,"SongTitle","SONG RESULT",.045f,.885f,.955f,.972f,40,paper);
+        // Put the outcome on the same baseline as the song title, inside
+        // the statistics surface rather than floating in the screen header.
+        songLabel=RuruConsoleUI.Text(stats,"SongTitle","SONG RESULT",.045f,.885f,.62f,.972f,40,paper);
         songLabel.characterSpacing=.6f;
+        resultLabel=RuruConsoleUI.Text(stats,"Outcome","RESULT",.65f,.885f,.955f,.972f,32,paper,TextAlignmentOptions.MidlineRight,true);
+        resultLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
+        resultLabel.characterSpacing=1.5f;
+        resultLabel.fontSizeMin=22f;
         var score=RuruConsoleUI.Region(stats,"ScoreDisplay",.04f,.59f,.96f,.875f);
         var scoreCaption=RuruConsoleUI.Text(score,"ScoreCaption","SCORE",.035f,.76f,.68f,.97f,22,muted,display:true);
         scoreCaption.characterSpacing=4f;
@@ -599,13 +606,14 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
         failedOverlay=RuruConsoleUI.Text(stage,"FailedHeading","FAILED",.39f,.845f,.61f,.898f,42,WithAlpha(RankColor("F"),0f),center,true);
 
-        string[] j={"PERFECT","GREAT","GOOD","MISS"};
-        Color[] jc={RankColor("SS"),RankColor("C"),RankColor("B"),RankColor("F")};
-        judgmentValues=new TMP_Text[4];
-        for(int i=0;i<4;i++)
+        string[] j={"PERFECT","GREAT","GOOD","MISS","HIT"};
+        // HIT is a collision counter, not another timing grade.
+        Color[] jc={RankColor("SS"),RankColor("C"),RankColor("B"),RankColor("F"),new Color32(243,179,140,255)};
+        judgmentValues=new TMP_Text[j.Length];
+        for(int i=0;i<j.Length;i++)
         {
-            float left=.04f+i*.232f;
-            var cell=RuruConsoleUI.Region(stats,"Judgment_"+j[i],left,.355f,left+.222f,.55f);
+            float left=.04f+i*.184f;
+            var cell=RuruConsoleUI.Region(stats,"Judgment_"+j[i],left,.355f,left+.174f,.55f);
             RuruConsoleUI.Strip(cell,"JudgmentAccent",.06f,.94f,.94f,.96f,jc[i]);
             if(i>0)RuruConsoleUI.Strip(cell,"JudgmentSeparator",0,.10f,.008f,.88f,new Color32(103,84,127,255));
             var caption=RuruConsoleUI.Text(cell,"Caption",j[i],.07f,.62f,.93f,.93f,22,jc[i],center,true);
@@ -614,16 +622,17 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             judgmentValues[i].fontStyle=FontStyles.Bold;
             judgmentValues[i].characterSpacing=-.5f;
         }
-        string[] details={"MAX COMBO","피격","헛클릭","정확도","최고 기록","플레이 시간"};
-        detailValues=new TMP_Text[6];
+        string[] details={"MAX COMBO","정확도","최고 기록"};
+        detailValues=new TMP_Text[details.Length];
         RuruConsoleUI.Strip(stats,"DetailRule",.045f,.32f,.955f,.322f,new Color32(192,172,229,95));
         for(int i=0;i<details.Length;i++)
         {
-            int col=i%3,row=i/3;
-            float left=.05f+col*.306f,bottom=.178f-row*.135f;
-            var caption=RuruConsoleUI.Text(stats,"DetailCaption"+i,details[i],left,bottom+.070f,left+.285f,bottom+.12f,22,muted);
+            float left=.05f+i*.306f;
+            // A single three-column record row, centered vertically in the
+            // space formerly occupied by two rows of secondary statistics.
+            var caption=RuruConsoleUI.Text(stats,"DetailCaption"+i,details[i],left,.202f,left+.285f,.265f,22,muted);
             caption.characterSpacing=i==0?1.5f:.5f;
-            detailValues[i]=RuruConsoleUI.Text(stats,"DetailValue"+i,"-",left,bottom,left+.285f,bottom+.068f,34,paper,display:true);
+            detailValues[i]=RuruConsoleUI.Text(stats,"DetailValue"+i,"-",left,.085f,left+.285f,.192f,40,paper,display:true);
             detailValues[i].characterSpacing=.2f;
         }
         var retry=RuruConsoleUI.Key(stage,"ResultRetry","다시 도전",.585f,.08f,.755f,.138f,true,ReloadSong);
