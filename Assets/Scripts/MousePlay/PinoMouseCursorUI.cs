@@ -283,9 +283,6 @@ public class PinoMouseCursorUI : MonoBehaviour
 
         Vector2 movement = new Vector2(mouseX, mouseY) * mouseSensitivity;
         float maxStep = maxMoveSpeed * Time.unscaledDeltaTime;
-        float x=(Input.GetKey(KeyCode.RightArrow)||Input.GetKey(KeyCode.D)?1f:0f)-(Input.GetKey(KeyCode.LeftArrow)||Input.GetKey(KeyCode.A)?1f:0f);
-        float y=(Input.GetKey(KeyCode.UpArrow)||Input.GetKey(KeyCode.W)?1f:0f)-(Input.GetKey(KeyCode.DownArrow)||Input.GetKey(KeyCode.S)?1f:0f);
-        movement += Vector2.ClampMagnitude(new Vector2(x,y),1f)*maxStep;
         movement = Vector2.ClampMagnitude(movement, maxStep);
 
         if (movement.sqrMagnitude < 0.000001f)
