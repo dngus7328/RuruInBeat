@@ -667,6 +667,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         FindReferences();
         ResolvePlayableChart();
         CreateShardSprite();
+        for(int i=0;i<4;i++)DangerPelletSprite(i);
+        DangerCueSprite();
         // No placeholder emitter: the existing Virus art is the attack source.
         CreateRainGateMarkers();
         SetupEnemy01();
@@ -1556,10 +1558,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 img.sprite = GetProjectileSprite(
                     shot.colorIndex, shot.burstFragment);
                 img.raycastTarget = false;
-                Color tint = shot.colorIndex == 1 ? new Color32(216,193,255,255) :
-                    shot.colorIndex == 2 ? new Color32(255,207,113,255) :
-                    shot.colorIndex == 3 ? new Color32(153,232,250,255) : bulletColor;
-                img.color = tint;
+                // The danger palette is baked into the sprite, so never
+                // multiply the cream core by the former note-like tint.
+                img.color = Color.white;
                 shot.body = rt;
                 shot.image = img;
                 shot.body.localRotation = Quaternion.Euler(0f, 0f,
@@ -1886,8 +1887,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         float size = VisibleBulletSize();
         bulletRt.sizeDelta = new Vector2(size, size);
         Image bulletImage = bulletRt.gameObject.AddComponent<Image>();
-        bulletImage.sprite = shardSprite;
-        bulletImage.color = bulletColor;
+        bulletImage.sprite = DangerPelletSprite(0);
+        bulletImage.color = Color.white;
         bulletImage.raycastTarget = false;
         bulletRt.gameObject.SetActive(false);
         shot.body = bulletRt;
@@ -1910,8 +1911,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         RectTransform mark = MakeRect("AttackWarningMark", bulletLayer);
         mark.sizeDelta = Vector2.one * (VisibleBulletSize() * 0.80f);
         Image markImage = mark.gameObject.AddComponent<Image>();
-        markImage.sprite = shardSprite;
-        markImage.color = new Color(warningColor.r, warningColor.g, warningColor.b, .50f);
+        markImage.sprite = DangerCueSprite();
+        markImage.color = new Color(1f,.50f,.58f,.70f);
         markImage.raycastTarget = false;
         mark.gameObject.SetActive(false);
         shot.warningMark = mark;
@@ -2003,7 +2004,13 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                     Vector2 pathStart = new Vector2(fromX, shot.originY);
                     Vector2 pathEnd = new Vector2(toX, impactY);
                     Vector2 diff = pathEnd - pathStart;
-                    shot.warningLine.sizeDelta = new Vector2(1.5f, diff.magnitude);
+                    // Existing warning window and actual impact point are
+                    // preserved. Only visual anticipation strengthens.
+                    float anticipation=Mathf.Clamp01((float)((now-shot.warningStart)/Math.Max(.001d,shot.launchTime-shot.warningStart)));
+                    shot.warningLine.sizeDelta = new Vector2(Mathf.Lerp(1.5f,3f,anticipation), diff.magnitude);
+                    shot.warningLineImage.color=new Color(1f,.48f,.55f,Mathf.Lerp(.13f,.36f,anticipation));
+                    shot.warningMarkImage.color=new Color(1f,.60f,.66f,Mathf.Lerp(.45f,.95f,anticipation));
+                    shot.warningMark.sizeDelta=Vector2.one*VisibleBulletSize()*Mathf.Lerp(1.28f,.84f,anticipation);
                     shot.warningLine.anchoredPosition = (pathStart + pathEnd) * .5f;
                     shot.warningLine.localRotation = Quaternion.Euler(0f, 0f,
                         Mathf.Atan2(diff.y, diff.x) * Mathf.Rad2Deg - 90f);
@@ -2954,23 +2961,80 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         return 0; // directional shard
     }
 
+    private readonly Sprite[] dangerPelletSprites=new Sprite[4];
+    private readonly Texture2D[] dangerPelletTextures=new Texture2D[4];
+    private Sprite dangerCueSprite;
+    private Texture2D dangerCueTexture;
+
+    private static float PelletShape(int key,float x,float y)
+    {
+        // All four silhouettes retain a solid, centered collision core.
+        if(key==0)
+        {
+            // Pointing down in local space (existing rotation convention).
+            float width=y<-.18f?Mathf.Lerp(.14f,.58f,Mathf.Clamp01((y+.96f)/.78f)):
+                Mathf.Lerp(.58f,.32f,Mathf.Clamp01((y+.18f)/1.06f));
+            return Mathf.Min(Mathf.Min(y+.96f,.88f-y),width-Mathf.Abs(x));
+        }
+        if(key==1)return .86f-Mathf.Sqrt(x*x+y*y);
+        if(key==2)return Mathf.Min(.77f-Mathf.Abs(x),.84f-Mathf.Abs(y)*.70f-Mathf.Abs(x)*.42f);
+        return .94f-Mathf.Abs(x)*1.25f-Mathf.Abs(y);
+    }
+
+    private Sprite DangerPelletSprite(int key)
+    {
+        if(dangerPelletSprites[key]!=null)return dangerPelletSprites[key];
+        const int n=96;
+        var tex=new Texture2D(n,n,TextureFormat.RGBA32,false);
+        tex.name="RuruDangerPellet_"+key;
+        tex.filterMode=FilterMode.Bilinear;tex.wrapMode=TextureWrapMode.Clamp;
+        var pixels=new Color32[n*n];
+        Color ink=new Color32(52,24,43,255);
+        Color body=key==0?new Color32(240,80,110,255):key==1?new Color32(221,74,130,255):
+            key==2?new Color32(243,112,63,255):new Color32(218,72,100,255);
+        Color core=new Color32(255,230,208,255);
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+        {
+            float px=(x+.5f-n*.5f)/(n*.5f),py=(y+.5f-n*.5f)/(n*.5f);
+            float d=PelletShape(key,px,py);
+            float a=Mathf.Clamp01(d*48f+.5f);
+            // Dark boundary, saturated dangerous shell and cream center.
+            // Keep bright/ dark side by side even over a pale song image.
+            Color col=Color.Lerp(ink,body,Mathf.Clamp01((d-.10f)*48f));
+            float inner=PelletShape(key,px*1.80f,py*1.70f);
+            col=Color.Lerp(col,core,Mathf.Clamp01((inner-.12f)*48f));
+            col.a=a;
+            pixels[y*n+x]=col;
+        }
+        tex.SetPixels32(pixels);tex.Apply(false,true);
+        dangerPelletTextures[key]=tex;
+        return dangerPelletSprites[key]=Sprite.Create(tex,new Rect(0,0,n,n),new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect);
+    }
+
+    private Sprite DangerCueSprite()
+    {
+        if(dangerCueSprite!=null)return dangerCueSprite;
+        const int n=96;
+        dangerCueTexture=new Texture2D(n,n,TextureFormat.RGBA32,false);
+        dangerCueTexture.name="RuruDangerCue";
+        dangerCueTexture.filterMode=FilterMode.Bilinear;dangerCueTexture.wrapMode=TextureWrapMode.Clamp;
+        var pixels=new Color32[n*n];
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+        {
+            float px=(x+.5f-n*.5f)/(n*.5f),py=(y+.5f-n*.5f)/(n*.5f);
+            float r=Mathf.Sqrt(px*px+py*py);
+            float angle=Mathf.Abs(Mathf.Atan2(py,px)*Mathf.Rad2Deg)%90f;
+            float a=Mathf.Clamp01((r-.66f)*48f)*Mathf.Clamp01((.90f-r)*48f)*
+                Mathf.Clamp01(Mathf.Min(angle,90f-angle)*.45f);
+            pixels[y*n+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(a*255f));
+        }
+        dangerCueTexture.SetPixels32(pixels);dangerCueTexture.Apply(false,true);
+        return dangerCueSprite=Sprite.Create(dangerCueTexture,new Rect(0,0,n,n),new Vector2(.5f,.5f),100f);
+    }
+
     private Sprite GetProjectileSprite(int colorIndex, bool burstFragment)
     {
-        switch (ProjectileSilhouetteKey(colorIndex, burstFragment))
-        {
-            case 1:
-                if (pulseSprite == null) CreatePulseSprite();
-                return pulseSprite;
-            case 2:
-                if (blastSprite == null) EnsureBlastSprite();
-                return blastSprite;
-            case 3:
-                if (diamondSprite == null) CreateDiamondSprite();
-                return diamondSprite;
-            default:
-                if (shardSprite == null) CreateShardSprite();
-                return shardSprite;
-        }
+        return DangerPelletSprite(ProjectileSilhouetteKey(colorIndex,burstFragment));
     }
 
     private void CreatePulseSprite()
@@ -3131,6 +3195,13 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         if (attackRingSprite != null) Destroy(attackRingSprite);
         if (attackRingTexture != null) Destroy(attackRingTexture);
         if (temporaryChart != null) Destroy(temporaryChart);
+        for(int i=0;i<dangerPelletSprites.Length;i++)
+        {
+            if(dangerPelletSprites[i]!=null)Destroy(dangerPelletSprites[i]);
+            if(dangerPelletTextures[i]!=null)Destroy(dangerPelletTextures[i]);
+        }
+        if(dangerCueSprite!=null)Destroy(dangerCueSprite);
+        if(dangerCueTexture!=null)Destroy(dangerCueTexture);
     }
 
 #if UNITY_EDITOR

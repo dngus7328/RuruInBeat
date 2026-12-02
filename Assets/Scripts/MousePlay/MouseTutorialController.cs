@@ -743,6 +743,8 @@ public sealed class MouseTutorialController : MonoBehaviour
         songSelectButton.gameObject.SetActive(false);
         dialogueButtonLabel.text = "다음";
         outroIndex = 0;
+        // Practice separates the opening and closing story episodes.
+        dialogueTools.BeginHistorySection();
         dialogueTools.SetSkipAllowed(true);
         if(!allStepsPassed)
         {
@@ -845,6 +847,8 @@ public sealed class MouseTutorialController : MonoBehaviour
         UpdateGuide();
     }
 
+    public const float PracticeGuideTextStart = .29f;
+
     private void UpdateGuide()
     {
         if(guideRoot==null)return;
@@ -861,7 +865,8 @@ public sealed class MouseTutorialController : MonoBehaviour
             var sprite=icons[chapter]!=null?Resources.Load<Sprite>("RuruArt/Tutorial/"+icons[chapter]):null;
             guideIcon.sprite=sprite;
             guideIcon.gameObject.SetActive(sprite!=null);
-            float left=sprite!=null?.29f:.055f;
+            // Reserve the same icon column even for the combined practice.
+            float left=PracticeGuideTextStart;
             guideBody.rectTransform.anchorMin=new Vector2(left,.25f);
             guideBody.rectTransform.anchorMax=new Vector2(.965f,.64f);
             guideTitle.rectTransform.anchorMin=new Vector2(left,.68f);

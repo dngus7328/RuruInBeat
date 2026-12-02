@@ -71,6 +71,7 @@ public sealed class StorySceneController : MonoBehaviour
     private void Begin(StoryData data)
     {
         story = data;
+        dialogueTools.BeginHistorySection();
         index = 0;
         leftExpression = rightExpression = 1;
         finished = false;

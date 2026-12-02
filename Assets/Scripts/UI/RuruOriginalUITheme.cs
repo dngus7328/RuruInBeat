@@ -699,6 +699,13 @@ public sealed class RuruDialogueTools
     private void UpdateAuto(){autoLabel.text=automatic?"자동 ON":"자동";}
     private void ToggleAuto(){if(Busy||!TryAcceptAction(.22f))return;automatic=!automatic;readyTime=0;UpdateAuto();}
     public void SetSkipAllowed(bool allowed){skipButton.gameObject.SetActive(allowed);}
+    public void BeginHistorySection()
+    {
+        history.Clear();
+        logText.text=string.Empty;
+        readyTime=0f;
+    }
+
     public void Record(string speaker,string text)
     {
         if(!string.IsNullOrWhiteSpace(text))history.Add((speaker??"")+"    "+text);

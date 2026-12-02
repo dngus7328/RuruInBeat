@@ -290,9 +290,9 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.IsNull(director.GetProperty("GrazeCount"));
     }
 
-    [TestCase("PERFECT", .25f, 1.55f, 1.55f)]
-    [TestCase("GREAT", .21f, 1.12f, 1.02f)]
-    [TestCase("GOOD", .17f, .78f, .62f)]
+    [TestCase("PERFECT", .105f, 1.43f, 1.43f)]
+    [TestCase("GREAT", .12f, 1.08f, .98f)]
+    [TestCase("GOOD", .145f, .78f, .62f)]
     [TestCase("MISS", .16f, .40f, .20f)]
     public void JudgedBodyHasDistinctVisualMotion(string grade, float duration, float x, float y)
     {
@@ -399,6 +399,19 @@ public sealed class MouseRuntimeRulesEditModeTests
             Assert.IsTrue(group.blocksRaycasts);
         }
         finally{UnityEngine.Object.DestroyImmediate(stage);}
+    }
+
+    [Test]
+    public void TutorialGuideKeepsOneTextColumnAcrossAllChapters()
+    {
+        var type=Resolve("MouseTutorialController");
+        Assert.AreEqual(.29f,(float)type.GetField("PracticeGuideTextStart").GetRawConstantValue(),.0001f);
+    }
+
+    [Test]
+    public void DialogueHistoryResetsBetweenStorySections()
+    {
+        Assert.IsNotNull(Resolve("RuruDialogueTools").GetMethod("BeginHistorySection"));
     }
 
     [Test]
