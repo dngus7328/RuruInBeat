@@ -240,7 +240,6 @@ public static class RuruPauseMenuVisual
     private static readonly Color Cream = new Color32(252,234,226,255);
     private static readonly Color Ink = new Color32(36,29,52,255);
     private static readonly Color Rule = new Color32(118,108,128,255);
-    private static readonly Color Primary = new Color32(212,194,230,255);
     private static readonly Color Lilac = new Color32(192,172,229,255);
     private static readonly Color PanelTint = Color.white;
     private static readonly Color Rose = new Color32(247,166,183,255);
@@ -268,7 +267,7 @@ public static class RuruPauseMenuVisual
             var row=RuruConsoleUI.Region(area,Names[i],32f/400f,top-60f/320f,368f/400f,top);
             var hit=row.gameObject.AddComponent<Image>();
             hit.raycastTarget=true;
-            var label=RuruConsoleUI.Text(row,"ButtonText",Labels[i],60f/336f,0f,300f/336f,1f,28f,i==0?Primary:Cream,TextAlignmentOptions.MidlineLeft);
+            var label=RuruConsoleUI.Text(row,"ButtonText",Labels[i],60f/336f,0f,300f/336f,1f,28f,Cream,TextAlignmentOptions.MidlineLeft);
             label.overflowMode=TextOverflowModes.Overflow;
             label.fontSizeMin=24f;
             row.gameObject.AddComponent<Button>().targetGraphic=label;
@@ -300,7 +299,7 @@ public static class RuruPauseMenuVisual
             label.gameObject.SetActive(true);
             label.enabled=true;
             label.text=tutorial?(i==1?"다시 연습":i==2?"튜토리얼 스킵":Labels[i]):Labels[i];
-            label.color=tutorial?Cream:i==0?Primary:Cream;
+            label.color=Cream;
             RuruDialogueLayout.Space(label);
             label.alignment=tutorial?TextAlignmentOptions.Center:TextAlignmentOptions.MidlineLeft;
             label.maskable=false;
@@ -411,6 +410,14 @@ public static class RuruPauseMenuVisual
         if(secondary!=null)secondary.gameObject.SetActive(false);
     }
 
+    // All idle rows have the same color. Highlight only the active pointer.
+    public static Color PauseLabelColor(bool hover,bool pressed,bool interactable)
+    {
+        Color c=pressed?Rose:hover?HoverPrimary:Cream;
+        if(!interactable)c.a=.45f;
+        return c;
+    }
+
     public static void UpdateFeedback(RectTransform area,bool canClick)
     {
         if(area==null||!area.gameObject.activeInHierarchy)return;
@@ -440,9 +447,8 @@ public static class RuruPauseMenuVisual
 
             // A clicked button can remain EventSystem-selected after the pointer leaves.
             // Only the current pointer target receives hover feedback in this mouse menu.
-            Color normal=tutorial?Cream:i==0?Primary:Cream;
-            Color target=pressed?Rose:hover?HoverPrimary:normal;
-            if(!enabled&&canClick)target.a=.45f;
+            Color normal=Cream;
+            Color target=PauseLabelColor(hover,pressed,enabled||!canClick);
             label.color=canClick?Color.Lerp(label.color,target,Mathf.Clamp01(Time.unscaledDeltaTime*18f)):normal;
             if(hover)label.fontStyle|=FontStyles.Underline;
             else label.fontStyle&=~FontStyles.Underline;

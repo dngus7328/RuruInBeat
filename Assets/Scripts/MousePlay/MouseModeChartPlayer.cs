@@ -43,6 +43,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
         [SerializeField, Range(0.85f, 1.45f)]
         private float noteVisualScale = 1.0f;
 
+        [Tooltip("0이면 표시 크기를 사용. 기존 채보의 좌표 여백과 자유 커서 판정 범위를 유지할 기준 배율.")]
+        [SerializeField, Range(0f, 1.45f)] private float noteSpatialReferenceScale = 0f;
+
         [Header("접근 원 이동 시간 (Inspector에서 조절)")]
         [Tooltip("모든 노트의 접근 원이 처음 나타나 판정 원까지 줄어드는 시간(초). 값이 클수록 천천히 줄어듭니다. 노트 판정 시각과 음악 속도는 바뀌지 않습니다.")]
         [SerializeField, Range(0.70f, 2.20f)]
@@ -398,6 +401,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         private Sprite circleSprite;
         private Sprite ringSprite;
+        private Texture2D approachTexture;
+        private Sprite approachSprite;
         private Sprite squareSprite;
         private Texture2D judgementArcTexture;
         private Sprite judgementArcSprite;
@@ -676,7 +681,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             return canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
         }
 
-        // 판정 원의 실제 RectTransform 크기와 UI 스케일을 그대로 사용한다.
+        // 잠금 모드는 위치 독립. 자유 커서의 기존 공간 판정 기준은 별도로 보존한다.
         // 접근 가이드 링(큰 외곽 원)은 클릭 판정 영역에 포함하지 않는다.
         public static bool IsInsideCircularNoteTarget(Vector2 localPoint, Vector2 noteSize)
         {
@@ -702,7 +707,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     note.root, screenPosition, GetNoteCanvasCamera(), out localPoint))
                 return false;
 
-            return IsInsideCircularNoteTarget(localPoint, note.root.rect.size);
+            return IsInsideCircularNoteTarget(localPoint, Vector2.one * GetSpatialNoteSize());
         }
 
         public static bool IsTooEarlyForTap(double hitTime, double pressedTime,
@@ -2093,7 +2098,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             note.approach = AddImage(
                 approachRingLayer,
                 "ApproachRing",
-                ringSprite,
+                approachSprite != null ? approachSprite : ringSprite,
                 approachColor,
                 visualSize * 1.04f
             );
@@ -3905,6 +3910,16 @@ namespace LuluInBeat.MouseMode.ChartSystem
             return NoteSizeFromInspector(noteSize, noteVisualScale);
         }
 
+        public static float SpatialNoteSize(float baseSize,float visualScale,float referenceScale)
+        {
+            return NoteSizeFromInspector(baseSize,referenceScale>0f?referenceScale:visualScale);
+        }
+
+        private float GetSpatialNoteSize()
+        {
+            return SpatialNoteSize(noteSize,noteVisualScale,noteSpatialReferenceScale);
+        }
+
         private float GetReadableApproachScale()
         {
             // Never silently cap an Inspector ring scale to 2.2.
@@ -3921,7 +3936,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
             float width = noteLayer.rect.width;
             float height = noteLayer.rect.height;
-            float padding = GetVisualNoteSize() * 0.62f;
+            float padding = GetSpatialNoteSize() * 0.62f;
             float halfW = Mathf.Max(0f, width * 0.5f - padding);
             float halfH = Mathf.Max(0f, height * 0.5f - padding);
 
@@ -3992,6 +4007,10 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
             squareTexture =
                 MakeTexture(false, true);
+            approachTexture=MakeApproachTexture();
+            approachSprite=Sprite.Create(approachTexture,
+                new Rect(0f,0f,approachTexture.width,approachTexture.height),
+                new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect);
             impactRimSprite=MakeImpactShape(false,out impactRimTexture);
             impactShardSprite=MakeImpactShape(true,out impactShardTexture);
             impactStarSprite=MakeImpactMark(false,out impactStarTexture);
@@ -4021,6 +4040,47 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 spritePivot,
                 100f
             );
+        }
+
+        // One timing ring: main rim is uninterrupted and its original
+        // outer radius is unchanged. Four inset curved accents are part
+        // of the same texture, never independent timing indicators.
+        private static Texture2D MakeApproachTexture()
+        {
+            const int size=1024;
+            const float texel=64f/size;
+            var texture=new Texture2D(size,size,TextureFormat.RGBA32,true);
+            texture.name="RuruTimingBandAA";
+            texture.filterMode=FilterMode.Trilinear;
+            texture.wrapMode=TextureWrapMode.Clamp;
+            var pixels=new Color32[size*size];
+            for(int y=0;y<size;y++)
+                for(int x=0;x<size;x++)
+                {
+                    float dx=(x+.5f-size*.5f)*texel;
+                    float dy=(y+.5f-size*.5f)*texel;
+                    float r=Mathf.Sqrt(dx*dx+dy*dy);
+                    float outer=Mathf.Clamp01((30.5f-r)/texel+.5f);
+                    float main=outer*Mathf.Clamp01((r-29.1f)/texel+.5f);
+                    float ink=outer*Mathf.Clamp01((r-28.55f)/texel+.5f);
+                    float accent=0f;
+                    if(r>=27.2f&&r<=29.25f)
+                    {
+                        float angle=Mathf.Atan2(dy,dx)*Mathf.Rad2Deg;
+                        float fromAxis=Mathf.Abs(Mathf.Repeat(angle+45f,90f)-45f);
+                        float sector=1f-Mathf.SmoothStep(0f,1f,
+                            Mathf.Clamp01((fromAxis-13f)/8f));
+                        accent=sector*Mathf.Clamp01((r-27.55f)/texel+.5f)*
+                            Mathf.Clamp01((29.2f-r)/texel+.5f);
+                    }
+                    float alpha=Mathf.Max(ink*.72f,Mathf.Max(main,accent*.90f));
+                    float highlight=Mathf.Max(main,accent*.88f);
+                    byte shade=(byte)Mathf.RoundToInt(Mathf.Lerp(120f,255f,highlight));
+                    pixels[y*size+x]=new Color32(shade,shade,shade,(byte)Mathf.RoundToInt(alpha*255f));
+                }
+            texture.SetPixels32(pixels);
+            texture.Apply(true,true);
+            return texture;
         }
 
         private static Texture2D MakeTexture(
@@ -4059,6 +4119,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
             if (ringSprite != null)
                 Destroy(ringSprite);
+            if (approachSprite != null) Destroy(approachSprite);
+            if (approachTexture != null) Destroy(approachTexture);
 
             if (squareSprite != null)
                 Destroy(squareSprite);

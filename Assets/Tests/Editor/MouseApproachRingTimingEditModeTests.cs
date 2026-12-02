@@ -18,6 +18,37 @@ public sealed class MouseApproachRingTimingEditModeTests
     }
 
     [Test]
+    public void SmallerVisualNotesPreserveExistingSpatialReference()
+    {
+        Type type=Type.GetType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var visual=type.GetMethod("NoteSizeFromInspector");
+        var spatial=type.GetMethod("SpatialNoteSize");
+        Assert.IsNotNull(visual);
+        Assert.IsNotNull(spatial);
+        Assert.AreEqual(105.8f,(float)visual.Invoke(null,new object[]{92f,1.15f}),.001f);
+        Assert.AreEqual(133.4f,(float)spatial.Invoke(null,new object[]{92f,1.15f,1.45f}),.001f);
+        Assert.AreEqual(105.8f,(float)spatial.Invoke(null,new object[]{92f,1.15f,0f}),.001f);
+    }
+
+    [Test]
+    public void PauseRowsUseOneIdleColorAndOnlyInteractionHighlights()
+    {
+        Type theme=Type.GetType("RuruPauseMenuVisual, Assembly-CSharp");
+        Assert.IsNotNull(theme);
+        var method=theme.GetMethod("PauseLabelColor");
+        Assert.IsNotNull(method);
+        var idle=(UnityEngine.Color)method.Invoke(null,new object[]{false,false,true});
+        var hover=(UnityEngine.Color)method.Invoke(null,new object[]{true,false,true});
+        var press=(UnityEngine.Color)method.Invoke(null,new object[]{true,true,true});
+        var disabled=(UnityEngine.Color)method.Invoke(null,new object[]{false,false,false});
+        Assert.AreEqual((UnityEngine.Color)new UnityEngine.Color32(252,234,226,255),idle);
+        Assert.AreNotEqual(idle,hover);
+        Assert.AreNotEqual(hover,press);
+        Assert.AreEqual(.45f,disabled.a,.0001f);
+    }
+
+    [Test]
     public void GuideStartsAtConfiguredSize()
     {
         Assert.AreEqual(1.8f, Scale(10d, 8.25d, 1.75f, 1.8f), .0001f);
