@@ -89,7 +89,7 @@ public sealed class MouseModeResultFlowEditModeTests
             var lines=(string[])type.GetMethod("ReactionLines").Invoke(null,new object[]{rank});
             Assert.AreEqual(3,lines.Length);
             foreach(string line in lines)
-                Assert.IsTrue((bool)console.GetMethod("EnsureGlyphs").Invoke(null,new[]{font,"피노  ·  "+line}),rank+": "+line);
+                Assert.IsTrue((bool)console.GetMethod("EnsureGlyphs").Invoke(null,new[]{font,line}),rank+": "+line);
         }
     }
 

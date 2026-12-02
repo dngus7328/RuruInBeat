@@ -317,7 +317,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         finalRank=failed?"F":RankForScore(score);
         if(reactionLabel!=null)
         {
-            string reaction="피노  ·  "+ReactionForRank(finalRank);
+            string reaction=ReactionForRank(finalRank);
             if(!RuruConsoleUI.EnsureGlyphs(reactionLabel.font,reaction))
                 Debug.LogWarning("Result dialogue contains missing glyphs in Paperlogy: "+reaction);
             reactionLabel.text=reaction;
