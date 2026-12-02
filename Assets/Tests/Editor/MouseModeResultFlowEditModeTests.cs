@@ -176,8 +176,14 @@ public sealed class MouseModeResultFlowEditModeTests
             var strip=(RectTransform)visual.Find("ReactionStrip");
             var reaction=(RectTransform)visual.Find("PinoReaction");
             Assert.IsNotNull(portrait);
-            Assert.Less(strip.GetSiblingIndex(),portrait.GetSiblingIndex());
-            Assert.Less(portrait.GetSiblingIndex(),reaction.GetSiblingIndex());
+            var accent=visual.Find("ReactionAccent");
+            Assert.Less(portrait.GetSiblingIndex(),strip.GetSiblingIndex(),"Opaque dialogue must cover the portrait");
+            Assert.Less(strip.GetSiblingIndex(),accent.GetSiblingIndex());
+            Assert.Less(accent.GetSiblingIndex(),reaction.GetSiblingIndex());
+            var image=strip.GetComponent("Image");
+            Assert.IsNotNull(image);
+            Assert.AreEqual(1f,((Color)image.GetType().GetProperty("color").GetValue(image)).a,.0001f);
+            Assert.IsNull(image.GetType().GetProperty("sprite").GetValue(image));
             Assert.Less(portrait.anchorMin.y,strip.anchorMax.y,"Portrait overlaps upper dialogue surface");
             Assert.Greater(portrait.anchorMin.y,reaction.anchorMax.y,"Text band remains clear");
             float visualWidth=(visual.anchorMax.x-visual.anchorMin.x)*1920f;
