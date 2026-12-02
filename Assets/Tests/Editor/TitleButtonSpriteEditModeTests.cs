@@ -29,6 +29,23 @@ public sealed class TitleButtonSpriteEditModeTests
                 .Where(button => button.transform.parent != null && button.transform.parent.name == "MenuRoot")
                 .ToArray();
             Assert.AreEqual(3, buttons.Length);
+            Assert.IsNull(buttons[0].transform.parent.Find("StoryButton"));
+            var ordered=buttons.OrderByDescending(b=>((RectTransform)b.transform).anchoredPosition.y).ToArray();
+            var captions=new[]{"게임 시작","설정","종료"};
+            Type tmpType=Type.GetType("TMPro.TMP_Text, Unity.TextMeshPro");
+            Assert.IsNotNull(tmpType);
+            for(int i=0;i<ordered.Length;i++)
+            {
+                var label=ordered[i].GetComponentInChildren(tmpType,true);
+                Assert.IsNotNull(label);
+                Assert.AreEqual(captions[i],new SerializedObject(label).FindProperty("m_text").stringValue);
+                if(i==0)continue;
+                var upper=(RectTransform)ordered[i-1].transform;
+                var lower=(RectTransform)ordered[i].transform;
+                Assert.GreaterOrEqual(upper.anchoredPosition.y-lower.anchoredPosition.y,176f);
+                Assert.Greater(upper.anchoredPosition.y-upper.rect.height*.5f,
+                    lower.anchoredPosition.y+lower.rect.height*.5f);
+            }
             Sprite normal = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image2/Title/Title_Settings.png");
             Sprite selected = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image2/Title/Title_Start.png");
             Sprite burst = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image2/Title/Title_Start_Burst.png");

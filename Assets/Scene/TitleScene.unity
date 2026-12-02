@@ -2860,7 +2860,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Exit
+  m_text: "종료"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}
   m_sharedMaterial: {fileID: -4447783831456508441, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}
@@ -5974,8 +5974,8 @@ MonoBehaviour:
   logoDuration: 0.45
   buttonDuration: 0.22
   buttonInterval: 0.1
-  menuTopGapAdjustment: 48
-  menuRowSpacing: 144
+  menuTopGapAdjustment: 0
+  menuRowSpacing: 176
   menuController: {fileID: 1183887643}
 --- !u!4 &614764348
 Transform:
@@ -10768,8 +10768,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -190}
-  m_SizeDelta: {x: 540, y: 157}
+  m_AnchoredPosition: {x: 0, y: -242}
+  m_SizeDelta: {x: 540, y: 144}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1021896174
 MonoBehaviour:
@@ -10872,11 +10872,11 @@ MonoBehaviour:
   artworkWidth: 420
   artworkHeight: 90.34667
   selectedArtworkWidth: 450
-  selectedArtworkHeight: 122.71331
-  labelFontSize: 44
+  selectedArtworkHeight: 116
+  labelFontSize: 40
   labelInk: {r: 0.38431373, g: 0.2627451, b: 0.5411765, a: 1}
   selectedLabelInk: {r: 0.44313726, g: 0.23137255, b: 0.47058824, a: 1}
-  burstWidth: 60
+  burstWidth: 52
   selectedDrop: 0
   burstDuration: 0.22
   selectionSlide: 9
@@ -12086,8 +12086,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -18}
-  m_SizeDelta: {x: 550, y: 160}
+  m_AnchoredPosition: {x: 0, y: -66}
+  m_SizeDelta: {x: 550, y: 144}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1113385626
 MonoBehaviour:
@@ -12190,11 +12190,11 @@ MonoBehaviour:
   artworkWidth: 420
   artworkHeight: 90.34667
   selectedArtworkWidth: 450
-  selectedArtworkHeight: 122.71331
-  labelFontSize: 44
+  selectedArtworkHeight: 116
+  labelFontSize: 40
   labelInk: {r: 0.38431373, g: 0.2627451, b: 0.5411765, a: 1}
   selectedLabelInk: {r: 0.44313726, g: 0.23137255, b: 0.47058824, a: 1}
-  burstWidth: 60
+  burstWidth: 52
   selectedDrop: 0
   burstDuration: 0.22
   selectionSlide: 9
@@ -16984,8 +16984,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -340}
-  m_SizeDelta: {x: 540, y: 157}
+  m_AnchoredPosition: {x: 0, y: -418}
+  m_SizeDelta: {x: 540, y: 144}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1479076074
 MonoBehaviour:
@@ -17088,11 +17088,11 @@ MonoBehaviour:
   artworkWidth: 420
   artworkHeight: 90.34667
   selectedArtworkWidth: 450
-  selectedArtworkHeight: 122.71331
-  labelFontSize: 44
+  selectedArtworkHeight: 116
+  labelFontSize: 40
   labelInk: {r: 0.38431373, g: 0.2627451, b: 0.5411765, a: 1}
   selectedLabelInk: {r: 0.44313726, g: 0.23137255, b: 0.47058824, a: 1}
-  burstWidth: 60
+  burstWidth: 52
   selectedDrop: 0
   burstDuration: 0.22
   selectionSlide: 9
@@ -17168,7 +17168,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Settings
+  m_text: "설정"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}
   m_sharedMaterial: {fileID: -4447783831456508441, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}
@@ -17818,7 +17818,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Start
+  m_text: "게임 시작"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}
   m_sharedMaterial: {fileID: -4447783831456508441, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}

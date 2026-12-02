@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
+using TMPro;
 
 public class TitleMenuController : MonoBehaviour
 {
@@ -34,6 +35,18 @@ public class TitleMenuController : MonoBehaviour
             settingsButton,
             exitButton
         };
+
+        // A scene saved during the earlier four-row story experiment may
+        // still contain its old button. Story access now belongs to SongSelect.
+        var menuRoot=startButton!=null?startButton.transform.parent:null;
+        if(menuRoot!=null)
+        {
+            var obsolete=menuRoot.Find("StoryButton");
+            if(obsolete!=null) obsolete.gameObject.SetActive(false);
+        }
+        SetMenuCaption(startButton,"게임 시작");
+        SetMenuCaption(settingsButton,"설정");
+        SetMenuCaption(exitButton,"종료");
 
         if (startButton != null)
         {
@@ -69,6 +82,15 @@ public class TitleMenuController : MonoBehaviour
             settingsPanel.SetActive(false);
         }
         RefreshMenuInteractability();
+    }
+
+    private static void SetMenuCaption(Button button,string caption)
+    {
+        if(button==null)return;
+        var label=button.GetComponentInChildren<TMP_Text>(true);
+        if(label==null)return;
+        RuruConsoleUI.EnsureGlyphs(label.font,caption);
+        label.text=caption;
     }
 
     private void RefreshMenuInteractability()
