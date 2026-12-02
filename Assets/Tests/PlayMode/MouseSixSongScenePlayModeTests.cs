@@ -121,6 +121,49 @@ public sealed class MouseSixSongScenePlayModeTests
     }
 
     [UnityTest]
+    public IEnumerator DeactivatingPlayAreaWithForegroundBulletDoesNotReparentDuringOnDisable()
+    {
+        AsyncOperation load=SceneManager.LoadSceneAsync("Mouse",LoadSceneMode.Single);
+        Assert.IsNotNull(load);
+        yield return load;
+        var boot=UnityEngine.Object.FindObjectOfType(RuntimeType("MouseBootSequenceUI")) as MonoBehaviour;
+        Assert.IsNotNull(boot);
+        boot.StopAllCoroutines();
+        boot.enabled=false;
+        var director=UnityEngine.Object.FindObjectOfType(RuntimeType("MouseModeBulletDirector")) as MonoBehaviour;
+        Assert.IsNotNull(director);
+        Type type=director.GetType();
+        const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        Invoke(director,"ClearShots");
+        var active=type.GetMethod("AcquireAdvancedBulletVisual",flags).Invoke(director,null) as RectTransform;
+        Assert.IsNotNull(active);
+        type.GetMethod("SetProjectileVisualLayer",flags).Invoke(director,new object[]{active,new Vector2(0,-9999)});
+        Assert.AreEqual("DodgeProjectileForeground",active.parent.name);
+        var shots=(IList)Field(type,"advancedShots").GetValue(director);
+        Type shotType=type.GetNestedType("AdvancedShot",BindingFlags.NonPublic);
+        Assert.IsNotNull(shotType);
+        object shot=Activator.CreateInstance(shotType,true);
+        Field(shotType,"body").SetValue(shot,active);
+        Field(shotType,"image").SetValue(shot,active.GetComponent<UnityEngine.UI.Image>());
+        shots.Add(shot);
+        var pooled=type.GetMethod("AcquireAdvancedBulletVisual",flags).Invoke(director,null) as RectTransform;
+        Assert.IsNotNull(pooled);
+        type.GetMethod("SetProjectileVisualLayer",flags).Invoke(director,new object[]{pooled,new Vector2(0,-9999)});
+        object retired=Activator.CreateInstance(shotType,true);
+        Field(shotType,"body").SetValue(retired,pooled);
+        type.GetMethod("RecycleAdvancedBulletVisual",flags).Invoke(director,new[]{retired});
+        Assert.IsFalse(pooled.gameObject.activeSelf);
+        Assert.AreEqual("DodgeProjectileForeground",pooled.parent.name,"Normal recycle must not move the visual.");
+        var board=director.transform.parent.gameObject;
+        board.SetActive(false);
+        Assert.AreEqual(0,shots.Count);
+        Assert.AreEqual(0,Count(Field(type,"advancedBulletVisualPool").GetValue(director)));
+        yield return null;
+        Assert.IsTrue(active==null && pooled==null,"Both live and pooled visuals must be discarded at teardown.");
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [UnityTest]
     public IEnumerator EverySelectedSongCreatesPlayableBulletScheduleInRealMouseScene()
     {
 #if UNITY_EDITOR

@@ -139,12 +139,14 @@ public sealed class MouseRuntimeRulesEditModeTests
     }
 
     [TestCase("PERFECT", true, true, 2.0d, 5, .6f, 3, "PERFECT")]
-    [TestCase("PERFECT", true, true, 2.0d, 5, .6f, 2, "GOOD")]
+    [TestCase("PERFECT", true, true, 2.0d, 5, .6f, 2, "PERFECT")]
+    [TestCase("PERFECT", true, true, 8.0d, 20, .6f, 0, "PERFECT")]
+    [TestCase("GOOD", true, true, 8.0d, 20, .6f, 0, "GOOD")]
     [TestCase("MISS", true, true, 2.0d, 5, .6f, 5, "MISS")]
     [TestCase("GREAT", true, true, 2.0d, 5, .6f, 5, "GREAT")]
     [TestCase("PERFECT", true, true, .8d, 1, .6f, 0, "PERFECT")]
     [TestCase("PERFECT", false, true, 2.0d, 5, .6f, 0, "PERFECT")]
-    public void WheelEndStillRequiresConfiguredMiddleCoverage(
+    public void WheelEndIsIndependentOfLegacyMiddleCoverage(
         string timing, bool requireMiddle, bool soften, double duration,
         int segments, float ratio, int covered, string expected)
     {
@@ -288,10 +290,10 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.IsNull(director.GetProperty("GrazeCount"));
     }
 
-    [TestCase("PERFECT", .18f, 1.45f, 1.45f)]
-    [TestCase("GREAT", .15f, 1.06f, .94f)]
-    [TestCase("GOOD", .12f, .78f, .62f)]
-    [TestCase("MISS", .12f, .40f, .20f)]
+    [TestCase("PERFECT", .25f, 1.55f, 1.55f)]
+    [TestCase("GREAT", .21f, 1.12f, 1.02f)]
+    [TestCase("GOOD", .17f, .78f, .62f)]
+    [TestCase("MISS", .16f, .40f, .20f)]
     public void JudgedBodyHasDistinctVisualMotion(string grade, float duration, float x, float y)
     {
         Type player = Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");

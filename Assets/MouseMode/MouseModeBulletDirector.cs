@@ -1661,7 +1661,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         {
             RectTransform cached = advancedBulletVisualPool.Pop();
             if (cached == null) continue;
-            cached.SetParent(bulletLayer, false);
+            // Reparent only when acquiring during normal active play.
+            if (cached.parent != bulletLayer) cached.SetParent(bulletLayer, false);
             cached.gameObject.SetActive(true);
             cached.SetAsLastSibling();
             cached.localRotation = Quaternion.identity;
@@ -1680,10 +1681,18 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         RectTransform visual = shot.body;
         shot.body = null;
         shot.image = null;
-        if (bulletLayer != null) visual.SetParent(bulletLayer, false);
+        // Inactive visuals can remain in their current render layer. Moving
+        // them is unnecessary, and during a hierarchy activation transition
+        // Unity explicitly disallows SetParent on that branch.
+        if (!isActiveAndEnabled || bulletLayer == null ||
+            !bulletLayer.gameObject.activeInHierarchy ||
+            !visual.gameObject.activeInHierarchy)
+        {
+            Destroy(visual.gameObject);
+            return;
+        }
         visual.gameObject.SetActive(false);
-        if (advancedBulletVisualPool.Count < MaxPooledAdvancedBulletVisuals &&
-            bulletLayer != null)
+        if (advancedBulletVisualPool.Count < MaxPooledAdvancedBulletVisuals)
             advancedBulletVisualPool.Push(visual);
         else Destroy(visual.gameObject);
     }
@@ -2882,12 +2891,36 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
 
     private void ClearShots()
     {
+        ClearShotsInternal(false);
+    }
+
+    // Lifecycle teardown never activates, deactivates or reparents a bullet.
+    // The inactive pool may span the two sibling render layers.
+    private void ClearShotsInternal(bool tearingDown)
+    {
         hasPreviousPinoLocal = false;
         foreach (Shot shot in shots) DestroyShot(shot);
         shots.Clear();
         foreach (AdvancedShot a in advancedShots)
-            RecycleAdvancedBulletVisual(a);
+        {
+            if (!tearingDown) RecycleAdvancedBulletVisual(a);
+            else
+            {
+                RectTransform visual=a.body;
+                a.body=null;
+                a.image=null;
+                if(visual!=null) Destroy(visual.gameObject);
+            }
+        }
         advancedShots.Clear();
+        if(tearingDown)
+        {
+            while(advancedBulletVisualPool.Count>0)
+            {
+                RectTransform cached=advancedBulletVisualPool.Pop();
+                if(cached!=null)Destroy(cached.gameObject);
+            }
+        }
         foreach (SpecialAttack a in specialAttacks)
             if (a.root != null) Destroy(a.root.gameObject);
         specialAttacks.Clear();
@@ -3078,7 +3111,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private void OnDisable()
     {
         Unsubscribe();
-        ClearShots();
+        ClearShotsInternal(true);
         scheduleBuilt = false;
         scheduledChart = null;
     }
@@ -3086,12 +3119,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private void OnDestroy()
     {
         Unsubscribe();
-        ClearShots();
-        while (advancedBulletVisualPool.Count > 0)
-        {
-            RectTransform cached = advancedBulletVisualPool.Pop();
-            if (cached != null) Destroy(cached.gameObject);
-        }
+        ClearShotsInternal(true);
         if (shardSprite != null) Destroy(shardSprite);
         if (shardTexture != null) Destroy(shardTexture);
         if (pulseSprite != null) Destroy(pulseSprite);
