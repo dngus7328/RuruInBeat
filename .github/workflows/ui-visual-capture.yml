@@ -39,7 +39,7 @@ jobs:
       - name: Capture actual player frames
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb openbox libgl1-mesa-dri libglx-mesa0 libpulse0 pulseaudio pulseaudio-utils libasound2-plugins
+          sudo apt-get install -y xvfb openbox xdotool libgl1-mesa-dri libglx-mesa0 libpulse0 pulseaudio pulseaudio-utils libasound2-plugins
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=ruruqa rate=48000
           pactl set-default-sink ruruqa
@@ -49,7 +49,35 @@ jobs:
           test -n "$player"
           sudo chown -R "$(id -u):$(id -g)" build/StandaloneLinux64
           chmod +x "$player"
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a -s '-screen 0 1920x1080x24' bash -c 'openbox >/dev/null 2>&1 & wm=$!; trap "kill $wm 2>/dev/null || true" EXIT; sleep 1; "$@"' _ "$player" -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -force-glcore -ruru-ui-capture "$PWD/visual-captures" -logFile "$PWD/visual-captures/player.log"
+          # Unity may recreate its X11 window when the saved display mode is
+          # applied. Restore actual window focus, not a gameplay focus bypass.
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a -s '-screen 0 1920x1080x24' bash -c '
+            openbox >/dev/null 2>&1 & wm=$!
+            game=""
+            cleanup() {
+              if test -n "$game"; then kill "$game" 2>/dev/null || true; fi
+              kill "$wm" 2>/dev/null || true
+            }
+            trap cleanup EXIT
+            sleep 1
+            "$@" & game=$!
+            while kill -0 "$game" 2>/dev/null; do
+              win="$(xdotool search --onlyvisible --pid "$game" 2>/dev/null | tail -n 1 || true)"
+              if test -z "$win"; then
+                win="$(xdotool search --onlyvisible --name "루루인비트|RuruVisualQA|Ruru In Beat" 2>/dev/null | tail -n 1 || true)"
+              fi
+              if test -n "$win" && test "$(xdotool getactivewindow 2>/dev/null || true)" != "$win"; then
+                echo "Visual QA: restoring player window focus: $win"
+                timeout 2s xdotool windowactivate --sync "$win" 2>/dev/null ||
+                  timeout 2s xdotool windowfocus --sync "$win" 2>/dev/null || true
+              fi
+              sleep 0.5
+            done
+            wait "$game"
+            status=$?
+            game=""
+            exit "$status"
+          ' _ "$player" -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -force-glcore -ruru-ui-capture "$PWD/visual-captures" -logFile "$PWD/visual-captures/player.log"
           for name in 01-title 02-settings 03-song-select 04-tutorial-dialogue 05-gameplay 06-pause 07-result; do
             test -s "visual-captures/$name.png"
           done
