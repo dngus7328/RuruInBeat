@@ -51,6 +51,7 @@ public static class StoryFlow
         if(SceneLoadingTransition.IsLoading) return false;
         Reset();
         LibraryMode=true;
+        destination="SongSelectScene";
         if(SceneLoadingTransition.Load(SceneName)) return true;
         Reset(); return false;
     }
@@ -59,6 +60,14 @@ public static class StoryFlow
     {
         Reset();
         LibraryMode=true;
+        destination="SongSelectScene";
+    }
+    public static bool HasUnread(StoryFlowSettings settings, SaveManager.SaveData data, int clears)
+    {
+        if(settings==null||settings.episodes==null)return false;
+        foreach(var episode in settings.episodes)
+            if(IsUnlocked(episode,data,clears) && (data==null||data.completedStoryIds==null||!data.completedStoryIds.Contains(episode.story.Id)))return true;
+        return false;
     }
     public static int CountClears(SaveManager.SaveData data, SongSelectChartCatalog catalog)
     {

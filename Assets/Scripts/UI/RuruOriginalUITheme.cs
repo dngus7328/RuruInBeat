@@ -649,17 +649,20 @@ public static class RuruDialogueLayout
         // Restore both defaults first so previous solo placements never leak into later cuts.
         PlacePortrait(lulu,.055f,.475f);
         PlacePortrait(pino,.525f,.945f);
-        if(line==null || line.hideLeft==line.hideRight)return;
-        Image solo=line.hideLeft?pino:lulu;
-        var placement=line.portraitPlacement;
-        if(placement==StoryPortraitPlacement.Automatic)
-            placement=line.hideLeft?StoryPortraitPlacement.Left:StoryPortraitPlacement.Right;
-        switch(placement)
+        if(line!=null && line.hideLeft!=line.hideRight)
         {
-            case StoryPortraitPlacement.Left: PlacePortrait(solo,.045f,.495f);break;
-            case StoryPortraitPlacement.Center: PlacePortrait(solo,.275f,.725f);break;
-            case StoryPortraitPlacement.Right: PlacePortrait(solo,.505f,.955f);break;
+            Image solo=line.hideLeft?pino:lulu;
+            var placement=line.portraitPlacement;
+            if(placement==StoryPortraitPlacement.Automatic)
+                placement=line.hideLeft?StoryPortraitPlacement.Left:StoryPortraitPlacement.Right;
+            switch(placement)
+            {
+                case StoryPortraitPlacement.Left: PlacePortrait(solo,.045f,.495f);break;
+                case StoryPortraitPlacement.Center: PlacePortrait(solo,.275f,.725f);break;
+                case StoryPortraitPlacement.Right: PlacePortrait(solo,.505f,.955f);break;
+            }
         }
+        AlignPinoPortrait(pino);
     }
     private static void PlacePortrait(Image actor,float left,float right)
     {
@@ -675,6 +678,59 @@ public static class RuruDialogueLayout
         rt.anchorMax=new Vector2(center+halfWidth,centerY+halfHeight);
         rt.offsetMin=rt.offsetMax=Vector2.zero;
         actor.preserveAspect=true;
+    }
+
+    // Registration landmarks estimated from the actual five 1086x1448
+    // original portraits (top-left image coordinates). Use crown-to-chin
+    // height and midpoint of both eyes, NOT wing/arm/silhouette bounds.
+    // The basic portrait (index 1) retains the original camera framing.
+    private static readonly Vector3[] PinoFaceLandmarks =
+    {
+        new Vector3(551f,477f,411f), // 고민
+        new Vector3(560f,444f,377f), // 기본
+        new Vector3(557f,475f,405f), // 당당
+        new Vector3(551f,447f,381f), // 소개
+        new Vector3(548f,454f,388f)  // 의문
+    };
+
+    private static Vector2 FitPortrait(Vector2 slot,Vector2 art)
+    {
+        if(slot.x<=0f||slot.y<=0f||art.x<=0f||art.y<=0f)return Vector2.zero;
+        return art*Mathf.Min(slot.x/art.x,slot.y/art.y);
+    }
+
+    // x = uniform scale; y/z = position offset in the parent canvas units.
+    // Keep independent portrait registration from actual character height.
+    public static Vector3 PinoPortraitRegistration(int expression,Vector2 slot,Vector2 referenceArt,Vector2 currentArt)
+    {
+        if(expression<0||expression>=PinoFaceLandmarks.Length||expression==1)return new Vector3(1f,0f,0f);
+        var a=FitPortrait(slot,referenceArt);
+        var b=FitPortrait(slot,currentArt);
+        if(a.y<=0f||b.y<=0f)return new Vector3(1f,0f,0f);
+        var target=PinoFaceLandmarks[1];
+        var source=PinoFaceLandmarks[expression];
+        float scale=(a.y*target.z)/(b.y*source.z);
+        var targetEye=new Vector2((target.x/1086f-.5f)*a.x,(.5f-target.y/1448f)*a.y);
+        var sourceEye=new Vector2((source.x/1086f-.5f)*b.x,(.5f-source.y/1448f)*b.y);
+        var offset=targetEye-sourceEye*scale;
+        return new Vector3(scale,offset.x,offset.y);
+    }
+
+    private static void AlignPinoPortrait(Image actor)
+    {
+        if(actor==null)return;
+        var rt=actor.rectTransform;
+        rt.localScale=Vector3.one;
+        if(actor.sprite==null)return;
+        var theme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
+        var portraits=theme!=null?theme.pinoDialoguePortraits:null;
+        if(portraits==null||portraits.Length<5||portraits[1]==null)return;
+        int expression=System.Array.IndexOf(portraits,actor.sprite);
+        if(expression<0||expression>=PinoFaceLandmarks.Length||expression==1)return;
+        rt.ForceUpdateRectTransforms();
+        var correction=PinoPortraitRegistration(expression,rt.rect.size,portraits[1].rect.size,actor.sprite.rect.size);
+        rt.localScale=new Vector3(correction.x,correction.x,1f);
+        rt.anchoredPosition+=new Vector2(correction.y,correction.z);
     }
 
     public static RectTransform PortraitStage(Transform stage)

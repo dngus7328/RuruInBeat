@@ -34,6 +34,9 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     [SerializeField] private TMP_Text filterTitle;
     [SerializeField] private TMP_Text levelHeading;
     [SerializeField] private TMP_Text resetCaption, doneCaption, matchesCaption;
+    private Button[] rankChoices;
+    private TMP_Text[] rankCaptions;
+    private TMP_Text rankHeading;
     private bool eventsBound;
     private SongSelectLanguage language;
 
@@ -69,6 +72,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if (search != null && search.textViewport != null &&
             search.textViewport.GetComponent<RectMask2D>() == null)
             search.textViewport.gameObject.AddComponent<RectMask2D>();
+        BindRankControls();
         BindControls();
         SetLanguage(initialLanguage);
         Refresh(1,15,60,240,60,240,0,0,1,0);
@@ -162,6 +166,9 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if (levelChoiceCaptions != null && levelChoiceCaptions.Length > 0 &&
             levelChoiceCaptions[0] != null)
             levelChoiceCaptions[0].text = Get("filterAll");
+        if(rankHeading!=null)rankHeading.text=Get("filterRankHeading");
+        if(rankCaptions!=null)
+            for(int i=0;i<rankCaptions.Length;i++)if(rankCaptions[i]!=null)rankCaptions[i].text=RankLabel(i);
         if(resetCaption != null)
             resetCaption.text=Get("filterReset");
         if(doneCaption != null)
@@ -188,21 +195,23 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if(sortCaption != null)
         {
             sortCaption.text=Get(sort==1 ? "sortLevelShort" :
-                sort==2 ? "sortBpmShort" : "sortTitleShort");
+                sort==2 ? "sortBpmShort" : sort==3 ? "sortRankShort" : "sortTitleShort");
         }
 
         bool levelActive=levelMin>1||levelMax<15;
         bool bpmActive=bpmMin>bpmBoundMin||bpmMax<bpmBoundMax;
+        bool rankActive=owner!=null&&owner.RankFilter!=0;
+        RefreshRankChoices();
         if(filterToggleCaption != null)
             filterToggleCaption.text=Get("filter")+
-                (levelActive||bpmActive?" •":"");
+                (levelActive||bpmActive||rankActive?" •":"");
         if(filterToggle != null)
         {
             Image background=filterToggle.targetGraphic as Image;
             if(background != null)
-                background.sprite=levelActive||bpmActive ? RuruConsoleUI.MainKey : RuruConsoleUI.AltKey;
+                background.sprite=levelActive||bpmActive||rankActive ? RuruConsoleUI.MainKey : RuruConsoleUI.AltKey;
             if(background != null) background.color=Color.white;
-            if(filterToggleCaption!=null) filterToggleCaption.color=levelActive||bpmActive ? RuruConsoleUI.Ink : RuruConsoleUI.Paper;
+            if(filterToggleCaption!=null) filterToggleCaption.color=levelActive||bpmActive||rankActive ? RuruConsoleUI.Ink : RuruConsoleUI.Paper;
         }
 
         int selected = levelMin >= 11 ? 3 : levelMin >= 6 ? 2 :
@@ -303,6 +312,49 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         return true;
     }
 
+    private string RankLabel(int index)
+    {
+        switch(index)
+        {
+            case 0:return Get("filterAll");
+            case 1:return "SS";
+            case 2:return "S";
+            case 3:return "A";
+            case 4:return "B";
+            case 5:return "C";
+            case 6:return Get("filterUnrecorded");
+            case 7:return Get("filterNotSS");
+            default:return "";
+        }
+    }
+    private void BindRankControls()
+    {
+        if(filterPanel==null||owner==null)return;
+        rankHeading=filterPanel.Find("RankHeading")?.GetComponent<TMP_Text>();
+        rankChoices=new Button[8];rankCaptions=new TMP_Text[8];
+        for(int i=0;i<8;i++)
+        {
+            int choice=i;
+            var child=filterPanel.Find("RankChoice_"+i);
+            if(child==null)continue;
+            rankChoices[i]=child.GetComponent<Button>();
+            rankCaptions[i]=child.GetComponentInChildren<TMP_Text>(true);
+            if(rankChoices[i]!=null)rankChoices[i].onClick.AddListener(()=>owner.SetRankFilter(choice));
+        }
+    }
+    private void RefreshRankChoices()
+    {
+        if(rankChoices==null||owner==null)return;
+        for(int i=0;i<rankChoices.Length;i++)
+        {
+            if(rankChoices[i]==null)continue;
+            bool active=owner.RankFilter==i;
+            var image=rankChoices[i].targetGraphic as Image;
+            if(image!=null)image.color=active?new Color32(247,239,224,255):new Color32(49,48,55,255);
+            if(rankCaptions[i]!=null)rankCaptions[i].color=active?new Color32(34,32,36,255):new Color32(247,244,238,255);
+        }
+    }
+
     private void BuildFilterPanel()
     {
         // A compact popover aligned under the filter button.
@@ -310,7 +362,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if (shelf == null) return;
         filterPanel=Root("SongFilterPanel",shelf,.83f,.79f,.83f,.79f);
         filterPanel.pivot = Vector2.one;
-        filterPanel.sizeDelta = new Vector2(400f, 160f);
+        filterPanel.sizeDelta = new Vector2(500f, 330f);
         filterPanel.anchoredPosition = new Vector2(0f, -8f);
 
         Image background=filterPanel.gameObject.AddComponent<Image>();
@@ -323,20 +375,20 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
 
         // A narrow accent line is enough to indicate a separate mode.
         RectTransform edge=Root("TopAccent",filterPanel,
-            .04f,.73f,.96f,.74f);
+            .04f,.84f,.96f,.845f);
         Image line=edge.gameObject.AddComponent<Image>();
         line.color=RuruConsoleUI.Lilac;
         line.raycastTarget=false;
 
         filterTitle=Label("FilterTitle",filterPanel,
-            .04f,.77f,.40f,.95f,20,Ink,
+            .04f,.86f,.40f,.97f,20,Ink,
             TextAlignmentOptions.MidlineLeft);
         matchesCaption=Label("ResultCount",filterPanel,
-            .43f,.77f,.96f,.95f,18,SoftInk,
+            .43f,.86f,.96f,.97f,18,SoftInk,
             TextAlignmentOptions.MidlineRight);
 
         levelHeading=Label("LevelHeading",filterPanel,
-            .04f,.59f,.40f,.72f,18,Ink,TextAlignmentOptions.MidlineLeft);
+            .04f,.74f,.40f,.83f,18,Ink,TextAlignmentOptions.MidlineLeft);
         levelChoices = new Button[4];
         levelChoiceCaptions = new TMP_Text[4];
         string[] names = { "LevelAll", "Level1To5", "Level6To10", "Level11To15" };
@@ -344,17 +396,28 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             float left = (16f + 92f * i) / 400f;
-            levelChoices[i] = ButtonAt(names[i], filterPanel, left, .35f,
-                left + .21f, .575f, out levelChoiceCaptions[i], 20);
+            levelChoices[i] = ButtonAt(names[i], filterPanel, left, .60f,
+                left + .21f, .72f, out levelChoiceCaptions[i], 20);
             levelChoiceCaptions[i].text = labels[i];
             Image image = levelChoices[i].targetGraphic as Image;
             if (image != null) { image.sprite = null; image.type = Image.Type.Simple; }
         }
 
+        rankHeading=Label("RankHeading",filterPanel,.04f,.49f,.96f,.58f,19,Ink,TextAlignmentOptions.MidlineLeft);
+        rankHeading.text=Get("filterRankHeading");
+        rankChoices=new Button[8];rankCaptions=new TMP_Text[8];
+        for(int i=0;i<8;i++)
+        {
+            float left=.04f+.23f*(i%4),bottom=i<4?.35f:.20f;
+            rankChoices[i]=ButtonAt("RankChoice_"+i,filterPanel,left,bottom,left+.21f,bottom+.12f,out rankCaptions[i],20);
+            rankCaptions[i].text=RankLabel(i);
+            var image=rankChoices[i].targetGraphic as Image;
+            if(image!=null){image.sprite=null;image.type=Image.Type.Simple;}
+        }
         resetButton=ButtonAt("ResetFilter",filterPanel,
-            .04f,.065f,.265f,.265f,out resetCaption,18);
+            .04f,.04f,.265f,.15f,out resetCaption,18);
         doneButton=ButtonAt("DoneFilter",filterPanel,
-            .735f,.065f,.96f,.265f,out doneCaption,18);
+            .735f,.04f,.96f,.15f,out doneCaption,18);
         var doneImage=doneButton.targetGraphic as Image;
         if(doneImage!=null) doneImage.sprite=RuruConsoleUI.MainKey;
         doneCaption.color=RuruConsoleUI.Ink;

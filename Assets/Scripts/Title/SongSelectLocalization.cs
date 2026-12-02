@@ -15,6 +15,11 @@ public static class SongSelectLocalization
         new Dictionary<string, string[]>
         {
             { "heading", new[] { "곡 선택", "SELECT A SONG", "楽曲選択" } },
+            { "story", new[] { "스토리", "STORY", "ストーリー" } },
+            { "sortRankShort", new[] { "등급순", "RANK", "ランク順" } },
+            { "filterRankHeading", new[] { "최고 등급", "BEST RANK", "最高ランク" } },
+            { "filterUnrecorded", new[] { "미기록", "NO CLEAR", "未クリア" } },
+            { "filterNotSS", new[] { "SS 미달성", "NOT SS", "SS未達成" } },
             { "subtitle", new[] { "루루 인 비트 · 음악 선택", "LULU IN BEAT · MUSIC SELECTION", "ルル・イン・ビート · 楽曲選択" } },
             { "list", new[] { "게임 카트리지", "GAME CARTRIDGES", "ゲームカートリッジ" } },
             { "hint", new[] { "카트리지를 눌러 곡 선택", "CLICK A CARTRIDGE TO SELECT", "カートリッジをクリックして選択" } },

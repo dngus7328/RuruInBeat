@@ -41,7 +41,7 @@ public sealed class StorySceneController : MonoBehaviour
         dialogueTools.StopAuto();
         if(musicSource!=null)musicSource.Stop();
         if(soundSource!=null)soundSource.Stop();
-        if(library==null) library=new RuruStoryLibraryUI(storyCanvas.transform,PlayEpisode,()=>StoryFlow.Leave("TitleScene"));
+        if(library==null) library=new RuruStoryLibraryUI(storyCanvas.transform,PlayEpisode,()=>{leaving=StoryFlow.Leave("SongSelectScene");});
         library.Show();
     }
     private void PlayEpisode(StoryEpisode episode)

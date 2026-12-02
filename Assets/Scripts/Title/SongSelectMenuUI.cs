@@ -58,6 +58,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     [SerializeField] private Button previewButton;
     [SerializeField] private Button playButton;
     [SerializeField] private Button backButton;
+    [SerializeField] private Button storyLibraryButton;
+    [SerializeField] private GameObject storyUnreadDot;
     [SerializeField] private AudioSource previewSource;
 
     [Header("Shared mouse gameplay scene")]
@@ -133,8 +135,34 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     [SerializeField] private Color selectedOutline =
         new Color(.86f, .75f, .90f, .85f);
     [SerializeField, Range(.05f, .4f)] private float previewFadeIn = .22f;
-    private enum SortMode { Title, Level, BPM }
+    private enum SortMode { Title, Level, BPM, Rank }
     private SortMode sortMode = SortMode.Title;
+    private int rankFilter;
+    public int RankFilter => rankFilter;
+    // 0 all, 1 SS, 2 S, 3 A, 4 B, 5 C, 6 no clear, 7 not SS.
+    public static bool MatchesRankFilter(int filter,int score)
+    {
+        string rank=MouseModeResultFlow.RankForScore(score);
+        switch(filter)
+        {
+            case 1:return rank=="SS";
+            case 2:return rank=="S";
+            case 3:return rank=="A";
+            case 4:return rank=="B";
+            case 5:return rank=="C";
+            case 6:return rank=="FAILED";
+            case 7:return rank!="SS";
+            default:return true;
+        }
+    }
+    public void SetRankFilter(int filter)
+    {
+        if(gameLaunchInProgress)return;
+        filter=Mathf.Clamp(filter,0,7);
+        if(rankFilter==filter)return;
+        rankFilter=filter;
+        ApplyBrowseFilters(CurrentSong!=null?CurrentSong.clip:null);
+    }
     private Outline[] rowOutlines;
     private TMP_Text sortLabel;
     private TMP_Text artistLabel;
@@ -282,7 +310,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         // Lookup only; no creation, resizing, reparenting or positioning.
         rankTheme = Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
         fallbackJacket = jacketImage != null ? jacketImage.sprite : null;
-        previewEnabled = PlayerPrefs.GetInt(PreviewPreferenceKey, 1) != 0;
+        previewEnabled = true; // Always preview automatically; ignore obsolete preference.
         arcadeMotion = GetComponent<SongSelectArcadeMotion>();
         if (previewButton != null)
         {
@@ -335,8 +363,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 () => OnCartridgeClicked(pageIndex * PageSize + slot));
         }
 
-        if (previewButton != null)
-            previewButton.onClick.AddListener(TogglePreview);
+        // Preview is automatic; the old toggle is not bound.
         if (backButton != null)
             backButton.onClick.AddListener(BackToTitle);
         if(playButton!=null && playButton.onClick.GetPersistentEventCount()==0)
@@ -368,16 +395,14 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             selectedTitle != null ? selectedTitle.font :
                 TMP_Settings.defaultFontAsset, interfaceLanguage);
 
-        // The preview preference remains available inside the existing filter drawer.
-        if (!sceneLayoutBaked && browseUI.MountPreviewPreference(previewButton) && cartridgeFaces != null)
-            Place(playButton != null ? playButton.transform as RectTransform : null,
-                0, 0, .48f, .070f);
+        HidePreviewControls();
         // The bake and the legacy constructor both may have changed targetGraphic.
         if (previewButton != null)
             previewToggleBackground = previewButton.targetGraphic as Image;
         UpdatePreviewToggleAppearance();
         BuildCatalog();
         SortSongs(false);
+        BindStoryLibraryButton();
     }
 
 
@@ -450,9 +475,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if (browseUI == null)
             browseUI = UnityEditor.Undo.AddComponent<SongSelectBrowseUI>(gameObject);
         browseUI.BakeControls(this, interfaceLanguage);
-        if (browseUI.MountPreviewPreference(previewButton))
-            Place(playButton != null ? playButton.transform as RectTransform : null,
-                0, 0, .48f, .070f);
+        HidePreviewControls();
         if (useArcadeLocalization) ApplyArcadeLabels();
         else ApplyPrototypeGameConsoleLabels();
 
@@ -749,6 +772,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void ApplyArcadeLabels()
     {
         SetInterfaceText("PageHeading", "heading");
+        SetInterfaceText("StoryLibraryButton/ButtonText", "story");
         SetInterfaceText("PageSubtitle", "subtitle");
         SetInterfaceText("TrackListPanel/ListHeading", "list");
         SetInterfaceText("TrackListPanel/ListSubheading", "hint");
@@ -799,6 +823,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             else if (sortMode == SortMode.BPM)
                 cmp = a.charts[0].data.bpm.CompareTo(
                     b.charts[0].data.bpm);
+            else if (sortMode == SortMode.Rank)
+                cmp = DisplayBestScore(b.charts[0]).CompareTo(DisplayBestScore(a.charts[0]));
             return cmp != 0 ? cmp :
                 StringComparer.OrdinalIgnoreCase.Compare(
                     SongSelectLocalization.DisplayChartTitle(TitleLanguage, a.charts[0]),
@@ -814,6 +840,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         string query = (searchQuery ?? "").Trim();
         foreach (SongEntry entry in songs)
         {
+            if(!MatchesRankFilter(rankFilter,DisplayBestScore(entry.charts[0])))continue;
             int level = entry.charts[0].data.level;
             if (level < levelMin || level > levelMax) continue;
 
@@ -894,7 +921,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if(gameLaunchInProgress)return;
         if(levelMin==1 && levelMax==15 &&
-            bpmMin==int.MinValue && bpmMax==int.MaxValue)return;
+            bpmMin==int.MinValue && bpmMax==int.MaxValue && rankFilter==0)return;
+        rankFilter=0;
         levelMin=1;
         levelMax=15;
         bpmMin=int.MinValue;
@@ -940,7 +968,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void CycleSort()
     {
         cartridgeClickArmed = false;
-        sortMode = (SortMode)(((int)sortMode + 1) % 3);
+        sortMode = (SortMode)(((int)sortMode + 1) % 4);
         SortSongs(true);
         RefreshBrowseControls();
         if (arcadeMotion != null) arcadeMotion.PulsePage(0);
@@ -1348,6 +1376,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if(!RuruEditorQARunner.Active||!Application.isPlaying)return "QA 세션이 아닙니다.";
         if(rankTheme==null)rankTheme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
+        SortSongs(true);
         int first=pageIndex*PageSize,expected=0,visible=0,missingSlots=0,missingSprites=0;
         for(int slot=0;slot<trackButtons.Length;slot++)
         {
@@ -1455,28 +1484,17 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 Localized("seconds", "초");
     }
 
-    private void UpdatePreviewToggleAppearance()
+    private void HidePreviewControls()
     {
-        if (previewToggleCaption != null)
-            previewToggleCaption.text = Localized("previewMode",
-                "미리듣기") + " " + (previewEnabled
-                ? Localized("previewOn", "ON")
-                : Localized("previewOff", "OFF"));
-        if (previewToggleBackground != null)
-        {
-            if(cartridgeFaces!=null)
-            {
-                var graphic=previewButton!=null?previewButton.targetGraphic as Image:null;
-                if(graphic!=null) graphic.sprite=previewEnabled?RuruConsoleUI.MainKey:RuruConsoleUI.AltKey;
-                if(previewToggleCaption!=null) previewToggleCaption.color=previewEnabled?RuruConsoleUI.Ink:RuruConsoleUI.Paper;
-            }
-            else previewToggleBackground.color = previewEnabled ? PreviewOnColor : PreviewOffColor;
-        }
+        if(previewButton!=null)previewButton.gameObject.SetActive(false);
+        if(previewStatus!=null)previewStatus.gameObject.SetActive(false);
+        if(previewMeter!=null && previewMeter.parent!=null)previewMeter.parent.gameObject.SetActive(false);
     }
+
+    private void UpdatePreviewToggleAppearance() { HidePreviewControls(); }
 
     private void Update()
     {
-        if(previewMeter!=null) previewMeter.anchorMax=new Vector2(PreviewProgress,previewMeter.anchorMax.y);
         // Never restart preview or accept more clicks during insertion.
         if (gameLaunchInProgress || SceneLoadingTransition.IsLoading) return;
 
@@ -1559,26 +1577,6 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             Mathf.Max(.04f, target < previewShownVolume ? PreviewFadeOut : previewFadeIn));
         previewSource.volume = previewShownVolume;
 
-        int seconds = Mathf.FloorToInt(Mathf.Max(0f,
-            previewSource.time - previewStart));
-        if (seconds != lastPreviewSecond && previewStatus != null)
-        {
-            lastPreviewSecond = seconds;
-            previewStatus.text = (useArcadeLocalization ? "" : "PREVIEW ") +
-                seconds.ToString("00") + " / " +
-                Mathf.FloorToInt(Mathf.Max(0f,
-                    previewEnd - previewStart)).ToString("00") +
-                Localized("seconds", "s");
-        }
-    }
-
-    private void TogglePreview()
-    {
-        if (gameLaunchInProgress) return;
-        previewEnabled = !previewEnabled;
-        PlayerPrefs.SetInt(PreviewPreferenceKey, previewEnabled ? 1 : 0);
-        PlayerPrefs.Save();
-        StartPreview(true);
     }
 
     private void PlaySelected()
@@ -1611,6 +1609,49 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             gameLaunchInProgress = false;
             StartPreview(true);
         }
+    }
+
+    private void BindStoryLibraryButton()
+    {
+        if(storyLibraryButton==null)
+            storyLibraryButton=transform.Find("StoryLibraryButton")?.GetComponent<Button>();
+        if(storyLibraryButton==null) return;
+        if(storyUnreadDot==null) storyUnreadDot=storyLibraryButton.transform.Find("UnreadDot")?.gameObject;
+        var caption=storyLibraryButton.transform.Find("ButtonText")?.GetComponent<TMP_Text>();
+        if(caption!=null)
+        {
+            caption.text=Localized("story","스토리");
+            RuruConsoleUI.EnsureGlyphs(caption.font,caption.text);
+        }
+        if(storyUnreadDot!=null)
+        {
+            var dot=storyUnreadDot.GetComponent<TMP_Text>();
+            if(dot!=null)RuruConsoleUI.EnsureGlyphs(dot.font,dot.text);
+        }
+        storyLibraryButton.onClick.RemoveListener(OpenStoryLibrary);
+        storyLibraryButton.onClick.AddListener(OpenStoryLibrary);
+        RefreshStoryUnread();
+    }
+
+    private void RefreshStoryUnread()
+    {
+        if(storyUnreadDot==null)return;
+        var save=SaveManager.Instance;
+        var data=save!=null?save.Data:null;
+        var settings=Resources.Load<StoryFlowSettings>("StoryFlowSettings");
+        var source=catalog!=null?catalog:Resources.Load<SongSelectChartCatalog>("SongSelectChartCatalog");
+        int clears=StoryFlow.CountClears(data,source);
+        storyUnreadDot.SetActive(StoryFlow.HasUnread(settings,data,clears));
+    }
+
+    private void OpenStoryLibrary()
+    {
+        if(gameLaunchInProgress||SceneLoadingTransition.IsLoading)return;
+        if(browseUI!=null&&browseUI.TryCloseFilterPanel())return;
+        if(!StoryFlow.OpenLibrary())return;
+        gameLaunchInProgress=true;
+        if(previewSource!=null)previewSource.Stop();
+        MouseModeSongSelection.Choose(null);
     }
 
     private void BackToTitle()

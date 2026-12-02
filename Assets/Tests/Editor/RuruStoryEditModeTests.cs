@@ -161,4 +161,38 @@ public sealed class RuruStoryEditModeTests
         }
         Assert.AreEqual(1,GameType("StoryFlow").GetMethod("CountClears").Invoke(null,new[]{data,(object)catalog}));
     }
+
+    [Test]
+    public void PinoPortraitRegistrationKeepsBasicFramingAndNormalizesLargeExpressions()
+    {
+        var method=GameType("RuruDialogueLayout").GetMethod("PinoPortraitRegistration");
+        var slot=new Vector2(700,900);
+        var art=new Vector2(1086,1448);
+        var basic=(Vector3)method.Invoke(null,new object[]{1,slot,art,art});
+        Assert.AreEqual(new Vector3(1,0,0),basic);
+        var thinking=(Vector3)method.Invoke(null,new object[]{0,slot,art,art});
+        var confident=(Vector3)method.Invoke(null,new object[]{2,slot,art,art});
+        Assert.AreEqual(377f/411f,thinking.x,.0001f);
+        Assert.AreEqual(377f/405f,confident.x,.0001f);
+        Assert.Greater(thinking.z,0f);
+        Assert.Greater(confident.z,0f);
+    }
+
+    [TestCase(1,1000000,true)]
+    [TestCase(1,999999,false)]
+    [TestCase(2,900000,true)]
+    [TestCase(3,800000,true)]
+    [TestCase(4,700000,true)]
+    [TestCase(5,600000,true)]
+    [TestCase(6,599999,true)]
+    [TestCase(6,600000,false)]
+    [TestCase(7,0,true)]
+    [TestCase(7,999999,true)]
+    [TestCase(7,1000000,false)]
+    [TestCase(0,0,true)]
+    public void SongSelectRankFilterUsesSharedRankThresholds(int filter,int score,bool expected)
+    {
+        var method=GameType("SongSelectMenuUI").GetMethod("MatchesRankFilter");
+        Assert.AreEqual(expected,(bool)method.Invoke(null,new object[]{filter,score}));
+    }
 }
