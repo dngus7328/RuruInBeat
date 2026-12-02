@@ -80,3 +80,6 @@ Canvas Scaler Scale With Screen Size 1920×1080 기준, 기존 플레이 좌표 
 
 ## 구현 납품 조건
 수정 시 실제 파일 경로, 전체 코드, Hierarchy 및 Inspector 연결 방법, 이전 동작 보존 근거, 변경된 직렬화/저장 호환, 실행 결과를 제공한다. 신규 클래스를 기존에 있는 것처럼 가정하지 않는다.
+
+## 인체공학·화면 대응 추가 기준
+[인체공학·화면 대응](ERGONOMICS_RESPONSIVE_UI.md): 실제 글자 높이/정보 위계, 해상도별 균등 배율·리플로우, 전역 언어, 기존 noteSpeed/judgeOffset 재사용. 후속 구현·검증 대상.
