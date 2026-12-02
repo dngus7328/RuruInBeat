@@ -84,3 +84,10 @@ PERFECT/GREAT/GOOD/MISS/HIT 5열, 표시 MISS=실제 노트 MISS+헛클릭(각�
 
 ## 결과 합성음 제거 검수 (2026-12-02)
 결과 전용 합성 AudioClip/AudioSource/재생 메서드 없음에 대한 EditMode 회귀 검사 추가. AP/PC/FC/CLEAR/FAILED의 시각 연출 유지, 기존 BGM/버튼음/타격음 영향 없음, 진입/생략/재생 반복 시 합성음 부재를 실제 Unity에서 확인. NOT_RUN.
+
+
+### 오디오 기반 재제작 검증 (2026-12-02)
+1. EditMode RuruAudioChartRebuildEditModeTests: 120 BPM 합성 PCM의 onset/tempo, 무음 배제, swept 충돌 및 프로필 검사. Unity 실행 전 NOT_RUN.
+2. Tools > Ruru In Beat > 채보·탄막 오디오 재제작: 실제 수록 6곡 PCM 분석 및 JSON 확인, 관측/추정 비트 구별과 BPM 후보 청취 대조. 기존 음원 importer/차트 GUID/메타데이터 불변 확인.
+3. 정적 후보의 휠 겹침, 최대 입력 밀도, 탄환 마지막 퇴장, 경로 여유, 좁은 화면 스트레스 및 note body 간격 확인. 자동 생성 제외 패턴은 개별 검수 대상.
+4. 후보 적용 후 실제 플레이로 음악성, 좌우 입력, 휠, 마우스/키보드 회피, 최고 난이도 및 피로도 확인. 실패 시 백업 복구. 현재 실제 6곡 분석/생성/Unity PlayMode/사람 플레이 모두 NOT_RUN.
