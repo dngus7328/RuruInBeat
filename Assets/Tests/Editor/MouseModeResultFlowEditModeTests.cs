@@ -307,6 +307,52 @@ public sealed class MouseModeResultFlowEditModeTests
         Assert.AreEqual(gradient.Invoke(null,new object[]{"CLEAR",true}),gradient.Invoke(null,new object[]{"CLEAR",false}));
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ResultActionsUnlockAfterRevealAndReleaseWithoutSlidingDeadline(bool holdSkip)
+    {
+        var host=new GameObject("ResultInputGateTest",typeof(RectTransform),typeof(Canvas));
+        host.SetActive(false);
+        try
+        {
+            var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+            Assert.IsNotNull(type);
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var flow=host.AddComponent(type);
+            type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            var buttons=(Array)type.GetField("resultKeyboardButtons",flags).GetValue(flow);
+            var gate=type.GetMethod("TryUnlockResultActions",flags);
+            var deadline=type.GetField("unlockAfterFrame",flags);
+            Assert.IsNotNull(gate);
+            Assert.AreEqual(false,gate.Invoke(flow,new object[]{99,false}),"No actions before reveal");
+            type.GetField("finalScore",flags).SetValue(flow,772927);
+            type.GetField("finalRank",flags).SetValue(flow,"B");
+            type.GetMethod("CompleteReveal",flags).Invoke(flow,null);
+            deadline.SetValue(flow,101);
+            Assert.AreEqual(false,gate.Invoke(flow,new object[]{101,false}));
+            Assert.AreEqual(101,deadline.GetValue(flow),"An idle wait must not extend the deadline");
+            int last=101;
+            if(holdSkip)
+            {
+                for(int frame=102;frame<=112;frame++)
+                {
+                    Assert.AreEqual(false,gate.Invoke(flow,new object[]{frame,true}));
+                    foreach(var button in buttons)
+                        Assert.IsFalse((bool)button.GetType().GetProperty("interactable").GetValue(button));
+                }
+                last=113;
+                Assert.AreEqual(false,gate.Invoke(flow,new object[]{last,false}),"Consume release frame");
+                Assert.AreEqual(last,deadline.GetValue(flow));
+            }
+            Assert.AreEqual(true,gate.Invoke(flow,new object[]{last+1,false}));
+            foreach(var button in buttons)
+                Assert.IsTrue((bool)button.GetType().GetProperty("interactable").GetValue(button),
+                    "Retry and song select must both become available");
+            Assert.IsTrue((bool)type.GetField("actionsReady",flags).GetValue(flow));
+        }
+        finally { UnityEngine.Object.DestroyImmediate(host); }
+    }
+
     [Test]
     public void ResultConsoleSeparatesLiveStatisticsAndActions()
     {

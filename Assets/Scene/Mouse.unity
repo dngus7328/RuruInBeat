@@ -209,12 +209,13 @@ MonoBehaviour:
   rightColor: {r: 0.43, g: 0.69, b: 0.72, a: 1}
   wheelColor: {r: 0.82, g: 0.69, b: 0.44, a: 1}
   useDistinctNotePalette: 1
-  noteVisualScale: 1.45
+  noteVisualScale: 1.15
+  noteSpatialReferenceScale: 1.45
   approachTravelSeconds: 2.2
   showWheelEndMarker: 1
   approachStartScale: 3.3
   approachOpacity: 0.84
-  wheelRailGap: 50
+  wheelRailGap: 40
   wheelRailThickness: 3
   wheelPathOpacity: 0.65
   showCountdown: 1
@@ -3876,8 +3877,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293313236
-  m_fontColor: {r: 0.83137256, g: 0.7607843, b: 0.9019608, a: 1}
+    rgba: 4293061372
+  m_fontColor: {r: 0.9882353, g: 0.91764706, b: 0.8862745, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

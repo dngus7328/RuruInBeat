@@ -152,15 +152,11 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         {
             // Wait for the skip press to be released, including the UI
             // EventSystem's pointer-up/submit processing frame.
-            if(Time.frameCount<=unlockAfterFrame||Input.GetMouseButton(0)||Input.GetMouseButton(1)||
+            bool held=Input.GetMouseButton(0)||Input.GetMouseButton(1)||
                 Input.GetKey(KeyCode.Return)||Input.GetKey(KeyCode.KeypadEnter)||
-                Input.GetKey(KeyCode.Space)||Input.GetKey(KeyCode.Escape))
-            {
-                unlockAfterFrame=Time.frameCount+1;
+                Input.GetKey(KeyCode.Space)||Input.GetKey(KeyCode.Escape);
+            if(!TryUnlockResultActions(Time.frameCount,held))
                 return;
-            }
-            SetResultActionsEnabled(true);
-            actionsReady=true;
         }
         if(portraitMotion!=null)
             portraitMotion.anchoredPosition=portraitRest+Vector2.up*
@@ -492,6 +488,23 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(resultKeyboardButtons==null)return;
         foreach(var button in resultKeyboardButtons)
             if(button!=null)button.interactable=enabled;
+    }
+
+    // Only a held skip input can move the deadline. Extending it while
+    // merely waiting for the next frame makes the result menu deadlock.
+    private bool TryUnlockResultActions(int frame,bool held)
+    {
+        if(!revealComplete)return false;
+        if(actionsReady)return true;
+        if(held)
+        {
+            unlockAfterFrame=frame+1;
+            return false;
+        }
+        if(frame<=unlockAfterFrame)return false;
+        SetResultActionsEnabled(true);
+        actionsReady=true;
+        return true;
     }
 
     private void CompleteReveal()
