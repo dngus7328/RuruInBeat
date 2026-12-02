@@ -72,6 +72,40 @@ public sealed class MouseModeResultFlowEditModeTests
         }
     }
 
+    [TestCase(772927,0f,0)]
+    [TestCase(772927,.6f,772927)]
+    [TestCase(1000000,1f,1000000)]
+    [TestCase(0,.1f,0)]
+    public void DisplayScoreCountsToCapturedFinalValue(int score,float elapsed,int expected)
+    {
+        Type type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        var m=type.GetMethod("ScoreAtRevealTime");
+        Assert.AreEqual(expected,(int)m.Invoke(null,new object[]{score,elapsed}));
+        int last=0;
+        for(int i=0;i<=60;i++)
+        {
+            int value=(int)m.Invoke(null,new object[]{score,i*.01f});
+            Assert.GreaterOrEqual(value,last);
+            Assert.LessOrEqual(value,score);
+            last=value;
+        }
+    }
+
+    [TestCase("SS",.26f)]
+    [TestCase("S",.26f)]
+    [TestCase("A",.20f)]
+    [TestCase("B",.20f)]
+    [TestCase("C",.20f)]
+    [TestCase("F",.22f)]
+    public void RankRevealUsesThreeMotionGroups(string rank,float duration)
+    {
+        Type type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        Assert.AreEqual(duration,(float)type.GetMethod("RankRevealDuration").Invoke(null,new object[]{rank}),.001f);
+        var scale=type.GetMethod("RankRevealScale");
+        Assert.AreEqual(1f,(float)scale.Invoke(null,new object[]{rank,1f}),.001f);
+        Assert.Less((float)scale.Invoke(null,new object[]{rank,0f}),1f);
+    }
+
     [Test]
     public void ResultConsoleSeparatesLiveStatisticsAndActions()
     {
@@ -87,6 +121,21 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.IsFalse(panel.gameObject.activeSelf);
             var stage=panel.Find("ResultConsoleStage");
             Assert.IsNotNull(stage.Find("PinoMonitor/PortraitWell"));
+            Assert.IsNotNull(stage.Find("SongArtwork"));
+            Assert.AreEqual(0f,stage.Find("ResultStatisticsCard/ScoreDisplay/RankBadge").GetComponent<CanvasGroup>().alpha);
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var buttons=(Array)type.GetField("resultKeyboardButtons",flags).GetValue(flow);
+            foreach(var button in buttons)
+                Assert.IsFalse((bool)button.GetType().GetProperty("interactable").GetValue(button));
+            type.GetField("finalScore",flags).SetValue(flow,772927);
+            type.GetField("finalRank",flags).SetValue(flow,"B");
+            type.GetMethod("CompleteReveal",flags).Invoke(flow,null);
+            var scoreText=type.GetField("scoreLabel",flags).GetValue(flow);
+            Assert.AreEqual("0772927",scoreText.GetType().GetProperty("text").GetValue(scoreText));
+            Assert.AreEqual(1f,stage.Find("ResultStatisticsCard/ScoreDisplay/RankBadge").GetComponent<CanvasGroup>().alpha);
+            // Completing/skip must not enable actions on the same input frame.
+            foreach(var button in buttons)
+                Assert.IsFalse((bool)button.GetType().GetProperty("interactable").GetValue(button));
             var stats=stage.Find("ResultStatisticsCard");
             foreach(string name in new[]{"PERFECT","GREAT","GOOD","MISS"})
                 Assert.IsNotNull(stats.Find("Judgment_"+name+"/Value"));
