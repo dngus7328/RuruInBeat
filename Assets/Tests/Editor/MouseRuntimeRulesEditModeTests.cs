@@ -435,6 +435,29 @@ public sealed class MouseRuntimeRulesEditModeTests
         finally{UnityEngine.Object.DestroyImmediate(stage);}
     }
 
+    [TestCase("BOOTBEAT","시작의 박동")]
+    [TestCase("Cotton Pulse","솜결의 맥박")]
+    [TestCase("Pop'n Dash","톡톡 튀는 질주")]
+    [TestCase("Oddbeat Shuffle","엇박자의 춤")]
+    [TestCase("Full-Band Hit","합주의 일격")]
+    [TestCase("Fleeting Melody","찰나의 연주")]
+    [TestCase("첫 접속","첫 접속")]
+    [TestCase("새로운 한국어 곡","새로운 한국어 곡")]
+    public void SharedSongTitleKeepsKoreanDisplayWithoutChangingChartData(string raw,string expected)
+    {
+        var type=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartAsset");
+        var chart=UnityEngine.ScriptableObject.CreateInstance(type);
+        try
+        {
+            type.GetField("displayTitle").SetValue(chart,raw);
+            object korean=Enum.Parse(Resolve("SongSelectLanguage"),"Korean");
+            Assert.AreEqual(expected,Call(Resolve("SongSelectLocalization"),"DisplayChartTitle",korean,chart));
+            Assert.AreEqual(expected,Call(Resolve("MouseModeSongSelection"),"DisplayTitle",chart));
+            Assert.AreEqual(raw,type.GetField("displayTitle").GetValue(chart));
+        }
+        finally{UnityEngine.Object.DestroyImmediate(chart);}
+    }
+
     [Test]
     public void RealNotesHaveDedicatedEventSeparateFromEmptyClickFeedback()
     {

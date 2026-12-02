@@ -177,9 +177,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         int bestScore = save != null ? save.GetBestScore(songId) : score;
 
         if (songLabel != null)
-            songLabel.text = selection != null &&
-                !string.IsNullOrWhiteSpace(selection.displayTitle)
-                ? selection.displayTitle : "SONG RESULT";
+            songLabel.text = selection != null
+                ? MouseModeSongSelection.DisplayTitle(selection) : "SONG RESULT";
         if (resultLabel != null)
         {
             resultLabel.text = failed ? "FAILED" : newBest ? "NEW RECORD!" : "CLEAR";

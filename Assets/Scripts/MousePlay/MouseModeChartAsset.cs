@@ -7,6 +7,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
     public class MouseModeChartAsset : ScriptableObject
     {
         [Header("Song Information")]
+        [Tooltip("신규 수록곡은 확정 한국어 곡명으로 입력. songId와 파일명은 별도 유지.")]
         public string displayTitle = "New Song";
         public string artist = "";
 

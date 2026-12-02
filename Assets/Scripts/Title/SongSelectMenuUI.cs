@@ -120,6 +120,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         SetLanguage((SongSelectLanguage)(((int)interfaceLanguage + 1) % 3));
     }
 
+    private SongSelectLanguage TitleLanguage => useArcadeLocalization ? interfaceLanguage : SongSelectLanguage.Korean;
+
     private string Localized(string key, string original)
     {
         return useArcadeLocalization
@@ -599,7 +601,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 Place(title.rectTransform,.169f,.10f,.80f,.90f);
                 title.alignment=TextAlignmentOptions.MidlineLeft;
                 title.font=RuruConsoleUI.Font(); title.enableAutoSizing=true;
-                title.fontSizeMin=19; title.fontSizeMax=39;
+                title.fontSizeMin=19; title.fontSizeMax=30;
                 title.enableWordWrapping=false; title.overflowMode=TextOverflowModes.Ellipsis;
             }
             if(rowNumbers[i]!=null)
@@ -632,7 +634,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             {
                 text.gameObject.SetActive(true);
                 text.color=RuruConsoleUI.Paper;text.enableAutoSizing=true;
-                text.fontSizeMin=18;text.fontSizeMax=text==selectedTitle?68:34;
+                text.fontSizeMin=18;text.fontSizeMax=text==selectedTitle?44:28;
                 text.alignment=TextAlignmentOptions.MidlineLeft;
             }
         if(selectedTitle!=null){selectedTitle.font=RuruConsoleUI.Font();selectedTitle.color=RuruConsoleUI.Paper;selectedTitle.enableWordWrapping=false;selectedTitle.overflowMode=TextOverflowModes.Ellipsis;}
@@ -789,12 +791,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                     b.charts[0].data.bpm);
             return cmp != 0 ? cmp :
                 StringComparer.OrdinalIgnoreCase.Compare(
-                    useArcadeLocalization
-                        ? SongSelectLocalization.DisplaySongTitle(
-                            interfaceLanguage, a.title) : a.title,
-                    useArcadeLocalization
-                        ? SongSelectLocalization.DisplaySongTitle(
-                            interfaceLanguage, b.title) : b.title);
+                    SongSelectLocalization.DisplayChartTitle(TitleLanguage, a.charts[0]),
+                    SongSelectLocalization.DisplayChartTitle(TitleLanguage, b.charts[0]));
         });
 
         ApplyBrowseFilters(previous);
@@ -1146,10 +1144,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             if (slot < trackRowLabels.Length &&
                 trackRowLabels[slot] != null)
                 trackRowLabels[slot].text = valid
-                    ? (useArcadeLocalization
-                        ? SongSelectLocalization.DisplaySongTitle(
-                            interfaceLanguage, entry.title)
-                        : entry.title) : "";
+                    ? SongSelectLocalization.DisplayChartTitle(TitleLanguage, entry.charts[0]) : "";
 
             if (rowLevelLabels != null && slot < rowLevelLabels.Length &&
                 rowLevelLabels[slot] != null)
@@ -1204,10 +1199,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
         if (selectedTitle != null)
             selectedTitle.text = song != null
-                ? (useArcadeLocalization
-                    ? SongSelectLocalization.DisplaySongTitle(
-                        interfaceLanguage, song.title)
-                    : song.title)
+                ? SongSelectLocalization.DisplayChartTitle(TitleLanguage, chart)
                 : Localized("noSongs", "NO SONGS FOUND");
         if (artistLabel != null)
             artistLabel.text = valid &&
@@ -1520,7 +1512,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if (previewSource != null)
             previewSource.Stop();
-        MouseModeSongSelection.Choose(chart);
+        MouseModeSongSelection.ChooseWithLanguage(chart, TitleLanguage);
         if (!SceneLoadingTransition.Load(gameplaySceneName))
         {
             // Failed transition: do not leave the menu permanently locked.

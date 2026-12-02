@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LuluInBeat.MouseMode.ChartSystem;
 
 /// <summary>
 /// All interface-only copy for the song-selection screen lives here.
@@ -105,6 +106,15 @@ public static class SongSelectLocalization
         int index = (int)language;
         return translations[index >= 0 && index < translations.Length
             ? index : 0];
+    }
+
+    // Shared by song selection, gameplay and results. New songs use their
+    // approved Korean displayTitle; legacy aliases keep existing IDs intact.
+    public static string DisplayChartTitle(SongSelectLanguage language, MouseModeChartAsset chart)
+    {
+        if (chart == null) return string.Empty;
+        string title = string.IsNullOrWhiteSpace(chart.displayTitle) ? chart.name : chart.displayTitle;
+        return DisplaySongTitle(language, title);
     }
 
     public static bool SongTitleMatches(string originalTitle, string query)

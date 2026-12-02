@@ -106,7 +106,7 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         var chart = chartPlayer.ActiveChartAsset;
         if (chart == displayedChart) return;
         displayedChart = chart;
-        songTitle.text = chart != null ? chart.displayTitle : "";
+        songTitle.text = MouseModeSongSelection.DisplayTitle(chart);
         if (songCover != null)
         {
             songCover.sprite = chart != null ? chart.songSelectJacket : null;
