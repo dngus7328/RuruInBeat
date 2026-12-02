@@ -473,15 +473,19 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         resultLabel=RuruConsoleUI.Text(stage,"Outcome","RESULT",.62f,.899f,.945f,.958f,36,paper,TextAlignmentOptions.MidlineRight,true);
         RuruConsoleUI.Strip(stage,"HeaderRule",.055f,.885f,.945f,.887f,new Color32(192,172,229,130));
 
-        var visual=RuruConsoleUI.Region(stage,"PinoMonitor",.065f,.18f,.405f,.86f);
-        var portrait=RuruConsoleUI.Region(visual,"PortraitWell",.015f,.20f,.985f,.98f);
+        // The portrait overlaps the upper part of the dialogue surface.
+        // At 1920x1080 its square fit grows from 573 to 713 units (+24.5%).
+        // Keep the lower text band outside the portrait, including the 3-unit
+        // idle bob; the original image aspect and the statistics remain intact.
+        var visual=RuruConsoleUI.Region(stage,"PinoMonitor",.065f,.15f,.405f,.86f);
+        RuruConsoleUI.Strip(visual,"ReactionStrip",.02f,.01f,.98f,.18f,new Color32(25,20,38,242));
+        RuruConsoleUI.Strip(visual,"ReactionAccent",.02f,.01f,.025f,.18f,lilac);
+        var portrait=RuruConsoleUI.Region(visual,"PortraitWell",-.055f,.10f,1.055f,1.03f);
         portraitMotion=portrait;portraitRest=portrait.anchoredPosition;
         pinoResultPortrait=portrait.gameObject.AddComponent<Image>();
         pinoResultPortrait.preserveAspect=true;pinoResultPortrait.raycastTarget=false;
         pinoResultPortrait.gameObject.SetActive(false);
-        RuruConsoleUI.Strip(visual,"ReactionStrip",.02f,.01f,.98f,.18f,new Color32(25,20,38,242));
-        RuruConsoleUI.Strip(visual,"ReactionAccent",.02f,.01f,.025f,.18f,lilac);
-        reactionLabel=RuruConsoleUI.Text(visual,"PinoReaction","",.065f,.03f,.94f,.158f,26,paper);
+        reactionLabel=RuruConsoleUI.Text(visual,"PinoReaction","",.065f,.018f,.94f,.092f,26,paper);
         reactionLabel.enableWordWrapping=true;
         reactionLabel.fontSizeMin=20f;
         reactionLabel.lineSpacing=6f;

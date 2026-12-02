@@ -163,7 +163,23 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.IsNotNull(panel);
             Assert.IsFalse(panel.gameObject.activeSelf);
             var stage=panel.Find("ResultConsoleStage");
-            Assert.IsNotNull(stage.Find("PinoMonitor/PortraitWell"));
+            var visual=(RectTransform)stage.Find("PinoMonitor");
+            var portrait=(RectTransform)visual.Find("PortraitWell");
+            var strip=(RectTransform)visual.Find("ReactionStrip");
+            var reaction=(RectTransform)visual.Find("PinoReaction");
+            Assert.IsNotNull(portrait);
+            Assert.Less(strip.GetSiblingIndex(),portrait.GetSiblingIndex());
+            Assert.Less(portrait.GetSiblingIndex(),reaction.GetSiblingIndex());
+            Assert.Less(portrait.anchorMin.y,strip.anchorMax.y,"Portrait overlaps upper dialogue surface");
+            Assert.Greater(portrait.anchorMin.y,reaction.anchorMax.y,"Text band remains clear");
+            float visualWidth=(visual.anchorMax.x-visual.anchorMin.x)*1920f;
+            float visualHeight=(visual.anchorMax.y-visual.anchorMin.y)*1080f;
+            float fit=Mathf.Min(visualWidth*(portrait.anchorMax.x-portrait.anchorMin.x),
+                visualHeight*(portrait.anchorMax.y-portrait.anchorMin.y));
+            Assert.GreaterOrEqual(fit,700f);
+            Assert.Greater((portrait.anchorMin.y-reaction.anchorMax.y)*visualHeight,3f,"Idle bob must not reach the text band");
+            Assert.Less(visual.anchorMax.x+(portrait.anchorMax.x-1f)*(visual.anchorMax.x-visual.anchorMin.x),
+                ((RectTransform)stage.Find("ResultStatisticsCard")).anchorMin.x,"Portrait cannot reach statistics");
             Assert.IsNotNull(stage.Find("SongArtwork"));
             Assert.AreEqual(0f,stage.Find("ResultStatisticsCard/ScoreDisplay/RankBadge").GetComponent<CanvasGroup>().alpha);
             var flags=BindingFlags.Instance|BindingFlags.NonPublic;
