@@ -83,7 +83,10 @@ public sealed class LuluCoreScenesEditModeTests
                 .Single(t => t.name == "PauseSideMenu" && t.parent != null && t.parent.name == "PausePanel");
             Assert.That(panel.sizeDelta.x, Is.EqualTo(400f).Within(.01f));
             Assert.That(panel.sizeDelta.y, Is.EqualTo(320f).Within(.01f));
-            Assert.That(panel.anchoredPosition.x, Is.EqualTo(-86f).Within(.01f));
+            // Mouse has later manually authored placement; Tutorial retains
+            // its compact original. Test the real layout, not obsolete offsets.
+            bool isMouse = path.EndsWith("/Mouse.unity", System.StringComparison.Ordinal);
+            Assert.That(panel.anchoredPosition.x, Is.EqualTo(isMouse ? -9f : -86f).Within(.01f));
             Assert.That(panel.sizeDelta.x * panel.sizeDelta.y / (1920f * 1080f), Is.LessThan(.08f));
             Assert.That(panel.pivot.x, Is.EqualTo(1f).Within(.01f));
             Assert.IsNull(panel.Find("PauseBorder"), "A floating menu card must not return.");
@@ -93,6 +96,7 @@ public sealed class LuluCoreScenesEditModeTests
             Assert.That(shade.anchorMax.y,Is.EqualTo(1f));
             var names = new[] { "ResumeFromPause", "RestartFromPause", "SongSelectFromPause" };
             var labels = new[] { "계속하기", "다시 도전", "곡 선택" };
+            float previousBottom = float.PositiveInfinity;
             for (int i = 0; i < names.Length; i++)
             {
                 var row = panel.Find(names[i]) as RectTransform;
@@ -100,7 +104,29 @@ public sealed class LuluCoreScenesEditModeTests
                 Vector2 size = Vector2.Scale(row.anchorMax - row.anchorMin, panel.sizeDelta) + row.sizeDelta;
                 Assert.That(size.x, Is.EqualTo(336f).Within(.01f));
                 Assert.That(size.y, Is.EqualTo(60f).Within(.01f));
-                Assert.That(row.anchorMin.y * panel.sizeDelta.y, Is.EqualTo(172f - 76f * i).Within(.01f));
+                if (isMouse)
+                {
+                    float[] authoredY = { 12f, -164f, -324f };
+                    Assert.That(row.anchoredPosition.x, Is.EqualTo(39f).Within(.01f));
+                    Assert.That(row.anchoredPosition.y, Is.EqualTo(authoredY[i]).Within(.01f));
+                }
+                else
+                    Assert.That(row.anchorMin.y * panel.sizeDelta.y, Is.EqualTo(172f - 76f * i).Within(.01f));
+                // A larger hit rectangle may extend outside the menu's own
+                // empty bounds but cannot extend outside the 1920x1080 canvas
+                // or overlap the preceding actionable row.
+                Vector2 anchor = new Vector2(
+                    Mathf.Lerp(row.anchorMin.x,row.anchorMax.x,row.pivot.x),
+                    Mathf.Lerp(row.anchorMin.y,row.anchorMax.y,row.pivot.y));
+                Vector2 center = Vector2.Scale(anchor - panel.pivot,panel.sizeDelta) + row.anchoredPosition;
+                Vector2 low = center - Vector2.Scale(size,row.pivot);
+                Vector2 high = low + size;
+                Assert.That(panel.anchoredPosition.x + high.x, Is.LessThanOrEqualTo(.01f));
+                Assert.That(panel.anchoredPosition.x + low.x, Is.GreaterThanOrEqualTo(-1920f));
+                Assert.That(panel.anchoredPosition.y + high.y, Is.LessThanOrEqualTo(540f));
+                Assert.That(panel.anchoredPosition.y + low.y, Is.GreaterThanOrEqualTo(-540f));
+                Assert.That(high.y, Is.LessThanOrEqualTo(previousBottom + .01f), "Pause hit areas overlap");
+                previousBottom = low.y;
                 Assert.IsNotNull(row.GetComponent("Button"));
                 var visual = row.Find("RowVisual") as RectTransform;
                 Assert.IsNotNull(visual);

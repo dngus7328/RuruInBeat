@@ -182,7 +182,7 @@ public sealed class MouseSixSongScenePlayModeTests
             var pausePanel = Field(cursorType, "pausePanel").GetValue(cursor) as GameObject;
             Assert.IsNotNull(pausePanel);
             Assert.IsFalse(pausePanel.activeSelf, "Pause panel must be closed on startup.");
-            var menu = pausePanel.transform.Find("PauseConsoleStage/PauseArtMenu");
+            var menu = pausePanel.transform.Find("PauseSideMenu");
             Assert.IsNotNull(menu, "The actual mouse scene must have a pause menu, not only a scrim.");
             foreach (string action in new[] { "ResumeFromPause", "RestartFromPause", "SongSelectFromPause" })
             {

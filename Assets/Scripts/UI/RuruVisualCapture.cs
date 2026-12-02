@@ -65,10 +65,17 @@ public sealed class RuruVisualCapture : MonoBehaviour
         var boot=FindObjectOfType<MouseBootSequenceUI>();
         float deadline=Time.realtimeSinceStartup+22f;
         while(boot!=null && !boot.IsInitialGoFinished && Time.realtimeSinceStartup<deadline) yield return null;
+        if (boot == null || !boot.IsInitialGoFinished)
+        {
+            Debug.LogError("QA: initial GO did not finish, focused=" + Application.isFocused +
+                " timeScale=" + Time.timeScale + " audioPaused=" + AudioListener.pause +
+                " loading=" + SceneLoadingTransition.IsLoading + " DSP=" + AudioSettings.dspTime);
+            Application.Quit(3); yield break;
+        }
         var player = FindObjectOfType<MouseModeChartPlayer>(true);
         if (player == null) { Debug.LogError("QA: no chart player"); Application.Quit(3); yield break; }
         float chartDeadline = Time.realtimeSinceStartup + 35f;
-        while (player.SongElapsedSeconds < 8f && Time.realtimeSinceStartup < chartDeadline) yield return null;
+        while ((!player.HasReachedSongStart || player.SongElapsedSeconds < 8f) && Time.realtimeSinceStartup < chartDeadline) yield return null;
         if (!player.HasReachedSongStart || player.SongElapsedSeconds < 8f)
         {
             Debug.LogError("QA: song clock failed to advance, elapsed=" + player.SongElapsedSeconds +
@@ -82,7 +89,7 @@ public sealed class RuruVisualCapture : MonoBehaviour
         {
             pino.PauseGame(); yield return new WaitForSecondsRealtime(.65f);
             if (!pino.IsPaused) { Debug.LogError("QA: pause not active"); Application.Quit(4); yield break; }
-            var menu = GameObject.Find("PauseArtMenu");
+            var menu = GameObject.Find("PauseSideMenu");
             if (menu == null || menu.GetComponentsInChildren<UnityEngine.UI.Button>(false).Length != 3)
             {
                 Debug.LogError("QA: actual mouse pause controls missing");

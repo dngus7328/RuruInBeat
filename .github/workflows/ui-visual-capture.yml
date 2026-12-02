@@ -7,6 +7,8 @@ on:
       - 'Assets/Scripts/UI/RuruVisualCapture.cs'
       - '.github/workflows/ui-visual-capture.yml'
       - 'Assets/Scripts/Title/**'
+      - 'Assets/Scripts/MousePlay/**'
+      - 'Assets/Scene/**'
       - 'Assets/Scripts/UI/**'
       - 'Assets/MouseMode/MouseGameplayScoreComboHUD.cs'
       - 'Assets/MouseMode/MouseModeBulletDirector.cs'
@@ -51,6 +53,12 @@ jobs:
           for name in 01-title 02-settings 03-song-select 04-tutorial-dialogue 05-gameplay 06-pause 07-result; do
             test -s "visual-captures/$name.png"
           done
+      - name: Print visual QA failure diagnostics
+        if: failure()
+        run: |
+          if test -f visual-captures/player.log; then
+            tail -n 180 visual-captures/player.log
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
