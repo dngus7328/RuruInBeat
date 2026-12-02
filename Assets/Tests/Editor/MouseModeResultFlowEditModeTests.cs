@@ -77,6 +77,32 @@ public sealed class MouseModeResultFlowEditModeTests
         Assert.AreEqual("Assets/Image2/피노_"+rank+".png",AssetDatabase.GetAssetPath(actual));
     }
 
+    [TestCase(1000000, "AP")]
+    [TestCase(999999, "S")]
+    [TestCase(900000, "S")]
+    [TestCase(899999, "A")]
+    [TestCase(800000, "A")]
+    [TestCase(799999, "B")]
+    [TestCase(700000, "B")]
+    [TestCase(699999, "C")]
+    [TestCase(600000, "C")]
+    [TestCase(599999, null)]
+    [TestCase(0, null)]
+    public void SongSelectRankUsesOriginalBadgeAndSharedScoreThresholds(int score,string assetName)
+    {
+        var type=Type.GetType("RuruOriginalUITheme, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var theme=Resources.Load("RuruOriginalUITheme",type);
+        Assert.IsNotNull(theme);
+        var actual=(Sprite)type.GetMethod("GetSongSelectRank").Invoke(theme,new object[]{score});
+        if(assetName==null){Assert.IsNull(actual);return;}
+        string path="Assets/Image2/Rank_"+assetName+".png";
+        var expected=AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        Assert.IsNotNull(expected);
+        Assert.AreSame(expected,actual);
+        Assert.AreEqual(path,AssetDatabase.GetAssetPath(actual));
+    }
+
     [Test]
     public void EveryResultReactionCanResolveKoreanGlyphs()
     {

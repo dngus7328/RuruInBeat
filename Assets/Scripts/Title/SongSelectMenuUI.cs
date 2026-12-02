@@ -91,6 +91,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     [SerializeField] private Sprite cartridgeEmpty;
     private Sprite cartridgeNormal, cartridgeActive;
     [SerializeField] private TMP_Text bestRecord;
+    [SerializeField] private Image[] rowRankBadges;
+    [SerializeField] private Image bestRankBadge;
+    private RuruOriginalUITheme rankTheme;
     [SerializeField] private RectTransform previewMeter;
     [SerializeField] private Color deckNormalColor = new Color32(38,31,49,85);
     [SerializeField] private Color deckSelectedColor = new Color32(252,234,226,255);
@@ -277,6 +280,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void Awake()
     {
         // Lookup only; no creation, resizing, reparenting or positioning.
+        rankTheme = Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
         fallbackJacket = jacketImage != null ? jacketImage.sprite : null;
         previewEnabled = PlayerPrefs.GetInt(PreviewPreferenceKey, 1) != 0;
         arcadeMotion = GetComponent<SongSelectArcadeMotion>();
@@ -565,6 +569,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         cartridgeFaces=new Image[trackButtons.Length];
         cartridgeCovers=new Image[trackButtons.Length];
         selectedRowMarks=new Image[trackButtons.Length];
+        rowRankBadges=new Image[trackButtons.Length];
         for(int i=0;i<trackButtons.Length;i++)
         {
             if(trackButtons[i]==null) continue;
@@ -595,10 +600,13 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             selectedRowMarks[i].enabled=i==0;
             var cover=DeckImage(row,"CartridgeCover",.030f,.08f,.143f,.92f,cartridgeEmpty);
             cover.preserveAspect=true; cartridgeCovers[i]=cover;
+            rowRankBadges[i]=DeckImage(row,"BestRankBadge",.69f,.12f,.82f,1.02f,null);
+            rowRankBadges[i].preserveAspect=true;
+            rowRankBadges[i].enabled=false;
             if(i<trackRowLabels.Length && trackRowLabels[i]!=null)
             {
                 var title=trackRowLabels[i];
-                Place(title.rectTransform,.169f,.10f,.80f,.90f);
+                Place(title.rectTransform,.169f,.10f,.68f,.90f);
                 title.alignment=TextAlignmentOptions.MidlineLeft;
                 title.font=RuruConsoleUI.Font(); title.enableAutoSizing=true;
                 title.fontSizeMin=19; title.fontSizeMax=30;
@@ -646,7 +654,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(selectedDuration!=null) Place(selectedDuration.rectTransform,.610f,.380f,1,.462f);
         if(previousDifficultyButton!=null) previousDifficultyButton.gameObject.SetActive(false);
         if(nextDifficultyButton!=null) nextDifficultyButton.gameObject.SetActive(false);
-        bestRecord=RuruConsoleUI.Text(detail,"BestRecord","BEST  -------",0,.108f,.60f,.154f,30,RuruConsoleUI.Paper,display:true);
+        bestRecord=RuruConsoleUI.Text(detail,"BestRecord","BEST  -------",0,.108f,.44f,.154f,30,RuruConsoleUI.Paper,display:true);
+        bestRankBadge=DeckImage(detail,"BestRankBadge",.445f,.108f,.60f,.159f,null);
+        bestRankBadge.preserveAspect=true;bestRankBadge.enabled=false;
         if(previewStatus!=null)
         {
             previewStatus.gameObject.SetActive(true);
@@ -1119,6 +1129,15 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             arcadeMotion.LiftCartridge(index);
     }
 
+    private void SetRankBadge(Image badge, MouseModeChartAsset chart)
+    {
+        if(badge==null)return;
+        int best=chart!=null&&chart.data!=null&&SaveManager.Instance!=null
+            ?SaveManager.Instance.GetBestScore(chart.data.songId):0;
+        badge.sprite=rankTheme!=null?rankTheme.GetSongSelectRank(best):null;
+        badge.enabled=badge.sprite!=null;
+    }
+
     private void RefreshList()
     {
         int first = pageIndex * PageSize;
@@ -1134,6 +1153,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             int index = first + slot;
             bool valid = index >= 0 && index < matchedSongs.Count;
             SongEntry entry = valid ? matchedSongs[index] : null;
+            if(rowRankBadges!=null&&slot<rowRankBadges.Length)
+                SetRankBadge(rowRankBadges[slot],valid?entry.charts[0]:null);
 
             Button row = trackButtons[slot];
             if (row != null)
@@ -1288,6 +1309,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 jacketPlaceholder.SetActive(!hasArt);
         }
 
+        SetRankBadge(bestRankBadge,valid?chart:null);
         if(bestRecord!=null)
         {
             int best=valid && SaveManager.Instance!=null ? SaveManager.Instance.GetBestScore(chart.data.songId):0;

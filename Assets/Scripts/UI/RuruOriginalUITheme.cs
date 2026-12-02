@@ -33,6 +33,29 @@ public sealed class RuruOriginalUITheme : ScriptableObject
     public Sprite pinoResultC;
     public Sprite pinoResultF;
 
+    [Header("Song select best-rank badges (original Image2 sprites)")]
+    public Sprite songRankSS;
+    public Sprite songRankS;
+    public Sprite songRankA;
+    public Sprite songRankB;
+    public Sprite songRankC;
+
+    public Sprite GetSongSelectRank(int bestScore)
+    {
+        // Only cleared scores have a badge. Use the result's authoritative
+        // thresholds; AP is the purple art for SS, not another rank.
+        if(bestScore<600000) return null;
+        switch(MouseModeResultFlow.RankForScore(bestScore))
+        {
+            case "SS": return songRankSS;
+            case "S": return songRankS;
+            case "A": return songRankA;
+            case "B": return songRankB;
+            case "C": return songRankC;
+            default: return null;
+        }
+    }
+
     public Sprite GetPinoResultPortrait(string rank)
     {
         switch(rank)

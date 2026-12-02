@@ -34,3 +34,8 @@ MonoBehaviour:
   pinoResultB: {fileID: 21300000, guid: fe9167eb4b0f68447a24c95e28bfb3a3, type: 3}
   pinoResultC: {fileID: 21300000, guid: 1923d4226c84ac74b8f1d70147491017, type: 3}
   pinoResultF: {fileID: 21300000, guid: 2d2757b5f4a5ea0458bc852102c0ec3d, type: 3}
+  songRankSS: {fileID: 21300000, guid: b70f23a320fd43d40a7014a6b62e4f7b, type: 3}
+  songRankS: {fileID: 21300000, guid: 62abf5e49d1efd741a30523d27c3e898, type: 3}
+  songRankA: {fileID: 21300000, guid: 537997abf828cc74f8d2551ef01d2d28, type: 3}
+  songRankB: {fileID: 21300000, guid: 5cf9544bfde81184f990c035b6267220, type: 3}
+  songRankC: {fileID: 21300000, guid: 4d1d07022f1481b4883c1b399e1baf44, type: 3}
