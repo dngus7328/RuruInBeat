@@ -1,0 +1,223 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+using LuluInBeat.MouseMode.ChartSystem;
+
+[InitializeOnLoad]
+public sealed class RuruDeveloperQAWindow : EditorWindow
+{
+    private static readonly string[] Chapters={"피노 움직이기","왼쪽 클릭","오른쪽 클릭","마우스 휠","탄막 피하기","실전 연습"};
+    private static readonly string[] Ranks={"SS","S","A","B","C","F"};
+    private static readonly string[] Grades={"PERFECT","GREAT","GOOD","MISS"};
+    private MouseModeChartAsset[] charts=Array.Empty<MouseModeChartAsset>();
+    private string[] chartLabels=Array.Empty<string>();
+    private int selected,chapter,rank,kind;
+    private float seconds;
+    private bool invincible=true,autoJudge,newRecord;
+    private Vector2 scroll;
+
+    static RuruDeveloperQAWindow()
+    {
+        EditorApplication.playModeStateChanged-=OnPlayMode;
+        EditorApplication.playModeStateChanged+=OnPlayMode;
+    }
+
+    [MenuItem("Tools/Ruru In Beat/개발자 테스트",false,10)]
+    public static void Open()
+    {
+        var window=GetWindow<RuruDeveloperQAWindow>("루루 인 비트 QA");
+        window.minSize=new Vector2(380,520);
+        window.Show();
+    }
+
+    private void OnEnable(){RefreshCharts();}
+    private void OnInspectorUpdate(){Repaint();}
+
+    private static void OnPlayMode(PlayModeStateChange state)
+    {
+        if(state==PlayModeStateChange.EnteredPlayMode)
+        {
+            string pending=SessionState.GetString(RuruEditorQARunner.PendingKey,"");
+            if(string.IsNullOrEmpty(pending))return;
+            SessionState.EraseString(RuruEditorQARunner.PendingKey);
+            EditorApplication.delayCall+=()=>
+            {
+                if(EditorApplication.isPlaying)
+                    RuruEditorQARunner.Begin(JsonUtility.FromJson<RuruEditorQARunner.Request>(pending));
+            };
+        }
+        else if(state==PlayModeStateChange.EnteredEditMode)
+        {
+            // Keep disk writes blocked through OnApplicationQuit/OnDisable.
+            SessionState.EraseBool(RuruEditorQARunner.ActiveKey);
+            SessionState.EraseString(RuruEditorQARunner.PendingKey);
+            SessionState.SetString(RuruEditorQARunner.StatusKey,"검수 종료 · 일반 저장 복원");
+        }
+    }
+
+    private void RefreshCharts()
+    {
+        string previous=charts.Length>selected&&selected>=0?AssetDatabase.GetAssetPath(charts[selected]):"";
+        charts=AssetDatabase.FindAssets("t:MouseModeChartAsset")
+            .Select(g=>AssetDatabase.LoadAssetAtPath<MouseModeChartAsset>(AssetDatabase.GUIDToAssetPath(g)))
+            .Where(c=>c!=null&&c.data!=null&&c.song!=null&&!c.hideFromSongSelect&&c.data.level>=1&&c.data.level<=15&&c.data.notes!=null&&c.data.notes.Count>0)
+            .GroupBy(c=>c.song)
+            .Select(g=>g.OrderByDescending(c=>string.Equals(c.data.difficulty,"MOUSE",StringComparison.OrdinalIgnoreCase)).ThenBy(c=>c.data.level).First())
+            .OrderBy(c=>c.data.level).ThenBy(c=>c.displayTitle).ToArray();
+        chartLabels=charts.Select(c=>"Lv."+c.data.level+"  "+SongSelectLocalization.DisplayChartTitle(SongSelectLanguage.Korean,c)).ToArray();
+        selected=Mathf.Max(0,Array.FindIndex(charts,c=>AssetDatabase.GetAssetPath(c)==previous));
+    }
+
+    private void Launch(string mode)
+    {
+        var request=new RuruEditorQARunner.Request{
+            mode=mode,chartPath=charts.Length>0?AssetDatabase.GetAssetPath(charts[selected]):"",
+            seconds=seconds,chapter=chapter,rank=Ranks[rank],
+            invincible=invincible,autoJudge=autoJudge,newRecord=newRecord};
+        if(EditorApplication.isPlaying)
+        {
+            RuruEditorQARunner.Begin(request);return;
+        }
+        if(EditorApplication.isPlayingOrWillChangePlaymode)return;
+        SessionState.SetBool(RuruEditorQARunner.ActiveKey,true);
+        SessionState.SetString(RuruEditorQARunner.PendingKey,JsonUtility.ToJson(request));
+        SessionState.SetString(RuruEditorQARunner.StatusKey,"Play Mode 시작 중");
+        EditorApplication.isPlaying=true;
+    }
+
+    private void Pair(string a,string modeA,string b,string modeB)
+    {
+        using(new EditorGUILayout.HorizontalScope())
+        {
+            if(GUILayout.Button(a,GUILayout.Height(28)))Launch(modeA);
+            if(GUILayout.Button(b,GUILayout.Height(28)))Launch(modeB);
+        }
+    }
+
+    private void OnGUI()
+    {
+        EditorGUILayout.Space(6);
+        EditorGUILayout.LabelField("루루 인 비트 · 개발자 검수",EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(RuruEditorQARunner.Active?
+            "QA 전용 세션. 종료할 때까지 save.json 기록을 차단합니다.":
+            "버튼을 누르면 Play Mode에서 실제 화면을 엽니다. 빌드에는 포함되지 않습니다.",
+            RuruEditorQARunner.Active?MessageType.Warning:MessageType.Info);
+        EditorGUILayout.LabelField(RuruEditorQARunner.Status,EditorStyles.wordWrappedLabel);
+        scroll=EditorGUILayout.BeginScrollView(scroll);
+        using(new EditorGUI.DisabledScope(RuruEditorQARunner.Busy||
+            (EditorApplication.isPlayingOrWillChangePlaymode&&!EditorApplication.isPlaying)))
+        {
+            EditorGUILayout.Space(8);
+            EditorGUILayout.LabelField("화면 바로 이동",EditorStyles.boldLabel);
+            Pair("타이틀","title","설정","settings");
+            Pair("곡 선택","songs","스토리","story");
+            Pair("튜토리얼 시작 대화","tutorial","튜토리얼 종료 대화","closing");
+            chapter=EditorGUILayout.Popup("실습 단계",chapter,Chapters);
+            if(GUILayout.Button("선택 실습부터 시작",GUILayout.Height(28)))Launch("practice");
+
+            EditorGUILayout.Space(12);
+            EditorGUILayout.LabelField("곡 및 탄막 검수",EditorStyles.boldLabel);
+            using(new EditorGUILayout.HorizontalScope())
+            {
+                if(charts.Length>0)selected=EditorGUILayout.Popup("곡",selected,chartLabels);
+                else EditorGUILayout.LabelField("등록 곡 없음");
+                if(GUILayout.Button("갱신",GUILayout.Width(54)))RefreshCharts();
+            }
+            float duration=charts.Length>0?charts[selected].song.length:0f;
+            seconds=EditorGUILayout.Slider("시작 위치 (초)",seconds,0f,Mathf.Max(0f,duration-.25f));
+            EditorGUILayout.LabelField("선택 시각",TimeSpan.FromSeconds(seconds).ToString(@"mm\:ss\.f")+" / "+TimeSpan.FromSeconds(duration).ToString(@"mm\:ss"));
+            invincible=EditorGUILayout.Toggle("탄막 피격 무효",invincible);
+            autoJudge=EditorGUILayout.Toggle("자동 판정 (시각 검수)",autoJudge);
+            EditorGUILayout.HelpBox("중간 진입은 해당 시간부터 시작합니다. 이전 입력/유도탄 상태를 재연하지 않으며 자동 판정은 실제 입력 테스트가 아닙니다.",MessageType.None);
+            using(new EditorGUI.DisabledScope(charts.Length==0))Pair("인게임 바로 시작","play","일시정지 확인","pause");
+
+            EditorGUILayout.Space(12);
+            EditorGUILayout.LabelField("타격 효과",EditorStyles.boldLabel);
+            kind=EditorGUILayout.Popup("입력 종류",kind,new[]{"L (왼쪽)","R (오른쪽)","W (휠)"});
+            using(new EditorGUI.DisabledScope(!EditorApplication.isPlaying||!RuruEditorQARunner.Active))
+            using(new EditorGUILayout.HorizontalScope())
+            {
+                foreach(string grade in Grades)
+                    if(GUILayout.Button(grade))
+                        RuruEditorQARunner.HitEffect(kind==0?MouseModeNoteKind.Left:kind==1?MouseModeNoteKind.Right:MouseModeNoteKind.Wheel,grade);
+            }
+            EditorGUILayout.Space(12);
+            EditorGUILayout.LabelField("결과 화면 (샘플 기록)",EditorStyles.boldLabel);
+            rank=GUILayout.SelectionGrid(rank,Ranks,6);
+            newRecord=EditorGUILayout.Toggle("신기록 표시",newRecord);
+            using(new EditorGUI.DisabledScope(charts.Length==0))
+                if(GUILayout.Button("결과 바로 보기",GUILayout.Height(30)))Launch("result");
+            using(new EditorGUI.DisabledScope(!EditorApplication.isPlaying||!RuruEditorQARunner.Active))
+                if(GUILayout.Button("결과 등장 연출 다시 재생"))RuruEditorQARunner.ReplayResult();
+
+            EditorGUILayout.Space(12);
+            EditorGUILayout.LabelField("화면 검수",EditorStyles.boldLabel);
+            using(new EditorGUILayout.HorizontalScope())
+            {
+                if(GUILayout.Button("720p"))SetGameViewSize(1280,720);
+                if(GUILayout.Button("1080p"))SetGameViewSize(1920,1080);
+                if(GUILayout.Button("1440p"))SetGameViewSize(2560,1440);
+                if(GUILayout.Button("4K"))SetGameViewSize(3840,2160);
+            }
+            using(new EditorGUI.DisabledScope(!EditorApplication.isPlaying||!RuruEditorQARunner.Active))
+                if(GUILayout.Button("현재 Game 뷰 PNG 저장"))RuruEditorQARunner.Capture();
+            if(GUILayout.Button("캡처 폴더 열기"))
+            {
+                string folder=System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,"../Library/RuruQA"));
+                System.IO.Directory.CreateDirectory(folder);
+                EditorUtility.RevealInFinder(folder);
+            }
+        }
+        EditorGUILayout.EndScrollView();
+        using(new EditorGUI.DisabledScope(!EditorApplication.isPlaying))
+            if(GUILayout.Button("QA 종료 / Play Mode 정지",GUILayout.Height(32)))EditorApplication.isPlaying=false;
+    }
+
+    // Unity 2022.3 Editor-only GameView size API. If an Editor upgrade
+    // changes internals, fail safely and retain the manual Game view dropdown.
+    private static void SetGameViewSize(int width,int height)
+    {
+        try
+        {
+            var asm=typeof(EditorWindow).Assembly;
+            var viewType=asm.GetType("UnityEditor.GameView");
+            var sizesType=asm.GetType("UnityEditor.GameViewSizes");
+            var sizeType=asm.GetType("UnityEditor.GameViewSize");
+            var kindType=asm.GetType("UnityEditor.GameViewSizeType");
+            var groupType=asm.GetType("UnityEditor.GameViewSizeGroupType");
+            var singleton=typeof(ScriptableSingleton<>).MakeGenericType(sizesType);
+            var sizes=singleton.GetProperty("instance",BindingFlags.Public|BindingFlags.Static).GetValue(null);
+            const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance;
+            var group=sizesType.GetMethod("GetGroup",flags).Invoke(sizes,new[]{Enum.Parse(groupType,"Standalone")});
+            var gt=group.GetType();
+            int count=(int)gt.GetMethod("GetTotalCount",flags).Invoke(group,null),index=-1;
+            var getSize=gt.GetMethod("GetGameViewSize",flags);
+            for(int i=0;i<count;i++)
+            {
+                var size=getSize.Invoke(group,new object[]{i});
+                if((int)sizeType.GetProperty("width",flags).GetValue(size)==width&&
+                    (int)sizeType.GetProperty("height",flags).GetValue(size)==height&&
+                    sizeType.GetProperty("sizeType",flags).GetValue(size).ToString()=="FixedResolution")
+                {index=i;break;}
+            }
+            if(index<0)
+            {
+                var size=Activator.CreateInstance(sizeType,flags,null,new object[]{
+                    Enum.Parse(kindType,"FixedResolution"),width,height,"Ruru QA "+width+"x"+height},null);
+                gt.GetMethod("AddCustomSize",flags).Invoke(group,new[]{size});
+                index=count;
+            }
+            var view=GetWindow(viewType);
+            viewType.GetProperty("selectedSizeIndex",flags).SetValue(view,index);
+            view.Repaint();view.Focus();
+            SessionState.SetString(RuruEditorQARunner.StatusKey,"Game 뷰 "+width+"×"+height+" 선택");
+        }
+        catch(Exception ex)
+        {
+            Debug.LogWarning("Ruru QA: Game 뷰 크기 API 사용 불가. Game 뷰의 해상도 목록에서 직접 선택하세요. "+ex.Message);
+            SessionState.SetString(RuruEditorQARunner.StatusKey,"Game 뷰 해상도 목록에서 직접 선택 필요");
+        }
+    }
+}

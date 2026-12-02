@@ -775,6 +775,87 @@ namespace LuluInBeat.MouseMode.ChartSystem
             Judged?.Invoke("MISS", combo, Score);
         }
 
+#if UNITY_EDITOR
+        private bool editorQAAuto;
+        // Seek only in a freshly loaded test scene. Earlier chart phases
+        // are removed from the preview workload, not turned into misses.
+        // An already-started wheel is excluded; a seek is not a replay.
+        public void EditorQASeek(float seconds,bool autoJudge)
+        {
+            if(!RuruEditorQARunner.Active) return;
+            if(!running) StartChart();
+            if(!running) throw new InvalidOperationException("QA: chart failed to start");
+            float max=chartAsset.song!=null?Mathf.Max(0f,chartAsset.song.length-.25f):Mathf.Max(0f,(float)lastJudgementTime-.25f);
+            float offset=Mathf.Clamp(seconds,0f,max);
+            while(nextSpawn<notes.Count && notes[nextSpawn].hitTime<offset-.025d)
+            {
+                var note=notes[nextSpawn++];
+                note.finished=true;
+                int phases=note.data.kind==MouseModeNoteKind.Wheel?2:1;
+                totalJudgeCount-=phases;
+            }
+            while(nextAttack<attacks.Count &&
+                MouseModeChartTiming.BeatToSeconds(chartAsset.data,attacks[nextAttack].beat)<offset)
+                nextAttack++;
+            queuedInputs.Clear();
+            songAudio.Stop();
+            if(countdownText!=null){countdownText.gameObject.SetActive(false);Destroy(countdownText.gameObject);countdownText=null;}
+            chartPaused=false;
+            rescheduleAudioOnResume=false;
+            editorQAAuto=autoJudge;
+            if(songAudio.clip!=null)
+            {
+                songAudio.time=offset;
+                songAudio.Play();
+            }
+            startDsp=AudioSettings.dspTime-offset;
+        }
+
+        private void EditorQAAutoJudge(double seconds)
+        {
+            foreach(var note in notes)
+            {
+                if(!note.created||note.finished)continue;
+                if(!note.started && seconds>=note.hitTime)
+                {
+                    note.inputErrorMilliseconds=0d;
+                    if(note.data.kind==MouseModeNoteKind.Wheel)StartWheel(note,"PERFECT",1f);
+                    else FinishNote(note,"PERFECT",1f,true);
+                }
+                if(note.finished||!note.started||note.data.kind!=MouseModeNoteKind.Wheel)continue;
+                if(seconds>=note.endTime)
+                {
+                    UpdateWheelMovement(note,1f);
+                    note.inputErrorMilliseconds=double.NaN;
+                    FinishNote(note,"PERFECT",1f,true);
+                }
+                else if(seconds-note.lastWheelFeedbackSeconds>=.09d)
+                {
+                    note.lastWheelFeedbackSeconds=seconds;
+                    FlashWheelInput(note);
+                    CreateWheelTickEffect(note,seconds);
+                    if(showHitPop)PulseWheelBody(note,.10f);
+                    if(noteSoundManager!=null)noteSoundManager.PlayLongHoldTick();
+                }
+            }
+        }
+
+        public void EditorQAHitEffect(MouseModeNoteKind kind,string grade)
+        {
+            if(!RuruEditorQARunner.Active||!running)return;
+            var n=new ActiveNote{data=new MouseModeChartNote{id=-1000,kind=kind,position=new Vector2(.5f,.45f),beat=0f,endBeat=1f},hitTime=ChartClockSeconds,endTime=ChartClockSeconds+1d};
+            CreateVisual(n);
+            n.finished=true;
+            n.inputErrorMilliseconds=double.NaN;
+            ShowFeedback(n,grade);
+            CreateEssentialJudgementEffect(n,grade);
+            if(OptionalEffectsEnabled()&&useDistinctJudgementEffects)CreateDistinctJudgementEffect(n,grade);
+            PlayNoteJudgementSound(n,grade);
+            RetireJudgedBody(n,grade);
+            DestroyVisual(n);
+        }
+#endif
+
         private void Start()
         {
             StartChart();
@@ -1116,11 +1197,21 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
             // 입력 처리. 새 Input System: 이벤트 시각 / 구형 Input: 프레임 지연 추정.
             // 게임 시작 전 입력은 HandleRhythmInput에서 무시합니다.
-#if ENABLE_INPUT_SYSTEM
-            ProcessInputQueue();
-#else
-            ProcessLegacyMouseInputs();
+#if UNITY_EDITOR
+            if(RuruEditorQARunner.Active&&editorQAAuto)
+            {
+                queuedInputs.Clear();
+                EditorQAAutoJudge(songSeconds);
+            }
+            else
 #endif
+            {
+#if ENABLE_INPUT_SYSTEM
+                ProcessInputQueue();
+#else
+                ProcessLegacyMouseInputs();
+#endif
+            }
 
             // Cytus의 공통 타이밍 가이드 원리를 참고한 시각 우선순위.
             // 개별 노트마다 큰 원을 모두 표시하지 않고, 다음 판정 노트

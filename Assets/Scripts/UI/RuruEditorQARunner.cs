@@ -1,0 +1,188 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using LuluInBeat.MouseMode.ChartSystem;
+
+// This entire class is absent from all Player builds, including Development Builds.
+public sealed class RuruEditorQARunner : MonoBehaviour
+{
+    public const string ActiveKey="Ruru.QA.Active";
+    public const string PendingKey="Ruru.QA.Pending";
+    public const string StatusKey="Ruru.QA.Status";
+    public static bool Active=>SessionState.GetBool(ActiveKey,false);
+    public static string Status=>SessionState.GetString(StatusKey,"대기 중");
+    public static bool Busy=>instance!=null&&instance.busy;
+    private static RuruEditorQARunner instance;
+    private bool busy;
+    private Request lastResult;
+
+    [Serializable]
+    public sealed class Request
+    {
+        public string mode,chartPath,rank="B";
+        public float seconds;
+        public int chapter;
+        public bool autoJudge,invincible,newRecord;
+    }
+
+    public static void FocusGame()
+    {
+        var type=typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
+        if(type!=null)EditorWindow.GetWindow(type).Focus();
+    }
+
+    public static void Begin(Request request)
+    {
+        if(!Application.isPlaying||request==null)return;
+        if(Busy||SceneLoadingTransition.IsLoading)
+        {SetStatus("기존 화면 전환이 끝난 뒤 다시 실행하세요.");return;}
+        SessionState.SetBool(ActiveKey,true);
+        if(instance==null)
+        {
+            var go=new GameObject("RuruEditorQA");
+            DontDestroyOnLoad(go);
+            instance=go.AddComponent<RuruEditorQARunner>();
+        }
+        FocusGame();
+        instance.StartCoroutine(instance.Run(request));
+    }
+
+    private static void SetStatus(string message)=>SessionState.SetString(StatusKey,message);
+
+    private IEnumerator Run(Request r)
+    {
+        busy=true;
+        SetStatus("실제 씬 불러오는 중: "+r.mode);
+        try
+        {
+            string scene;
+            switch(r.mode)
+            {
+                case "title":case "settings":scene="TitleScene";break;
+                case "songs":scene="SongSelectScene";break;
+                case "story":scene="StoryScene";break;
+                case "tutorial":case "practice":case "closing":scene="Tutorial";break;
+                case "play":case "pause":case "result":scene="Mouse";break;
+                default:SetStatus("지원하지 않는 화면");yield break;
+            }
+            if(!Application.CanStreamedLevelBeLoaded(scene))
+            {SetStatus("Build Settings에 없는 씬: "+scene);yield break;}
+
+            var selected=string.IsNullOrEmpty(r.chartPath)?null:
+                AssetDatabase.LoadAssetAtPath<MouseModeChartAsset>(r.chartPath);
+            if(scene=="Mouse"&&(selected==null||selected.data==null||selected.song==null))
+            {SetStatus("유효한 곡을 선택하세요.");yield break;}
+
+            var previous=FindObjectOfType<PinoMouseCursorUI>(true);
+            if(previous!=null)previous.ExitGameplay();
+            Time.timeScale=1f;AudioListener.pause=false;
+            Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+            MouseModeSongSelection.Choose(scene=="Mouse"?selected:null);
+            if(scene=="SongSelectScene"&&selected!=null)MouseModeSongSelection.RememberBrowse(selected);
+            yield return SceneManager.LoadSceneAsync(scene,LoadSceneMode.Single);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+
+            if(r.mode=="settings")
+            {
+                // Use the actual settings controller after the authored intro.
+                yield return new WaitForSecondsRealtime(1.5f);
+                var menu=FindObjectOfType<TitleMenuController>(true);
+                if(menu==null){SetStatus("설정 컨트롤러 없음");yield break;}
+                menu.SetInputEnabled(true);
+                menu.OpenSettings();
+            }
+            else if(r.mode=="closing")
+            {
+                var tutorial=FindObjectOfType<MouseTutorialController>(true);
+                if(tutorial==null){SetStatus("튜토리얼 컨트롤러 없음");yield break;}
+                tutorial.EditorQAClosing(true);
+            }
+            else if(r.mode=="result")
+            {
+                var result=FindObjectOfType<MouseModeResultFlow>(true);
+                if(result==null){SetStatus("결과 컨트롤러 없음");yield break;}
+                result.EditorQAPreview(r.rank,r.newRecord);
+                lastResult=r;
+            }
+            else if(r.mode=="play"||r.mode=="pause"||r.mode=="practice")
+            {
+                float offset=r.seconds;
+                if(r.mode=="practice")
+                {
+                    var tutorial=FindObjectOfType<MouseTutorialController>(true);
+                    if(tutorial==null){SetStatus("튜토리얼 컨트롤러 없음");yield break;}
+                    offset=tutorial.EditorQAChapterSeconds(r.chapter);
+                    tutorial.EditorQAEnterPractice();
+                }
+                var boot=FindObjectOfType<MouseBootSequenceUI>(true);
+                var chart=FindObjectOfType<MouseModeChartPlayer>(true);
+                var pino=FindObjectOfType<PinoMouseCursorUI>(true);
+                var bullets=FindObjectOfType<MouseModeBulletDirector>(true);
+                if(boot==null||chart==null||pino==null)
+                {SetStatus("플레이 시스템 연결 누락");yield break;}
+                if(bullets!=null)bullets.EditorQAInvincible=r.invincible;
+                boot.EditorQAOpenGameplay();
+                yield return null;
+                chart.EditorQASeek(offset,r.autoJudge);
+                pino.EnterGameplay();
+                if(r.mode=="pause")
+                {
+                    yield return null;
+                    pino.PauseGame();
+                    if(!pino.IsPaused){SetStatus("일시정지 진입 실패: Game 뷰 포커스 확인");yield break;}
+                }
+            }
+            SetStatus("검수 중 · "+scene+" / "+r.mode+" · 저장 차단");
+        }
+        finally{busy=false;}
+    }
+
+    public static void ReplayResult()
+    {
+        if(!Active||Busy||instance==null||instance.lastResult==null)return;
+        var result=FindObjectOfType<MouseModeResultFlow>(true);
+        if(result==null){Begin(instance.lastResult);return;}
+        FocusGame();
+        result.EditorQAPreview(instance.lastResult.rank,instance.lastResult.newRecord);
+        SetStatus("결과 등장 연출 재생 · 저장 차단");
+    }
+
+    public static void HitEffect(MouseModeNoteKind kind,string grade)
+    {
+        if(!Active||Busy)return;
+        var chart=FindObjectOfType<MouseModeChartPlayer>(true);
+        if(chart==null||!chart.IsChartPlaying){SetStatus("먼저 인게임으로 진입하세요.");return;}
+        FocusGame();
+        chart.EditorQAHitEffect(kind,grade);
+        SetStatus(grade+" / "+kind+" 연출 · 기록 미반영");
+    }
+
+    public static void Capture()
+    {
+        if(!Active||Busy||instance==null)return;
+        FocusGame();
+        instance.StartCoroutine(instance.CaptureFrame());
+    }
+
+    private IEnumerator CaptureFrame()
+    {
+        yield return new WaitForEndOfFrame();
+        string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../Library/RuruQA"));
+        Directory.CreateDirectory(folder);
+        string path=Path.Combine(folder,SceneManager.GetActiveScene().name+"_"+DateTime.Now.ToString("yyyyMMdd_HHmmss_fff")+".png");
+        var image=ScreenCapture.CaptureScreenshotAsTexture();
+        if(image==null){SetStatus("캡처 실패: Game 뷰를 확인하세요.");yield break;}
+        File.WriteAllBytes(path,image.EncodeToPNG());
+        Destroy(image);
+        SetStatus("캡처: "+Path.GetFileName(path));
+        EditorUtility.RevealInFinder(path);
+    }
+
+    private void OnDestroy(){if(instance==this)instance=null;}
+}
+#endif

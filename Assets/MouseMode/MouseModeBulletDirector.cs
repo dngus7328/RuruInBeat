@@ -2765,8 +2765,15 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR
+    public bool EditorQAInvincible { get; set; }
+#endif
+
     private void RegisterHit(double now)
     {
+#if UNITY_EDITOR
+        if(RuruEditorQARunner.Active&&EditorQAInvincible)return;
+#endif
         invulnerableUntil = now + hitInvulnerabilitySeconds;
         HitCount++;
         if (logPinoHits)

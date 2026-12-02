@@ -148,4 +148,43 @@ public sealed class MouseModeResultFlowEditModeTests
         }
         finally { UnityEngine.Object.DestroyImmediate(host); }
     }
+    [Test]
+    public void EditorQAProtectsRealSaveFileFromTestWrites()
+    {
+        const string key="Ruru.QA.Active";
+        bool previous=SessionState.GetBool(key,false);
+        string path=System.IO.Path.Combine(System.IO.Path.GetTempPath(),Guid.NewGuid()+".json");
+        var go=new GameObject("IsolatedQASaveTest");
+        go.SetActive(false);
+        try
+        {
+            var type=Type.GetType("SaveManager, Assembly-CSharp");
+            Assert.IsNotNull(type);
+            var save=go.AddComponent(type);
+            type.GetField("savePath",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(save,path);
+            System.IO.File.WriteAllText(path,"unchanged");
+            SessionState.SetBool(key,true);
+            type.GetMethod("Save").Invoke(save,null);
+            Assert.AreEqual("unchanged",System.IO.File.ReadAllText(path));
+            SessionState.SetBool(key,false);
+            type.GetMethod("Save").Invoke(save,null);
+            Assert.AreNotEqual("unchanged",System.IO.File.ReadAllText(path));
+        }
+        finally
+        {
+            SessionState.SetBool(key,previous);
+            UnityEngine.Object.DestroyImmediate(go);
+            if(System.IO.File.Exists(path))System.IO.File.Delete(path);
+        }
+    }
+
+    [Test]
+    public void DeveloperWindowIsEditorOnlyAndRuntimeBridgeHasCompileGuard()
+    {
+        var assemblies=UnityEditor.Compilation.CompilationPipeline.GetAssemblies(UnityEditor.Compilation.AssembliesType.Player);
+        Assert.IsFalse(assemblies.SelectMany(a=>a.sourceFiles).Any(f=>f.Replace('\\','/').EndsWith("/RuruDeveloperQAWindow.cs")));
+        string bridge=System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,"Scripts/UI/RuruEditorQARunner.cs")).Trim();
+        Assert.IsTrue(bridge.StartsWith("#if UNITY_EDITOR",StringComparison.Ordinal));
+        Assert.IsTrue(bridge.EndsWith("#endif",StringComparison.Ordinal));
+    }
 }

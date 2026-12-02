@@ -149,6 +149,11 @@ public class SaveManager : MonoBehaviour
 
     public void Save()
     {
+#if UNITY_EDITOR
+        // QA sessions are read-only on disk, including settings, tutorial
+        // completion, story progress, focus loss and application exit.
+        if (RuruEditorQARunner.Active) return;
+#endif
         if (Data == null)
         {
             Data =

@@ -284,6 +284,27 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             save.RecordClearedSong(songId, score, chartPlayer.MaxCombo);
         int bestScore = save != null ? save.GetBestScore(songId) : score;
 
+        PresentResult(selection,score,failed,newBest,bestScore,elapsed,hitCount,
+            perfect,great,good,miss,chartPlayer.MaxCombo,chartPlayer.EmptyClickCount,chartPlayer.AccuracyPercent);
+
+        chartPlayer.StopChart();
+        if (bulletDirector != null)
+            bulletDirector.enabled = false;
+        if (pauseUi != null)
+            pauseUi.enabled = false;
+
+        if (bootSequence != null)
+            bootSequence.ShowResultsAfterPowerOff();
+        else if (resultPanel != null)
+        {
+            resultPanel.SetActive(true);
+            resultPanel.transform.SetAsLastSibling();
+        }
+    }
+
+    private void PresentResult(MouseModeChartAsset selection,int score,bool failed,bool newBest,int bestScore,
+        float elapsed,int hitCount,int perfect,int great,int good,int miss,int maxCombo,int emptyClick,float accuracy)
+    {
         if (songLabel != null)
             songLabel.text = selection != null
                 ? MouseModeSongSelection.DisplayTitle(selection) : "SONG RESULT";
@@ -329,8 +350,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         if(detailValues!=null)
         {
-            string[] values={chartPlayer.MaxCombo.ToString("N0"),hitCount.ToString("N0"),
-                chartPlayer.EmptyClickCount.ToString("N0"),chartPlayer.AccuracyPercent.ToString("0.0")+"%",
+            string[] values={maxCombo.ToString("N0"),hitCount.ToString("N0"),
+                emptyClick.ToString("N0"),accuracy.ToString("0.0")+"%",
                 bestScore.ToString("N0"),FormatTime(elapsed)};
             for(int i=0;i<values.Length;i++) detailValues[i].text=values[i];
         }
@@ -340,20 +361,44 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             scoreFill.GetComponent<Image>().color=RankColor(finalRank);
         }
 
-        chartPlayer.StopChart();
-        if (bulletDirector != null)
-            bulletDirector.enabled = false;
-        if (pauseUi != null)
-            pauseUi.enabled = false;
-
-        if (bootSequence != null)
-            bootSequence.ShowResultsAfterPowerOff();
-        else if (resultPanel != null)
-        {
-            resultPanel.SetActive(true);
-            resultPanel.transform.SetAsLastSibling();
-        }
     }
+
+#if UNITY_EDITOR
+    // Preview uses the exact same presenter and reveal animation without
+    // invoking Finish or RecordClearedSong. These are synthetic QA values.
+    public void EditorQAPreview(string rank,bool newBest)
+    {
+        if(!RuruEditorQARunner.Active||chartPlayer==null||resultPanel==null)return;
+        int score=rank=="SS"?1000000:rank=="S"?950000:rank=="A"?850000:
+            rank=="B"?772927:rank=="C"?650000:420000;
+        bool failed=rank=="F";
+        finished=true;
+        clearedForStory=false;
+        storyChart=null;
+        var selection=chartPlayer.ActiveChartAsset;
+        int count=0;
+        if(selection!=null&&selection.data!=null)
+            foreach(var note in selection.data.notes)
+                if(note!=null)count+=note.kind==MouseModeNoteKind.Wheel?2:1;
+        count=Mathf.Max(1,count);
+        int perfect=rank=="SS"?count:Mathf.RoundToInt(count*(failed?.35f:.65f));
+        int great=rank=="SS"?0:Mathf.RoundToInt((count-perfect)*.50f);
+        int good=rank=="SS"?0:Mathf.RoundToInt((count-perfect-great)*.60f);
+        int miss=count-perfect-great-good;
+        int hitCount=rank=="SS"?0:failed?5:1;
+        float accuracy=(perfect+.8f*great+.5f*good)*100f/count;
+        float duration=selection!=null&&selection.song!=null?selection.song.length:128f;
+        PresentResult(selection,score,failed,newBest&&!failed,newBest&&!failed?score:Mathf.Max(score,900000),
+            duration,hitCount,perfect,great,good,miss,Mathf.Max(1,perfect/2),rank=="SS"?0:7,accuracy);
+        chartPlayer.StopChart();
+        chartPlayer.enabled=false;
+        if(bulletDirector!=null)bulletDirector.enabled=false;
+        if(pauseUi!=null)pauseUi.enabled=false;
+        if(bootSequence!=null)bootSequence.EditorQAStopForResult();
+        resultPanel.SetActive(true);
+        resultPanel.transform.SetAsLastSibling();
+    }
+#endif
 
     private static string ReactionForRank(string rank)
     {

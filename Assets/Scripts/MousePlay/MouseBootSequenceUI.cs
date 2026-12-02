@@ -209,6 +209,34 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         // ESC pause only becomes available at GO!.
     }
 
+#if UNITY_EDITOR
+    public void EditorQAOpenGameplay()
+    {
+        if (!RuruEditorQARunner.Active) return;
+        StopAllCoroutines();
+        RemoveOverlay();
+        bootCompleted=true;
+        hudRevealStarted=true;
+        shutdownStarted=false;
+        chartEnabled=true;
+        gameplayStarted=true;
+        initialGoFinished=true;
+        chartPlayer.enabled=true;
+    }
+
+    public void EditorQAStopForResult()
+    {
+        if (!RuruEditorQARunner.Active) return;
+        StopAllCoroutines();
+        RemoveOverlay();
+        gameplayStarted=false;
+        initialGoFinished=false;
+        shutdownStarted=true;
+        chartEnabled=false;
+        if(pinoController!=null)pinoController.ExitGameplay();
+    }
+#endif
+
     private void FindCountdownIfNeeded()
     {
         if (countdownFound || noteLayer == null)

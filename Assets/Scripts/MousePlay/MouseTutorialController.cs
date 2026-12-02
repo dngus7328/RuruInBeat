@@ -492,6 +492,34 @@ public sealed class MouseTutorialController : MonoBehaviour
         enteringPractice=false;
     }
 
+#if UNITY_EDITOR
+    public float EditorQAChapterSeconds(int chapter)
+    {
+        return (float)MouseModeChartTiming.BeatToSeconds(chartPlayer.ActiveChartAsset.data,
+            ChapterBeats[Mathf.Clamp(chapter,0,5)]);
+    }
+
+    public void EditorQAEnterPractice()
+    {
+        if(!RuruEditorQARunner.Active)return;
+        StopAllCoroutines();
+        dialogueRevealRoutine=null;
+        dialogueTools.StopAuto();
+        BeginPractice();
+    }
+
+    public void EditorQAClosing(bool success)
+    {
+        if(!RuruEditorQARunner.Active)return;
+        StopAllCoroutines();
+        dialogueRevealRoutine=null;
+        dialogueTools.StopAuto();
+        for(int i=0;i<passed.Length;i++)passed[i]=success;
+        currentChapter=-1;
+        FinishTutorial();
+    }
+#endif
+
     private void BeginPractice()
     {
         dialogueOverlay.SetActive(false);
