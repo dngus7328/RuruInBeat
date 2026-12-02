@@ -290,6 +290,34 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.IsNull(director.GetProperty("GrazeCount"));
     }
 
+    [Test]
+    public void JudgementRippleFadeIsContinuousAndMonotone()
+    {
+        Type player = Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        float previous=1f;
+        for(int i=0;i<=100;i++)
+        {
+            float value=(float)Call(player,"JudgementVfxFade",i/100f);
+            Assert.That(value,Is.InRange(0f,1f));
+            Assert.LessOrEqual(value,previous+.0001f);
+            previous=value;
+        }
+        Assert.AreEqual(1f,(float)Call(player,"JudgementVfxFade",0f),.0001f);
+        Assert.AreEqual(0f,(float)Call(player,"JudgementVfxFade",1f),.0001f);
+        Assert.Less((float)Call(player,"JudgementVfxFade",.95f),.02f);
+    }
+
+    [Test]
+    public void WheelRibbonConsumesBothEdgesAndBodyTogether()
+    {
+        Type ribbon=Resolve("LuluInBeat.MouseMode.ChartSystem.RuruWheelRibbonGraphic");
+        Assert.AreEqual(1f,(float)Call(ribbon,"TrailVisibility",0f,0f,30f),.0001f);
+        Assert.AreEqual(0f,(float)Call(ribbon,"TrailVisibility",60f,100f,30f),.0001f);
+        Assert.AreEqual(.5f,(float)Call(ribbon,"TrailVisibility",85f,100f,30f),.0001f);
+        Assert.AreEqual(1f,(float)Call(ribbon,"TrailVisibility",100f,100f,30f),.0001f);
+        Assert.AreEqual(1f,(float)Call(ribbon,"TrailVisibility",150f,100f,30f),.0001f);
+    }
+
     [TestCase("PERFECT", .105f, 1.43f, 1.43f)]
     [TestCase("GREAT", .12f, 1.08f, .98f)]
     [TestCase("GOOD", .145f, .78f, .62f)]

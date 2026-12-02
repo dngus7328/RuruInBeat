@@ -60,7 +60,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
         [SerializeField, Range(0.2f, 1f)]
         private float approachOpacity = 0.84f;
 
-        [Header("휠 롱노트 - 두 줄 레일")]
+        [Header("휠 롱노트 - 연속 리본")]
         [SerializeField, Range(24f, 90f)]
         private float wheelRailGap = 50f;
 
@@ -214,8 +214,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             public readonly List<GameObject> pathParts =
                 new List<GameObject>();
 
-            public readonly List<RailPiece> rails =
-                new List<RailPiece>();
+            public RuruWheelRibbonGraphic wheelRibbon;
             public readonly List<Image> wheelBeatMarks = new List<Image>();
 
             public List<Vector2> uiPath;
@@ -228,13 +227,6 @@ namespace LuluInBeat.MouseMode.ChartSystem
             // 종료 휠 입력은 시작 판정과 무관하게 기록.
             public double lastEndScrollTime =
                 double.NegativeInfinity;
-        }
-
-        private class RailPiece
-        {
-            public Image image;
-            public float endProgress;
-            public Color normalColor;
         }
 
         private class Feedback
@@ -2491,61 +2483,21 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 return;
             }
 
-            float[] distances =
-                new float[points.Count];
-
-            float totalDistance = 0f;
-
-            for (int i = 1; i < points.Count; i++)
-            {
-                totalDistance += Vector2.Distance(
-                    points[i - 1],
-                    points[i]
-                );
-
-                distances[i] = totalDistance;
-            }
-
-            if (totalDistance < 0.01f)
-                return;
-
-            // Use a constant-width corridor around the rounded centerline.
-            // The previous miter could grow to 1.8x at corners and form spikes.
-            float halfGap = wheelRailGap * 0.5f;
-            Vector2[] left = new Vector2[points.Count];
-            Vector2[] right = new Vector2[points.Count];
-
-            for (int i = 0; i < points.Count; i++)
-            {
-                Vector2 tangent;
-                if (i == 0)
-                    tangent = points[1] - points[0];
-                else if (i == points.Count - 1)
-                    tangent = points[i] - points[i - 1];
-                else
-                    tangent = points[i + 1] - points[i - 1];
-
-                if (tangent.sqrMagnitude < 0.0001f)
-                    tangent = Vector2.right;
-
-                tangent.Normalize();
-                Vector2 normal = new Vector2(-tangent.y, tangent.x) * halfGap;
-                left[i] = points[i] + normal;
-                right[i] = points[i] - normal;
-            }
-
-            Color railColor = Color.Lerp(
-                NoteColor(note.data.kind),
-                new Color(0.10f, 0.10f, 0.15f, 1f),
-                0.24f);
-            railColor.a = Mathf.Min(wheelPathOpacity, 0.60f);
-
-            for (int i = 1; i < points.Count; i++)
-            {
-                float endProgress = distances[i] / totalDistance;
-                AddRailLine(note, left[i - 1], left[i], railColor, endProgress);
-                AddRailLine(note, right[i - 1], right[i], railColor, endProgress);
-            }
+            // One continuous anti-aliased mesh, rather than overlapping
+            // quads. Its cross-section and opacity remain continuous at bends.
+            GameObject ribbonObject = new GameObject("WheelRibbon", typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(RuruWheelRibbonGraphic));
+            RectTransform ribbonRect = ribbonObject.GetComponent<RectTransform>();
+            ribbonRect.SetParent(note.wheelGuideGroup.transform, false);
+            ribbonRect.anchorMin = Vector2.zero;
+            ribbonRect.anchorMax = Vector2.one;
+            ribbonRect.offsetMin = ribbonRect.offsetMax = Vector2.zero;
+            ribbonRect.pivot = new Vector2(.5f, .5f);
+            ribbonRect.SetAsFirstSibling();
+            note.wheelRibbon = ribbonObject.GetComponent<RuruWheelRibbonGraphic>();
+            note.wheelRibbon.raycastTarget = false;
+            note.wheelRibbon.SetPath(points, wheelRailGap, wheelRailThickness,
+                WithAlpha(NoteColor(note.data.kind), Mathf.Clamp01(wheelPathOpacity)));
 
             // One flat marker per input window, on the same rounded path.
             // A marker illuminates only when its own scroll window was played.
@@ -2566,9 +2518,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 }
             }
 
-            // Intentionally NO lines across the start/end: those short closing
-            // strokes made short and curved paths appear triangular. The moving
-            // wheel head and existing END circle are the endpoints instead.
+            // The moving wheel head and existing END circle cover the ribbon
+            // endpoints. No independent closing strokes or leftover side rails.
 
             if (showWheelEndMarker)
             {
@@ -2613,68 +2564,6 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     note.pathParts.Add(endLabel.gameObject);
                 }
             }
-        }
-
-        private void AddRailLine(
-            ActiveNote note,
-            Vector2 a,
-            Vector2 b,
-            Color color,
-            float endProgress
-        )
-        {
-            Vector2 difference = b - a;
-
-            if (difference.sqrMagnitude < 0.001f)
-                return;
-
-            RectTransform line = AddImage(
-                note.wheelGuideGroup.transform,
-                "WheelRail",
-                squareSprite,
-                color,
-                1f
-            );
-
-            line.SetAsFirstSibling();
-
-            line.sizeDelta = new Vector2(
-                difference.magnitude +
-                    wheelRailThickness * 0.55f,
-                wheelRailThickness
-            );
-
-            line.anchoredPosition =
-                (a + b) * 0.5f;
-
-            float angle =
-                Mathf.Atan2(
-                    difference.y,
-                    difference.x
-                ) * Mathf.Rad2Deg;
-
-            line.localRotation =
-                Quaternion.Euler(
-                    0f,
-                    0f,
-                    angle
-                );
-
-            note.pathParts.Add(
-                line.gameObject
-            );
-
-            note.rails.Add(
-                new RailPiece
-                {
-                    image =
-                        line.GetComponent<Image>(),
-                    endProgress =
-                        endProgress,
-                    normalColor =
-                        color
-                }
-            );
         }
 
         private void UpdateWheelMovement(
@@ -2751,35 +2640,18 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 if(mark==null)continue;
                 bool played=(note.wheelMiddleMask & (1<<i))!=0;
                 bool passed=progress >= (goodWindow+middle*(i+1d)/coverageSegments)/duration;
-                mark.color=played ? new Color(1f,.94f,.70f,.95f) :
+                Color markColor=played ? new Color(1f,.94f,.70f,.95f) :
                     passed ? new Color(.45f,.39f,.48f,.48f) :
                     new Color(.95f,.77f,.43f,.65f);
+                // Keep input-window feedback at the head, then fade it out
+                // with the consumed ribbon. Do not leave floating dots/rails.
+                float markerProgress=(float)((goodWindow+middle*(i+.5d)/coverageSegments)/duration);
+                float age=(progress-markerProgress)*(float)duration;
+                markColor.a *= 1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((age-.025f)/.12f));
+                mark.color=markColor;
             }
-            foreach (RailPiece piece in note.rails)
-            {
-                if (piece.image == null)
-                    continue;
-
-                Color c = piece.normalColor;
-                // Keep the upcoming route visible. Behind the moving head,
-                // distinguish actually scrolled time windows from skipped ones.
-                if (piece.endProgress > 0f && piece.endProgress <= progress)
-                {
-                    int segment = WheelCoverageSegment(
-                        (float)((piece.endProgress*duration-goodWindow)/middle), coverageSegments);
-                    bool covered = (note.wheelMiddleMask & (1 << segment)) != 0;
-                    c.a *= covered ? 0.52f : 0.16f;
-                }
-                else if (piece.endProgress - progress <= 0.12f &&
-                         note.wheelInputFlash > 0f)
-                {
-                    // Brief local accent, not an extra glow or a second note.
-                    float intensity = Mathf.Clamp01(note.wheelInputFlash / 0.18f);
-                    c.a = Mathf.Lerp(c.a, 0.88f, intensity);
-                }
-
-                piece.image.color = c;
-            }
+            if (note.wheelRibbon != null)
+                note.wheelRibbon.SetProgress(progress, Mathf.Clamp01(note.wheelInputFlash / .18f));
         }
 
         private static Vector2 GetWheelPositionByDistance(
@@ -3507,22 +3379,25 @@ namespace LuluInBeat.MouseMode.ChartSystem
         private Sprite JudgementArcSprite()
         {
             if(judgementArcSprite!=null)return judgementArcSprite;
-            const int n=128;
-            judgementArcTexture=new Texture2D(n,n,TextureFormat.RGBA32,false);
-            judgementArcTexture.filterMode=FilterMode.Bilinear;
+            const int n=512;
+            judgementArcTexture=new Texture2D(n,n,TextureFormat.RGBA32,true);
+            judgementArcTexture.name="RuruWheelArcAA";
+            judgementArcTexture.filterMode=FilterMode.Trilinear;
             judgementArcTexture.wrapMode=TextureWrapMode.Clamp;
             var pixels=new Color32[n*n];
             for(int y=0;y<n;y++)for(int x=0;x<n;x++)
             {
-                float dx=x+.5f-n*.5f,dy=y+.5f-n*.5f;
+                float dx=(x+.5f-n*.5f)*128f/n,dy=(y+.5f-n*.5f)*128f/n;
                 float radius=Mathf.Sqrt(dx*dx+dy*dy),angle=Mathf.Abs(Mathf.Atan2(dy,dx)*Mathf.Rad2Deg);
-                float alpha=Mathf.Clamp01(radius-48f)*Mathf.Clamp01(60f-radius)*Mathf.Clamp01((48f-angle)*.8f);
+                float aa=128f/n;
+                float alpha=Mathf.Clamp01((radius-49f)/aa+.5f)*Mathf.Clamp01((60f-radius)/aa+.5f)*
+                    Mathf.Clamp01((48f-angle)/(.5f+aa)+.5f);
                 float light=Mathf.Clamp01(Mathf.Min(radius-50f,58f-radius));
                 byte shade=(byte)Mathf.RoundToInt(Mathf.Lerp(45f,255f,light));
                 pixels[y*n+x]=new Color32(shade,shade,shade,(byte)Mathf.RoundToInt(255f*alpha));
             }
             judgementArcTexture.SetPixels32(pixels);
-            judgementArcTexture.Apply(false,true);
+            judgementArcTexture.Apply(true,true);
             judgementArcSprite=Sprite.Create(judgementArcTexture,new Rect(0,0,n,n),new Vector2(.5f,.5f),100f);
             return judgementArcSprite;
         }
@@ -3531,15 +3406,15 @@ namespace LuluInBeat.MouseMode.ChartSystem
         // are never used by approach guides or the actual input target.
         private static Sprite MakeImpactShape(bool shard, out Texture2D texture)
         {
-            const int n=128;
-            texture=new Texture2D(n,n,TextureFormat.RGBA32,false);
-            texture.name=shard?"RhythmImpactChip":"RhythmImpactRim";
-            texture.filterMode=FilterMode.Bilinear;
+            int n=shard?256:1024;
+            texture=new Texture2D(n,n,TextureFormat.RGBA32,true);
+            texture.name=shard?"RhythmImpactChipAA":"RhythmImpactRimAA";
+            texture.filterMode=FilterMode.Trilinear;
             texture.wrapMode=TextureWrapMode.Clamp;
             var pixels=new Color32[n*n];
             for(int y=0;y<n;y++)for(int x=0;x<n;x++)
             {
-                float dx=x+.5f-n*.5f,dy=y+.5f-n*.5f;
+                float dx=(x+.5f-n*.5f)*128f/n,dy=(y+.5f-n*.5f)*128f/n;
                 float inside;
                 if(shard)
                 {
@@ -3551,26 +3426,26 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 else
                 {
                     float r=Mathf.Sqrt(dx*dx+dy*dy);
-                    inside=Mathf.Min(r-48f,61f-r);
+                    inside=Mathf.Min(r-54f,60.5f-r);
                 }
-                float coverage=Mathf.Clamp01(inside+.5f);
-                float light=Mathf.Clamp01(inside-1.5f);
+                float coverage=Mathf.Clamp01(inside*n/128f+.5f);
+                float light=Mathf.Clamp01(inside-1f);
                 byte shade=(byte)Mathf.RoundToInt(Mathf.Lerp(38f,255f,light));
                 pixels[y*n+x]=new Color32(shade,shade,shade,(byte)Mathf.RoundToInt(coverage*255f));
             }
             texture.SetPixels32(pixels);
-            texture.Apply(false,true);
-            return Sprite.Create(texture,new Rect(0,0,n,n),new Vector2(.5f,.5f),100f);
+            texture.Apply(true,true);
+            return Sprite.Create(texture,new Rect(0,0,n,n),new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect);
         }
 
         // Original localized, two-tone four-point impact and split blades.
         // Built at initialization, independent of the note target texture.
         private static Sprite MakeImpactMark(bool blade,out Texture2D texture)
         {
-            const int n=192;
-            texture=new Texture2D(n,n,TextureFormat.RGBA32,false);
-            texture.name=blade?"RuruHitCut":"RuruHitStar";
-            texture.filterMode=FilterMode.Bilinear;
+            const int n=512;
+            texture=new Texture2D(n,n,TextureFormat.RGBA32,true);
+            texture.name=blade?"RuruHitCutAA":"RuruHitStarAA";
+            texture.filterMode=FilterMode.Trilinear;
             texture.wrapMode=TextureWrapMode.Clamp;
             var pixels=new Color32[n*n];
             for(int y=0;y<n;y++)for(int x=0;x<n;x++)
@@ -3581,12 +3456,12 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 // angular slash. No blurred bloom, circular halo or text.
                 float d=blade?Mathf.Min(.95f-ax,.19f*(1f-ax)-ay):
                     Mathf.Min(.94f-Mathf.Max(ax,ay),.30f-ax*ay*2.2f-Mathf.Min(ax,ay)*.70f);
-                float alpha=Mathf.Clamp01(d*96f+.5f);
+                float alpha=Mathf.Clamp01(d*n*.5f+.5f);
                 float edge=Mathf.Clamp01(d*96f-1.4f);
                 byte shade=(byte)Mathf.RoundToInt(Mathf.Lerp(68f,255f,edge));
                 pixels[y*n+x]=new Color32(shade,shade,shade,(byte)Mathf.RoundToInt(alpha*255f));
             }
-            texture.SetPixels32(pixels);texture.Apply(false,true);
+            texture.SetPixels32(pixels);texture.Apply(true,true);
             return Sprite.Create(texture,new Rect(0,0,n,n),new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect);
         }
 
@@ -3618,21 +3493,21 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 // Instant ivory strike at the exact judged center; then a
                 // crisp, rapidly opening gold outer print.
                 AddJudgementVfxPart(center,impactStarSprite,WithAlpha(Color.Lerp(ink,Color.white,.72f),1f),
-                    unit*1.10f,unit*1.68f,Vector2.zero,Vector2.zero,0f,.105f);
-                AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.95f),
-                    unit*.96f,unit*1.62f,Vector2.zero,Vector2.zero,0f,.19f,.015f);
+                    unit*1.16f,unit*1.70f,Vector2.zero,Vector2.zero,0f,.095f);
+                AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.98f),
+                    unit*.95f,unit*1.92f,Vector2.zero,Vector2.zero,0f,.24f);
             }
             else if(result=="GREAT")
             {
                 AddJudgementVfxPart(center,impactStarSprite,WithAlpha(Color.Lerp(ink,Color.white,.45f),.95f),
-                    unit*.83f,unit*1.30f,Vector2.zero,Vector2.zero,45f,.11f);
-                AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.86f),
-                    unit*.90f,unit*1.38f,Vector2.zero,Vector2.zero,0f,.16f,.02f);
+                    unit*.92f,unit*1.42f,Vector2.zero,Vector2.zero,45f,.09f);
+                AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.91f),
+                    unit*.91f,unit*1.64f,Vector2.zero,Vector2.zero,0f,.20f);
             }
             else
             {
                 AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.92f),
-                    unit*1.04f,unit*1.18f,Vector2.zero,Vector2.zero,0f,.15f);
+                    unit*.94f,unit*1.38f,Vector2.zero,Vector2.zero,0f,.16f);
                 AddJudgementVfxPart(center,circleSprite,WithAlpha(ink,.46f),
                     unit*.72f,unit*.24f,Vector2.zero,Vector2.zero,0f,.12f);
             }
@@ -3654,38 +3529,45 @@ namespace LuluInBeat.MouseMode.ChartSystem
             float side=note.data.kind==MouseModeNoteKind.Left?-1f:note.data.kind==MouseModeNoteKind.Right?1f:Mathf.Sign(currentScrollDirection);
             if(result=="PERFECT")
             {
-                // Secondary star is a brief colored offset, not another
-                // persistent circle. The blade spray opens on the same frame.
-                AddJudgementVfxPart(center,impactStarSprite,WithAlpha(ink,.90f),
-                    unit*.95f,unit*1.90f,Vector2.zero,Vector2.zero,45f,.145f,.018f,side*12f);
+                // A translucent secondary ripple and two curved accents
+                // follow the same expanding impulse. No second solid star.
+                Color accent=Color.Lerp(ink,NoteColor(note.data.kind),.38f);
+                AddJudgementVfxPart(center,impactRimSprite,WithAlpha(accent,.46f),
+                    unit*1.04f,unit*2.10f,Vector2.zero,Vector2.zero,0f,.235f,.035f);
+                for(int i=0;i<2;i++)
+                    AddJudgementVfxPart(center,JudgementArcSprite(),WithAlpha(accent,.64f),
+                        unit*1.18f,unit*1.86f,Vector2.zero,Vector2.zero,
+                        45f+i*180f+side*15f,.205f,.016f,side*24f);
                 for(int i=0;i<8;i++)
                 {
                     float angle=22.5f+i*45f,rad=angle*Mathf.Deg2Rad;
                     Vector2 dir=new Vector2(Mathf.Cos(rad),Mathf.Sin(rad));
                     bool major=i%2==0;
-                    Vector2 piece=new Vector2(size*(major?.56f:.21f),size*(major?.34f:.19f));
+                    Vector2 piece=new Vector2(size*(major?.48f:.16f),size*(major?.25f:.13f));
                     AddJudgementVfxPart(center,major?impactBladeSprite:impactShardSprite,
                         WithAlpha(Color.Lerp(ink,Color.white,major?.30f:.08f),1f),
-                        piece,piece*.24f,dir*size*.43f,dir*size*(major?.36f:.24f),
-                        angle,major?.195f:.16f,major?0f:.028f,side*(major?9f:48f));
+                        piece,piece*.10f,dir*size*.39f,dir*size*(major?.54f:.46f),
+                        angle,major?.21f:.23f,major?0f:.018f,side*(major?8f:25f));
                 }
             }
             else if(result=="GREAT")
             {
+                AddJudgementVfxPart(center,impactRimSprite,WithAlpha(Color.Lerp(ink,NoteColor(note.data.kind),.25f),.34f),
+                    unit*1.04f,unit*1.78f,Vector2.zero,Vector2.zero,0f,.185f,.026f);
                 for(int i=0;i<4;i++)
                 {
                     float angle=45f+i*90f,rad=angle*Mathf.Deg2Rad;
                     Vector2 dir=new Vector2(Mathf.Cos(rad),Mathf.Sin(rad));
                     Vector2 piece=new Vector2(size*.38f,size*.25f);
                     AddJudgementVfxPart(center,impactBladeSprite,WithAlpha(ink,.96f),
-                        piece,piece*.25f,dir*size*.40f,dir*size*.27f,angle,.16f,0f,side*15f);
+                        piece,piece*.12f,dir*size*.40f,dir*size*.39f,angle,.19f,0f,side*12f);
                 }
             }
             else if(result=="GOOD")
             {
                 for(int i=0;i<2;i++)
                     AddJudgementVfxPart(center,JudgementArcSprite(),WithAlpha(ink,.80f),
-                        unit,unit*1.20f,Vector2.zero,Vector2.zero,90f+i*180f,.13f,.018f);
+                        unit,unit*1.32f,Vector2.zero,Vector2.zero,90f+i*180f,.15f,.012f);
             }
             // MISS intentionally has no bright successful burst.
             if(wheel&&note.finished)CreateWheelTailRelease(note,center,size,ink,result);
@@ -3704,8 +3586,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
             int arcCount = OptionalEffectsEnabled() && useDistinctJudgementEffects ? 2 : 1;
             for(int i=0;i<arcCount;i++)
                 AddJudgementVfxPart(center,JudgementArcSprite(),WithAlpha(Color.Lerp(NoteColor(MouseModeNoteKind.Wheel),Color.white,.55f),i==0?.95f:.60f),
-                    Vector2.one*size*.94f,Vector2.one*size*1.19f,Vector2.zero,Vector2.zero,
-                    note.rollAngle+i*180f,.12f,i*.012f,direction*36f);
+                    Vector2.one*size*.94f,Vector2.one*size*1.25f,Vector2.zero,Vector2.zero,
+                    note.rollAngle+i*180f,.14f,i*.010f,direction*32f);
             visualOrderDirty=true;
         }
 
@@ -3811,6 +3693,14 @@ namespace LuluInBeat.MouseMode.ChartSystem
             });
         }
 
+        // Smooth endpoint derivatives: no abrupt cut and no prolonged
+        // opaque ring. Delayed secondary parts also ease into visibility.
+        public static float JudgementVfxFade(float progress)
+        {
+            float t=Mathf.Clamp01(progress);
+            return 1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((t-.055f)/.945f));
+        }
+
         private void UpdateDistinctJudgementEffects(float dt)
         {
             dt = Mathf.Max(0f, dt);
@@ -3832,7 +3722,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 part.rect.localRotation = Quaternion.Euler(0f, 0f, part.rotation + part.spin * eased);
                 Color c = part.color;
                 // Brief ink-like impact dwell; never a long opaque trail.
-                c.a *= 1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((t-.12f)/.88f));
+                c.a *= JudgementVfxFade(t);
+                if(part.delay>0f)
+                    c.a *= Mathf.SmoothStep(0f,1f,Mathf.Clamp01((part.elapsed-part.delay)/.018f));
                 part.image.color = c;
 
                 if (t >= 1f)
@@ -4085,7 +3977,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
             if (note.wheelGuideGroup != null) Destroy(note.wheelGuideGroup.gameObject);
             note.wheelGuideGroup = null;
             note.wheelEndTimingRing = null;
-            note.rails.Clear();
+            note.wheelRibbon = null;
+            note.wheelBeatMarks.Clear();
             note.uiPath = null;
         }
 
@@ -4105,29 +3998,26 @@ namespace LuluInBeat.MouseMode.ChartSystem
             impactBladeSprite=MakeImpactMark(true,out impactBladeTexture);
             JudgementArcSprite(); // prewarm before the first judgement
 
-            Rect spriteRect =
-                new Rect(0f, 0f, 64f, 64f);
-
-            Vector2 spritePivot =
+             Vector2 spritePivot =
                 new Vector2(0.5f, 0.5f);
 
             circleSprite = Sprite.Create(
                 circleTexture,
-                spriteRect,
+                new Rect(0f,0f,circleTexture.width,circleTexture.height),
                 spritePivot,
                 100f
             );
 
             ringSprite = Sprite.Create(
                 ringTexture,
-                spriteRect,
+                new Rect(0f,0f,ringTexture.width,ringTexture.height),
                 spritePivot,
                 100f
             );
 
             squareSprite = Sprite.Create(
                 squareTexture,
-                spriteRect,
+                new Rect(0f,0f,squareTexture.width,squareTexture.height),
                 spritePivot,
                 100f
             );
@@ -4138,75 +4028,27 @@ namespace LuluInBeat.MouseMode.ChartSystem
             bool square
         )
         {
-            const int size = 64;
-
-            Texture2D texture = new Texture2D(
-                size,
-                size,
-                TextureFormat.RGBA32,
-                false
-            );
-
-            texture.filterMode =
-                FilterMode.Bilinear;
-
-            texture.wrapMode =
-                TextureWrapMode.Clamp;
-
-            Color[] pixels =
-                new Color[size * size];
-
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
+            int size = square ? 64 : ring ? 1024 : 512;
+            Texture2D texture = new Texture2D(size,size,TextureFormat.RGBA32,!square);
+            texture.name = square ? "RuruSolid" : ring ? "RuruTimingRingAA" : "RuruNoteDiscAA";
+            texture.filterMode = square ? FilterMode.Bilinear : FilterMode.Trilinear;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            var pixels = new Color32[size*size];
+            float scale = 64f / size;
+            // Exact normalized radius from the original 64px artwork.
+            // AA is evaluated at the actual texel scale, then mipfiltered.
+            for(int y=0;y<size;y++)
+                for(int x=0;x<size;x++)
                 {
-                    float radius = Vector2.Distance(
-                        new Vector2(
-                            x + 0.5f,
-                            y + 0.5f
-                        ),
-                        new Vector2(
-                            size * 0.5f,
-                            size * 0.5f
-                        )
-                    );
-
-                    float alpha;
-
-                    if (square)
-                    {
-                        alpha = 1f;
-                    }
-                    else if (ring)
-                    {
-                        alpha =
-                            Mathf.Clamp01(
-                                (radius - 28f) * 1.5f
-                            ) *
-                            Mathf.Clamp01(
-                                (30.5f - radius) * 1.5f
-                            );
-                    }
-                    else
-                    {
-                        alpha = Mathf.Clamp01(
-                            (30.5f - radius) * 1.5f
-                        );
-                    }
-
-                    pixels[y * size + x] =
-                        new Color(
-                            1f,
-                            1f,
-                            1f,
-                            alpha
-                        );
+                    float dx=(x+.5f-size*.5f)*scale;
+                    float dy=(y+.5f-size*.5f)*scale;
+                    float radius=Mathf.Sqrt(dx*dx+dy*dy);
+                    float alpha=square?1f:Mathf.Clamp01((30.5f-radius)/scale+.5f);
+                    if(ring)alpha*=Mathf.Clamp01((radius-28f)/scale+.5f);
+                    pixels[y*size+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(alpha*255f));
                 }
-            }
-
-            texture.SetPixels(pixels);
-            texture.Apply();
-
+            texture.SetPixels32(pixels);
+            texture.Apply(!square,true);
             return texture;
         }
 
