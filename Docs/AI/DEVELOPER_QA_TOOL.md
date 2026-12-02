@@ -10,3 +10,6 @@ Unity 2022.3.62f3: Tools → Ruru In Beat → 개발자 테스트. Play Mode에 
 Assets/Editor/RuruDeveloperQAWindow.cs는 Editor 전용. RuruEditorQARunner 전체 및 기존 런타임의 QA 훅은 #if UNITY_EDITOR로 제한되어 일반 Player와 Development Build에서 제거된다. 신규 씬/프리팹/Resources 데이터 없음. 검수 시작 전에 SessionState 플래그 설정, Play Mode 종료 후 초기화. 활성 세션 동안 SaveManager.Save는 파일 기록을 건너뛴다(기존 사용자 데이터는 읽기만 하며 메모리 내 변경은 Play Mode 종료 시 사라짐). 일반 플레이 중 QA로 전환하면 그 이후 저장은 차단된다. QA 종료 후 일반 플레이를 하려면 Play Mode를 종료하고 다시 시작한다. 기존 CI용 -ruru-ui-capture는 별개 기능이며 이 변경에서 수정하지 않는다.
 ## 검증
 기존 판정/채보/탄막/저장 규칙과 씬 연결 보존. 실제 Unity 컴파일, 8 화면 이동, 6 실습, 6 랭크, 연출 재생, 자동 판정 및 곡 seek, Game 뷰 캡처, 기존 save.json 해시 전후 동일성, 일반 Windows 빌드/Development Build에서 신규 QA 타입/기능 부재를 확인해야 한다. EditMode 저장 격리·컴파일 경계 검사 추가. 현재 실제 Unity 실행과 Windows 빌드는 NOT_RUN. 이 도구의 시각 검수는 실제 플레이의 재미/공정성/입력 지연 테스트를 대체하지 않는다.
+
+## 2026-12-02 — 미리보기 배율 수정
+해상도 변경은 Unity 2022.3 GameView SizeSelectionCallback 및 내부 맞춤 배율 계산/중앙 재정렬을 사용. 720p/1080p/1440p/4K 및 16:10(1920×1200), 21:9 계열(2560×1080), 4:3(1440×1080), 전체 맞춤 버튼 제공. 에디터 확대율만 변경하며 출시용 CanvasScaler/저장 해상도는 변경하지 않는다. 내부 API 실패 시 수동 Scale 조정. 실제 에디터 검증 NOT_RUN.
