@@ -84,13 +84,21 @@ public sealed class MouseModeResultFlowEditModeTests
         var console=Type.GetType("RuruConsoleUI, Assembly-CSharp");
         var font=console.GetMethod("Font").Invoke(null,new object[]{false});
         Assert.IsNotNull(font);
+        var unique=new System.Collections.Generic.HashSet<string>();
         foreach(string rank in new[]{"SS","S","A","B","C","F"})
         {
             var lines=(string[])type.GetMethod("ReactionLines").Invoke(null,new object[]{rank});
-            Assert.AreEqual(3,lines.Length);
+            Assert.AreEqual(10,lines.Length);
             foreach(string line in lines)
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(line));
+                Assert.LessOrEqual(line.Length,32,"Keep result reactions short: "+line);
+                Assert.IsFalse(line.StartsWith("피노 ·")||line.StartsWith("피노  ·"));
+                Assert.IsTrue(unique.Add(line),"Duplicate result reaction: "+line);
                 Assert.IsTrue((bool)console.GetMethod("EnsureGlyphs").Invoke(null,new[]{font,line}),rank+": "+line);
+            }
         }
+        Assert.AreEqual(60,unique.Count);
     }
 
     [Test]
