@@ -79,4 +79,86 @@ public sealed class RuruStoryEditModeTests
             UnityEngine.Object.DestroyImmediate(empty);
         }
     }
+
+    [Test]
+    public void RegisteredEpisodesHaveUniqueIdsAndNarration()
+    {
+        var asset=AssetDatabase.LoadMainAssetAtPath("Assets/Resources/StoryFlowSettings.asset");
+        var so=new SerializedObject(asset);
+        var episodes=so.FindProperty("episodes");
+        Assert.GreaterOrEqual(episodes.arraySize,6);
+        var ids=new HashSet<string>();
+        int narration=0;
+        for(int i=0;i<episodes.arraySize;i++)
+        {
+            var ep=episodes.GetArrayElementAtIndex(i);
+            var story=ep.FindPropertyRelative("story").objectReferenceValue;
+            Assert.IsNotNull(story);
+            var ss=new SerializedObject(story);
+            var id=ss.FindProperty("storyId").stringValue;
+            Assert.IsTrue(ids.Add(id),id);
+            string prerequisite=ep.FindPropertyRelative("prerequisiteId").stringValue;
+            Assert.IsTrue(string.IsNullOrEmpty(prerequisite)||ids.Contains(prerequisite));
+            var lines=ss.FindProperty("lines");
+            Assert.Greater(lines.arraySize,0);
+            for(int j=0;j<lines.arraySize;j++)
+            {
+                var line=lines.GetArrayElementAtIndex(j);
+                if(line.FindPropertyRelative("kind").enumValueIndex==1)narration++;
+                Assert.AreNotEqual(line.FindPropertyRelative("hideLeft").boolValue,
+                    line.FindPropertyRelative("hideRight").boolValue);
+            }
+        }
+        Assert.Greater(narration,0);
+        Assert.AreSame(episodes.GetArrayElementAtIndex(0).FindPropertyRelative("story").objectReferenceValue,
+            so.FindProperty("routes").GetArrayElementAtIndex(0).FindPropertyRelative("story").objectReferenceValue);
+    }
+
+    [Test]
+    public void EpisodeUnlockRequiresTutorialDistinctClearThresholdAndPredecessor()
+    {
+        var settings=AssetDatabase.LoadMainAssetAtPath("Assets/Resources/StoryFlowSettings.asset");
+        var episodes=(Array)settings.GetType().GetField("episodes").GetValue(settings);
+        var ep=episodes.GetValue(2);
+        var data=Activator.CreateInstance(GameType("SaveManager+SaveData"));
+        var type=data.GetType();
+        var check=GameType("StoryFlow").GetMethod("IsUnlocked");
+        Assert.IsFalse((bool)check.Invoke(null,new[]{ep,data,(object)6}));
+        type.GetField("tutorialCompleted").SetValue(data,true);
+        Assert.IsFalse((bool)check.Invoke(null,new[]{ep,data,(object)6}));
+        var completed=(List<string>)type.GetField("completedStoryIds").GetValue(data);
+        completed.Add("S01-E01");
+        Assert.IsFalse((bool)check.Invoke(null,new[]{ep,data,(object)0}));
+        Assert.IsTrue((bool)check.Invoke(null,new[]{ep,data,(object)1}));
+    }
+
+    [Test]
+    public void ClearCountIgnoresDuplicatesFailuresAndUnknownSongs()
+    {
+        var catalog=AssetDatabase.LoadMainAssetAtPath("Assets/Resources/SongSelectChartCatalog.asset");
+        Assert.IsNotNull(catalog);
+        var charts=new SerializedObject(catalog).FindProperty("chartFiles");
+        string id=null;
+        for(int i=0;i<charts.arraySize;i++)
+        {
+            var obj=charts.GetArrayElementAtIndex(i).objectReferenceValue;
+            if(obj==null)continue;
+            var chart=new SerializedObject(obj);
+            if(chart.FindProperty("hideFromSongSelect").boolValue)continue;
+            var p=chart.FindProperty("data").FindPropertyRelative("songId");
+            if(p!=null&&!string.IsNullOrEmpty(p.stringValue)){id=p.stringValue;break;}
+        }
+        Assert.IsNotNull(id);
+        var data=Activator.CreateInstance(GameType("SaveManager+SaveData"));
+        var records=(System.Collections.IList)data.GetType().GetField("songBestRecords").GetValue(data);
+        Type recordType=GameType("SaveManager+SongBestRecord");
+        foreach(var pair in new[]{(id,600000),(id,900000),("missing-song",1000000),(id,599999)})
+        {
+            var record=Activator.CreateInstance(recordType);
+            recordType.GetField("songId").SetValue(record,pair.Item1);
+            recordType.GetField("bestScore").SetValue(record,pair.Item2);
+            records.Add(record);
+        }
+        Assert.AreEqual(1,GameType("StoryFlow").GetMethod("CountClears").Invoke(null,new[]{data,(object)catalog}));
+    }
 }

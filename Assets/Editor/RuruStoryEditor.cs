@@ -133,6 +133,7 @@ public sealed class RuruStoryFlowInspector : Editor
     public override void OnInspectorGUI()
     {
         EditorGUILayout.HelpBox("BeforeTutorial: 최초 튜토리얼 전 / AfterTutorial: 튜토리얼 종료 후 / AfterSongClear: 곡 클리어 결과에서 곡 선택 버튼을 누를 때. 여러 항목을 추가하면 등록 순서대로 재생됩니다. Story가 비어 있으면 무시합니다. Chart를 비우면 모든 곡에 적용됩니다.", MessageType.Info);
+        EditorGUILayout.HelpBox("Episodes: 타이틀 스토리 목록. Required Clears는 서로 다른 일반곡의 클리어 수, Prerequisite Id는 먼저 볼 이야기의 ID. Prologue는 최초 시작용/재감상용. 등록 순서대로 표시됩니다.",MessageType.Info);
         DrawDefaultInspector();
     }
 }
@@ -170,6 +171,8 @@ public sealed class RuruStoryWorkspace : EditorWindow
             asset=EditorGUILayout.ObjectField(asset,typeof(ScriptableObject),false);
             if(EditorGUI.EndChangeCheck()){selected=0;section=0;}
             if(GUILayout.Button("튜토리얼",EditorStyles.toolbarButton)){asset=Resources.Load<TutorialStoryData>("TutorialStory");selected=0;section=0;}
+            if(GUILayout.Button("등록 목록",EditorStyles.toolbarButton)) RuruStoryEditor.OpenRoutes();
+            if(GUILayout.Button("새 이야기",EditorStyles.toolbarButton)) RuruStoryEditor.NewStory();
             if(GUILayout.Button("저장",EditorStyles.toolbarButton))AssetDatabase.SaveAssets();
         }
         if(!(asset is TutorialStoryData)&&!(asset is StoryData)){EditorGUILayout.HelpBox("TutorialStory 또는 StoryData 에셋을 선택하세요.",MessageType.Info);return;}
@@ -194,7 +197,7 @@ public sealed class RuruStoryWorkspace : EditorWindow
             {
                 using(new EditorGUILayout.HorizontalScope())
                 {
-                    if(GUILayout.Button("+")){int i=lines.arraySize;lines.InsertArrayElementAtIndex(i);selected=i;var el=lines.GetArrayElementAtIndex(i);el.FindPropertyRelative("speaker").stringValue="루루";el.FindPropertyRelative("text").stringValue="";el.FindPropertyRelative("expression").intValue=1;el.FindPropertyRelative("portraitPlacement").enumValueIndex=0;el.FindPropertyRelative("hideLeft").boolValue=false;el.FindPropertyRelative("hideRight").boolValue=true;foreach(string k in new[]{"leftPortrait","rightPortrait","background","sound"})el.FindPropertyRelative(k).objectReferenceValue=null;}
+                    if(GUILayout.Button("+")){int i=lines.arraySize;lines.InsertArrayElementAtIndex(i);selected=i;var el=lines.GetArrayElementAtIndex(i);el.FindPropertyRelative("speaker").stringValue="루루";el.FindPropertyRelative("text").stringValue="";el.FindPropertyRelative("expression").intValue=1;el.FindPropertyRelative("kind").enumValueIndex=0;el.FindPropertyRelative("motion").enumValueIndex=0;el.FindPropertyRelative("holdSeconds").floatValue=.5f;el.FindPropertyRelative("changeMusic").boolValue=false;el.FindPropertyRelative("music").objectReferenceValue=null;el.FindPropertyRelative("portraitPlacement").enumValueIndex=0;el.FindPropertyRelative("hideLeft").boolValue=false;el.FindPropertyRelative("hideRight").boolValue=true;foreach(string k in new[]{"leftPortrait","rightPortrait","background","sound"})el.FindPropertyRelative(k).objectReferenceValue=null;}
                     using(new EditorGUI.DisabledScope(lines.arraySize==0))
                     {
                         if(GUILayout.Button("복제"))
@@ -203,8 +206,11 @@ public sealed class RuruStoryWorkspace : EditorWindow
                             string who=src.FindPropertyRelative("speaker").stringValue, words=src.FindPropertyRelative("text").stringValue;
                             int expression=src.FindPropertyRelative("expression").intValue;
                             int placement=src.FindPropertyRelative("portraitPlacement").enumValueIndex;
+                            int lineKind=src.FindPropertyRelative("kind").enumValueIndex,motion=src.FindPropertyRelative("motion").enumValueIndex;
+                            float hold=src.FindPropertyRelative("holdSeconds").floatValue;
+                            bool changeMusic=src.FindPropertyRelative("changeMusic").boolValue;
                             bool left=src.FindPropertyRelative("hideLeft").boolValue,right=src.FindPropertyRelative("hideRight").boolValue;
-                            string[] keys={"leftPortrait","rightPortrait","background","sound"};
+                            string[] keys={"leftPortrait","rightPortrait","background","sound","music"};
                             var refs=new UnityEngine.Object[keys.Length];
                             for(int i=0;i<keys.Length;i++)refs[i]=src.FindPropertyRelative(keys[i]).objectReferenceValue;
                             lines.InsertArrayElementAtIndex(selected+1);selected++;
@@ -212,6 +218,8 @@ public sealed class RuruStoryWorkspace : EditorWindow
                             dst.FindPropertyRelative("speaker").stringValue=who;dst.FindPropertyRelative("text").stringValue=words;
                             dst.FindPropertyRelative("expression").intValue=expression;
                             dst.FindPropertyRelative("portraitPlacement").enumValueIndex=placement;
+                            dst.FindPropertyRelative("kind").enumValueIndex=lineKind;dst.FindPropertyRelative("motion").enumValueIndex=motion;
+                            dst.FindPropertyRelative("holdSeconds").floatValue=hold;dst.FindPropertyRelative("changeMusic").boolValue=changeMusic;
                             dst.FindPropertyRelative("hideLeft").boolValue=left;dst.FindPropertyRelative("hideRight").boolValue=right;
                             for(int i=0;i<keys.Length;i++)dst.FindPropertyRelative(keys[i]).objectReferenceValue=refs[i];
                         }
@@ -224,7 +232,7 @@ public sealed class RuruStoryWorkspace : EditorWindow
                 for(int i=0;i<lines.arraySize;i++)
                 {
                     var el=lines.GetArrayElementAtIndex(i);string text=el.FindPropertyRelative("text").stringValue??"";
-                    string who=el.FindPropertyRelative("speaker").stringValue;
+                    string who=el.FindPropertyRelative("kind").enumValueIndex==1?"지문":el.FindPropertyRelative("kind").enumValueIndex==2?"대기":el.FindPropertyRelative("speaker").stringValue;
                     if(GUILayout.Toggle(selected==i,(i+1).ToString("00")+"  "+who+"   "+text.Replace("\n"," ").Substring(0,Mathf.Min(text.Length,30)),"Button"))selected=i;
                 }
                 EditorGUILayout.EndScrollView();
@@ -236,7 +244,17 @@ public sealed class RuruStoryWorkspace : EditorWindow
                 {
                     selected=Mathf.Clamp(selected,0,lines.arraySize-1);
                     var el=lines.GetArrayElementAtIndex(selected);var who=el.FindPropertyRelative("speaker");
-                    EditorGUILayout.PropertyField(who,new GUIContent("화자"));
+                    if(asset is StoryData)
+                    {
+                        var kind=el.FindPropertyRelative("kind");
+                        kind.enumValueIndex=EditorGUILayout.Popup("줄 유형",kind.enumValueIndex,new[]{"대사","상황 지문","시간 대기"});
+                        if(kind.enumValueIndex==1)EditorGUILayout.HelpBox("이름 숨김 및 인물 감광. 화자는 표시되지 않으며 시점/배경을 고르는 내부 값입니다.",MessageType.Info);
+                        if(kind.enumValueIndex==2)EditorGUILayout.PropertyField(el.FindPropertyRelative("holdSeconds"),new GUIContent("대기 시간 (초)"));
+                        EditorGUILayout.PropertyField(el.FindPropertyRelative("motion"),new GUIContent("인물 행동"));
+                        EditorGUILayout.PropertyField(el.FindPropertyRelative("changeMusic"),new GUIContent("BGM 변경"));
+                        if(el.FindPropertyRelative("changeMusic").boolValue)EditorGUILayout.PropertyField(el.FindPropertyRelative("music"),new GUIContent("BGM (비움 = 정지)"));
+                    }
+                    EditorGUILayout.PropertyField(who,new GUIContent("화자 / 시점"));
                     var exp=el.FindPropertyRelative("expression");
                     bool pino=who.stringValue=="피노";
                     string[] names=pino?new[]{"기본값","고민","기본","당당","소개","의문"}:new[]{"기본값","고민","기본","불만","응원"};

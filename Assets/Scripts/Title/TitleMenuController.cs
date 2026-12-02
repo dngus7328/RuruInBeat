@@ -8,6 +8,7 @@ public class TitleMenuController : MonoBehaviour
 {
     [Header("메인 메뉴 버튼")]
     [SerializeField] private Button startButton;
+    [SerializeField] private Button storyButton;
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button exitButton;
 
@@ -31,6 +32,7 @@ public class TitleMenuController : MonoBehaviour
         menuButtons = new Button[]
         {
             startButton,
+            storyButton,
             settingsButton,
             exitButton
         };
@@ -41,6 +43,8 @@ public class TitleMenuController : MonoBehaviour
                 StartGame
             );
         }
+
+        if(storyButton!=null) storyButton.onClick.AddListener(OpenStoryLibrary);
 
         if (settingsButton != null)
         {
@@ -393,7 +397,7 @@ public class TitleMenuController : MonoBehaviour
             false
         );
 
-        currentIndex = 1;
+        currentIndex = 2;
 
         SelectCurrentButton();
     }
@@ -429,8 +433,14 @@ public class TitleMenuController : MonoBehaviour
     {
         SetInputEnabled(true);
 
-        currentIndex = 2;
+        currentIndex = 3;
 
         SelectCurrentButton();
+    }
+
+    public void OpenStoryLibrary()
+    {
+        if(!inputEnabled||settingsOpened||SceneLoadingTransition.IsLoading)return;
+        if(StoryFlow.OpenLibrary())SetInputEnabled(false);
     }
 }

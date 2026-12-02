@@ -19,10 +19,22 @@ public sealed class StoryRoute
     public bool oncePerSave = true;
 }
 
+[Serializable]
+public sealed class StoryEpisode
+{
+    public StoryData story;
+    [Min(0)] public int requiredClears;
+    public string prerequisiteId;
+    public bool prologue;
+    public string category = "본편";
+    [TextArea(2,5)] public string synopsis;
+}
+
 [CreateAssetMenu(menuName = "Ruru In Beat/Story/스토리 연결 설정", fileName = "StoryFlowSettings")]
 public sealed class StoryFlowSettings : ScriptableObject
 {
     public StoryRoute[] routes = new StoryRoute[0];
+    public StoryEpisode[] episodes = new StoryEpisode[0];
 }
 
 // All game transitions retain their original destination when no route matches.
@@ -33,11 +45,65 @@ public static class StoryFlow
     private static string destination;
     public static StoryRoute Current { get; private set; }
     public static bool HasRoute => Current != null;
+    public static bool LibraryMode { get; private set; }
+    public static bool OpenLibrary()
+    {
+        if(SceneLoadingTransition.IsLoading) return false;
+        Reset();
+        LibraryMode=true;
+        if(SceneLoadingTransition.Load(SceneName)) return true;
+        Reset(); return false;
+    }
+    public static void PrepareDirectPreview() => Reset();
+    public static void PrepareLibraryPreview()
+    {
+        Reset();
+        LibraryMode=true;
+    }
+    public static int CountClears(SaveManager.SaveData data, SongSelectChartCatalog catalog)
+    {
+        if(data==null || data.songBestRecords==null || catalog==null || catalog.chartFiles==null) return 0;
+        var valid=new HashSet<string>(StringComparer.Ordinal);
+        foreach(var chart in catalog.chartFiles)
+            if(chart!=null && !chart.hideFromSongSelect && chart.data!=null && chart.song!=null &&
+                chart.data.level>=1 && chart.data.level<=15 && chart.data.notes!=null && chart.data.notes.Count>0 &&
+                !string.IsNullOrEmpty(chart.data.songId)) valid.Add(chart.data.songId);
+        var cleared=new HashSet<string>(StringComparer.Ordinal);
+        foreach(var record in data.songBestRecords)
+            if(record!=null && record.bestScore>=600000 && !string.IsNullOrEmpty(record.songId) && valid.Contains(record.songId))
+                cleared.Add(record.songId);
+        return cleared.Count;
+    }
+    public static bool IsUnlocked(StoryEpisode episode, SaveManager.SaveData data, int clears)
+    {
+        if(episode==null || episode.story==null || !episode.story.HasLines) return false;
+        if(data!=null && data.completedStoryIds!=null && data.completedStoryIds.Contains(episode.story.Id)) return true;
+        if(episode.prologue) return true;
+        if(data==null || (!data.tutorialCompleted && !data.tutorialSkipped)) return false;
+        return clears>=Mathf.Max(0,episode.requiredClears) &&
+            (string.IsNullOrEmpty(episode.prerequisiteId) || (data.completedStoryIds!=null && data.completedStoryIds.Contains(episode.prerequisiteId)));
+    }
+    public static void MarkCompleted(StoryData story)
+    {
+        if(story==null) return;
+#if UNITY_EDITOR
+        if(RuruEditorQARunner.Active) return;
+#endif
+        var save=SaveManager.Instance;
+        if(save==null || save.Data==null) return;
+        if(save.Data.completedStoryIds==null) save.Data.completedStoryIds=new List<string>();
+        if(!save.Data.completedStoryIds.Contains(story.Id))
+        {
+            save.Data.completedStoryIds.Add(story.Id);
+            save.Save();
+        }
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset()
     {
         pending.Clear();
+        LibraryMode = false;
         Current = null;
         destination = null;
     }
@@ -70,7 +136,7 @@ public static class StoryFlow
         if (routes.Length == 0 || !Application.CanStreamedLevelBeLoaded(SceneName))
             return SceneLoadingTransition.Load(fallback);
         if (!Application.CanStreamedLevelBeLoaded(fallback)) return SceneLoadingTransition.Load(fallback);
-        pending.Clear();
+        Reset();
         foreach (var route in routes) pending.Enqueue(route);
         destination = fallback;
         Current = pending.Dequeue();
@@ -83,16 +149,7 @@ public static class StoryFlow
     public static StoryData FinishCurrent()
     {
         if (Current == null) return null;
-        var save = SaveManager.Instance;
-        if (Current.oncePerSave && save != null && save.Data != null)
-        {
-            if (save.Data.completedStoryIds == null) save.Data.completedStoryIds = new List<string>();
-            if (!save.Data.completedStoryIds.Contains(Current.story.Id))
-            {
-                save.Data.completedStoryIds.Add(Current.story.Id);
-                save.Save();
-            }
-        }
+        if (Current.oncePerSave) MarkCompleted(Current.story);
         Current = pending.Count > 0 ? pending.Dequeue() : null;
         return Current != null ? Current.story : null;
     }

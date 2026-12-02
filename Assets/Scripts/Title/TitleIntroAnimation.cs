@@ -10,6 +10,8 @@ public class TitleIntroAnimation : MonoBehaviour
     [SerializeField] private CanvasGroup startGroup;
     [SerializeField] private RectTransform startRect;
 
+    [SerializeField] private CanvasGroup storyGroup;
+    [SerializeField] private RectTransform storyRect;
     [SerializeField] private CanvasGroup settingsGroup;
     [SerializeField] private RectTransform settingsRect;
 
@@ -34,6 +36,7 @@ public class TitleIntroAnimation : MonoBehaviour
 
     private Vector2 logoTargetPosition;
     private Vector2 startTargetPosition;
+    private Vector2 storyTargetPosition;
     private Vector2 settingsTargetPosition;
     private Vector2 exitTargetPosition;
 
@@ -51,7 +54,8 @@ public class TitleIntroAnimation : MonoBehaviour
             startRect.anchorMin == exitRect.anchorMin && startRect.anchorMax == exitRect.anchorMax)
         {
             startTargetPosition.y -= menuTopGapAdjustment;
-            settingsTargetPosition.y = startTargetPosition.y - menuRowSpacing;
+            storyTargetPosition = startTargetPosition - Vector2.up * menuRowSpacing;
+            settingsTargetPosition.y = storyTargetPosition.y - menuRowSpacing;
             exitTargetPosition.y = settingsTargetPosition.y - menuRowSpacing;
         }
 
@@ -66,6 +70,8 @@ public class TitleIntroAnimation : MonoBehaviour
             startRect,
             startTargetPosition + Vector2.right * buttonMoveDistance
         );
+
+        if(storyRect!=null&&storyGroup!=null)PrepareElement(storyGroup,storyRect,storyTargetPosition+Vector2.right*buttonMoveDistance);
 
         PrepareElement(
             settingsGroup,
@@ -107,6 +113,8 @@ public class TitleIntroAnimation : MonoBehaviour
         );
 
         yield return new WaitForSecondsRealtime(buttonInterval);
+
+        if(storyRect!=null&&storyGroup!=null){yield return AnimateElement(storyGroup,storyRect,storyTargetPosition,buttonDuration);yield return new WaitForSecondsRealtime(buttonInterval);}
 
         yield return AnimateElement(
             settingsGroup,

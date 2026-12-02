@@ -12,4 +12,45 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 957efc90c95f4ad9ab0e56b3c02b4f03, type: 3}
   m_Name: StoryFlowSettings
   m_EditorClassIdentifier:
-  routes: []
+  routes:
+  - trigger: 0
+    story: {fileID: 11400000, guid: 1110839cb1e74d0db364676a8bf99100, type: 2}
+    chart: {fileID: 0}
+    oncePerSave: 1
+  episodes:
+  - story: {fileID: 11400000, guid: 1110839cb1e74d0db364676a8bf99100, type: 2}
+    requiredClears: 0
+    prerequisiteId: ""
+    prologue: 1
+    category: "프롤로그"
+    synopsis: "게임을 켜기 전, 각자의 자리에서 하루를 시작하는 루루와 피노."
+  - story: {fileID: 11400000, guid: 1110839cb1e74d0db364676a8bf99101, type: 2}
+    requiredClears: 0
+    prerequisiteId: ""
+    prologue: 0
+    category: "본편"
+    synopsis: "세 곡만 하고 자기로 한 루루와 점검을 시작한 피노."
+  - story: {fileID: 11400000, guid: 1110839cb1e74d0db364676a8bf99102, type: 2}
+    requiredClears: 1
+    prerequisiteId: "S01-E01"
+    prologue: 0
+    category: "본편"
+    synopsis: "책상 정리에 나선 루루와 남겨진 신호를 살피는 피노."
+  - story: {fileID: 11400000, guid: 1110839cb1e74d0db364676a8bf99103, type: 2}
+    requiredClears: 2
+    prerequisiteId: "S01-E02"
+    prologue: 0
+    category: "본편"
+    synopsis: "잊지 않기 위해 남긴 작은 메모. 각자의 기록이 쌓인다."
+  - story: {fileID: 11400000, guid: 1110839cb1e74d0db364676a8bf99104, type: 2}
+    requiredClears: 4
+    prerequisiteId: "S01-E03"
+    prologue: 0
+    category: "본편"
+    synopsis: "한 번만 더 하고 싶은 밤, 그리고 새로 발견된 반응."
+  - story: {fileID: 11400000, guid: 1110839cb1e74d0db364676a8bf99105, type: 2}
+    requiredClears: 6
+    prerequisiteId: "S01-E04"
+    prologue: 0
+    category: "본편"
+    synopsis: "오늘의 일을 마치고 다음 날을 준비하는 두 사람."

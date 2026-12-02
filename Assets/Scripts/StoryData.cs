@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 
+public enum StoryLineKind { Dialogue, Narration, Pause }
+public enum StoryMotion { None, Enter, Exit, Shake, ShiftLeft, ShiftRight }
 public enum StoryPortraitPlacement { Automatic, Left, Center, Right }
 
 [Serializable]
@@ -8,6 +10,13 @@ public sealed class StoryLine
 {
     [Tooltip("화자 이름. 루루/피노 외의 이름도 입력할 수 있습니다.")]
     public string speaker = "루루";
+    [Tooltip("지문: 화자 이름을 숨기고 모든 인물을 감광. Pause: 지정 시간 뒤 다음 컷.")]
+    public StoryLineKind kind;
+    [Min(0)] public float holdSeconds = .5f;
+    public StoryMotion motion;
+    [Tooltip("체크 시 이 줄에서 BGM 변경. Clip이 없으면 정지.")]
+    public bool changeMusic;
+    public AudioClip music;
     [TextArea(3, 8)] public string text;
     [Tooltip("공용 표정 번호. -1 = 자동/기본. 루루 0 생각, 1 기본, 2 불만, 3 격려; 피노 0 걱정, 1 기본, 2 자신감, 3 소개, 4 질문.")]
     public int expression = -1;

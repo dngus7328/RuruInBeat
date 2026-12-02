@@ -26,7 +26,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
     {
         public string mode,chartPath,rank="B";
         public float seconds;
-        public int chapter,sampleAchievement,songRankPreview;
+        public int chapter,sampleAchievement,songRankPreview,storyClears=-1;
         public bool autoJudge,invincible,newRecord;
     }
 
@@ -99,7 +99,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             {
                 case "title":case "settings":scene="TitleScene";break;
                 case "songs":scene="SongSelectScene";break;
-                case "story":scene="StoryScene";break;
+                case "story":case "storyLibrary":scene="StoryScene";break;
                 case "tutorial":case "practice":case "closing":scene="Tutorial";break;
                 case "play":case "pause":case "result":scene="Mouse";break;
                 default:SetStatus("지원하지 않는 화면");yield break;
@@ -119,6 +119,9 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             int previewMode=scene=="SongSelectScene"?Mathf.Clamp(r.songRankPreview,0,7):0;
             // Set before any scene Awake; no dependency on a runner instance.
             SessionState.SetInt(SongRankPreviewKey,previewMode);
+            UnityEditor.SessionState.SetInt("Ruru.QA.StoryClears",r.mode=="storyLibrary"?r.storyClears:-1);
+            if(r.mode=="storyLibrary")StoryFlow.PrepareLibraryPreview();
+            else StoryFlow.PrepareDirectPreview();
             MouseModeSongSelection.Choose(scene=="Mouse"?selected:null);
             if(scene=="SongSelectScene"&&selected!=null)MouseModeSongSelection.RememberBrowse(selected);
             if(scene=="SongSelectScene"&&SceneManager.GetActiveScene().name==scene)
@@ -144,7 +147,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             if(r.mode=="settings")
             {
                 // Use the actual settings controller after the authored intro.
-                yield return new WaitForSecondsRealtime(1.5f);
+                yield return new WaitForSecondsRealtime(2f);
                 var menu=FindObjectOfType<TitleMenuController>(true);
                 if(menu==null){SetStatus("설정 컨트롤러 없음");yield break;}
                 menu.SetInputEnabled(true);

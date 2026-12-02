@@ -15,6 +15,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
     private string[] chartLabels=Array.Empty<string>();
     private int selected,chapter,rank,kind,sampleAchievement;
     [SerializeField] private int songRankPreview=1;
+    [SerializeField] private int storyClears=6;
     private static readonly string[] SongRankPreviews={"실제 기록","혼합 (SS~C + 미기록)","전곡 미기록","전곡 SS","전곡 S","전곡 A","전곡 B","전곡 C"};
     private float seconds;
     private bool invincible=true,autoJudge,newRecord;
@@ -55,6 +56,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             // Keep disk writes blocked through OnApplicationQuit/OnDisable.
             SessionState.EraseBool(RuruEditorQARunner.ActiveKey);
             SessionState.EraseInt(RuruEditorQARunner.SongRankPreviewKey);
+            SessionState.EraseInt("Ruru.QA.StoryClears");
             SessionState.EraseString(RuruEditorQARunner.PendingKey);
             SessionState.SetString(RuruEditorQARunner.StatusKey,"검수 종료 · 일반 저장 복원");
         }
@@ -78,7 +80,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         var request=new RuruEditorQARunner.Request{
             mode=mode,chartPath=charts.Length>0?AssetDatabase.GetAssetPath(charts[selected]):"",
             seconds=seconds,chapter=chapter,rank=Ranks[rank],
-            invincible=invincible,autoJudge=autoJudge,newRecord=newRecord,sampleAchievement=sampleAchievement,songRankPreview=songRankPreview};
+            invincible=invincible,autoJudge=autoJudge,newRecord=newRecord,sampleAchievement=sampleAchievement,songRankPreview=songRankPreview,storyClears=storyClears};
         if(EditorApplication.isPlaying)
         {
             RuruEditorQARunner.Begin(request);return;
@@ -115,7 +117,10 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("화면 바로 이동",EditorStyles.boldLabel);
             Pair("타이틀","title","설정","settings");
-            if(GUILayout.Button("스토리",GUILayout.Height(28)))Launch("story");
+            if(GUILayout.Button("스토리 대화 (직접 미리보기)",GUILayout.Height(28)))Launch("story");
+            storyClears=EditorGUILayout.IntSlider("스토리 샘플 클리어 수",storyClears,-1,6);
+            EditorGUILayout.LabelField(storyClears<0?"실제 기록":"샘플 "+storyClears+"곡 (이전 조건의 화 감상 처리)");
+            if(GUILayout.Button("스토리 목록 확인",GUILayout.Height(28)))Launch("storyLibrary");
             EditorGUILayout.LabelField("곡 선택 · 랭크 확인",EditorStyles.boldLabel);
             songRankPreview=EditorGUILayout.Popup("기록 상태",songRankPreview,SongRankPreviews);
             using(new EditorGUILayout.HorizontalScope())

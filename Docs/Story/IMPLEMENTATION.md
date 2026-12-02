@@ -1,5 +1,5 @@
-# 스토리 등록 및 구현 계약 (미구현)
-## 현행 사실
+# 스토리 등록 및 구현 계약
+## 변경 전 기준 사실
 - TitleMenuController.StartGame: tutorialCompleted 또는 tutorialSkipped가 아니면 StoryFlow.Load(BeforeTutorial, "Tutorial"), 이후 곡 선택.
 - Resources/StoryFlowSettings.asset: routes 빈 배열. 기존 StoryTrigger는 BeforeTutorial, AfterTutorial, AfterSongClear. StoryData의 배열에는 화자·텍스트·표정·배치·숨김·배경·효과음, 데이터 수준 배경/BGM이 있다.
 - Tools > Lulu In Beat > 스토리 > 0. 스토리 편집기 / 2. 새 스토리 만들기 / 3. 스토리 연결 설정. 기존 편집기 확장 우선.
@@ -15,3 +15,10 @@
 
 ## QA
 0/1/2/4/6 유효 클리어, 중복 songId, 실패, 숨김 튜토리얼, 신규곡 추가, 기존 save.json, 이전 화 미감상, 동일 화 반복, 타이틀 복귀, 기존 튜토리얼 분기, 마우스 전용 플레이, QA 저장 격리 검수. 글자 크기·줄바꿈·감광·시점 전환·기록 UI는 720p/1080p/1440p 및 실제 화면비 검수. Unity 실행 NOT_RUN.
+
+## 2026-12-02 구현 및 사용법
+- Pull origin → Play Mode 종료 상태에서 Unity 재컴파일. TitleScene의 기존 게임 시작/설정/종료 사이에 스토리 버튼 추가. 기존 버튼 원본과 등장 연출 재사용. StoryScene의 LibraryStage: 왼쪽 최대 6화 목록, 오른쪽 선택화 배경·소개·해금 조건·감상 버튼. 16:9 기준 배치, 다음/이전 페이지, 마우스 휠/화살표/Enter/Esc 지원. 잠긴 제목·내용·배경 숨김. 스토리 재생 종료/스킵 후 목록 복귀, 선택 유지. 최초 시작 프롤로그는 기존 BeforeTutorial route로 연결하며 기존 튜토리얼 입장·종료·실습 로직은 보존.
+- Tools > Lulu In Beat > 스토리 > 0. 스토리 편집기: Object Field에서 `Assets/Resources/Stories/S01_*.asset` 선택. +/복제/삭제/↑↓. 줄 유형은 대사(화자 표시), 상황 지문(이름 숨김, 등장 인물 감광), 시간 대기(지정 초 뒤 자동 진행). 화자/시점 R/P로 기존 배경 결정, 표정 선택, 상대 숨김. 인물 행동 None/Enter/Exit/Shake/ShiftLeft/ShiftRight, 기존 배경·효과음, BGM 변경 체크 후 클립 지정(비우면 정지). 대기/인물 행동은 편집기로 추가 가능. 신규 BGM/SFX 자산 생성이나 임의 곡 연결 없음.
+- 새 이야기 버튼으로 StoryData 에셋 생성 후 `등록 목록` 버튼으로 Resources/StoryFlowSettings.asset의 Episodes 배열에 추가. Required Clears를 정수로, Prerequisite Id는 앞 화 ID 또는 공란, Category와 Synopsis 지정. 프롤로그는 Prologue 및 Routes의 BeforeTutorial 별도. 제목은 목록에만 노출. 순서와 고유 ID를 유지. 0/1/2/4/6 조건은 현 등록 제작값이며 조정 가능.
+- Tools > Ruru In Beat > 개발자 테스트: 스토리 샘플 클리어 수 -1(실제)~6, 스토리 목록 확인. 샘플은 이전 기준을 만족한 화의 감상 표시를 임시 적용하며 실제 SaveData에 반영하지 않는다. 일반 플레이 중에는 완료한 화 ID만 저장; 목록에서 스킵은 감상 미완료 유지. 기존 프롤로그 자동 route의 스킵 정책은 유지. 기존 일반곡 클리어 점수·판정·저장 스키마 유지.
+- 원고 및 Unity 에셋 6개: 260항목(대사 220, 지문 39, 대기 1), 표정/시점 분리. 문서의 화별 원고와 에셋 대사를 함께 갱신. 기존 원화·배경과 공용 UI 리소스만 참조. Unity 컴파일·실행·화면 캡처·음향/모션 실물 검수 NOT_RUN. EditMode 회귀 검사 추가(미실행). 직접 확인: 새 저장 첫 게임 시작 → 프롤로그 → 튜토리얼; 기존 저장 시작 → 선곡; 스토리 0/1/2/4/6 상태; 지문→대사 밝기·이름 복원; 대기·스킵·감상 완료·다시 보기·페이지·타이틀 복귀. 720p~4K에서 확인.

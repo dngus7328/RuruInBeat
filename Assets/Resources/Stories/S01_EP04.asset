@@ -1,0 +1,755 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 957efc90c95f4ad9ab0e56b3c02b4f01, type: 3}
+  m_Name: S01_EP04
+  m_EditorClassIdentifier:
+  storyId: S01-E04
+  title: "한 판만 더"
+  background: {fileID: 0}
+  music: {fileID: 0}
+  secondsPerCharacter: 0.05
+  lines:
+  - speaker: "루루"
+    kind: 1
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "마우스 위에서 루루의 손이 멈췄다. 손가락을 몇 번 펴 보았다."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "손이 좀 무거운데."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "잠깐 쉴까."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "…근데 아까 그 구간은 한 번만 더 보면 될 것 같았는데."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "아니, 그 ‘한 번만’ 때문에 한 시간 날린 적이 몇 번이야."
+    expression: 2
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "잘 풀리다가 막판에 놓치면 진짜 애매해."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "초반부터 말렸으면 그냥 다음에 할 텐데."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "풀콤 각이었는데 한 번 놓치는 게 더 열받아."
+    expression: 2
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "그러고 리트하면 이번엔 거기 잘 넘기고 앞에서 틀리고."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "어디까지 가나 보자 싶다가 뇌절하는 거지."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 1
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "재시도 버튼 위에 있던 마우스가 멈췄다. 루루는 아까 적어 둔 메모를 다시 열었다."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 1
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "‘급하게 움직이다가 다음 입력 놓치지 말기.’"
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "와, 나 자신을 너무 잘 아는데."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "급하게 리트하지 말기도 추가해야겠어."
+    expression: 2
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "안 풀릴 때는 이상하게 마우스를 더 꽉 잡게 되더라."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 1
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "물컵을 든 루루는 잠시 화면에서 눈을 떼었다."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "지금 다시 해 봐야 내일 후회할 것 같고…"
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "그러면 잠깐 다른 거 하자. 진짜 잠깐."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 1
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "점검 중인 피노의 옆에서 새로운 이상 신호가 튀어나왔다."
+    expression: 4
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 3
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "어? 또 나왔네!"
+    expression: 4
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "좋아, 확인할 기회야!"
+    expression: 2
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 1
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "새 신호는 위치를 바꾸었지만, 보류한 흔적은 움직이지 않았다."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "저건 아까부터 똑같은 시간만 가리키잖아?"
+    expression: 4
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "그럼 적어도 지금 움직이는 반응하고는 다르다!"
+    expression: 2
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "처음 발견했을 때는 둘 다 이상 반응이라고 생각했었는데."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "새로 들어온 반응을 먼저 살피고…"
+    expression: 4
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "잠깐, 이걸 보면서 다른 구역까지 확인하긴 어렵겠어."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "먼저 필요한 것부터!"
+    expression: 2
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "지금 반응이 있는 부분부터 점검."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "보류한 기록은 움직임 없음. 시간도 변화 없음."
+    expression: 4
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "아, 그럼 그때의 기록이 남아 있던 걸 수도 있겠구나."
+    expression: 2
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "아직 한 번 본 걸로 확정하면 안 되겠지."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "그래도 어디를 다시 확인해야 하는지는 알겠어."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 1
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "얼마 후, 피노는 두 종류의 신호를 다시 대조했다."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "비교 완료."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "입력이 들어왔다가 멈춘 뒤에도 보류 기록은 똑같아."
+    expression: 4
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "과거 흔적이랑 새 반응을 나눌 수 있을 것 같아!"
+    expression: 2
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "…그런데 다른 항목도 다 확인하고 싶은데."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "이미 점검 끝낸 것까지 또 볼 필요가 있나?"
+    expression: 4
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "피노"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "오늘은 달라진 항목부터 보는 걸로 하자."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 1
+    hideRight: 0
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 1
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "잠시 쉬고 돌아온 루루가 이어폰을 고쳐 썼다."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "좀 낫네."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "아까는 그 구간만 계속 생각났는데."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "이제 음악 자체가 좀 듣고 싶어진다."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "기록 갱신 안 해도 재밌게 하면 그만이지."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "…그래도 갱신하면 더 좋긴 하지."
+    expression: 2
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "그건 뭐 어쩔 수 없고."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "오늘 안 되면 내일 하면 돼."
+    expression: 0
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}
+  - speaker: "루루"
+    kind: 0
+    holdSeconds: 0.5
+    motion: 0
+    changeMusic: 0
+    music: {fileID: 0}
+    text: "오늘의 나한테만 모든 걸 시키지 말자고."
+    expression: 1
+    leftPortrait: {fileID: 0}
+    rightPortrait: {fileID: 0}
+    hideLeft: 0
+    hideRight: 1
+    portraitPlacement: 0
+    background: {fileID: 0}
+    sound: {fileID: 0}

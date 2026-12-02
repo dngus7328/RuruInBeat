@@ -25,6 +25,32 @@ public sealed class StorySceneController : MonoBehaviour
     private bool leaving, finished;
     private bool routed;
     private RuruDialogueTools dialogueTools;
+    private RuruStoryLibraryUI library;
+    private bool readingFromLibrary;
+    private float pauseUntil;
+    private float motionStart;
+    private Image motionActor;
+    private StoryMotion motion;
+    private Vector2 motionOrigin;
+    private bool motionRunning;
+    private bool InPause => story!=null && !finished && index<story.lines.Length && story.lines[index]!=null && story.lines[index].kind==StoryLineKind.Pause;
+    private void OpenLibrary()
+    {
+        readingFromLibrary=false;
+        finished=true;
+        dialogueTools.StopAuto();
+        if(musicSource!=null)musicSource.Stop();
+        if(soundSource!=null)soundSource.Stop();
+        if(library==null) library=new RuruStoryLibraryUI(storyCanvas.transform,PlayEpisode,()=>StoryFlow.Leave("TitleScene"));
+        library.Show();
+    }
+    private void PlayEpisode(StoryEpisode episode)
+    {
+        if(episode==null||episode.story==null) return;
+        readingFromLibrary=true;
+        library.Hide();
+        Begin(episode.story);
+    }
 
     private void Start()
     {
@@ -42,6 +68,7 @@ public sealed class StorySceneController : MonoBehaviour
         dialogueTools=new RuruDialogueTools((RectTransform)nextButton.transform.parent,Next,SkipStory);
         RuruDialogueLayout.AddShortcutHint(nextButton,nextLabel,"ENTER");
         nextButton.onClick.AddListener(Next);
+        if(StoryFlow.LibraryMode){OpenLibrary();return;}
         routed = StoryFlow.HasRoute;
         StoryData selected = routed ? StoryFlow.Current.story : previewStory;
         // Direct editor preview only: reuse authored tutorial dialogue without adding
@@ -72,6 +99,9 @@ public sealed class StorySceneController : MonoBehaviour
     {
         story = data;
         dialogueTools.BeginHistorySection();
+        dialogueTools.SetSkipAllowed(true);
+        speakerLabel.gameObject.SetActive(true);
+        nextButton.interactable=true;
         index = 0;
         leftExpression = rightExpression = 1;
         finished = false;
@@ -110,11 +140,17 @@ public sealed class StorySceneController : MonoBehaviour
     {
         var line = story.lines[index];
         // Title and line numbers are authoring data, not visible story UI.
-        speakerLabel.text = line.speaker ?? "";
-        dialogueTools.Record(speakerLabel.text,line.text);
+        bool narration=line.kind==StoryLineKind.Narration;
+        bool pause=line.kind==StoryLineKind.Pause;
+        speakerLabel.gameObject.SetActive(!narration&&!pause);
+        speakerLabel.text = narration||pause ? "" : line.speaker ?? "";
+        if(!pause) dialogueTools.Record(speakerLabel.text,line.text);
+        var bodyRect=bodyLabel.rectTransform;
+        bodyRect.anchorMax=new Vector2(bodyRect.anchorMax.x,narration?.88f:.70f);
+        bodyLabel.color=RuruDialogueLayout.Cream;
         speakerLabel.color = line.speaker == "피노" ? RuruConsoleUI.Mint : RuruConsoleUI.Lilac;
         bodyLabel.maxVisibleCharacters = int.MaxValue;
-        bodyLabel.text = line.text ?? "";
+        bodyLabel.text = pause ? "" : line.text ?? "";
         bodyLabel.ForceMeshUpdate();
         total = bodyLabel.textInfo.characterCount;
         elapsed = 0;
@@ -127,10 +163,18 @@ public sealed class StorySceneController : MonoBehaviour
             if (pino) rightExpression = line.expression;
         }
         SetPortrait(leftPortrait, line.leftPortrait, theme != null ? theme.luluDialoguePortraits : null,
-            leftExpression, line.hideLeft, !pino);
+            leftExpression, line.hideLeft, !pino&&!narration&&!pause);
         SetPortrait(rightPortrait, line.rightPortrait, theme != null ? theme.pinoDialoguePortraits : null,
-            rightExpression, line.hideRight, !lulu);
+            rightExpression, line.hideRight, !lulu&&!narration&&!pause);
         RuruDialogueLayout.PlaceStoryPortraits(leftPortrait,rightPortrait,line);
+        motionActor=lulu?leftPortrait:pino?rightPortrait:null;
+        motion=line.motion;
+        motionRunning=motionActor!=null&&motionActor.enabled&&motion!=StoryMotion.None;
+        motionStart=Time.unscaledTime;
+        if(motionActor!=null)motionOrigin=motionActor.rectTransform.anchoredPosition;
+        pauseUntil=Time.unscaledTime+Mathf.Max(0f,line.holdSeconds);
+        nextButton.interactable=!pause;
+        if(line.changeMusic&&musicSource!=null){musicSource.Stop();musicSource.clip=line.music;if(line.music!=null)musicSource.Play();}
         RuruDialogueLayout.ShowStoryBackdrop(background,RuruDialogueLayout.StoryBackground(line,story.background),true);
         bool more = false;
         for (int i = index + 1; i < story.lines.Length; i++)
@@ -163,6 +207,32 @@ public sealed class StorySceneController : MonoBehaviour
     private void Update()
     {
         if (leaving) return;
+        if(library!=null&&library.Visible){library.Tick();return;}
+        if(motionRunning&&motionActor!=null)
+        {
+            float t=Mathf.Clamp01((Time.unscaledTime-motionStart)/.32f);
+            float e=1f-Mathf.Pow(1f-t,3f);
+            float x=0f;
+            switch(motion)
+            {
+                case StoryMotion.Enter:x=180f*(1f-e);break;
+                case StoryMotion.Exit:x=180f*e;break;
+                case StoryMotion.Shake:x=Mathf.Sin(t*6f*Mathf.PI)*14f*(1f-t);break;
+                case StoryMotion.ShiftLeft:x=-36f*e;break;
+                case StoryMotion.ShiftRight:x=36f*e;break;
+            }
+            motionActor.rectTransform.anchoredPosition=motionOrigin+Vector2.right*x;
+            if(motion==StoryMotion.Enter||motion==StoryMotion.Exit)
+            {
+                var color=motionActor.color;color.a=motion==StoryMotion.Enter?e:1f-e;motionActor.color=color;
+            }
+            if(t>=1f){motionRunning=false;if(motion==StoryMotion.Exit)motionActor.enabled=false;}
+        }
+        if(InPause)
+        {
+            if(Time.unscaledTime>=pauseUntil&&!dialogueTools.Busy){nextButton.interactable=true;AdvanceCore();}
+            return;
+        }
         if(dialogueTools!=null){dialogueTools.HandleEscape(!finished || dialogueTools.Busy || RuruDialogueTools.SubmitPressed() || Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.A));dialogueTools.Tick(true,visible>=total,!finished);}
         var save = SaveManager.Instance;
         if (save != null && save.Data != null)
@@ -182,7 +252,7 @@ public sealed class StorySceneController : MonoBehaviour
 
     public void Next()
     {
-        if (leaving || SceneLoadingTransition.IsLoading || (dialogueTools!=null&&dialogueTools.Busy)) return;
+        if (leaving || InPause || (library!=null&&library.Visible) || SceneLoadingTransition.IsLoading || (dialogueTools!=null&&dialogueTools.Busy)) return;
         if (dialogueTools != null && !dialogueTools.TryAcceptAction()) return;
         AdvanceCore();
     }
@@ -210,6 +280,7 @@ public sealed class StorySceneController : MonoBehaviour
                 return;
             }
             finished = true;
+            if(readingFromLibrary){StoryFlow.MarkCompleted(story);OpenLibrary();return;}
             if (routed)
             {
                 StoryData next = StoryFlow.FinishCurrent();
@@ -223,6 +294,7 @@ public sealed class StorySceneController : MonoBehaviour
     {
         if(leaving||finished||dialogueTools.Busy)return;
         dialogueTools.StopAuto();
+        if(readingFromLibrary){OpenLibrary();return;}
         index=story.lines.Length-1;
         while(index>0&&story.lines[index]==null)index--;
         visible=total;
