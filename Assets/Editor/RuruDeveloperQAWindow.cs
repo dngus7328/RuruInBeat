@@ -14,6 +14,8 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
     private MouseModeChartAsset[] charts=Array.Empty<MouseModeChartAsset>();
     private string[] chartLabels=Array.Empty<string>();
     private int selected,chapter,rank,kind,sampleAchievement;
+    [SerializeField] private int songRankPreview=1;
+    private static readonly string[] SongRankPreviews={"실제 기록","혼합 (SS~C + 미기록)","전곡 미기록","전곡 SS","전곡 S","전곡 A","전곡 B","전곡 C"};
     private float seconds;
     private bool invincible=true,autoJudge,newRecord;
     private Vector2 scroll;
@@ -75,7 +77,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         var request=new RuruEditorQARunner.Request{
             mode=mode,chartPath=charts.Length>0?AssetDatabase.GetAssetPath(charts[selected]):"",
             seconds=seconds,chapter=chapter,rank=Ranks[rank],
-            invincible=invincible,autoJudge=autoJudge,newRecord=newRecord,sampleAchievement=sampleAchievement};
+            invincible=invincible,autoJudge=autoJudge,newRecord=newRecord,sampleAchievement=sampleAchievement,songRankPreview=songRankPreview};
         if(EditorApplication.isPlaying)
         {
             RuruEditorQARunner.Begin(request);return;
@@ -112,7 +114,15 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("화면 바로 이동",EditorStyles.boldLabel);
             Pair("타이틀","title","설정","settings");
-            Pair("곡 선택","songs","스토리","story");
+            using(new EditorGUILayout.HorizontalScope())
+            {
+                if(GUILayout.Button("곡 선택",GUILayout.Height(28))){songRankPreview=0;Launch("songs");}
+                if(GUILayout.Button("스토리",GUILayout.Height(28)))Launch("story");
+            }
+            EditorGUILayout.LabelField("곡 선택 랭크 (샘플 기록)",EditorStyles.boldLabel);
+            songRankPreview=EditorGUILayout.Popup("기록 상태",songRankPreview,SongRankPreviews);
+            if(GUILayout.Button("랭크 적용된 곡 선택 확인",GUILayout.Height(28)))Launch("songs");
+            EditorGUILayout.HelpBox("샘플은 선곡 화면 표시 전용입니다. 실제 기록이나 결과 점수에는 반영하지 않습니다.",MessageType.None);
             Pair("튜토리얼 시작 대화","tutorial","튜토리얼 종료 대화","closing");
             chapter=EditorGUILayout.Popup("실습 단계",chapter,Chapters);
             if(GUILayout.Button("선택 실습부터 시작",GUILayout.Height(28)))Launch("practice");

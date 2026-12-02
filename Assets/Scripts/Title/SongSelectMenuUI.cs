@@ -1129,11 +1129,27 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             arcadeMotion.LiftCartridge(index);
     }
 
+    private int DisplayBestScore(MouseModeChartAsset chart)
+    {
+        if(chart==null||chart.data==null)return 0;
+#if UNITY_EDITOR
+        // Do not alter actual save data. Stable ordering by song ID means
+        // a sample follows the song through sorting and filtering.
+        int ordinal=0;
+        foreach(var entry in songs)
+            if(entry.charts.Count>0&&entry.charts[0]!=null&&entry.charts[0].data!=null&&
+                StringComparer.Ordinal.Compare(entry.charts[0].data.songId,chart.data.songId)<0)
+                ordinal++;
+        if(RuruEditorQARunner.TrySongSelectPreviewScore(ordinal,out int sample))
+            return sample;
+#endif
+        return SaveManager.Instance!=null?SaveManager.Instance.GetBestScore(chart.data.songId):0;
+    }
+
     private void SetRankBadge(Image badge, MouseModeChartAsset chart)
     {
         if(badge==null)return;
-        int best=chart!=null&&chart.data!=null&&SaveManager.Instance!=null
-            ?SaveManager.Instance.GetBestScore(chart.data.songId):0;
+        int best=DisplayBestScore(chart);
         badge.sprite=rankTheme!=null?rankTheme.GetSongSelectRank(best):null;
         badge.enabled=badge.sprite!=null;
     }
@@ -1312,7 +1328,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         SetRankBadge(bestRankBadge,valid?chart:null);
         if(bestRecord!=null)
         {
-            int best=valid && SaveManager.Instance!=null ? SaveManager.Instance.GetBestScore(chart.data.songId):0;
+            int best=valid?DisplayBestScore(chart):0;
             bestRecord.gameObject.SetActive(best > 0);
             bestRecord.text = best > 0 ? "BEST  " + best.ToString("D7") : "";
         }

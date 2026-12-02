@@ -103,6 +103,31 @@ public sealed class MouseModeResultFlowEditModeTests
         Assert.AreEqual(path,AssetDatabase.GetAssetPath(actual));
     }
 
+    [TestCase(0,0,false,0)]
+    [TestCase(1,0,true,1000000)]
+    [TestCase(1,1,true,950000)]
+    [TestCase(1,2,true,850000)]
+    [TestCase(1,3,true,750000)]
+    [TestCase(1,4,true,650000)]
+    [TestCase(1,5,true,0)]
+    [TestCase(1,6,true,1000000)]
+    [TestCase(2,0,true,0)]
+    [TestCase(3,4,true,1000000)]
+    [TestCase(4,4,true,950000)]
+    [TestCase(5,4,true,850000)]
+    [TestCase(6,4,true,750000)]
+    [TestCase(7,4,true,650000)]
+    public void SongSelectQaSampleScoreIsDisplayOnly(int mode,int ordinal,bool expectedOverride,int expectedScore)
+    {
+        var type=Type.GetType("RuruEditorQARunner, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var method=type.GetMethod("TrySampleSongRankScore");
+        Assert.IsNotNull(method);
+        object[] args={mode,ordinal,0};
+        Assert.AreEqual(expectedOverride,method.Invoke(null,args));
+        Assert.AreEqual(expectedScore,args[2]);
+    }
+
     [Test]
     public void EveryResultReactionCanResolveKoreanGlyphs()
     {

@@ -19,14 +19,49 @@ public sealed class RuruEditorQARunner : MonoBehaviour
     private static RuruEditorQARunner instance;
     private bool busy;
     private Request lastResult;
+    private int songRankPreview;
 
     [Serializable]
     public sealed class Request
     {
         public string mode,chartPath,rank="B";
         public float seconds;
-        public int chapter,sampleAchievement;
+        public int chapter,sampleAchievement,songRankPreview;
         public bool autoJudge,invincible,newRecord;
+    }
+
+    // UI-only sample, never passed to SaveManager.RecordClearedSong.
+    // Stable catalog ordinal keeps the same rank after filtering/sorting.
+    public static bool TrySampleSongRankScore(int mode,int ordinal,out int score)
+    {
+        score=0;
+        switch(mode)
+        {
+            case 1:
+                switch(Math.Max(0,ordinal)%6)
+                {
+                    case 0: score=1000000;break;
+                    case 1: score=950000;break;
+                    case 2: score=850000;break;
+                    case 3: score=750000;break;
+                    case 4: score=650000;break;
+                }
+                return true;
+            case 2: return true;
+            case 3: score=1000000;return true;
+            case 4: score=950000;return true;
+            case 5: score=850000;return true;
+            case 6: score=750000;return true;
+            case 7: score=650000;return true;
+            default: return false;
+        }
+    }
+
+    public static bool TrySongSelectPreviewScore(int ordinal,out int score)
+    {
+        score=0;
+        return Application.isPlaying&&Active&&instance!=null&&
+            TrySampleSongRankScore(instance.songRankPreview,ordinal,out score);
     }
 
     public static void FocusGame()
@@ -81,6 +116,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             if(previous!=null)previous.ExitGameplay();
             Time.timeScale=1f;AudioListener.pause=false;
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+            songRankPreview=scene=="SongSelectScene"?Mathf.Clamp(r.songRankPreview,0,7):0;
             MouseModeSongSelection.Choose(scene=="Mouse"?selected:null);
             if(scene=="SongSelectScene"&&selected!=null)MouseModeSongSelection.RememberBrowse(selected);
             yield return SceneManager.LoadSceneAsync(scene,LoadSceneMode.Single);
