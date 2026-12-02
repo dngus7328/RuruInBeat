@@ -411,7 +411,28 @@ public sealed class MouseRuntimeRulesEditModeTests
     [Test]
     public void DialogueHistoryResetsBetweenStorySections()
     {
-        Assert.IsNotNull(Resolve("RuruDialogueTools").GetMethod("BeginHistorySection"));
+        var stage=new UnityEngine.GameObject("HistorySectionTest",typeof(UnityEngine.RectTransform));
+        try
+        {
+            Type layout=Resolve("RuruDialogueLayout");
+            object[] buildArgs={stage.transform,null,null};
+            var panel=(UnityEngine.RectTransform)layout.GetMethod("Build").Invoke(null,buildArgs);
+            Type type=Resolve("RuruDialogueTools");
+            var tools=Activator.CreateInstance(type,new object[]{panel,null,null,null});
+            var record=type.GetMethod("Record");
+            var reset=type.GetMethod("BeginHistorySection");
+            var history=(System.Collections.IList)type.GetField("history",
+                BindingFlags.Instance|BindingFlags.NonPublic).GetValue(tools);
+            record.Invoke(tools,new object[]{"루루","오늘은 세 곡만 하고 자야지."});
+            Assert.AreEqual(1,history.Count);
+            reset.Invoke(tools,null);
+            Assert.AreEqual(0,history.Count);
+            record.Invoke(tools,new object[]{"피노","됐다! 이상 반응이 잠잠해졌어."});
+            Assert.AreEqual(1,history.Count);
+            StringAssert.StartsWith("피노",(string)history[0]);
+            StringAssert.DoesNotContain("오늘은 세 곡만",(string)history[0]);
+        }
+        finally{UnityEngine.Object.DestroyImmediate(stage);}
     }
 
     [Test]
