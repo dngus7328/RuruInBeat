@@ -203,12 +203,6 @@ MonoBehaviour:
       position: {x: 0.451679, y: 0.358016}
       endBeat: 31.115025
       path: []
-    - id: 17
-      kind: 1
-      beat: 30.689178
-      position: {x: 0.530959, y: 0.181017}
-      endBeat: 31.689178
-      path: []
     - id: 18
       kind: 1
       beat: 31.439992
@@ -788,12 +782,6 @@ MonoBehaviour:
       position: {x: 0.355737, y: 0.358111}
       endBeat: 164.94229
       path: []
-    - id: 112
-      kind: 1
-      beat: 164.682782
-      position: {x: 0.190624, y: 0.299112}
-      endBeat: 165.682782
-      path: []
     - id: 113
       kind: 0
       beat: 165.445713
@@ -818,23 +806,11 @@ MonoBehaviour:
       position: {x: 0.221673, y: 0.358116}
       endBeat: 171.451915
       path: []
-    - id: 117
-      kind: 0
-      beat: 171.193093
-      position: {x: 0.28356, y: 0.122117}
-      endBeat: 172.193093
-      path: []
     - id: 118
       kind: 0
       beat: 171.911811
       position: {x: 0.407304, y: 0.122118}
       endBeat: 172.911811
-      path: []
-    - id: 119
-      kind: 1
-      beat: 172.675449
-      position: {x: 0.50012, y: 0.240119}
-      endBeat: 173.675449
       path: []
     - id: 120
       kind: 1
@@ -900,12 +876,6 @@ MonoBehaviour:
       beat: 187.940413
       position: {x: 0.356087, y: 0.358129}
       endBeat: 188.940413
-      path: []
-    - id: 130
-      kind: 1
-      beat: 188.682961
-      position: {x: 0.469191, y: 0.35813}
-      endBeat: 189.682961
       path: []
     - id: 131
       kind: 0
@@ -1253,12 +1223,6 @@ MonoBehaviour:
       position: {x: 0.221793, y: 0.181186}
       endBeat: 267.257441
       path: []
-    - id: 187
-      kind: 1
-      beat: 267.006802
-      position: {x: 0.097779, y: 0.122187}
-      endBeat: 268.006802
-      path: []
     - id: 188
       kind: 0
       beat: 268.00595
@@ -1270,12 +1234,6 @@ MonoBehaviour:
       beat: 269.027806
       position: {x: 0.836848, y: 0.122189}
       endBeat: 270.027806
-      path: []
-    - id: 190
-      kind: 0
-      beat: 270.276741
-      position: {x: 0.685511, y: 0.35819}
-      endBeat: 271.276741
       path: []
     - id: 191
       kind: 1
@@ -1326,43 +1284,33 @@ MonoBehaviour:
       endBeat: 281.04846
       path: []
     attacks:
-    - beat: 20
-      patternId: boot_pulse|choreo=1|phrase=1|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.36|flip=0
-    - beat: 32
-      patternId: boot_answer|choreo=1|phrase=2|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1
-    - beat: 48
-      patternId: boot_gate
-    - beat: 60
-      patternId: boot_sync|choreo=1|phrase=3|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.36|flip=1
-    - beat: 76
-      patternId: boot_pulse|choreo=1|phrase=1|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.64|flip=0
-    - beat: 88
-      patternId: boot_answer|choreo=1|phrase=2|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1
-    - beat: 100
-      patternId: boot_gate
-    - beat: 116
-      patternId: boot_sync|choreo=1|phrase=4|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1
-    - beat: 128
-      patternId: boot_pulse|choreo=1|phrase=1|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=0
-    - beat: 140
-      patternId: mix_arc|choreo=1|phrase=2|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1
-    - beat: 156
-      patternId: boot_gate
-    - beat: 168
-      patternId: boot_sync|choreo=1|phrase=3|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1
-    - beat: 180
-      patternId: boot_pulse|choreo=1|phrase=1|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.36|flip=0
-    - beat: 196
-      patternId: boot_answer|choreo=1|phrase=4|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1
-    - beat: 208
-      patternId: mix_gate|spread=1.08
-    - beat: 220
-      patternId: boot_sync|choreo=1|phrase=3|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.36|flip=1
-    - beat: 236
-      patternId: boot_pulse|choreo=1|phrase=2|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=0
-    - beat: 248
-      patternId: boot_answer|choreo=1|phrase=4|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.5|flip=1
-    - beat: 260
-      patternId: mix_comet|choreo=1|phrase=1|waves=4|spokes=9|cadence=1.5|flight=4.25|source=0.36|flip=0
-    - beat: 272
-      patternId: boot_sync|choreo=1|phrase=3|waves=5|spokes=9|cadence=1.5|flight=4.25|source=0.64|flip=1
+    - beat: 7.900974
+      patternId: boot_answer|choreo=1|phrase=2|waves=3|spokes=9|cadence=1.585389|flight=3.41299|source=0.5|flip=0
+    - beat: 23.931913
+      patternId: boot_answer|choreo=1|phrase=2|waves=3|spokes=9|cadence=1.588438|flight=3.419554|source=0.36|flip=1
+    - beat: 41.962786
+      patternId: boot_sync|choreo=1|phrase=4|waves=3|spokes=9|cadence=1.593|flight=3.429376|source=0.64|flip=0
+    - beat: 62.958136
+      patternId: boot_pulse|choreo=1|phrase=3|waves=3|spokes=9|cadence=1.596035|flight=3.435908|source=0.5|flip=1
+    - beat: 78.939213
+      patternId: boot_answer|choreo=1|phrase=5|waves=3|spokes=9|cadence=1.599063|flight=3.442428|source=0.36|flip=0
+    - beat: 100.963014
+      patternId: boot_sync|choreo=1|phrase=6|waves=3|spokes=9|cadence=1.603596|flight=3.452185|source=0.64|flip=1
+    - beat: 116.948955
+      patternId: boot_pulse|choreo=1|phrase=1|waves=3|spokes=9|cadence=1.60661|flight=3.458674|source=0.5|flip=0
+    - beat: 132.942524
+      patternId: boot_answer|choreo=1|phrase=2|waves=3|spokes=9|cadence=1.609619|flight=3.465151|source=0.36|flip=1
+    - beat: 148.943598
+      patternId: boot_pulse|choreo=1|phrase=3|waves=3|spokes=9|cadence=1.612622|flight=3.471616|source=0.64|flip=0
+    - beat: 166.926698
+      patternId: boot_pulse|choreo=1|phrase=3|waves=3|spokes=9|cadence=1.615619|flight=3.47807|source=0.5|flip=1
+    - beat: 182.92358
+      patternId: boot_answer|choreo=1|phrase=5|waves=3|spokes=9|cadence=1.618611|flight=3.484511|source=0.36|flip=0
+    - beat: 201.924723
+      patternId: boot_sync|choreo=1|phrase=6|waves=3|spokes=9|cadence=1.623089|flight=3.49415|source=0.64|flip=1
+    - beat: 226.932295
+      patternId: boot_pulse|choreo=1|phrase=1|waves=3|spokes=9|cadence=1.627554|flight=3.503763|source=0.5|flip=0
+    - beat: 243.968326
+      patternId: boot_answer|choreo=1|phrase=2|waves=3|spokes=9|cadence=1.630524|flight=3.510157|source=0.36|flip=1
+    - beat: 266.257441
+      patternId: boot_sync|choreo=1|phrase=4|waves=3|spokes=9|cadence=1.634969|flight=3.519726|source=0.64|flip=0
