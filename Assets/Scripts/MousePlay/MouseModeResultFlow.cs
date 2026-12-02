@@ -24,11 +24,11 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private TMP_Text songLabel;
     private TMP_Text resultLabel, newRecordLabel;
     private CanvasGroup outcomeReveal, portraitReveal;
-    private Image outcomeAccent, outcomeEcho, scoreSweep;
+    private Image outcomeAccent, scoreSweep;
     private RectTransform outcomeMotion;
     private RectTransform beatWaveRoot;
     private Image[][] beatWaveLines;
-    private const int WaveSegments=24;
+    private const int WaveSegments=3;
     private AudioSource resultBeatSource;
     private AudioClip resultBeatClip;
     private bool beatCuePlayed;
@@ -328,18 +328,19 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         return ResultGradientColor(achievement,index==0);
     }
 
-    private void BuildBeatWave(RectTransform stage)
+    private void BuildBeatWave(RectTransform outcome)
     {
-        // Transient geometry along the existing header rule; not a new panel.
-        beatWaveRoot=RuruConsoleUI.Region(stage,"BeatResonance",.055f,.870f,.945f,.900f);
+        // A beat belongs to the achievement, not the screen's header rule.
+        // Each pulse uses a spreading underline and two short edge accents.
+        beatWaveRoot=RuruConsoleUI.Region(outcome,"BeatResonance",0,0,1,1);
         beatWaveLines=new Image[2][];
         for(int wave=0;wave<2;wave++)
         {
             beatWaveLines[wave]=new Image[WaveSegments];
             for(int i=0;i<WaveSegments;i++)
             {
-                var go=new GameObject("Wave"+wave+"_"+i,typeof(RectTransform),typeof(Image));
-                go.layer=stage.gameObject.layer;
+                var go=new GameObject("Impact"+wave+"_"+i,typeof(RectTransform),typeof(Image));
+                go.layer=outcome.gameObject.layer;
                 var line=go.GetComponent<Image>();
                 var rt=line.rectTransform;
                 rt.SetParent(beatWaveRoot,false);
@@ -351,40 +352,44 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
     }
 
+    // Normalized extent, shared by both beat pulses; bounded within Outcome.
+    public static float ResultImpactExtent(float progress)
+    {
+        return Mathf.Lerp(.12f,.44f,1f-Mathf.Pow(1f-Mathf.Clamp01(progress),3f));
+    }
+
     private void ApplyBeatWave(float seconds)
     {
         if(beatWaveLines==null||beatWaveRoot==null)return;
         float width=beatWaveRoot.rect.width,height=beatWaveRoot.rect.height;
         float duration=AchievementDuration(achievement);
+        bool combo=achievement=="ALL PERFECT!"||achievement=="PERFECT COMBO!"||achievement=="FULL COMBO!";
         for(int w=0;w<beatWaveLines.Length;w++)
         {
             float age=seconds-ResultBeatOffset(achievement,w);
-            float life=Mathf.Min(.30f,duration-ResultBeatOffset(achievement,w));
-            bool visible=fullMotion&&w<ResultBeatCount(achievement)&&age>0f&&age<life&&width>0f&&height>0f;
-            float t=visible?Mathf.Clamp01(age/life):0f;
-            float envelope=visible?Mathf.Sin(Mathf.PI*t)*BeatStrength(achievement):0f;
-            float center=w==0?Mathf.Lerp(.91f,.09f,t):Mathf.Lerp(.09f,.91f,t);
-            float span=Mathf.Lerp(.10f,.24f,t);
-            for(int i=0;i<WaveSegments;i++)
+            float life=Mathf.Min(.28f,duration-ResultBeatOffset(achievement,w));
+            bool visible=fullMotion&&combo&&w<ResultBeatCount(achievement)&&age>0f&&age<life&&width>0f&&height>0f;
+            foreach(var line in beatWaveLines[w])line.enabled=visible;
+            if(!visible)continue;
+            float t=Mathf.Clamp01(age/life);
+            float extent=ResultImpactExtent(t)*width;
+            float opacity=BeatStrength(achievement)*Mathf.Min(1f,t/.14f)*Mathf.Pow(1f-t,1.6f);
+            Color tint=WaveColor(w);
+            // The existing achievement underline is the source. Keep all
+            // transient geometry inside its own row, below the readable text.
+            var bar=beatWaveLines[w][0];
+            bar.rectTransform.anchoredPosition=new Vector2(0f,-height*.4425f);
+            bar.rectTransform.sizeDelta=new Vector2(extent*2f,Mathf.Max(1f,height*Mathf.Lerp(.07f,.025f,t)));
+            bar.color=WithAlpha(tint,opacity*.95f);
+            for(int i=1;i<WaveSegments;i++)
             {
-                var line=beatWaveLines[w][i];
-                float u0=i/(float)WaveSegments,u1=(i+1)/(float)WaveSegments;
-                float x0=center+(u0-.5f)*span,x1=center+(u1-.5f)*span;
-                bool show=visible&&x0>=0f&&x1<=1f;
-                line.enabled=show;
-                if(!show)continue;
-                float amp=height*.43f*envelope;
-                // A damped wave packet with soft endpoints, rather than ECG peaks.
-                float y0=amp*Mathf.Sin(u0*Mathf.PI*4f)*Mathf.Pow(Mathf.Sin(u0*Mathf.PI),2f);
-                float y1=amp*Mathf.Sin(u1*Mathf.PI*4f)*Mathf.Pow(Mathf.Sin(u1*Mathf.PI),2f);
-                var a=new Vector2((x0-.5f)*width,y0);
-                var b=new Vector2((x1-.5f)*width,y1);
-                var d=b-a;
-                var rt=line.rectTransform;
-                rt.anchoredPosition=(a+b)*.5f;
-                rt.sizeDelta=new Vector2(d.magnitude+1f,Mathf.Max(1f,height*.075f));
-                rt.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
-                line.color=WithAlpha(WaveColor(w),envelope*.92f);
+                float sign=i==1?-1f:1f;
+                var dash=beatWaveLines[w][i];
+                float length=Mathf.Min(width*.025f,height*.19f)*Mathf.Lerp(1f,.45f,t);
+                dash.rectTransform.anchoredPosition=new Vector2(sign*extent,-height*Mathf.Lerp(.28f,.14f,t));
+                dash.rectTransform.sizeDelta=new Vector2(length,Mathf.Max(1f,height*.045f));
+                dash.rectTransform.localRotation=Quaternion.Euler(0,0,sign*38f);
+                dash.color=WithAlpha(tint,opacity*.70f);
             }
         }
     }
@@ -525,11 +530,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             outcomeAccent.rectTransform.anchorMin=new Vector2(fullMotion?Mathf.Lerp(.96f,.04f,Ease(q)):.04f,.04f);
             outcomeAccent.color=WithAlpha(achievementColor,combo?Ease(q)*.9f:0f);
         }
-        if(outcomeEcho!=null)
-        {
-            outcomeEcho.color=WithAlpha(achievementColor,beat*.80f);
-            outcomeEcho.rectTransform.anchorMin=new Vector2(Mathf.Lerp(.96f,.04f,Ease(q)),.10f);
-        }
         if(scoreSweep!=null)
         {
             float fill=shown/1000000f;
@@ -572,7 +572,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(outcomeReveal!=null)outcomeReveal.alpha=1f;
         if(outcomeMotion!=null){outcomeMotion.anchoredPosition=outcomeRest;outcomeMotion.localScale=Vector3.one;}
         ApplyBeatWave(-1f);
-        if(outcomeEcho!=null)outcomeEcho.color=WithAlpha(achievementColor,0f);
         if(scoreSweep!=null)scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,0f);
         revealComplete=true;
         actionsReady=false;
@@ -664,7 +663,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(outcomeReveal!=null)outcomeReveal.alpha=0f;
         if(portraitReveal!=null)portraitReveal.alpha=0f;
         if(outcomeAccent!=null)outcomeAccent.color=WithAlpha(achievementColor,0f);
-        if(outcomeEcho!=null)outcomeEcho.color=WithAlpha(achievementColor,0f);
         if(scoreSweep!=null)scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,0f);
         finalScore=score;
         finalRank=failed?"F":RankForScore(score);
@@ -917,7 +915,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         var heading=RuruConsoleUI.Text(stage,"DeviceId","플레이 결과",.055f,.899f,.45f,.958f,34,paper,display:true);
         heading.characterSpacing=2f;
         RuruConsoleUI.Strip(stage,"HeaderRule",.055f,.885f,.945f,.887f,new Color32(192,172,229,130));
-        BuildBeatWave(stage);
 
         // Match the story dialogue surface, drawn in front of the portrait.
         // Its lower edge remains behind the translucent dialogue band.
@@ -955,8 +952,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         outcomeReveal=outcome.gameObject.AddComponent<CanvasGroup>();
         outcomeReveal.blocksRaycasts=false;outcomeReveal.interactable=false;
         outcomeReveal.alpha=0f;
-        outcomeEcho=RuruConsoleUI.Strip(outcome,"Echo",.04f,.10f,.96f,.13f,Color.clear);
         outcomeAccent=RuruConsoleUI.Strip(outcome,"Accent",.04f,.04f,.96f,.075f,Color.clear);
+        BuildBeatWave(outcome);
         resultLabel=RuruConsoleUI.Text(outcome,"Label","RESULT",.03f,.12f,.97f,.96f,38,paper,TextAlignmentOptions.MidlineRight,true);
         resultLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
         resultLabel.characterSpacing=.6f;

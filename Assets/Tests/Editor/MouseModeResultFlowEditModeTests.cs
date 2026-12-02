@@ -214,6 +214,21 @@ public sealed class MouseModeResultFlowEditModeTests
     }
 
     [Test]
+    public void AchievementImpactExpandsWithoutLeavingItsOwnRow()
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        var extent=type.GetMethod("ResultImpactExtent");
+        float previous=0f;
+        for(int i=0;i<=100;i++)
+        {
+            float value=(float)extent.Invoke(null,new object[]{i/100f});
+            Assert.That(value,Is.InRange(.12f,.44f));
+            Assert.GreaterOrEqual(value,previous);
+            previous=value;
+        }
+    }
+
+    [Test]
     public void AllPerfectUsesPearlRatherThanGoldAndClearStaysFlat()
     {
         var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
@@ -274,9 +289,10 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.Less(visual.anchorMax.x+(portrait.anchorMax.x-1f)*(visual.anchorMax.x-visual.anchorMin.x),
                 ((RectTransform)stage.Find("ResultStatisticsCard")).anchorMin.x,"Portrait cannot reach statistics");
             Assert.IsNotNull(stage.Find("SongArtwork"));
-            var wave=stage.Find("BeatResonance");
+            Assert.IsNull(stage.Find("BeatResonance"),"The header must stay static");
+            var wave=stage.Find("ResultStatisticsCard/Outcome/BeatResonance");
             Assert.IsNotNull(wave);
-            Assert.AreEqual(48,wave.childCount);
+            Assert.AreEqual(6,wave.childCount);
             foreach(Transform segment in wave)
             {
                 var graphic=segment.GetComponent("Image");
