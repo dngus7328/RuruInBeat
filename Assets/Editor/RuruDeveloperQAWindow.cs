@@ -54,6 +54,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         {
             // Keep disk writes blocked through OnApplicationQuit/OnDisable.
             SessionState.EraseBool(RuruEditorQARunner.ActiveKey);
+            SessionState.EraseInt(RuruEditorQARunner.SongRankPreviewKey);
             SessionState.EraseString(RuruEditorQARunner.PendingKey);
             SessionState.SetString(RuruEditorQARunner.StatusKey,"검수 종료 · 일반 저장 복원");
         }
@@ -114,15 +115,15 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("화면 바로 이동",EditorStyles.boldLabel);
             Pair("타이틀","title","설정","settings");
+            if(GUILayout.Button("스토리",GUILayout.Height(28)))Launch("story");
+            EditorGUILayout.LabelField("곡 선택 · 랭크 확인",EditorStyles.boldLabel);
+            songRankPreview=EditorGUILayout.Popup("기록 상태",songRankPreview,SongRankPreviews);
             using(new EditorGUILayout.HorizontalScope())
             {
-                if(GUILayout.Button("곡 선택",GUILayout.Height(28))){songRankPreview=0;Launch("songs");}
-                if(GUILayout.Button("스토리",GUILayout.Height(28)))Launch("story");
+                if(GUILayout.Button("곡 선택 (선택한 기록 상태)",GUILayout.Height(30)))Launch("songs");
+                if(GUILayout.Button("전곡 SS 즉시 확인",GUILayout.Height(30))){songRankPreview=3;Launch("songs");}
             }
-            EditorGUILayout.LabelField("곡 선택 랭크 (샘플 기록)",EditorStyles.boldLabel);
-            songRankPreview=EditorGUILayout.Popup("기록 상태",songRankPreview,SongRankPreviews);
-            if(GUILayout.Button("랭크 적용된 곡 선택 확인",GUILayout.Height(28)))Launch("songs");
-            EditorGUILayout.HelpBox("샘플은 선곡 화면 표시 전용입니다. 실제 기록이나 결과 점수에는 반영하지 않습니다.",MessageType.None);
+            EditorGUILayout.HelpBox("곡 선택 버튼은 위 기록 상태를 그대로 사용합니다. 전곡 SS 즉시 확인은 모든 곡에 보라 SS를 표시합니다. 샘플은 실제 기록에 반영되지 않습니다.",MessageType.None);
             Pair("튜토리얼 시작 대화","tutorial","튜토리얼 종료 대화","closing");
             chapter=EditorGUILayout.Popup("실습 단계",chapter,Chapters);
             if(GUILayout.Button("선택 실습부터 시작",GUILayout.Height(28)))Launch("practice");

@@ -13,13 +13,13 @@ public sealed class RuruEditorQARunner : MonoBehaviour
     public const string ActiveKey="Ruru.QA.Active";
     public const string PendingKey="Ruru.QA.Pending";
     public const string StatusKey="Ruru.QA.Status";
+    public const string SongRankPreviewKey="Ruru.QA.SongRankPreview";
     public static bool Active=>SessionState.GetBool(ActiveKey,false);
     public static string Status=>SessionState.GetString(StatusKey,"대기 중");
     public static bool Busy=>instance!=null&&instance.busy;
     private static RuruEditorQARunner instance;
     private bool busy;
     private Request lastResult;
-    private int songRankPreview;
 
     [Serializable]
     public sealed class Request
@@ -60,8 +60,8 @@ public sealed class RuruEditorQARunner : MonoBehaviour
     public static bool TrySongSelectPreviewScore(int ordinal,out int score)
     {
         score=0;
-        return Application.isPlaying&&Active&&instance!=null&&
-            TrySampleSongRankScore(instance.songRankPreview,ordinal,out score);
+        return Application.isPlaying&&Active&&
+            TrySampleSongRankScore(SessionState.GetInt(SongRankPreviewKey,0),ordinal,out score);
     }
 
     public static void FocusGame()
@@ -116,13 +116,31 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             if(previous!=null)previous.ExitGameplay();
             Time.timeScale=1f;AudioListener.pause=false;
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
-            songRankPreview=scene=="SongSelectScene"?Mathf.Clamp(r.songRankPreview,0,7):0;
+            int previewMode=scene=="SongSelectScene"?Mathf.Clamp(r.songRankPreview,0,7):0;
+            // Set before any scene Awake; no dependency on a runner instance.
+            SessionState.SetInt(SongRankPreviewKey,previewMode);
             MouseModeSongSelection.Choose(scene=="Mouse"?selected:null);
             if(scene=="SongSelectScene"&&selected!=null)MouseModeSongSelection.RememberBrowse(selected);
+            if(scene=="SongSelectScene"&&SceneManager.GetActiveScene().name==scene)
+            {
+                var currentMenu=FindObjectOfType<SongSelectMenuUI>();
+                if(currentMenu!=null)
+                {
+                    SetStatus(currentMenu.EditorQARefreshRankRecords());
+                    yield break;
+                }
+            }
             yield return SceneManager.LoadSceneAsync(scene,LoadSceneMode.Single);
             yield return null;
             Canvas.ForceUpdateCanvases();
 
+            if(r.mode=="songs")
+            {
+                var menu=FindObjectOfType<SongSelectMenuUI>();
+                if(menu==null){SetStatus("선곡 UI 연결 누락");yield break;}
+                SetStatus(menu.EditorQARefreshRankRecords());
+                yield break;
+            }
             if(r.mode=="settings")
             {
                 // Use the actual settings controller after the authored intro.

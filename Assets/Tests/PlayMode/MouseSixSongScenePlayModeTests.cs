@@ -535,4 +535,62 @@ public sealed class MouseSixSongScenePlayModeTests
 #endif
     }
 
+    [UnityTest]
+    public IEnumerator SongSelectQARankRecordsRefreshOnRealScene()
+    {
+#if UNITY_EDITOR
+        const string activeKey="Ruru.QA.Active", modeKey="Ruru.QA.SongRankPreview";
+        bool previousActive=SessionState.GetBool(activeKey,false);
+        int previousMode=SessionState.GetInt(modeKey,0);
+        SessionState.SetBool(activeKey,true);
+        SessionState.SetInt(modeKey,3);
+        try
+        {
+            yield return SceneManager.LoadSceneAsync("SongSelectScene",LoadSceneMode.Single);
+            yield return null;
+            var type=RuntimeType("SongSelectMenuUI");
+            var menu=UnityEngine.Object.FindObjectOfType(type) as MonoBehaviour;
+            Assert.IsNotNull(menu);
+            var refresh=type.GetMethod("EditorQARefreshRankRecords");
+            Assert.IsNotNull(refresh);
+            var badges=(Array)Field(type,"rowRankBadges").GetValue(menu);
+            int count=(int)type.GetProperty("MatchCount").GetValue(menu);
+            Assert.Greater(count,0);
+            Assert.Greater(badges.Length,0);
+            string status=(string)refresh.Invoke(menu,null);
+            Assert.IsFalse(status.Contains("표시 오류"),status);
+            for(int i=0;i<Math.Min(count,badges.Length);i++)
+            {
+                var badge=badges.GetValue(i) as Behaviour;
+                Assert.IsNotNull(badge);
+                Assert.IsTrue(badge.isActiveAndEnabled,status);
+                var sprite=badge.GetType().GetProperty("sprite").GetValue(badge) as Sprite;
+                Assert.IsNotNull(sprite);
+                Assert.AreEqual("Assets/Image2/Rank_AP.png",AssetDatabase.GetAssetPath(sprite));
+            }
+            var detail=Field(type,"bestRankBadge").GetValue(menu) as Behaviour;
+            var record=Field(type,"bestRecord").GetValue(menu) as Component;
+            Assert.IsNotNull(detail);
+            Assert.IsNotNull(record);
+            Assert.IsTrue(detail.isActiveAndEnabled);
+            Assert.IsTrue(record.gameObject.activeInHierarchy);
+            Assert.AreEqual("BEST  1000000",record.GetType().GetProperty("text").GetValue(record));
+            SessionState.SetInt(modeKey,2);
+            refresh.Invoke(menu,null);
+            foreach(Behaviour badge in badges) Assert.IsFalse(badge.isActiveAndEnabled);
+            Assert.IsFalse(detail.isActiveAndEnabled);
+            Assert.IsFalse(record.gameObject.activeSelf);
+        }
+        finally
+        {
+            SessionState.SetInt(modeKey,previousMode);
+            SessionState.SetBool(activeKey,previousActive);
+        }
+#else
+        Assert.Ignore("Editor-only QA preview.");
+        yield break;
+#endif
+    }
+
 }
+

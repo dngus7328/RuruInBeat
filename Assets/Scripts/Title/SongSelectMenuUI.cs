@@ -1152,6 +1152,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         int best=DisplayBestScore(chart);
         badge.sprite=rankTheme!=null?rankTheme.GetSongSelectRank(best):null;
         badge.enabled=badge.sprite!=null;
+        badge.color=Color.white;
+        badge.raycastTarget=false;
+        if(badge.enabled&&!badge.gameObject.activeSelf)badge.gameObject.SetActive(true);
     }
 
     private void RefreshList()
@@ -1325,15 +1328,65 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 jacketPlaceholder.SetActive(!hasArt);
         }
 
-        SetRankBadge(bestRankBadge,valid?chart:null);
-        if(bestRecord!=null)
-        {
-            int best=valid?DisplayBestScore(chart):0;
-            bestRecord.gameObject.SetActive(best > 0);
-            bestRecord.text = best > 0 ? "BEST  " + best.ToString("D7") : "";
-        }
+        RefreshBestRecord(valid?chart:null);
         StartPreview();
     }
+
+    private void RefreshBestRecord(MouseModeChartAsset chart)
+    {
+        SetRankBadge(bestRankBadge,chart);
+        if(bestRecord==null)return;
+        int best=DisplayBestScore(chart);
+        bestRecord.gameObject.SetActive(best>=600000);
+        bestRecord.text=best>=600000?"BEST  "+best.ToString("D7"):"";
+    }
+
+#if UNITY_EDITOR
+    // Refresh the real UI after scene initialization, or in place while
+    // inspecting it. No audio restart, no changes to the underlying record.
+    public string EditorQARefreshRankRecords()
+    {
+        if(!RuruEditorQARunner.Active||!Application.isPlaying)return "QA 세션이 아닙니다.";
+        if(rankTheme==null)rankTheme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
+        int first=pageIndex*PageSize,expected=0,visible=0,missingSlots=0,missingSprites=0;
+        for(int slot=0;slot<trackButtons.Length;slot++)
+        {
+            int index=first+slot;
+            var chart=index>=0&&index<matchedSongs.Count?matchedSongs[index].charts[0]:null;
+            int best=DisplayBestScore(chart);
+            var badge=rowRankBadges!=null&&slot<rowRankBadges.Length?rowRankBadges[slot]:null;
+            if(badge==null&&trackButtons[slot]!=null)
+            {
+                var child=trackButtons[slot].transform.Find("BestRankBadge");
+                if(child!=null)badge=child.GetComponent<Image>();
+            }
+            SetRankBadge(badge,chart);
+            if(best<600000)continue;
+            expected++;
+            if(badge==null)missingSlots++;
+            else if(badge.sprite==null)missingSprites++;
+            else if(badge.isActiveAndEnabled)visible++;
+        }
+        if(bestRankBadge==null)
+        {
+            var child=transform.Find("SelectedTrackPanel/BestRankBadge");
+            if(child!=null)bestRankBadge=child.GetComponent<Image>();
+        }
+        if(bestRecord==null)bestRecord=ChildText("SelectedTrackPanel/BestRecord");
+        RefreshBestRecord(CurrentChart);
+        Canvas.ForceUpdateCanvases();
+        int mode=UnityEditor.SessionState.GetInt(RuruEditorQARunner.SongRankPreviewKey,0);
+        string status="선곡 랭크 · 모드 "+mode+" · 목록 "+visible+"/"+expected+" · 선택곡 "+DisplayBestScore(CurrentChart).ToString("N0")+"점";
+        if(expected!=visible||missingSlots>0||missingSprites>0||(DisplayBestScore(CurrentChart)>=600000&&
+            (bestRankBadge==null||!bestRankBadge.isActiveAndEnabled||bestRankBadge.sprite==null||bestRecord==null||!bestRecord.gameObject.activeInHierarchy)))
+        {
+            status+=" · 표시 오류 (슬롯 "+missingSlots+", Sprite "+missingSprites+")";
+            Debug.LogError("[Ruru QA] "+status,this);
+        }
+        else Debug.Log("[Ruru QA] "+status,this);
+        return status+" · 저장 차단";
+    }
+#endif
 
     private void StartPreview(bool forceRestart = false)
     {
