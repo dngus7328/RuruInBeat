@@ -16,3 +16,10 @@
 # Local chart editor audio preview cache (not part of the game)
 /Assets/Editor/RuruPreviewCache/
 /Assets/Editor/RuruPreviewCache.meta
+
+# Local audio evidence and disposable PCM analysis copies
+/Reports/AudioChartInspector/
+/Assets/__RuruInspectorPCM_*/
+/Assets/__RuruInspectorPCM_*.meta
+/Assets/__RuruAudioAnalysisTemp_*/
+/Assets/__RuruAudioAnalysisTemp_*.meta

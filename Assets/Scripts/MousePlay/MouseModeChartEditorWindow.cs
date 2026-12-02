@@ -2239,14 +2239,14 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
         }
     }
 
-    internal static class MouseModeEditorAudioPreview
+    public static class MouseModeEditorAudioPreview
     {
         private static readonly Type AudioUtil =
             typeof(AudioImporter).Assembly.GetType("UnityEditor.AudioUtil");
         private const BindingFlags Flags =
             BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
 
-        public static bool Play(AudioClip clip, float seconds)
+        public static bool Play(AudioClip clip, float seconds, bool loop = false)
         {
             if (AudioUtil == null || clip == null) return false;
             try
@@ -2257,7 +2257,7 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
                 if (method == null) return false;
                 int sample = Mathf.Clamp((int)(seconds * clip.frequency),
                     0, Mathf.Max(0, clip.samples - 1));
-                method.Invoke(null, new object[] { clip, sample, false });
+                method.Invoke(null, new object[] { clip, sample, loop });
                 return true;
             }
             catch (Exception e)

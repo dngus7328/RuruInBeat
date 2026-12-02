@@ -172,11 +172,11 @@ public sealed class RuruAudioChartRebuild : EditorWindow
     {
         using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(s))).Replace("-","").ToLowerInvariant();
     }
-    private static string DataHash(MouseModeChartData data)=>Hash(JsonUtility.ToJson(data));
-    private static string SceneHash()=>Hash(File.ReadAllText(ScenePath));
+    public static string DataHash(MouseModeChartData data)=>Hash(JsonUtility.ToJson(data));
+    public static string SceneHash()=>Hash(File.ReadAllText(ScenePath));
     private static MouseModeChartData Clone(MouseModeChartData data)=>JsonUtility.FromJson<MouseModeChartData>(JsonUtility.ToJson(data));
 
-    private static List<MouseModeChartAsset> CurrentSongs()
+    public static List<MouseModeChartAsset> CurrentSongs()
     {
         var catalog=AssetDatabase.LoadAssetAtPath<SongSelectChartCatalog>(CatalogPath);
         if(catalog==null||catalog.chartFiles==null)throw new InvalidOperationException("선곡 카탈로그 없음.");
@@ -252,6 +252,40 @@ public sealed class RuruAudioChartRebuild : EditorWindow
         finally{EditorUtility.ClearProgressBar();LoadCandidates();Repaint();}
     }
     private static string F(float v)=>v.ToString("0.###",Inv);
+
+    [Serializable] public sealed class InspectionAttack
+    {
+        public string patternId, status;
+        public float beat, markerSeconds, firstLaunch, firstDanger, lastDanger, lastExit;
+        public int pellets;
+    }
+    public static List<InspectionAttack> InspectAttackWindows(MouseModeChartData data,float duration)
+    {
+        var result=new List<InspectionAttack>();
+        Geometry geometry=null;string error=null;
+        try { geometry=ReadGeometry(); } catch(Exception ex){error=ex.Message;}
+        foreach(var attack in data.attacks??new List<MouseModeChartAttack>())
+        {
+            if(attack==null)continue;
+            var row=new InspectionAttack{patternId=attack.patternId,beat=attack.beat,markerSeconds=TimeOf(data,attack.beat),status="UNMODELED"};
+            if(geometry==null)row.status="GEOMETRY_BLOCKED: "+error;
+            else
+            {
+                try
+                {
+                    var f=Trace(data,attack.patternId,attack.beat,geometry,duration);
+                    if(f!=null&&!float.IsInfinity(f.firstDanger))
+                    {
+                        row.status="MODELED_20MS";row.firstLaunch=f.start;row.firstDanger=f.firstDanger;
+                        row.lastDanger=f.lastDanger;row.lastExit=f.lastExit;row.pellets=f.pelletCount;
+                    }
+                }
+                catch(Exception ex){row.status="UNMODELED: "+ex.Message;}
+            }
+            result.Add(row);
+        }
+        return result;
+    }
 
     private static Geometry ReadGeometry()
     {

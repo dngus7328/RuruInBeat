@@ -28,7 +28,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     };
     // Short, action-first instructions. The current action always remains visible
     // beside the play field while the dialogue window is closed.
-    private static readonly string[] ChapterGuides = { "마우스 / 방향키로 이동", "원이 겹치면\n왼쪽 클릭 / Z", "원이 겹치면\n오른쪽 클릭 / X", "끝까지 휠을 돌리거나\nC / V 연타", "마우스 / 방향키로\n붉은 탄막 회피", "노트를 맞히며\n탄막을 피해 줘." };
+    private static readonly string[] ChapterGuides = { "마우스로 이동", "원이 겹치면\n왼쪽 클릭", "원이 겹치면\n오른쪽 클릭", "W 노트를 따라\n끝까지 휠 돌리기", "마우스로\n붉은 탄막 회피", "노트를 맞히며\n탄막을 피해 줘." };
     private static readonly string[] ChapterSuccess =
     {
         "피노가 움직였어! 이제 손에 익었지?",

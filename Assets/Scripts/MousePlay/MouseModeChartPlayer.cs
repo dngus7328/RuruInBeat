@@ -332,7 +332,6 @@ namespace LuluInBeat.MouseMode.ChartSystem
         private InputAction leftClickAction;
         private InputAction rightClickAction;
         private InputAction wheelScrollAction;
-        private InputAction keyLeftAction,keyRightAction,keyWheelUpAction,keyWheelDownAction;
 #endif
 
         private readonly List<ActiveNote> notes =
@@ -495,22 +494,10 @@ namespace LuluInBeat.MouseMode.ChartSystem
             leftClickAction.Enable();
             rightClickAction.Enable();
             wheelScrollAction.Enable();
-            keyLeftAction=BindKey("<Keyboard>/z",MouseModeNoteKind.Left,0f);
-            keyRightAction=BindKey("<Keyboard>/x",MouseModeNoteKind.Right,0f);
-            keyWheelUpAction=BindKey("<Keyboard>/c",MouseModeNoteKind.Wheel,1f);
-            keyWheelDownAction=BindKey("<Keyboard>/v",MouseModeNoteKind.Wheel,-1f);
         }
 
-        private InputAction BindKey(string binding,MouseModeNoteKind kind,float direction)
-        {
-            var action=new InputAction(binding,InputActionType.Button,binding,"press(behavior=0)");
-            action.performed+=context=>QueueInput(kind,GetEventDspTime(context.time),direction,Mouse.current!=null?Mouse.current.position.ReadValue():Vector2.zero);
-            action.Enable();return action;
-        }
         private void OnDisable()
         {
-            foreach(var action in new[]{keyLeftAction,keyRightAction,keyWheelUpAction,keyWheelDownAction})if(action!=null){action.Disable();action.Dispose();}
-            keyLeftAction=keyRightAction=keyWheelUpAction=keyWheelDownAction=null;
             if (leftClickAction != null)
             {
                 leftClickAction.performed -= OnLeftClickPerformed;
@@ -617,14 +604,13 @@ namespace LuluInBeat.MouseMode.ChartSystem
             double inputSongSeconds = AudioSettings.dspTime - frameCorrection - startDsp;
             Vector2 mouseScreenPosition = Input.mousePosition;
 
-            if (Input.GetMouseButtonDown(0)||Input.GetKeyDown(KeyCode.Z))
+            if (Input.GetMouseButtonDown(0))
                 HandleRhythmInput(MouseModeNoteKind.Left, inputSongSeconds, 0f,
                     mouseScreenPosition);
-            if (Input.GetMouseButtonDown(1)||Input.GetKeyDown(KeyCode.X))
+            if (Input.GetMouseButtonDown(1))
                 HandleRhythmInput(MouseModeNoteKind.Right, inputSongSeconds, 0f,
                     mouseScreenPosition);
             float scroll = Input.mouseScrollDelta.y;
-            if(Mathf.Abs(scroll)<=.01f){if(Input.GetKeyDown(KeyCode.C))scroll=1f;else if(Input.GetKeyDown(KeyCode.V))scroll=-1f;}
             if (Mathf.Abs(scroll) > 0.01f)
                 HandleRhythmInput(MouseModeNoteKind.Wheel, inputSongSeconds,
                     Mathf.Sign(scroll), mouseScreenPosition);

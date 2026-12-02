@@ -668,3 +668,6 @@ verification_status: 미검증
 
 ### 2026-12-02 — 달성 상태 추가 (최신)
 RES-02/04/07/11: CLEAR, FAILED, FULL COMBO!, PERFECT COMBO!, ALL PERFECT!를 실제 완주/판정/콤보/피격으로 구분한다. 모든 리듬 판정 PERFECT와 헛클릭 0은 PERFECT COMBO, 추가로 HIT 0은 ALL PERFECT. FULL COMBO는 GREAT/GOOD 허용. 신기록은 별도 NEW RECORD! 문구이며 달성 상태를 대체하지 않는다. 랭크와 달성 상태는 별도의 모션을 연동하고 스킵 및 저장 규칙 보존. 상세 기준은 최신 변경표 참조.
+
+### 2026-12-02 — 마우스 전용 플레이 복원 (최신 우선)
+- 일반곡 및 튜토리얼 실습에서 방향키/WASD 이동, Z/X/C/V 판정 제거. 실습 안내는 마우스 이동/L/R/W 및 탄막 회피만 표시. 메뉴·대화·ESC 키보드 편의 기능 및 기존 튜토리얼 스킵은 유지한다. 이전 키보드 보조 플레이 항목은 이력이며 실행 요구사항이 아니다.
