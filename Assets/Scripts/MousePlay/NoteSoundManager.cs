@@ -13,7 +13,8 @@ public class NoteSoundManager : MonoBehaviour
     {
         Normal,
         LongStart,
-        LongRelease
+        LongRelease,
+        RightTap
     }
 
     public enum NoteJudgement
@@ -59,7 +60,17 @@ public class NoteSoundManager : MonoBehaviour
     [Range(0f, 1f)] [SerializeField] private float holdVolume = 0.4f;
     [Range(0f, 1f)] [SerializeField] private float hitVolume = 0.8f;
 
+    // Keep the original recordings. An independent source prevents a right
+    // click from pitching a left/wheel sample that is still ringing.
+    public const float RightTapPitch = 1.12f;
     private AudioSource source;
+    private AudioSource rightTapSource;
+
+    public static float GetPlaybackPitch(NoteSoundType type, NoteJudgement judgement)
+    {
+        return type == NoteSoundType.RightTap && judgement != NoteJudgement.Miss
+            ? RightTapPitch : 1f;
+    }
 
     private void Awake()
     {
@@ -68,6 +79,13 @@ public class NoteSoundManager : MonoBehaviour
         source.loop = false;
         source.spatialBlend = 0f;
         LoadBuiltInPalette();
+        var rightVoice = new GameObject("RightTapAudio", typeof(AudioSource));
+        rightVoice.transform.SetParent(transform, false);
+        rightTapSource = rightVoice.GetComponent<AudioSource>();
+        rightTapSource.playOnAwake = false;
+        rightTapSource.loop = false;
+        rightTapSource.spatialBlend = 0f;
+        SyncRightTapSource();
     }
 
     // Shared mouse scene has no manually wired hitsound manager. Install a
@@ -147,19 +165,39 @@ public class NoteSoundManager : MonoBehaviour
             pinoHit = palette.pinoHit;
     }
 
+    private void SyncRightTapSource()
+    {
+        if (source == null || rightTapSource == null) return;
+        rightTapSource.outputAudioMixerGroup = source.outputAudioMixerGroup;
+        rightTapSource.volume = source.volume;
+        rightTapSource.mute = source.mute;
+        rightTapSource.priority = source.priority;
+        rightTapSource.panStereo = source.panStereo;
+        rightTapSource.reverbZoneMix = source.reverbZoneMix;
+        rightTapSource.bypassEffects = source.bypassEffects;
+        rightTapSource.bypassListenerEffects = source.bypassListenerEffects;
+        rightTapSource.bypassReverbZones = source.bypassReverbZones;
+        rightTapSource.ignoreListenerPause = source.ignoreListenerPause;
+        rightTapSource.ignoreListenerVolume = source.ignoreListenerVolume;
+        rightTapSource.pitch = Mathf.Clamp(source.pitch * RightTapPitch, -3f, 3f);
+    }
+
     /// <summary>노트의 실제 판정이 확정된 순간 한 번 호출.</summary>
     public void PlayJudgement(NoteSoundType noteType, NoteJudgement judgement)
     {
         JudgementClips clips = null;
         switch (noteType)
         {
-            case NoteSoundType.Normal: clips = normal; break;
+            case NoteSoundType.Normal:
+            case NoteSoundType.RightTap: clips = normal; break;
             case NoteSoundType.LongStart: clips = longStart; break;
             case NoteSoundType.LongRelease: clips = longRelease; break;
         }
 
-        if (clips != null)
-            Play(clips.Get(judgement), noteVolume);
+        if (clips == null) return;
+        bool rightVoice = GetPlaybackPitch(noteType, judgement) != 1f && rightTapSource != null;
+        if (rightVoice) SyncRightTapSource();
+        Play(clips.Get(judgement), noteVolume, false, rightVoice ? rightTapSource : source);
     }
 
     /// <summary>롱노트 유지 틱이 발생했을 때만 호출.</summary>
@@ -174,9 +212,11 @@ public class NoteSoundManager : MonoBehaviour
         Play(pinoHit, hitVolume, true);
     }
 
-    private void Play(AudioClip clip, float volume, bool useSfxVolume = false)
+    private void Play(AudioClip clip, float volume, bool useSfxVolume = false,
+        AudioSource playbackSource = null)
     {
-        if (clip == null || volume <= 0f || source == null) return;
+        if (playbackSource == null) playbackSource = source;
+        if (clip == null || volume <= 0f || playbackSource == null) return;
 
         // Runtime MouseNoteJudgementAudio is spawned dynamically and is not
         // assigned to AudioSettingsManager's serialized AudioSource arrays.
@@ -190,6 +230,6 @@ public class NoteSoundManager : MonoBehaviour
                     ? save.Data.sfxVolume : save.Data.hitSoundVolume);
         }
         if (multiplier > 0f)
-            source.PlayOneShot(clip, Mathf.Clamp01(volume) * multiplier);
+            playbackSource.PlayOneShot(clip, Mathf.Clamp01(volume) * multiplier);
     }
 }

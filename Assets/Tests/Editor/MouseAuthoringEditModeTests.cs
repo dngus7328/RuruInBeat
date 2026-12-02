@@ -43,8 +43,10 @@ public sealed class MouseAuthoringEditModeTests
     public void PreviewAudioIsImportedAsPlayablePcmAsset()
     {
         var mixer=Runtime("LuluInBeat.MouseMode.ChartSystem.EditorTools.RuruChartPreviewMix");
-        var import=mixer.GetMethod("ImportPreview",BindingFlags.NonPublic|BindingFlags.Static);
-        var release=mixer.GetMethod("Release",BindingFlags.NonPublic|BindingFlags.Static);
+        var import=mixer.GetMethod("ImportPreview",BindingFlags.Public|BindingFlags.Static);
+        var release=mixer.GetMethod("Release",BindingFlags.Public|BindingFlags.Static);
+        Assert.IsNotNull(import,"Public PCM import API");
+        Assert.IsNotNull(release,"Public PCM release API");
         var pcm=new float[4410];
         for(int i=0;i<pcm.Length;i++)pcm[i]=i<2205?0f:.25f;
         AudioClip clip=null;
@@ -98,6 +100,41 @@ public sealed class MouseAuthoringEditModeTests
             Assert.AreEqual(expected[i],(double)type.GetField("seconds").GetValue(cues[i]),.00001);
             Assert.AreEqual(kinds[i],(int)type.GetField("kind").GetValue(cues[i]));
         }
+    }
+
+    [Test]
+    public void RuntimeAndPreviewDistinguishRightTapWithoutPitchingMiss()
+    {
+        const string ns="LuluInBeat.MouseMode.ChartSystem.";
+        var manager=Runtime("NoteSoundManager");
+        var soundType=manager.GetNestedType("NoteSoundType");
+        var gradeType=manager.GetNestedType("NoteJudgement");
+        var pitch=manager.GetMethod("GetPlaybackPitch",BindingFlags.Public|BindingFlags.Static);
+        Assert.IsNotNull(pitch);
+        foreach(string grade in new[]{"Perfect","Great","Good","Miss"})
+        {
+            var verdict=Enum.Parse(gradeType,grade);
+            float left=(float)pitch.Invoke(null,new[]{Enum.Parse(soundType,"Normal"),verdict});
+            float right=(float)pitch.Invoke(null,new[]{Enum.Parse(soundType,"RightTap"),verdict});
+            Assert.AreEqual(1f,left,.0001f);
+            Assert.AreEqual(grade=="Miss"?1f:1.12f,right,.0001f);
+            Assert.AreEqual(1f,(float)pitch.Invoke(null,new[]{Enum.Parse(soundType,"LongStart"),verdict}),.0001f);
+            Assert.AreEqual(1f,(float)pitch.Invoke(null,new[]{Enum.Parse(soundType,"LongRelease"),verdict}),.0001f);
+        }
+        var dataType=Runtime(ns+"MouseModeChartData");
+        var noteType=Runtime(ns+"MouseModeChartNote");
+        var kind=Runtime(ns+"MouseModeNoteKind");
+        var data=Activator.CreateInstance(dataType);
+        var notes=(IList)dataType.GetField("notes").GetValue(data);
+        var rightNote=Activator.CreateInstance(noteType);
+        noteType.GetField("kind").SetValue(rightNote,Enum.Parse(kind,"Right"));
+        noteType.GetField("beat").SetValue(rightNote,2f);
+        notes.Add(rightNote);
+        var cues=(IList)Runtime(ns+"EditorTools.RuruChartPreviewMix")
+            .GetMethod("BuildCues",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new[]{data});
+        Assert.AreEqual(1,cues.Count);
+        Assert.AreEqual(4,(int)cues[0].GetType().GetField("kind").GetValue(cues[0]));
+        Assert.AreEqual(1d,(double)cues[0].GetType().GetField("seconds").GetValue(cues[0]),.00001d);
     }
 
     [Test]

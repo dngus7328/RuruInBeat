@@ -19,7 +19,7 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
         internal struct Cue
         {
             public double seconds;
-            public int kind; // 0 tap, 1 wheel start, 2 wheel tick, 3 wheel end
+            public int kind; // 0 left, 1 wheel start, 2 wheel tick, 3 wheel end, 4 right
             public Cue(double t,int k){seconds=t;kind=k;}
         }
 
@@ -31,7 +31,7 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
                 if(note==null)continue;
                 double start=MouseModeChartTiming.BeatToSeconds(data,note.beat);
                 bool wheel=note.kind==MouseModeNoteKind.Wheel;
-                cues.Add(new Cue(start,wheel?1:0));
+                cues.Add(new Cue(start,wheel?1:note.kind==MouseModeNoteKind.Right?4:0));
                 if(!wheel||note.endBeat<=note.beat)continue;
                 double end=MouseModeChartTiming.BeatToSeconds(data,note.endBeat);
                 double last=start;
@@ -53,7 +53,7 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
         {
             var palette=Resources.Load<MouseNoteAudioPalette>("MouseNoteAudioPalette");
             if(palette==null)throw new InvalidOperationException("게임 타격음 에셋이 없습니다.");
-            var clips=new[]{palette.normalPerfect,palette.longStartPerfect,palette.holdTick,palette.longReleasePerfect};
+            var clips=new[]{palette.normalPerfect,palette.longStartPerfect,palette.holdTick,palette.longReleasePerfect,palette.normalPerfect};
             var samples=new float[clips.Length][];
             for(int i=0;i<clips.Length;i++)
             {
@@ -69,14 +69,17 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
                 var clip=clips[index];
                 var src=samples[index];
                 long start=(long)Math.Round(cue.seconds*rate);
-                int length=(int)Math.Ceiling(clip.samples*(double)rate/clip.frequency);
+                // Match the built-in runtime right-tap voice without changing
+                // cue timestamps or the original source recordings.
+                double pitch=index==4?NoteSoundManager.GetPlaybackPitch(NoteSoundManager.NoteSoundType.RightTap,NoteSoundManager.NoteJudgement.Perfect):1d;
+                int length=(int)Math.Ceiling(clip.samples*(double)rate/(clip.frequency*pitch));
                 // Preserve original game hold/normal relative loudness.
                 float cueGain=gain*(index==2?.4f/.7f:1f);
                 for(int frame=Math.Max(0,(int)Math.Min(int.MaxValue,-Math.Min(0L,start)));frame<length&&start+frame<music.samples;frame++)
                 {
                     long dest=start+frame;
                     if(dest<0)continue;
-                    double at=frame*(double)clip.frequency/rate;
+                    double at=frame*(double)clip.frequency*pitch/rate;
                     int lo=Math.Min(clip.samples-1,(int)at);
                     int hi=Math.Min(clip.samples-1,lo+1);
                     float fraction=(float)(at-lo);

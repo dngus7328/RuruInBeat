@@ -1945,8 +1945,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 default: judgement = NoteSoundManager.NoteJudgement.Miss; break;
             }
 
-            NoteSoundManager.NoteSoundType soundType =
-                NoteSoundManager.NoteSoundType.Normal;
+            NoteSoundManager.NoteSoundType soundType = note.data.kind == MouseModeNoteKind.Right
+                ? NoteSoundManager.NoteSoundType.RightTap
+                : NoteSoundManager.NoteSoundType.Normal;
             if (note.data.kind == MouseModeNoteKind.Wheel)
             {
                 soundType = note.finished
