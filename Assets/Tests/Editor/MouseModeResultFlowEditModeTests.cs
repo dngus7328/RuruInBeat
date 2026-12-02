@@ -229,6 +229,21 @@ public sealed class MouseModeResultFlowEditModeTests
     }
 
     [Test]
+    public void ResultBeatDoesNotCreateSyntheticAudio()
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var flags=BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public;
+        Assert.IsNull(type.GetMethod("PlayBeatCue",flags));
+        Assert.IsNull(type.GetField("resultBeatSource",flags));
+        Assert.IsNull(type.GetField("resultBeatClip",flags));
+        string source=System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,
+            "Scripts/MousePlay/MouseModeResultFlow.cs"));
+        StringAssert.DoesNotContain("AudioClip.Create(",source);
+        StringAssert.DoesNotContain("ResultBeatAudio",source);
+    }
+
+    [Test]
     public void AllPerfectUsesPearlRatherThanGoldAndClearStaysFlat()
     {
         var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");

@@ -81,3 +81,6 @@ PERFECT/GREAT/GOOD/MISS/HIT 5열, 표시 MISS=실제 노트 MISS+헛클릭(각�
 
 ## 결과 국소 공명 위치 검수
 상단 BeatResonance 없음, Outcome 내부 6요소, 폭 확장 .12–.44 정규화 범위 및 단조 증가, 클릭 차단 없음, 완료/생략/효과 OFF 비표시. 실제 Unity에서 720p~1440p 문구·곡명·점수와의 간섭, 두 박자의 자연스러운 감쇠를 확인할 것. NOT_RUN.
+
+## 결과 합성음 제거 검수 (2026-12-02)
+결과 전용 합성 AudioClip/AudioSource/재생 메서드 없음에 대한 EditMode 회귀 검사 추가. AP/PC/FC/CLEAR/FAILED의 시각 연출 유지, 기존 BGM/버튼음/타격음 영향 없음, 진입/생략/재생 반복 시 합성음 부재를 실제 Unity에서 확인. NOT_RUN.

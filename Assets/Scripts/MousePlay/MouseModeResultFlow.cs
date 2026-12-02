@@ -29,9 +29,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private RectTransform beatWaveRoot;
     private Image[][] beatWaveLines;
     private const int WaveSegments=3;
-    private AudioSource resultBeatSource;
-    private AudioClip resultBeatClip;
-    private bool beatCuePlayed;
     private Vector2 outcomeRest;
     private string achievement="CLEAR";
     private Color achievementColor=Color.white;
@@ -122,7 +119,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private void OnDestroy()
     {
-        ReleaseBeatCue();
         if (chartPlayer != null)
             chartPlayer.SongCompleted -= OnSongCompleted;
         if (bulletDirector != null)
@@ -144,14 +140,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
                  RuruDialogueTools.SubmitPressed()||Input.GetKeyDown(KeyCode.Escape));
             if(skip)
             {
-                if(resultBeatSource!=null)resultBeatSource.Stop();
                 CompleteReveal();
                 return; // Never interpret the same input as a result action.
-            }
-            if(!beatCuePlayed&&elapsed>=OutcomeStart()&&elapsed<RevealDuration())
-            {
-                beatCuePlayed=true;
-                PlayBeatCue(elapsed-OutcomeStart());
             }
             ApplyReveal(elapsed);
             if(elapsed>=RevealDuration())
@@ -394,65 +384,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
     }
 
-    // Short original synthesized UI cue, not music or a hitsound. One source
-    // per result screen, with the same offsets as the visible beat packets.
-    private void PlayBeatCue(float late)
-    {
-        var save=SaveManager.Instance;
-        float volume=save!=null&&save.Data!=null?
-            Mathf.Clamp01(save.Data.masterVolume)*Mathf.Clamp01(save.Data.sfxVolume):1f;
-        if(volume<=0f||resultPanel==null)return;
-        if(resultBeatSource==null)
-        {
-            var go=new GameObject("ResultBeatAudio",typeof(AudioSource));
-            go.transform.SetParent(resultPanel.transform,false);
-            resultBeatSource=go.GetComponent<AudioSource>();
-            resultBeatSource.playOnAwake=false;
-            resultBeatSource.loop=false;
-            resultBeatSource.spatialBlend=0f;
-        }
-        ReleaseBeatCue();
-        const int rate=44100;
-        float duration=OutcomeDuration();
-        int length=Mathf.Max(1,Mathf.CeilToInt(duration*rate));
-        var samples=new float[length];
-        int count=fullMotion?ResultBeatCount(achievement):1;
-        for(int i=0;i<count;i++)
-        {
-            int start=Mathf.RoundToInt(ResultBeatOffset(achievement,i)*rate);
-            float strength=BeatStrength(achievement)*(i==0?.85f:1f);
-            float baseHz=achievement=="FAILED"?78f:i==0?105f:130f;
-            for(int k=start;k<length;k++)
-            {
-                float t=(k-start)/(float)rate;
-                if(t>=.19f)break;
-                float attack=Mathf.Min(1f,t/.007f);
-                float tail=Mathf.Clamp01((duration-k/(float)rate)/.015f);
-                float decay=Mathf.Exp(-t*24f);
-                float thump=Mathf.Sin(2f*Mathf.PI*(baseHz*t+1.7f*(1f-Mathf.Exp(-t*35f))));
-                float chime=achievement=="FAILED"?0f:Mathf.Sin(2f*Mathf.PI*(i==0?440f:660f)*t)*Mathf.Exp(-t*37f);
-                samples[k]+=attack*tail*strength*(.49f*decay*thump+.12f*chime);
-            }
-        }
-        for(int i=0;i<samples.Length;i++)samples[i]=Mathf.Clamp(samples[i],-.75f,.75f);
-        resultBeatClip=AudioClip.Create("Ruru_ResultBeat",length,1,rate,false);
-        resultBeatClip.SetData(samples,0);
-        resultBeatSource.clip=resultBeatClip;
-        resultBeatSource.volume=volume*.72f;
-        resultBeatSource.timeSamples=Mathf.Clamp(Mathf.RoundToInt(late*rate),0,length-1);
-        resultBeatSource.Play();
-    }
-
-    private void ReleaseBeatCue()
-    {
-        if(resultBeatSource!=null)
-        {
-            resultBeatSource.Stop();
-            resultBeatSource.clip=null;
-        }
-        if(resultBeatClip!=null){Destroy(resultBeatClip);resultBeatClip=null;}
-    }
-
     private static Vector2 PortraitReactionOffset(string rank,float t)
     {
         if(t<=0f||t>=1f)return Vector2.zero;
@@ -648,8 +579,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
                 ? MouseModeSongSelection.DisplayTitle(selection) : "SONG RESULT";
         achievement=AchievementForResult(failed,totalJudgements,perfect,great,good,miss,emptyClick,hitCount,maxCombo);
         achievementColor=AchievementColor(achievement);
-        ReleaseBeatCue();
-        beatCuePlayed=false;
         ApplyBeatWave(-1f);
         if(outcomeMotion!=null)outcomeMotion.localScale=Vector3.one;
         if(resultLabel!=null){resultLabel.text=achievement;SetResultGradient(resultLabel,achievement);}
@@ -1025,7 +954,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         if (!actionsReady || SceneLoadingTransition.IsLoading)
             return;
-        if(resultBeatSource!=null)resultBeatSource.Stop();
         SceneLoadingTransition.Load("Mouse");
     }
 
@@ -1033,7 +961,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         if (!actionsReady || SceneLoadingTransition.IsLoading)
             return;
-        if(resultBeatSource!=null)resultBeatSource.Stop();
         bool loaded = clearedForStory
             ? StoryFlow.Load(StoryTrigger.AfterSongClear, "SongSelectScene", storyChart)
             : SceneLoadingTransition.Load("SongSelectScene");
