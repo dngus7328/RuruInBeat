@@ -545,22 +545,22 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         resultLabel=RuruConsoleUI.Text(stage,"Outcome","RESULT",.62f,.899f,.945f,.958f,36,paper,TextAlignmentOptions.MidlineRight,true);
         RuruConsoleUI.Strip(stage,"HeaderRule",.055f,.885f,.945f,.887f,new Color32(192,172,229,130));
 
-        // Draw the enlarged portrait behind the opaque dialogue surface.
-        // Its lower edge is intentionally occluded by the dialogue box.
+        // Match the story dialogue surface, drawn in front of the portrait.
+        // Its lower edge remains behind the translucent dialogue band.
         var visual=RuruConsoleUI.Region(stage,"PinoMonitor",.065f,.15f,.405f,.86f);
         var portrait=RuruConsoleUI.Region(visual,"PortraitWell",-.055f,.10f,1.055f,1.03f);
         portraitMotion=portrait;portraitRest=portrait.anchoredPosition;
         pinoResultPortrait=portrait.gameObject.AddComponent<Image>();
         pinoResultPortrait.preserveAspect=true;pinoResultPortrait.raycastTarget=false;
         pinoResultPortrait.gameObject.SetActive(false);
-        var reactionStrip=RuruConsoleUI.Strip(visual,"ReactionStrip",.02f,.01f,.98f,.18f,new Color32(25,20,38,255));
-        // Guarantee an opaque solid fill even if a saved layout overrides
-        // the graphic's color or sprite.
+        var reactionStrip=RuruConsoleUI.Strip(visual,"ReactionStrip",.02f,.01f,.98f,.18f,RuruDialogueLayout.Surface);
+        // Keep the story's flat tinted surface, including its alpha.
         reactionStrip.sprite=null;
         reactionStrip.material=null;
-        reactionStrip.color=new Color32(25,20,38,255);
+        reactionStrip.color=RuruDialogueLayout.Surface;
         RuruConsoleUI.Strip(visual,"ReactionAccent",.02f,.01f,.025f,.18f,lilac);
-        reactionLabel=RuruConsoleUI.Text(visual,"PinoReaction","",.065f,.018f,.94f,.092f,26,paper);
+        reactionLabel=RuruConsoleUI.Text(visual,"PinoReaction","",.065f,.010f,.935f,.084f,26,paper,TextAlignmentOptions.Center);
+        reactionLabel.alignment=TextAlignmentOptions.Center;
         reactionLabel.enableWordWrapping=true;
         reactionLabel.fontSizeMin=20f;
         reactionLabel.lineSpacing=6f;
