@@ -119,20 +119,47 @@ public static class RuruConsoleUI
         var image=Region(parent,name,l,b,r,t).gameObject.AddComponent<Image>();
         image.color=color; image.raycastTarget=false; RuruEditableUILayout.Apply(image.rectTransform); return image;
     }
+    // Keep the original Paperlogy SDF asset/material and all serialized
+    // references. Its source TTF is already embedded and dynamic.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void EnableKoreanGlyphGrowth()
+    {
+        PrepareFont(Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme")?.interfaceFont);
+        PrepareFont(TMP_Settings.defaultFontAsset);
+    }
+
+    private static TMP_FontAsset PrepareFont(TMP_FontAsset font)
+    {
+        if(font!=null && font.atlasPopulationMode==AtlasPopulationMode.Dynamic)
+            font.isMultiAtlasTexturesEnabled=true;
+        return font;
+    }
+
+    public static bool EnsureGlyphs(TMP_FontAsset font,string value)
+    {
+        if(font==null||string.IsNullOrEmpty(value))return font!=null;
+        PrepareFont(font);
+        // Asking TMP to add missing characters uses the existing embedded TTF.
+        // Do not replace Korean characters with similar words or square marks.
+        uint[] missing;
+        return font.HasCharacters(value,out missing,true,true);
+    }
+
     public static TMP_FontAsset Font(bool display=false)
     {
         var theme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
         if(theme!=null)
         {
             var f=theme.interfaceFont; // All visible text uses the approved Paperlogy-7Bold asset.
-            if(f!=null) return f;
+            if(f!=null) return PrepareFont(f);
         }
-        return TMP_Settings.defaultFontAsset;
+        return PrepareFont(TMP_Settings.defaultFontAsset);
     }
     public static TMP_Text Text(Transform parent,string name,string value,float l,float b,float r,float t,float size,Color color,TextAlignmentOptions alignment=TextAlignmentOptions.MidlineLeft,bool display=false)
     {
         var label=Region(parent,name,l,b,r,t).gameObject.AddComponent<TextMeshProUGUI>();
         label.font=Font(display);
+        EnsureGlyphs(label.font,value);
         label.text=value; label.color=color; label.alignment=alignment;
         label.enableWordWrapping=false; label.enableAutoSizing=true;
         label.fontSize=size; label.fontSizeMin=size*.50f; label.fontSizeMax=size;

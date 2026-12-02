@@ -50,6 +50,30 @@ public sealed class MouseModeResultFlowEditModeTests
     {
         Assert.AreEqual(expected, CallResultMethod("FormatTime", seconds));
     }
+    [TestCase(0,"0")]
+    [TestCase(772927,"772,927")]
+    [TestCase(1000000,"1,000,000")]
+    public void ResultScoreUsesReadableThousandsSeparators(int score,string expected)
+    {
+        Assert.AreEqual(expected,CallResultMethod("FormatScoreDisplay",score));
+    }
+
+    [Test]
+    public void EveryResultReactionCanResolveKoreanGlyphs()
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        var console=Type.GetType("RuruConsoleUI, Assembly-CSharp");
+        var font=console.GetMethod("Font").Invoke(null,new object[]{false});
+        Assert.IsNotNull(font);
+        foreach(string rank in new[]{"SS","S","A","B","C","F"})
+        {
+            var lines=(string[])type.GetMethod("ReactionLines").Invoke(null,new object[]{rank});
+            Assert.AreEqual(3,lines.Length);
+            foreach(string line in lines)
+                Assert.IsTrue((bool)console.GetMethod("EnsureGlyphs").Invoke(null,new[]{font,"피노  ·  "+line}),rank+": "+line);
+        }
+    }
+
     [Test]
     public void ConsoleArtUsesSeparateNineSliceSprites()
     {
@@ -131,7 +155,7 @@ public sealed class MouseModeResultFlowEditModeTests
             type.GetField("finalRank",flags).SetValue(flow,"B");
             type.GetMethod("CompleteReveal",flags).Invoke(flow,null);
             var scoreText=type.GetField("scoreLabel",flags).GetValue(flow);
-            Assert.AreEqual("0772927",scoreText.GetType().GetProperty("text").GetValue(scoreText));
+            Assert.AreEqual("772,927",scoreText.GetType().GetProperty("text").GetValue(scoreText));
             Assert.AreEqual(1f,stage.Find("ResultStatisticsCard/ScoreDisplay/RankBadge").GetComponent<CanvasGroup>().alpha);
             // Completing/skip must not enable actions on the same input frame.
             foreach(var button in buttons)

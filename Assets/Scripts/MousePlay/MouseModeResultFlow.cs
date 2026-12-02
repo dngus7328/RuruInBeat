@@ -202,7 +202,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private void ApplyReveal(float elapsed)
     {
         int shown=ScoreAtRevealTime(finalScore,elapsed);
-        if(scoreLabel!=null)scoreLabel.text=shown.ToString("D7");
+        if(scoreLabel!=null)scoreLabel.text=FormatScoreDisplay(shown);
         if(scoreFill!=null)scoreFill.anchorMax=new Vector2(shown/1000000f,1f);
         float rankTime=elapsed-ScoreDuration(finalScore);
         float p=Mathf.Clamp01(rankTime/RankRevealDuration(finalRank));
@@ -315,7 +315,13 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         finalScore=score;
         finalRank=failed?"F":RankForScore(score);
-        if(reactionLabel!=null)reactionLabel.text="피노  ·  "+ReactionForRank(finalRank);
+        if(reactionLabel!=null)
+        {
+            string reaction="피노  ·  "+ReactionForRank(finalRank);
+            if(!RuruConsoleUI.EnsureGlyphs(reactionLabel.font,reaction))
+                Debug.LogWarning("Result dialogue contains missing glyphs in Paperlogy: "+reaction);
+            reactionLabel.text=reaction;
+        }
         if(resultBackdrop!=null)
         {
             resultBackdrop.sprite=selection!=null?selection.backgroundImage:null;
@@ -323,15 +329,19 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         if(pinoResultPortrait!=null)
         {
-            // Dedicated result illustrations are independent from gameplay
-            // clear/fail animation. Use the existing story portrait until
-            // the approved result-specific sprite is supplied.
+            // Story_Pino is a scene background, NOT a character cut.
+            // The six supplied rank-specific PNGs take priority.
             var portrait=Resources.Load<Sprite>("RuruArt/Result/Pino_"+finalRank);
-            if(portrait==null)portrait=Resources.Load<Sprite>("RuruArt/Story/Story_Pino");
+            if(portrait==null)
+            {
+                var theme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
+                if(theme!=null&&theme.pinoDialoguePortraits!=null&&theme.pinoDialoguePortraits.Length>0)
+                    portrait=theme.pinoDialoguePortraits[0];
+            }
             pinoResultPortrait.sprite=portrait;
             pinoResultPortrait.gameObject.SetActive(portrait!=null);
         }
-        if(scoreLabel!=null)scoreLabel.text="0000000";
+        if(scoreLabel!=null)scoreLabel.text=FormatScoreDisplay(0);
         if(rankLabel!=null)
         {
             rankLabel.text=finalRank;
@@ -389,7 +399,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         float accuracy=(perfect+.8f*great+.5f*good)*100f/count;
         float duration=selection!=null&&selection.song!=null?selection.song.length:128f;
         PresentResult(selection,score,failed,newBest&&!failed,newBest&&!failed?score:Mathf.Max(score,900000),
-            duration,hitCount,perfect,great,good,miss,Mathf.Max(1,perfect/2),rank=="SS"?0:7,accuracy);
+            duration,hitCount,perfect,great,good,miss,rank=="SS"?count:Mathf.Max(1,perfect/2),rank=="SS"?0:7,accuracy);
         chartPlayer.StopChart();
         chartPlayer.enabled=false;
         if(bulletDirector!=null)bulletDirector.enabled=false;
@@ -402,6 +412,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private static string ReactionForRank(string rank)
     {
+        var lines=ReactionLines(rank);
+        return lines[UnityEngine.Random.Range(0,lines.Length)];
+    }
+
+    public static string[] ReactionLines(string rank)
+    {
         string[] lines;
         switch(rank)
         {
@@ -412,7 +428,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             case "C":lines=new[]{"해냈어! 한 번 더 하면 더 좋아질 거야.","아슬아슬했지만 끝까지 도착했네.","좋아. 천천히 흐름을 익혀 보자."};break;
             default:lines=new[]{"아쉽네. 다시 한 번 해 볼까?","괜찮아, 다음에는 더 잘할 수 있어.","조금씩 익히면 돼. 다시 도전하자!"};break;
         }
-        return lines[UnityEngine.Random.Range(0,lines.Length)];
+        return lines;
+    }
+
+    public static string FormatScoreDisplay(int score)
+    {
+        return Mathf.Clamp(score,0,1000000).ToString("N0",System.Globalization.CultureInfo.InvariantCulture);
     }
 
     public static string RankForScore(int score)
@@ -449,31 +470,36 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         var lilac=RuruConsoleUI.Lilac;var center=TextAlignmentOptions.Center;
         resultBackdrop=RuruConsoleUI.Region(stage,"SongArtwork",0,0,1,1).gameObject.AddComponent<Image>();
         resultBackdrop.preserveAspect=true;resultBackdrop.raycastTarget=false;
-        RuruConsoleUI.Strip(stage,"ArtworkShade",0,0,1,1,new Color32(19,16,30,174));
+        RuruConsoleUI.Strip(stage,"ArtworkShade",0,0,1,1,new Color32(19,16,30,216));
         RuruConsoleUI.Text(stage,"DeviceId","플레이 결과",.055f,.899f,.45f,.958f,36,paper,display:true);
         resultLabel=RuruConsoleUI.Text(stage,"Outcome","RESULT",.62f,.899f,.945f,.958f,36,paper,TextAlignmentOptions.MidlineRight,true);
         RuruConsoleUI.Strip(stage,"HeaderRule",.055f,.885f,.945f,.887f,new Color32(192,172,229,130));
 
-        var visual=RuruConsoleUI.Region(stage,"PinoMonitor",.045f,.18f,.405f,.86f);
-        var portrait=RuruConsoleUI.Region(visual,"PortraitWell",.015f,.17f,.985f,.98f);
+        var visual=RuruConsoleUI.Region(stage,"PinoMonitor",.065f,.18f,.405f,.86f);
+        var portrait=RuruConsoleUI.Region(visual,"PortraitWell",.015f,.20f,.985f,.98f);
         portraitMotion=portrait;portraitRest=portrait.anchoredPosition;
         pinoResultPortrait=portrait.gameObject.AddComponent<Image>();
         pinoResultPortrait.preserveAspect=true;pinoResultPortrait.raycastTarget=false;
         pinoResultPortrait.gameObject.SetActive(false);
-        RuruConsoleUI.Strip(visual,"ReactionStrip",.02f,.01f,.98f,.16f,new Color32(25,20,38,212));
-        RuruConsoleUI.Strip(visual,"ReactionAccent",.02f,.01f,.025f,.16f,lilac);
-        reactionLabel=RuruConsoleUI.Text(visual,"PinoReaction","",.06f,.032f,.95f,.138f,26,paper);
+        RuruConsoleUI.Strip(visual,"ReactionStrip",.02f,.01f,.98f,.18f,new Color32(25,20,38,242));
+        RuruConsoleUI.Strip(visual,"ReactionAccent",.02f,.01f,.025f,.18f,lilac);
+        reactionLabel=RuruConsoleUI.Text(visual,"PinoReaction","",.065f,.03f,.94f,.158f,26,paper);
         reactionLabel.enableWordWrapping=true;
+        reactionLabel.fontSizeMin=20f;
+        reactionLabel.lineSpacing=6f;
+        reactionLabel.overflowMode=TextOverflowModes.Overflow;
 
         // One continuous information surface, not nested console cards.
-        var stats=RuruConsoleUI.Strip(stage,"ResultStatisticsCard",.425f,.18f,.945f,.86f,new Color32(27,23,41,224)).rectTransform;
+        var stats=RuruConsoleUI.Strip(stage,"ResultStatisticsCard",.435f,.18f,.945f,.86f,new Color32(27,23,41,246)).rectTransform;
         songLabel=RuruConsoleUI.Text(stats,"SongTitle","SONG RESULT",.045f,.885f,.955f,.972f,38,paper);
         var score=RuruConsoleUI.Region(stats,"ScoreDisplay",.04f,.59f,.96f,.875f);
         RuruConsoleUI.Text(score,"ScoreCaption","SCORE",.035f,.72f,.68f,.95f,22,muted,display:true);
-        scoreLabel=RuruConsoleUI.Text(score,"ScoreValue","0000000",.035f,.19f,.72f,.76f,92,paper,display:true);
-        // Stable numeric alignment while counting. All values remain live TMP.
-        scoreLabel.enableAutoSizing=false;scoreLabel.fontSize=80;
-        scoreLabel.overflowMode=TextOverflowModes.Overflow;
+        scoreLabel=RuruConsoleUI.Text(score,"ScoreValue","0",.035f,.19f,.72f,.76f,76,paper,display:true);
+        // Fit the nine-character maximum (1,000,000) inside the score area.
+        // Shrink only when needed in narrower aspect-ratio QA layouts.
+        scoreLabel.enableAutoSizing=true;scoreLabel.fontSizeMin=48;scoreLabel.fontSizeMax=76;
+        scoreLabel.overflowMode=TextOverflowModes.Truncate;
+        scoreLabel.characterSpacing=1f;
         var rank=RuruConsoleUI.Region(score,"RankBadge",.74f,.12f,.99f,.97f);
         rankReveal=rank.gameObject.AddComponent<CanvasGroup>();
         rankReveal.alpha=0f;rankReveal.blocksRaycasts=false;rankReveal.interactable=false;

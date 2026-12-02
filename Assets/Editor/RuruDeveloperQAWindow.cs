@@ -161,6 +161,14 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
                 if(GUILayout.Button("1440p"))SetGameViewSize(2560,1440);
                 if(GUILayout.Button("4K"))SetGameViewSize(3840,2160);
             }
+            using(new EditorGUILayout.HorizontalScope())
+            {
+                if(GUILayout.Button("16:10"))SetGameViewSize(1920,1200);
+                if(GUILayout.Button("21:9"))SetGameViewSize(2560,1080);
+                if(GUILayout.Button("4:3"))SetGameViewSize(1440,1080);
+            }
+            if(GUILayout.Button("Game 뷰 전체 맞춤"))FitCurrentGameView();
+            EditorGUILayout.HelpBox("해상도는 실제 렌더 크기, 맞춤은 에디터 표시 배율만 변경합니다. 화면비별 검수는 별도입니다.",MessageType.None);
             using(new EditorGUI.DisabledScope(!EditorApplication.isPlaying||!RuruEditorQARunner.Active))
                 if(GUILayout.Button("현재 Game 뷰 PNG 저장"))RuruEditorQARunner.Capture();
             if(GUILayout.Button("캡처 폴더 열기"))
@@ -173,6 +181,41 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         EditorGUILayout.EndScrollView();
         using(new EditorGUI.DisabledScope(!EditorApplication.isPlaying))
             if(GUILayout.Button("QA 종료 / Play Mode 정지",GUILayout.Height(32)))EditorApplication.isPlaying=false;
+    }
+
+    private static void FitCurrentGameView()
+    {
+        var type=typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
+        if(type==null)return;
+        var view=GetWindow(type);
+        view.Focus();
+        FitGameView(view);
+    }
+
+    private static void FitGameView(EditorWindow view)
+    {
+        try
+        {
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+            var type=view.GetType();
+            // Unity 2022.3 calculates the target in pixels and available
+            // view in points, correctly accounting for editor DPI/toolbar.
+            type.GetMethod("ConfigureZoomArea",flags).Invoke(view,null);
+            var target=(Vector2)type.GetProperty("targetRenderSize",flags).GetValue(view);
+            var area=(Rect)type.GetProperty("viewInWindow",flags).GetValue(view);
+            float scale=(float)type.GetMethod("DefaultScaleForTargetInView",flags).Invoke(view,new object[]{target,area.size});
+            if(scale<=0f||float.IsNaN(scale)||float.IsInfinity(scale))return;
+            var zoom=type.GetField("m_ZoomArea",flags).GetValue(view);
+            zoom.GetType().GetMethod("SetTransform",flags,null,new[]{typeof(Vector2),typeof(Vector2)},null)
+                .Invoke(zoom,new object[]{Vector2.zero,Vector2.one*scale});
+            type.GetField("m_defaultScale",flags).SetValue(view,scale);
+            type.GetMethod("EnforceZoomAreaConstraints",flags).Invoke(view,null);
+            view.Repaint();
+        }
+        catch(Exception ex)
+        {
+            Debug.LogWarning("Ruru QA: 자동 맞춤 실패. Game 뷰 Scale을 직접 조절하세요. "+ex.Message);
+        }
     }
 
     // Unity 2022.3 Editor-only GameView size API. If an Editor upgrade
@@ -210,9 +253,15 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
                 index=count;
             }
             var view=GetWindow(viewType);
-            viewType.GetProperty("selectedSizeIndex",flags).SetValue(view,index);
+            // Use the same callback as Unity's GameView resolution dropdown.
+            // Setting selectedSizeIndex alone leaves the previous zoom in place.
+            viewType.GetMethod("SizeSelectionCallback",flags).Invoke(view,new object[]{index,null});
             view.Repaint();view.Focus();
-            SessionState.SetString(RuruEditorQARunner.StatusKey,"Game 뷰 "+width+"×"+height+" 선택");
+            FitGameView(view);
+            // A docked/maximized window can acquire its final rect on the
+            // next editor layout. Refit once, not continuously during use.
+            EditorApplication.delayCall+=()=>{if(view!=null)FitGameView(view);};
+            SessionState.SetString(RuruEditorQARunner.StatusKey,"Game 뷰 "+width+"×"+height+" · 전체 맞춤");
         }
         catch(Exception ex)
         {
