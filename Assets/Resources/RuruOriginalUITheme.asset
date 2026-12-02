@@ -28,3 +28,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 146ab20ad33a7e4449aeb4fee1521238, type: 3}
   - {fileID: 21300000, guid: 2b53f2d559996af49bd9aaa65ba13079, type: 3}
   - {fileID: 21300000, guid: a7425b39d3add5341a2d770c4dc96d95, type: 3}
+  pinoResultSS: {fileID: 21300000, guid: 82e6878b253bf5f4697d7eceec471ae7, type: 3}
+  pinoResultS: {fileID: 21300000, guid: c06ffbfb0df07c841bc4d80843db769b, type: 3}
+  pinoResultA: {fileID: 21300000, guid: 7a8448438082ca64eaa80c8e48f26335, type: 3}
+  pinoResultB: {fileID: 21300000, guid: fe9167eb4b0f68447a24c95e28bfb3a3, type: 3}
+  pinoResultC: {fileID: 21300000, guid: 1923d4226c84ac74b8f1d70147491017, type: 3}
+  pinoResultF: {fileID: 21300000, guid: 2d2757b5f4a5ea0458bc852102c0ec3d, type: 3}

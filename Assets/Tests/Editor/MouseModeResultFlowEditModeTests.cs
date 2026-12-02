@@ -58,6 +58,25 @@ public sealed class MouseModeResultFlowEditModeTests
         Assert.AreEqual(expected,CallResultMethod("FormatScoreDisplay",score));
     }
 
+    [TestCase("SS")]
+    [TestCase("S")]
+    [TestCase("A")]
+    [TestCase("B")]
+    [TestCase("C")]
+    [TestCase("F")]
+    public void ResultPortraitReferencesExactUserSuppliedRankSprite(string rank)
+    {
+        var type=Type.GetType("RuruOriginalUITheme, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var theme=Resources.Load("RuruOriginalUITheme",type);
+        Assert.IsNotNull(theme);
+        var expected=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image2/피노_"+rank+".png");
+        Assert.IsNotNull(expected,"Original rank sprite must be imported");
+        var actual=(Sprite)type.GetMethod("GetPinoResultPortrait").Invoke(theme,new object[]{rank});
+        Assert.AreSame(expected,actual,"No dialogue or background substitute is permitted.");
+        Assert.AreEqual("Assets/Image2/피노_"+rank+".png",AssetDatabase.GetAssetPath(actual));
+    }
+
     [Test]
     public void EveryResultReactionCanResolveKoreanGlyphs()
     {

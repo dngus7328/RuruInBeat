@@ -329,15 +329,13 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         if(pinoResultPortrait!=null)
         {
-            // Story_Pino is a scene background, NOT a character cut.
-            // The six supplied rank-specific PNGs take priority.
-            var portrait=Resources.Load<Sprite>("RuruArt/Result/Pino_"+finalRank);
+            // The shared theme holds direct serialized references to the
+            // user's six original Assets/Image2/피노_<rank>.png sprites.
+            // These dependencies are included in Player builds as well.
+            var theme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
+            var portrait=theme!=null?theme.GetPinoResultPortrait(finalRank):null;
             if(portrait==null)
-            {
-                var theme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
-                if(theme!=null&&theme.pinoDialoguePortraits!=null&&theme.pinoDialoguePortraits.Length>0)
-                    portrait=theme.pinoDialoguePortraits[0];
-            }
+                Debug.LogError("Missing dedicated Pino result portrait: "+finalRank);
             pinoResultPortrait.sprite=portrait;
             pinoResultPortrait.gameObject.SetActive(portrait!=null);
         }

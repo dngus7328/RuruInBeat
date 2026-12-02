@@ -24,6 +24,28 @@ public sealed class RuruOriginalUITheme : ScriptableObject
     [Header("Original dialogue portraits")]
     public Sprite[] luluDialoguePortraits;
     public Sprite[] pinoDialoguePortraits;
+
+    [Header("Rank-specific result portraits (original Image2 sprites)")]
+    public Sprite pinoResultSS;
+    public Sprite pinoResultS;
+    public Sprite pinoResultA;
+    public Sprite pinoResultB;
+    public Sprite pinoResultC;
+    public Sprite pinoResultF;
+
+    public Sprite GetPinoResultPortrait(string rank)
+    {
+        switch(rank)
+        {
+            case "SS": return pinoResultSS;
+            case "S": return pinoResultS;
+            case "A": return pinoResultA;
+            case "B": return pinoResultB;
+            case "C": return pinoResultC;
+            case "F": return pinoResultF;
+            default: return null;
+        }
+    }
 }
 
 
