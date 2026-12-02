@@ -25,7 +25,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
     {
         public string mode,chartPath,rank="B";
         public float seconds;
-        public int chapter;
+        public int chapter,sampleAchievement;
         public bool autoJudge,invincible,newRecord;
     }
 
@@ -106,7 +106,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             {
                 var result=FindObjectOfType<MouseModeResultFlow>(true);
                 if(result==null){SetStatus("결과 컨트롤러 없음");yield break;}
-                result.EditorQAPreview(r.rank,r.newRecord);
+                result.EditorQAPreview(r.rank,r.newRecord,r.sampleAchievement);
                 lastResult=r;
             }
             else if(r.mode=="play"||r.mode=="pause"||r.mode=="practice")
@@ -148,7 +148,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
         var result=FindObjectOfType<MouseModeResultFlow>(true);
         if(result==null){Begin(instance.lastResult);return;}
         FocusGame();
-        result.EditorQAPreview(instance.lastResult.rank,instance.lastResult.newRecord);
+        result.EditorQAPreview(instance.lastResult.rank,instance.lastResult.newRecord,instance.lastResult.sampleAchievement);
         SetStatus("결과 등장 연출 재생 · 저장 차단");
     }
 

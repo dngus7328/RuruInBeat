@@ -142,19 +142,48 @@ public sealed class MouseModeResultFlowEditModeTests
         }
     }
 
-    [TestCase("SS",.26f)]
-    [TestCase("S",.26f)]
-    [TestCase("A",.20f)]
-    [TestCase("B",.20f)]
-    [TestCase("C",.20f)]
-    [TestCase("F",.22f)]
-    public void RankRevealUsesThreeMotionGroups(string rank,float duration)
+    [TestCase("SS",.44f)]
+    [TestCase("S",.36f)]
+    [TestCase("A",.30f)]
+    [TestCase("B",.26f)]
+    [TestCase("C",.34f)]
+    [TestCase("F",.38f)]
+    public void RankRevealUsesDistinctMotion(string rank,float duration)
     {
         Type type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
         Assert.AreEqual(duration,(float)type.GetMethod("RankRevealDuration").Invoke(null,new object[]{rank}),.001f);
         var scale=type.GetMethod("RankRevealScale");
         Assert.AreEqual(1f,(float)scale.Invoke(null,new object[]{rank,1f}),.001f);
         Assert.Less((float)scale.Invoke(null,new object[]{rank,0f}),1f);
+    }
+
+    [TestCase(false,100,100,0,0,0,0,0,100,"ALL PERFECT!")]
+    [TestCase(false,100,100,0,0,0,0,1,100,"PERFECT COMBO!")]
+    [TestCase(false,100,80,10,10,0,0,2,100,"FULL COMBO!")]
+    [TestCase(false,100,99,0,0,1,0,0,99,"CLEAR")]
+    [TestCase(false,100,100,0,0,0,1,0,99,"CLEAR")]
+    [TestCase(false,100,99,0,0,0,0,0,99,"CLEAR")]
+    [TestCase(false,0,0,0,0,0,0,0,0,"CLEAR")]
+    [TestCase(true,100,100,0,0,0,0,0,100,"FAILED")]
+    public void AchievementUsesCompleteActualJudgements(bool failed,int total,int perfect,int great,
+        int good,int miss,int empty,int hit,int combo,string expected)
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        Assert.AreEqual(expected,type.GetMethod("AchievementForResult").Invoke(null,
+            new object[]{failed,total,perfect,great,good,miss,empty,hit,combo}));
+    }
+
+    [TestCase("ALL PERFECT!",.55f)]
+    [TestCase("PERFECT COMBO!",.44f)]
+    [TestCase("FULL COMBO!",.34f)]
+    [TestCase("FAILED",.40f)]
+    [TestCase("CLEAR",.25f)]
+    public void AchievementMotionSettlesWithoutOffset(string outcome,float duration)
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        Assert.AreEqual(duration,(float)type.GetMethod("AchievementDuration").Invoke(null,new object[]{outcome}),.001f);
+        var end=(Vector2)type.GetMethod("AchievementOffset").Invoke(null,new object[]{outcome,1f});
+        Assert.Less(end.magnitude,.001f);
     }
 
     [Test]
@@ -224,6 +253,9 @@ public sealed class MouseModeResultFlowEditModeTests
             var outcome=(RectTransform)stats.Find("Outcome");
             var title=(RectTransform)stats.Find("SongTitle");
             Assert.IsNotNull(outcome);
+            Assert.IsNotNull(outcome.Find("Label"));
+            Assert.IsNotNull(stats.Find("ScoreDisplay/NewRecord"));
+            Assert.AreEqual(1f,outcome.GetComponent<CanvasGroup>().alpha);
             Assert.IsNotNull(title);
             Assert.AreEqual(title.anchorMin.y,outcome.anchorMin.y,.0001f);
             Assert.AreEqual(title.anchorMax.y,outcome.anchorMax.y,.0001f);

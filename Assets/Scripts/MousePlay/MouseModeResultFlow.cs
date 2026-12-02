@@ -22,7 +22,14 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private MouseRhythmPauseUI pauseUi;
     private GameObject resultPanel;
     private TMP_Text songLabel;
-    private TMP_Text resultLabel;
+    private TMP_Text resultLabel, newRecordLabel;
+    private CanvasGroup outcomeReveal, portraitReveal;
+    private Image outcomeAccent, outcomeEcho, scoreSweep;
+    private RectTransform outcomeMotion;
+    private Vector2 outcomeRest;
+    private string achievement="CLEAR";
+    private Color achievementColor=Color.white;
+    private bool fullMotion;
     private TMP_Text scoreLabel;
     private TMP_Text rankLabel;
     private TMP_Text[] judgmentValues;
@@ -134,7 +141,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
                 return; // Never interpret the same input as a result action.
             }
             ApplyReveal(elapsed);
-            if(elapsed>=ScoreDuration(finalScore)+RankRevealDuration(finalRank))
+            if(elapsed>=RevealDuration())
                 CompleteReveal();
             return;
         }
@@ -154,7 +161,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         if(portraitMotion!=null)
             portraitMotion.anchoredPosition=portraitRest+Vector2.up*
-                (Mathf.Sin((elapsed-PortraitSlideSeconds)*2f*Mathf.PI/3f)*3f);
+                (fullMotion?Mathf.Sin(Mathf.Max(0f,elapsed-RevealDuration())*2f*Mathf.PI/3f)*3f:0f);
         if(!Application.isFocused)return;
         if(Input.GetKeyDown(KeyCode.Escape)){ReturnToSongs();return;}
         RuruDialogueTools.NavigateButtons(resultKeyboardButtons,ref resultKeyboardIndex);
@@ -173,17 +180,102 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     public static float RankRevealDuration(string rank)
     {
-        return rank=="SS"||rank=="S"?.26f:rank=="F"?.22f:.20f;
+        switch(rank)
+        {
+            case "SS":return .44f;
+            case "S":return .36f;
+            case "A":return .30f;
+            case "B":return .26f;
+            case "C":return .34f;
+            default:return .38f;
+        }
+    }
+
+    private static float Ease(float t)
+    {
+        t=Mathf.Clamp01(t);
+        return t*t*(3f-2f*t);
     }
 
     public static float RankRevealScale(string rank,float progress)
     {
         float t=Mathf.Clamp01(progress);
-        if(rank=="F")return Mathf.Lerp(.90f,1f,t);
-        bool high=rank=="SS"||rank=="S";
-        float from=high?.85f:.90f, peak=high?1.12f:1.04f;
-        return t<.55f?Mathf.Lerp(from,peak,1f-Mathf.Pow(1f-t/.55f,2f)):
-            Mathf.Lerp(peak,1f,(t-.55f)/.45f);
+        if(rank=="F")return Mathf.Lerp(.94f,1f,Ease(t));
+        if(rank=="C")return Mathf.Lerp(.91f,1f,Ease(t));
+        float from=rank=="SS"?.78f:rank=="S"?.84f:.90f;
+        float peak=rank=="SS"?1.16f:rank=="S"?1.11f:rank=="A"?1.065f:1.025f;
+        return t<.48f?Mathf.Lerp(from,peak,1f-Mathf.Pow(1f-t/.48f,3f)):
+            Mathf.Lerp(peak,1f,Ease((t-.48f)/.52f));
+    }
+
+    public static string AchievementForResult(bool failed,int total,int perfect,int great,int good,
+        int miss,int emptyClick,int hitCount,int maxCombo)
+    {
+        if(failed)return "FAILED";
+        if(total<=0||miss!=0||emptyClick!=0||maxCombo!=total||
+            (long)perfect+great+good!=total)return "CLEAR";
+        if(perfect==total&&great==0&&good==0)
+            return hitCount==0?"ALL PERFECT!":"PERFECT COMBO!";
+        return "FULL COMBO!";
+    }
+
+    public static float AchievementDuration(string outcome)
+    {
+        switch(outcome)
+        {
+            case "ALL PERFECT!":return .55f;
+            case "PERFECT COMBO!":return .44f;
+            case "FULL COMBO!":return .34f;
+            case "FAILED":return .40f;
+            default:return .25f;
+        }
+    }
+
+    private static Color AchievementColor(string outcome)
+    {
+        switch(outcome)
+        {
+            case "ALL PERFECT!":return RankColor("SS");
+            case "PERFECT COMBO!":return RankColor("S");
+            case "FULL COMBO!":return RankColor("C");
+            case "FAILED":return RankColor("F");
+            default:return RuruConsoleUI.Paper;
+        }
+    }
+
+    private static Vector2 PortraitReactionOffset(string rank,float t)
+    {
+        if(t<=0f||t>=1f)return Vector2.zero;
+        float pulse=Mathf.Sin(t*Mathf.PI);
+        switch(rank)
+        {
+            case "SS":return Vector2.up*(12f*pulse)+Vector2.left*(3f*Mathf.Sin(t*2f*Mathf.PI));
+            case "S":return Vector2.up*(8f*pulse);
+            case "A":return Vector2.up*(5f*pulse);
+            case "B":return Vector2.right*(4f*pulse);
+            case "C":return Vector2.down*(4f*pulse);
+            default:return Vector2.down*(6f*pulse);
+        }
+    }
+
+    private float RankDuration()=>fullMotion?RankRevealDuration(finalRank):.18f;
+    private float OutcomeDuration()=>fullMotion?AchievementDuration(achievement):.12f;
+    private float OutcomeStart()=>ScoreDuration(finalScore)+RankDuration()*.65f;
+    private float RevealDuration()=>Mathf.Max(PortraitSlideSeconds,
+        Mathf.Max(ScoreDuration(finalScore)+RankDuration(),OutcomeStart()+OutcomeDuration()));
+
+    public static Vector2 AchievementOffset(string outcome,float progress)
+    {
+        float t=Mathf.Clamp01(progress),rest=1f-Ease(t);
+        if(t>=1f)return Vector2.zero;
+        switch(outcome)
+        {
+            case "ALL PERFECT!":return new Vector2(0f,-14f*rest+5f*Mathf.Sin(Mathf.PI*t));
+            case "PERFECT COMBO!":return new Vector2(22f*rest,0f);
+            case "FULL COMBO!":return new Vector2(0f,-9f*rest);
+            case "FAILED":return new Vector2(0f,10f*rest);
+            default:return new Vector2(8f*rest,0f);
+        }
     }
 
     public static Color RankColor(string rank)
@@ -205,18 +297,49 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(scoreLabel!=null)scoreLabel.text=FormatScoreDisplay(shown);
         if(scoreFill!=null)scoreFill.anchorMax=new Vector2(shown/1000000f,1f);
         float rankTime=elapsed-ScoreDuration(finalScore);
-        float p=Mathf.Clamp01(rankTime/RankRevealDuration(finalRank));
+        float p=Mathf.Clamp01(rankTime/RankDuration());
+        float q=Mathf.Clamp01((elapsed-OutcomeStart())/OutcomeDuration());
         if(rankReveal!=null)
         {
-            rankReveal.alpha=rankTime<0f?0f:Mathf.Clamp01(p*5f);
-            rankReveal.transform.localScale=Vector3.one*RankRevealScale(finalRank,p);
+            rankReveal.alpha=rankTime<0f?0f:Ease(p*3f);
+            rankReveal.transform.localScale=Vector3.one*(fullMotion?RankRevealScale(finalRank,p):1f);
+        }
+        if(outcomeReveal!=null)outcomeReveal.alpha=Ease(q*2.8f);
+        if(outcomeMotion!=null)outcomeMotion.anchoredPosition=outcomeRest+
+            (fullMotion?AchievementOffset(achievement,q):Vector2.zero);
+        if(newRecordLabel!=null)newRecordLabel.color=WithAlpha(RuruConsoleUI.Mint,Ease((q-.25f)/.75f));
+        bool combo=achievement=="FULL COMBO!"||achievement=="PERFECT COMBO!"||achievement=="ALL PERFECT!";
+        if(outcomeAccent!=null)
+        {
+            outcomeAccent.rectTransform.anchorMin=new Vector2(fullMotion?Mathf.Lerp(.96f,.04f,Ease(q)):.04f,.04f);
+            outcomeAccent.color=WithAlpha(achievementColor,combo?Ease(q)*.9f:0f);
+        }
+        if(outcomeEcho!=null)
+        {
+            float beat=achievement=="ALL PERFECT!"?Mathf.Pow(Mathf.Sin(q*Mathf.PI),2f):
+                achievement=="PERFECT COMBO!"?Mathf.Pow(Mathf.Sin(q*2f*Mathf.PI),2f):0f;
+            outcomeEcho.color=WithAlpha(achievementColor,fullMotion?.20f*beat:0f);
+            outcomeEcho.rectTransform.anchorMin=new Vector2(Mathf.Lerp(.96f,.04f,Ease(q)),.12f);
+        }
+        if(scoreSweep!=null)
+        {
+            float fill=shown/1000000f;
+            float lead=fill*Ease(p);
+            scoreSweep.rectTransform.anchorMin=new Vector2(Mathf.Max(0f,lead-.16f),0f);
+            scoreSweep.rectTransform.anchorMax=new Vector2(lead,1f);
+            float strength=finalRank=="SS"?.85f:finalRank=="S"?.65f:finalRank=="A"?.35f:0f;
+            scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,fullMotion?strength*Mathf.Max(0f,Mathf.Sin(p*Mathf.PI)):0f);
         }
         if(failedOverlay!=null)
-            failedOverlay.color=WithAlpha(failedOverlay.color,finalRank=="F"?p:0f);
+            failedOverlay.color=WithAlpha(failedOverlay.color,finalRank=="F"?Ease(q):0f);
         if(portraitMotion!=null)
         {
             float t=Mathf.Clamp01(elapsed/PortraitSlideSeconds);
-            portraitMotion.anchoredPosition=portraitRest+Vector2.left*(110f*Mathf.Pow(1f-t,3f));
+            Vector2 response=PortraitReactionOffset(finalRank,p);
+            if(achievement=="ALL PERFECT!"&&q>0f&&q<1f)response+=Vector2.up*(8f*Mathf.Sin(q*Mathf.PI));
+            portraitMotion.anchoredPosition=portraitRest+(fullMotion?
+                Vector2.left*(110f*Mathf.Pow(1f-t,3f))+response:Vector2.zero);
+            if(portraitReveal!=null)portraitReveal.alpha=Ease(fullMotion?t*1.5f:elapsed/.12f);
         }
     }
 
@@ -231,9 +354,14 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private void CompleteReveal()
     {
-        ApplyReveal(ScoreDuration(finalScore)+RankRevealDuration(finalRank)+.001f);
+        ApplyReveal(RevealDuration()+.001f);
         if(rankReveal!=null){rankReveal.alpha=1f;rankReveal.transform.localScale=Vector3.one;}
         if(portraitMotion!=null)portraitMotion.anchoredPosition=portraitRest;
+        if(portraitReveal!=null)portraitReveal.alpha=1f;
+        if(outcomeReveal!=null)outcomeReveal.alpha=1f;
+        if(outcomeMotion!=null)outcomeMotion.anchoredPosition=outcomeRest;
+        if(outcomeEcho!=null)outcomeEcho.color=WithAlpha(achievementColor,0f);
+        if(scoreSweep!=null)scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,0f);
         revealComplete=true;
         actionsReady=false;
         unlockAfterFrame=Time.frameCount+1;
@@ -284,7 +412,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         int bestScore = save != null ? save.GetBestScore(songId) : score;
 
         PresentResult(selection,score,failed,newBest,bestScore,hitCount,
-            perfect,great,good,miss,chartPlayer.MaxCombo,chartPlayer.EmptyClickCount,chartPlayer.AccuracyPercent);
+            perfect,great,good,miss,chartPlayer.MaxCombo,chartPlayer.EmptyClickCount,chartPlayer.AccuracyPercent,chartPlayer.TotalJudgementCount);
 
         chartPlayer.StopChart();
         if (bulletDirector != null)
@@ -302,16 +430,26 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     }
 
     private void PresentResult(MouseModeChartAsset selection,int score,bool failed,bool newBest,int bestScore,
-        int hitCount,int perfect,int great,int good,int miss,int maxCombo,int emptyClick,float accuracy)
+        int hitCount,int perfect,int great,int good,int miss,int maxCombo,int emptyClick,float accuracy,int totalJudgements)
     {
         if (songLabel != null)
             songLabel.text = selection != null
                 ? MouseModeSongSelection.DisplayTitle(selection) : "SONG RESULT";
-        if (resultLabel != null)
+        achievement=AchievementForResult(failed,totalJudgements,perfect,great,good,miss,emptyClick,hitCount,maxCombo);
+        achievementColor=AchievementColor(achievement);
+        if(resultLabel!=null){resultLabel.text=achievement;resultLabel.color=achievementColor;}
+        if(newRecordLabel!=null)
         {
-            resultLabel.text = failed ? "FAILED" : newBest ? "NEW RECORD!" : "CLEAR";
-            resultLabel.color = failed ? RankColor("F") : newBest ? RuruConsoleUI.Mint : RuruConsoleUI.Paper;
+            newRecordLabel.text=!failed&&newBest?"NEW RECORD!":string.Empty;
+            newRecordLabel.color=WithAlpha(RuruConsoleUI.Mint,0f);
         }
+        var settings=SaveManager.Instance;
+        fullMotion=settings==null||settings.Data==null||settings.Data.effectDisplay;
+        if(outcomeReveal!=null)outcomeReveal.alpha=0f;
+        if(portraitReveal!=null)portraitReveal.alpha=0f;
+        if(outcomeAccent!=null)outcomeAccent.color=WithAlpha(achievementColor,0f);
+        if(outcomeEcho!=null)outcomeEcho.color=WithAlpha(achievementColor,0f);
+        if(scoreSweep!=null)scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,0f);
         finalScore=score;
         finalRank=failed?"F":RankForScore(score);
         if(reactionLabel!=null)
@@ -372,12 +510,10 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 #if UNITY_EDITOR
     // Preview uses the exact same presenter and reveal animation without
     // invoking Finish or RecordClearedSong. These are synthetic QA values.
-    public void EditorQAPreview(string rank,bool newBest)
+    public void EditorQAPreview(string rank,bool newBest,int sampleAchievement=0)
     {
         if(!RuruEditorQARunner.Active||chartPlayer==null||resultPanel==null)return;
-        int score=rank=="SS"?1000000:rank=="S"?950000:rank=="A"?850000:
-            rank=="B"?772927:rank=="C"?650000:420000;
-        bool failed=rank=="F";
+        bool failed=sampleAchievement==0&&rank=="F";
         finished=true;
         clearedForStory=false;
         storyChart=null;
@@ -385,16 +521,33 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         int count=0;
         if(selection!=null&&selection.data!=null)
             foreach(var note in selection.data.notes)
-                if(note!=null)count+=note.kind==MouseModeNoteKind.Wheel?2:1;
+                if(note!=null&&(note.kind!=MouseModeNoteKind.Wheel||note.endBeat>note.beat))
+                    count+=note.kind==MouseModeNoteKind.Wheel?2:1;
         count=Mathf.Max(1,count);
-        int perfect=rank=="SS"?count:Mathf.RoundToInt(count*(failed?.35f:.65f));
-        int great=rank=="SS"?0:Mathf.RoundToInt((count-perfect)*.50f);
-        int good=rank=="SS"?0:Mathf.RoundToInt((count-perfect-great)*.60f);
-        int miss=count-perfect-great-good;
+        float p=rank=="SS"?1f:rank=="S"?.86f:rank=="A"?.65f:rank=="B"?.50f:rank=="C"?.35f:.20f;
+        float g=rank=="SS"?0f:rank=="S"?.10f:rank=="A"?.25f:rank=="B"?.25f:rank=="C"?.30f:.25f;
+        float d=rank=="SS"?0f:rank=="S"?.03f:rank=="A"?.06f:rank=="B"?.15f:rank=="C"?.20f:.25f;
+        int perfect=Mathf.Clamp(Mathf.RoundToInt(count*p),0,count);
+        int great=Mathf.Clamp(Mathf.RoundToInt(count*g),0,count-perfect);
+        int good=Mathf.Clamp(Mathf.RoundToInt(count*d),0,count-perfect-great);
         int hitCount=rank=="SS"?0:failed?5:1;
-        float accuracy=(perfect+.8f*great+.5f*good)*100f/count;
+        if(sampleAchievement==1)
+        {
+            great=Mathf.Clamp(Mathf.RoundToInt(count*.30f),1,count);
+            perfect=count-great;good=0;hitCount=0;
+        }
+        else if(sampleAchievement==2||sampleAchievement==3)
+        {
+            perfect=count;great=good=0;hitCount=sampleAchievement==2?1:0;
+        }
+        int miss=count-perfect-great-good;
+        int maxCombo=miss==0?count:Mathf.Max(0,perfect/2);
+        float earned=perfect+.8f*great+.5f*good;
+        float accuracy=earned*100f/count;
+        int score=MouseModeBulletDirector.CalculateBattleScore(Mathf.RoundToInt(1000000f*earned/count),hitCount);
+        failed=failed||score<600000;
         PresentResult(selection,score,failed,newBest&&!failed,newBest&&!failed?score:Mathf.Max(score,900000),
-            hitCount,perfect,great,good,miss,rank=="SS"?count:Mathf.Max(1,perfect/2),rank=="SS"?0:7,accuracy);
+            hitCount,perfect,great,good,miss,maxCombo,0,accuracy,count);
         chartPlayer.StopChart();
         chartPlayer.enabled=false;
         if(bulletDirector!=null)bulletDirector.enabled=false;
@@ -554,6 +707,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         var visual=RuruConsoleUI.Region(stage,"PinoMonitor",.065f,.15f,.405f,.86f);
         var portrait=RuruConsoleUI.Region(visual,"PortraitWell",-.055f,.10f,1.055f,1.03f);
         portraitMotion=portrait;portraitRest=portrait.anchoredPosition;
+        portraitReveal=portrait.gameObject.AddComponent<CanvasGroup>();
+        portraitReveal.blocksRaycasts=false;portraitReveal.interactable=false;
         pinoResultPortrait=portrait.gameObject.AddComponent<Image>();
         pinoResultPortrait.preserveAspect=true;pinoResultPortrait.raycastTarget=false;
         pinoResultPortrait.gameObject.SetActive(false);
@@ -576,14 +731,21 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         var stats=RuruConsoleUI.Strip(stage,"ResultStatisticsCard",.435f,.18f,.945f,.86f,new Color32(27,23,41,246)).rectTransform;
         // Put the outcome on the same baseline as the song title, inside
         // the statistics surface rather than floating in the screen header.
-        songLabel=RuruConsoleUI.Text(stats,"SongTitle","SONG RESULT",.045f,.885f,.62f,.972f,40,paper);
+        songLabel=RuruConsoleUI.Text(stats,"SongTitle","SONG RESULT",.045f,.885f,.52f,.972f,40,paper);
         songLabel.characterSpacing=.6f;
-        resultLabel=RuruConsoleUI.Text(stats,"Outcome","RESULT",.65f,.885f,.955f,.972f,32,paper,TextAlignmentOptions.MidlineRight,true);
+        var outcome=RuruConsoleUI.Region(stats,"Outcome",.54f,.885f,.955f,.972f);
+        outcomeMotion=outcome;outcomeRest=outcome.anchoredPosition;
+        outcomeReveal=outcome.gameObject.AddComponent<CanvasGroup>();
+        outcomeReveal.blocksRaycasts=false;outcomeReveal.interactable=false;
+        outcomeReveal.alpha=0f;
+        outcomeEcho=RuruConsoleUI.Strip(outcome,"Echo",.04f,.12f,.96f,.84f,Color.clear);
+        outcomeAccent=RuruConsoleUI.Strip(outcome,"Accent",.04f,.04f,.96f,.075f,Color.clear);
+        resultLabel=RuruConsoleUI.Text(outcome,"Label","RESULT",.03f,.12f,.97f,.96f,38,paper,TextAlignmentOptions.MidlineRight,true);
         resultLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
-        resultLabel.characterSpacing=1.5f;
-        resultLabel.fontSizeMin=22f;
+        resultLabel.characterSpacing=.6f;
+        resultLabel.fontSizeMin=17f;
         var score=RuruConsoleUI.Region(stats,"ScoreDisplay",.04f,.59f,.96f,.875f);
-        var scoreCaption=RuruConsoleUI.Text(score,"ScoreCaption","SCORE",.035f,.76f,.68f,.97f,22,muted,display:true);
+        var scoreCaption=RuruConsoleUI.Text(score,"ScoreCaption","SCORE",.035f,.76f,.32f,.97f,22,muted,display:true);
         scoreCaption.characterSpacing=4f;
         scoreLabel=RuruConsoleUI.Text(score,"ScoreValue","0",.035f,.16f,.72f,.76f,84,paper,display:true);
         // Keep the count-up and thousands separators live. Denser, heavier
@@ -603,6 +765,9 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         rankLabel.fontSizeMin=64f;
         var scoreTrack=RuruConsoleUI.Strip(score,"ScoreTrack",.035f,.075f,.71f,.102f,new Color32(103,84,127,255));
         scoreFill=RuruConsoleUI.Strip(scoreTrack.transform,"ScoreFill",0,0,0,1,lilac).rectTransform;
+        scoreSweep=RuruConsoleUI.Strip(scoreTrack.transform,"ScoreSweep",0,0,0,1,Color.clear);
+        newRecordLabel=RuruConsoleUI.Text(score,"NewRecord","",.35f,.78f,.72f,.97f,20,RuruConsoleUI.Mint,TextAlignmentOptions.MidlineRight,true);
+        newRecordLabel.characterSpacing=1f;
 
         failedOverlay=RuruConsoleUI.Text(stage,"FailedHeading","FAILED",.39f,.845f,.61f,.898f,42,WithAlpha(RankColor("F"),0f),center,true);
 
@@ -615,7 +780,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             float left=.04f+i*.184f;
             var cell=RuruConsoleUI.Region(stats,"Judgment_"+j[i],left,.355f,left+.174f,.55f);
             RuruConsoleUI.Strip(cell,"JudgmentAccent",.06f,.94f,.94f,.96f,jc[i]);
-            if(i>0)RuruConsoleUI.Strip(cell,"JudgmentSeparator",0,.10f,.008f,.88f,new Color32(103,84,127,255));
+
             var caption=RuruConsoleUI.Text(cell,"Caption",j[i],.07f,.62f,.93f,.93f,22,jc[i],center,true);
             caption.characterSpacing=2f;
             judgmentValues[i]=RuruConsoleUI.Text(cell,"Value","0",.07f,.05f,.93f,.60f,48,paper,center,true);
