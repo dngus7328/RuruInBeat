@@ -189,7 +189,7 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.IsNull(image.GetType().GetProperty("sprite").GetValue(image));
             var reactionText=reaction.GetComponent("TextMeshProUGUI");
             Assert.IsNotNull(reactionText);
-            Assert.AreEqual("Center",reactionText.GetType().GetProperty("alignment").GetValue(reactionText).ToString());
+            Assert.AreEqual("MidlineLeft",reactionText.GetType().GetProperty("alignment").GetValue(reactionText).ToString());
             Assert.AreEqual(.5f,(reaction.anchorMin.x+reaction.anchorMax.x)*.5f,.0001f);
             Assert.Less((reaction.anchorMin.y+reaction.anchorMax.y)*.5f,.055f,"Move text lower than the previous layout");
             Assert.GreaterOrEqual(reaction.anchorMin.y,strip.anchorMin.y);
@@ -220,6 +220,15 @@ public sealed class MouseModeResultFlowEditModeTests
             foreach(var button in buttons)
                 Assert.IsFalse((bool)button.GetType().GetProperty("interactable").GetValue(button));
             var stats=stage.Find("ResultStatisticsCard");
+            var scoreStyle=stats.Find("ScoreDisplay/ScoreValue").GetComponent("TextMeshProUGUI");
+            var rankStyle=stats.Find("ScoreDisplay/RankBadge/RankValue").GetComponent("TextMeshProUGUI");
+            var scoreCaption=stats.Find("ScoreDisplay/ScoreCaption").GetComponent("TextMeshProUGUI");
+            Assert.AreEqual("Bold",scoreStyle.GetType().GetProperty("fontStyle").GetValue(scoreStyle).ToString());
+            StringAssert.Contains("Italic",rankStyle.GetType().GetProperty("fontStyle").GetValue(rankStyle).ToString());
+            Assert.Greater((float)rankStyle.GetType().GetProperty("fontSizeMax").GetValue(rankStyle),
+                (float)scoreStyle.GetType().GetProperty("fontSizeMax").GetValue(scoreStyle));
+            Assert.Greater((float)scoreCaption.GetType().GetProperty("characterSpacing").GetValue(scoreCaption),
+                (float)scoreStyle.GetType().GetProperty("characterSpacing").GetValue(scoreStyle));
             foreach(string name in new[]{"PERFECT","GREAT","GOOD","MISS"})
                 Assert.IsNotNull(stats.Find("Judgment_"+name+"/Value"));
             Assert.AreEqual(2,stage.GetComponentsInChildren<Component>(true).Count(c=>c!=null && c.GetType().FullName=="UnityEngine.UI.Button"));

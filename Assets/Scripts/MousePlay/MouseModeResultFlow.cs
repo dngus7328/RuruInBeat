@@ -541,8 +541,11 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         resultBackdrop=RuruConsoleUI.Region(stage,"SongArtwork",0,0,1,1).gameObject.AddComponent<Image>();
         resultBackdrop.preserveAspect=true;resultBackdrop.raycastTarget=false;
         RuruConsoleUI.Strip(stage,"ArtworkShade",0,0,1,1,new Color32(19,16,30,216));
-        RuruConsoleUI.Text(stage,"DeviceId","플레이 결과",.055f,.899f,.45f,.958f,36,paper,display:true);
-        resultLabel=RuruConsoleUI.Text(stage,"Outcome","RESULT",.62f,.899f,.945f,.958f,36,paper,TextAlignmentOptions.MidlineRight,true);
+        var heading=RuruConsoleUI.Text(stage,"DeviceId","플레이 결과",.055f,.899f,.45f,.958f,34,paper,display:true);
+        heading.characterSpacing=2f;
+        resultLabel=RuruConsoleUI.Text(stage,"Outcome","RESULT",.62f,.899f,.945f,.958f,38,paper,TextAlignmentOptions.MidlineRight,true);
+        resultLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
+        resultLabel.characterSpacing=2.5f;
         RuruConsoleUI.Strip(stage,"HeaderRule",.055f,.885f,.945f,.887f,new Color32(192,172,229,130));
 
         // Match the story dialogue surface, drawn in front of the portrait.
@@ -559,29 +562,38 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         reactionStrip.material=null;
         reactionStrip.color=RuruDialogueLayout.Surface;
         RuruConsoleUI.Strip(visual,"ReactionAccent",.02f,.01f,.025f,.18f,lilac);
-        reactionLabel=RuruConsoleUI.Text(visual,"PinoReaction","",.065f,.010f,.935f,.084f,26,paper,TextAlignmentOptions.Center);
-        reactionLabel.alignment=TextAlignmentOptions.Center;
+        reactionLabel=RuruConsoleUI.Text(visual,"PinoReaction","",.065f,.010f,.935f,.084f,28,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
+        reactionLabel.alignment=TextAlignmentOptions.MidlineLeft;
         reactionLabel.enableWordWrapping=true;
         reactionLabel.fontSizeMin=20f;
-        reactionLabel.lineSpacing=6f;
+        reactionLabel.characterSpacing=1f;
+        reactionLabel.wordSpacing=3f;
+        reactionLabel.lineSpacing=4f;
         reactionLabel.overflowMode=TextOverflowModes.Overflow;
 
         // One continuous information surface, not nested console cards.
         var stats=RuruConsoleUI.Strip(stage,"ResultStatisticsCard",.435f,.18f,.945f,.86f,new Color32(27,23,41,246)).rectTransform;
-        songLabel=RuruConsoleUI.Text(stats,"SongTitle","SONG RESULT",.045f,.885f,.955f,.972f,38,paper);
+        songLabel=RuruConsoleUI.Text(stats,"SongTitle","SONG RESULT",.045f,.885f,.955f,.972f,40,paper);
+        songLabel.characterSpacing=.6f;
         var score=RuruConsoleUI.Region(stats,"ScoreDisplay",.04f,.59f,.96f,.875f);
-        RuruConsoleUI.Text(score,"ScoreCaption","SCORE",.035f,.72f,.68f,.95f,22,muted,display:true);
-        scoreLabel=RuruConsoleUI.Text(score,"ScoreValue","0",.035f,.19f,.72f,.76f,76,paper,display:true);
-        // Fit the nine-character maximum (1,000,000) inside the score area.
-        // Shrink only when needed in narrower aspect-ratio QA layouts.
-        scoreLabel.enableAutoSizing=true;scoreLabel.fontSizeMin=48;scoreLabel.fontSizeMax=76;
+        var scoreCaption=RuruConsoleUI.Text(score,"ScoreCaption","SCORE",.035f,.76f,.68f,.97f,22,muted,display:true);
+        scoreCaption.characterSpacing=4f;
+        scoreLabel=RuruConsoleUI.Text(score,"ScoreValue","0",.035f,.16f,.72f,.76f,84,paper,display:true);
+        // Keep the count-up and thousands separators live. Denser, heavier
+        // numerals are the typographic focus, not a second decorative frame.
+        scoreLabel.enableAutoSizing=true;scoreLabel.fontSizeMin=48;scoreLabel.fontSizeMax=84;
         scoreLabel.overflowMode=TextOverflowModes.Truncate;
-        scoreLabel.characterSpacing=1f;
+        scoreLabel.fontStyle=FontStyles.Bold;
+        scoreLabel.characterSpacing=-1.5f;
         var rank=RuruConsoleUI.Region(score,"RankBadge",.74f,.12f,.99f,.97f);
         rankReveal=rank.gameObject.AddComponent<CanvasGroup>();
         rankReveal.alpha=0f;rankReveal.blocksRaycasts=false;rankReveal.interactable=false;
-        RuruConsoleUI.Text(rank,"RankCaption","RANK",.04f,.72f,.96f,.96f,19,muted,center,true);
-        rankLabel=RuruConsoleUI.Text(rank,"RankValue","-",.04f,.04f,.96f,.76f,105,lilac,center,true);
+        var rankCaption=RuruConsoleUI.Text(rank,"RankCaption","RANK",.04f,.76f,.96f,.97f,21,muted,center,true);
+        rankCaption.characterSpacing=4f;
+        rankLabel=RuruConsoleUI.Text(rank,"RankValue","-",.02f,.035f,.96f,.76f,118,lilac,center,true);
+        rankLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
+        rankLabel.characterSpacing=-2f;
+        rankLabel.fontSizeMin=64f;
         var scoreTrack=RuruConsoleUI.Strip(score,"ScoreTrack",.035f,.075f,.71f,.102f,new Color32(103,84,127,255));
         scoreFill=RuruConsoleUI.Strip(scoreTrack.transform,"ScoreFill",0,0,0,1,lilac).rectTransform;
 
@@ -596,8 +608,11 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             var cell=RuruConsoleUI.Region(stats,"Judgment_"+j[i],left,.355f,left+.222f,.55f);
             RuruConsoleUI.Strip(cell,"JudgmentAccent",.06f,.94f,.94f,.96f,jc[i]);
             if(i>0)RuruConsoleUI.Strip(cell,"JudgmentSeparator",0,.10f,.008f,.88f,new Color32(103,84,127,255));
-            RuruConsoleUI.Text(cell,"Caption",j[i],.07f,.60f,.93f,.95f,22,jc[i],center,true);
-            judgmentValues[i]=RuruConsoleUI.Text(cell,"Value","0",.07f,.06f,.93f,.64f,45,paper,center,true);
+            var caption=RuruConsoleUI.Text(cell,"Caption",j[i],.07f,.62f,.93f,.93f,22,jc[i],center,true);
+            caption.characterSpacing=2f;
+            judgmentValues[i]=RuruConsoleUI.Text(cell,"Value","0",.07f,.05f,.93f,.60f,48,paper,center,true);
+            judgmentValues[i].fontStyle=FontStyles.Bold;
+            judgmentValues[i].characterSpacing=-.5f;
         }
         string[] details={"MAX COMBO","피격","헛클릭","정확도","최고 기록","플레이 시간"};
         detailValues=new TMP_Text[6];
@@ -606,8 +621,10 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         {
             int col=i%3,row=i/3;
             float left=.05f+col*.306f,bottom=.178f-row*.135f;
-            RuruConsoleUI.Text(stats,"DetailCaption"+i,details[i],left,bottom+.062f,left+.285f,bottom+.12f,20,muted);
-            detailValues[i]=RuruConsoleUI.Text(stats,"DetailValue"+i,"-",left,bottom,left+.285f,bottom+.068f,30,paper,display:true);
+            var caption=RuruConsoleUI.Text(stats,"DetailCaption"+i,details[i],left,bottom+.070f,left+.285f,bottom+.12f,22,muted);
+            caption.characterSpacing=i==0?1.5f:.5f;
+            detailValues[i]=RuruConsoleUI.Text(stats,"DetailValue"+i,"-",left,bottom,left+.285f,bottom+.068f,34,paper,display:true);
+            detailValues[i].characterSpacing=.2f;
         }
         var retry=RuruConsoleUI.Key(stage,"ResultRetry","다시 도전",.585f,.08f,.755f,.138f,true,ReloadSong);
         var songs=RuruConsoleUI.Key(stage,"ResultSongSelect","곡 선택",.775f,.08f,.945f,.138f,false,ReturnToSongs);
