@@ -543,9 +543,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         RuruConsoleUI.Strip(stage,"ArtworkShade",0,0,1,1,new Color32(19,16,30,216));
         var heading=RuruConsoleUI.Text(stage,"DeviceId","플레이 결과",.055f,.899f,.45f,.958f,34,paper,display:true);
         heading.characterSpacing=2f;
-        resultLabel=RuruConsoleUI.Text(stage,"Outcome","RESULT",.62f,.899f,.945f,.958f,38,paper,TextAlignmentOptions.MidlineRight,true);
-        resultLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
-        resultLabel.characterSpacing=2.5f;
         RuruConsoleUI.Strip(stage,"HeaderRule",.055f,.885f,.945f,.887f,new Color32(192,172,229,130));
 
         // Match the story dialogue surface, drawn in front of the portrait.
@@ -573,8 +570,14 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
         // One continuous information surface, not nested console cards.
         var stats=RuruConsoleUI.Strip(stage,"ResultStatisticsCard",.435f,.18f,.945f,.86f,new Color32(27,23,41,246)).rectTransform;
-        songLabel=RuruConsoleUI.Text(stats,"SongTitle","SONG RESULT",.045f,.885f,.955f,.972f,40,paper);
+        // Put the outcome on the same baseline as the song title, inside
+        // the statistics surface rather than floating in the screen header.
+        songLabel=RuruConsoleUI.Text(stats,"SongTitle","SONG RESULT",.045f,.885f,.62f,.972f,40,paper);
         songLabel.characterSpacing=.6f;
+        resultLabel=RuruConsoleUI.Text(stats,"Outcome","RESULT",.65f,.885f,.955f,.972f,32,paper,TextAlignmentOptions.MidlineRight,true);
+        resultLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
+        resultLabel.characterSpacing=1.5f;
+        resultLabel.fontSizeMin=22f;
         var score=RuruConsoleUI.Region(stats,"ScoreDisplay",.04f,.59f,.96f,.875f);
         var scoreCaption=RuruConsoleUI.Text(score,"ScoreCaption","SCORE",.035f,.76f,.68f,.97f,22,muted,display:true);
         scoreCaption.characterSpacing=4f;

@@ -220,6 +220,14 @@ public sealed class MouseModeResultFlowEditModeTests
             foreach(var button in buttons)
                 Assert.IsFalse((bool)button.GetType().GetProperty("interactable").GetValue(button));
             var stats=stage.Find("ResultStatisticsCard");
+            Assert.IsNull(stage.Find("Outcome"),"Do not detach the result status from the statistics group");
+            var outcome=(RectTransform)stats.Find("Outcome");
+            var title=(RectTransform)stats.Find("SongTitle");
+            Assert.IsNotNull(outcome);
+            Assert.IsNotNull(title);
+            Assert.AreEqual(title.anchorMin.y,outcome.anchorMin.y,.0001f);
+            Assert.AreEqual(title.anchorMax.y,outcome.anchorMax.y,.0001f);
+            Assert.Less(title.anchorMax.x,outcome.anchorMin.x,"Song title and result status need separate space");
             var scoreStyle=stats.Find("ScoreDisplay/ScoreValue").GetComponent("TextMeshProUGUI");
             var rankStyle=stats.Find("ScoreDisplay/RankBadge/RankValue").GetComponent("TextMeshProUGUI");
             var scoreCaption=stats.Find("ScoreDisplay/ScoreCaption").GetComponent("TextMeshProUGUI");
