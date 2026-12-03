@@ -95,4 +95,22 @@ public sealed class RuruFlowPolishEditModeTests
         }
         finally { UnityEngine.Object.DestroyImmediate(host); }
     }
+
+    [TestCase(-.1f, 0f)]
+    [TestCase(0f, 0f)]
+    [TestCase(.09f, .5f)]
+    [TestCase(.18f, 1f)]
+    [TestCase(.75f, 1f)]
+    [TestCase(1.28f, 1f)]
+    [TestCase(1.39f, .5f)]
+    [TestCase(1.5f, 0f)]
+    [TestCase(2f, 0f)]
+    public void SongIntroductionUsesBoundedFadeAndReadableHold(float seconds, float expected)
+    {
+        var method = RuntimeType("MouseBootSequenceUI").GetMethod("SongIntroOpacity",
+            BindingFlags.Public | BindingFlags.Static);
+        Assert.IsNotNull(method);
+        float opacity = (float)method.Invoke(null, new object[] { seconds, .18f, 1.10f, .22f });
+        Assert.AreEqual(expected, opacity, .001f);
+    }
 }
