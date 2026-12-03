@@ -121,6 +121,42 @@ public sealed class MouseSixSongScenePlayModeTests
     }
 
     [UnityTest]
+    public IEnumerator TutorialPreludeCreatesRealMaskedProfileWithoutStartingChart()
+    {
+        var load=SceneManager.LoadSceneAsync("Tutorial",LoadSceneMode.Single);
+        Assert.IsNotNull(load);
+        yield return load;
+        var tutorial=UnityEngine.Object.FindObjectOfType(RuntimeType("MouseTutorialController")) as MonoBehaviour;
+        var boot=UnityEngine.Object.FindObjectOfType(RuntimeType("MouseBootSequenceUI"),true) as MonoBehaviour;
+        var chart=UnityEngine.Object.FindObjectOfType(RuntimeType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer"),true) as MonoBehaviour;
+        Assert.IsNotNull(tutorial);
+        Assert.IsNotNull(boot);
+        Assert.IsNotNull(chart);
+        // Invoke the real prelude explicitly so a headless runner need not
+        // synthesize OS mouse focus. Do not seek or start the chart.
+        Invoke(tutorial,"BeginPractice");
+        boot.StopAllCoroutines();
+        boot.enabled=false;
+        var routine=(IEnumerator)tutorial.GetType().GetMethod("RunMovementPrelude").Invoke(tutorial,null);
+        Assert.IsTrue(routine.MoveNext());
+        Canvas.ForceUpdateCanvases();
+        var profile=GameObject.Find("PinoMovementProfile");
+        Assert.IsNotNull(profile,"The actual prelude must build a visible profile window.");
+        Assert.IsTrue(profile.activeInHierarchy);
+        var mask=profile.transform.Find("CircularMask");
+        Assert.IsNotNull(mask);
+        Assert.IsNotNull(mask.GetComponent<UnityEngine.UI.Mask>());
+        var portrait=mask.Find("OriginalPinoExpression").GetComponent<UnityEngine.UI.Image>();
+        Assert.IsNotNull(portrait.sprite,"Use a real existing Pino portrait.");
+        Assert.IsFalse(chart.enabled);
+        Assert.IsFalse((bool)chart.GetType().GetProperty("IsChartPlaying").GetValue(chart));
+        Assert.IsFalse((bool)boot.GetType().GetProperty("IsGameplayStarted").GetValue(boot));
+        // Teardown through the actual scene transition; no tutorial completion.
+        if(routine is IDisposable disposable)disposable.Dispose();
+        yield return SceneManager.LoadSceneAsync("TitleScene",LoadSceneMode.Single);
+    }
+
+    [UnityTest]
     public IEnumerator DeactivatingPlayAreaWithForegroundBulletDoesNotReparentDuringOnDisable()
     {
         AsyncOperation load=SceneManager.LoadSceneAsync("Mouse",LoadSceneMode.Single);

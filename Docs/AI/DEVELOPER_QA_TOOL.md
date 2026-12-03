@@ -40,3 +40,6 @@ Assets/Editor/RuruDeveloperQAWindow.cs는 Editor 전용. RuruEditorQARunner 전�
 
 ### 2026-12-03 — FC/PC/AP 결과 화면 직접 검수
 기존 하단 달성 드롭다운을 상단 결과 검수 영역의 전용 FULL COMBO/ PERFECT COMBO/ ALL PERFECT 버튼으로 변경. 결과 검수곡 선택 및 신기록 토글, 기본 랭크 결과, 현재 결과 연출 재생을 함께 배치. 실제 결과 프레젠터와 점수/랭크/피노/달성 연출 사용. FC는 GREAT 포함·MISS/헛클릭 없음, PC는 전부 PERFECT·피격 1회, AP는 전부 PERFECT·무피격. 실제 달성 문구/점수/랭크를 패널 상태에 표시, 현재 결과 화면에서만 재생 버튼 활성. 다른 QA 화면으로 이동 시 이전 재생 요청 해제. 기존 Editor 전용 저장 차단 및 일반 결과 처리 불변. 200판정 샘플 기준 FC 940000 S, PC 990000 S, AP 1000000 SS를 실제 판정 및 랭크 함수와 대조하는 회귀 테스트 추가. Unity 컴파일·실제 화면·저장 해시 검수 NOT_RUN. 원복 1562a616ca3249697b756339f418cc9718fa030b.
+
+### 2026-12-03 — 원형 피노 대사창 미표시 원인 수정
+사용자 최신 커밋 수신 후에도 미표시 보고. 원인: MouseBootSequenceUI의 Editor QA Active 전체 우회 및 RuruEditorQARunner 실습 단계0의 강제 곡 seek. QA Active는 저장 격리만 담당하도록 정상 튜토리얼 우회를 제거, 단계0은 실제 무음 선행 실습 경로로 진입, 단계1~5 및 일반곡 기존 명시적 QA seek 보존. 튜토리얼 컨트롤러 누락 시 음악 시작 차단 및 로그, 중복 boot Start 방어. 개발자 창 단계0 버튼에 원형 대사창 명시. 실제 Tutorial 씬에서 원형 Mask/기존 Sprite 생성 및 chart 미시작 PlayMode 테스트 추가, CI 실제 플레이어 캡처에 04b-tutorial-movement-profile 추가. 기존 레몬 소다 음원/채보/대사/레이아웃/저장 정책 불변. 이전 Windows 빌드 성공, 신규 단위 테스트 13/13 통과, 전체 EditMode 420/429 및 PlayMode 5/6, 캡처 실패. 새 수정 실제 컴파일/실행/시각 검수 대기. 원복 f251980167fc7f36fd6dbdd66c72b4dfd19bc5bc.

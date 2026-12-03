@@ -125,7 +125,7 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
 
     private void Start()
     {
-        if (enabled && overlayRoot != null)
+        if (enabled && overlayRoot != null && !bootCompleted)
             StartCoroutine(PowerOnRoutine());
     }
 
@@ -159,25 +159,28 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         SetLineAlpha(bottomEdgeImage, 0f);
 
         // Tutorial-only silent movement and dialogue before the real DSP startup.
-        var tutorial = GetComponentInParent<MouseTutorialController>();
-        if (gameObject.scene.name == "Tutorial" && tutorial != null)
+        if (gameObject.scene.name == "Tutorial")
         {
-#if UNITY_EDITOR
-            if (!RuruEditorQARunner.Active)
-#endif
+            var tutorial = GetComponentInParent<MouseTutorialController>();
+            if (tutorial == null)
             {
-                SetOpening(1f);
-                yield return tutorial.RunMovementPrelude();
-                if (tutorial.IsLeavingPractice) yield break;
-                float closeElapsed = 0f;
-                while (closeElapsed < .18f)
-                {
-                    if (Application.isFocused) closeElapsed += Time.unscaledDeltaTime;
-                    SetOpening(1f - Mathf.Clamp01(closeElapsed / .18f));
-                    yield return null;
-                }
-                SetOpening(0f);
+                Debug.LogError("[Tutorial] Movement prelude controller missing; chart remains disabled.", this);
+                yield break;
             }
+            // QA being active only isolates saves. It must not bypass the
+            // real flow; explicit later-chapter seeks use EditorQAOpenGameplay.
+            SetOpening(1f);
+            Debug.Log("[Tutorial] Entering silent movement prelude", this);
+            yield return tutorial.RunMovementPrelude();
+            if (tutorial.IsLeavingPractice) yield break;
+            float closeElapsed = 0f;
+            while (closeElapsed < .18f)
+            {
+                if (Application.isFocused) closeElapsed += Time.unscaledDeltaTime;
+                SetOpening(1f - Mathf.Clamp01(closeElapsed / .18f));
+                yield return null;
+            }
+            SetOpening(0f);
         }
 
         // Introduce the actual selected track on the closed display.

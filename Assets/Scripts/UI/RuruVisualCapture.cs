@@ -54,6 +54,19 @@ public sealed class RuruVisualCapture : MonoBehaviour
         yield return Load("SongSelectScene"); yield return Shot("03-song-select");
         yield return Load("Tutorial"); yield return new WaitForSecondsRealtime(2f);
         yield return Shot("04-tutorial-dialogue");
+        // Capture the actual new UI via the normal boot/prelude path; do not
+        // simulate completion or run the chart during this visual check.
+        var tutorial=FindObjectOfType<MouseTutorialController>();
+        var begin=typeof(MouseTutorialController).GetMethod("BeginPractice",BindingFlags.Instance|BindingFlags.NonPublic);
+        if(tutorial==null||begin==null){Debug.LogError("QA: missing tutorial practice entry");Application.Quit(3);yield break;}
+        begin.Invoke(tutorial,null);
+        float profileDeadline=Time.realtimeSinceStartup+12f;
+        while(GameObject.Find("PinoMovementProfile")==null&&Time.realtimeSinceStartup<profileDeadline)yield return null;
+        var preludeChart=FindObjectOfType<MouseModeChartPlayer>(true);
+        if(GameObject.Find("PinoMovementProfile")==null||preludeChart==null||preludeChart.IsChartPlaying)
+        {Debug.LogError("QA: tutorial profile absent or chart started before movement");Application.Quit(3);yield break;}
+        yield return new WaitForSecondsRealtime(2f);
+        yield return Shot("04b-tutorial-movement-profile");
         var catalog = Resources.Load<SongSelectChartCatalog>("SongSelectChartCatalog");
         if (catalog != null)
         {

@@ -492,7 +492,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             EditorGUILayout.HelpBox("곡 선택 버튼은 위 기록 상태를 그대로 사용합니다. 전곡 SS 즉시 확인은 모든 곡에 보라 SS를 표시합니다. 샘플은 실제 기록에 반영되지 않습니다.",MessageType.None);
             Pair("튜토리얼 시작 대화","tutorial","튜토리얼 종료 대화","closing");
             chapter=EditorGUILayout.Popup("실습 단계",chapter,Chapters);
-            if(GUILayout.Button("선택 실습부터 시작",GUILayout.Height(28)))Launch("practice");
+            if(GUILayout.Button(chapter==0?"이동 실습 (피노 원형 대사창)":"선택 실습부터 시작",GUILayout.Height(28)))Launch("practice");
 
             EditorGUILayout.Space(12);
             EditorGUILayout.LabelField("곡 및 탄막 검수",EditorStyles.boldLabel);

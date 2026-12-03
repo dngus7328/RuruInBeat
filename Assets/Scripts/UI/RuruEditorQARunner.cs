@@ -264,8 +264,15 @@ public sealed class RuruEditorQARunner : MonoBehaviour
                 {
                     var tutorial=FindObjectOfType<MouseTutorialController>(true);
                     if(tutorial==null){SetStatus("튜토리얼 컨트롤러 없음");yield break;}
-                    offset=tutorial.EditorQAChapterSeconds(r.chapter);
                     tutorial.EditorQAEnterPractice();
+                    // Chapter zero is a silent interactive prelude, not song
+                    // position zero. Keep the chart disabled until real completion.
+                    if(r.chapter==0)
+                    {
+                        SetStatus("이동 실습 · 원형 피노 대사창 · 음악 시작 대기 · 저장 차단");
+                        yield break;
+                    }
+                    offset=tutorial.EditorQAChapterSeconds(r.chapter);
                 }
                 var boot=FindObjectOfType<MouseBootSequenceUI>(true);
                 var chart=FindObjectOfType<MouseModeChartPlayer>(true);
