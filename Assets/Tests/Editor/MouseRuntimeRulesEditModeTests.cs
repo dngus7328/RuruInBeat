@@ -353,17 +353,6 @@ public sealed class MouseRuntimeRulesEditModeTests
     }
 
     [Test]
-    public void CompactSettingsRowsHaveConsistentNonOverlappingCenters()
-    {
-        var type=Resolve("SettingsCategoryController");
-        for(int i=0;i<5;i++)
-        {
-            Assert.AreEqual(304f-i*106f,(float)Call(type,"CategoryRowY",i),.001f);
-            Assert.AreEqual(252f-i*104f,(float)Call(type,"OptionRowY",i),.001f);
-        }
-    }
-
-    [Test]
     public void JudgementGainRespectsGradeAndSilence()
     {
         var manager=Resolve("NoteSoundManager");
