@@ -176,3 +176,6 @@ PC 마우스 전용, 데모 일반곡 6곡·곡당 1채보·별도 Lv.1 튜토�
 
 ## 2026-12-03 — 보스형 공격 패턴 확장 1차 구현
 최신 음악 우선 명세에 맞춰 기존 patternId 옵션을 확장: laser sweep(시작→종료 각도, -70~70도), 폭 최대 .42, 실제 tempo map 박자 진행, 시작/종료 위험 경계와 반투명 스윕 영역 예고. 움직이는 광선과 피노의 동시 이동을 분할 검사. 기존 기본 각도/폭/발사 시점 보존. 노즐 링 축소 및 기존 위험탄 코어 재사용. burst는 source 위치의 적에서 목표까지 이동, travel 비율에 따라 정지·충전 색 변화 후 기존 자탄 폭발. 이동 중 폭탄은 예고물이며 충돌은 자탄. adv_chargefan은 beat 기반 연속 이동 거리 및 속도 전환, 최소 1박의 선행 색 변화(효과 OFF에서도 유지), 사용자 편집 count/waves/spacing/source/boost/warn/slow/fast/spread. 개발자 검수에 와이드/좌우 스윕/좌중우 순차/지정 폭탄/가속 예시 및 raw 설정 입력 추가. 새 예시의 난이도·회피 경로는 제작 후보이며 정식 곡에 아직 배치하지 않음. 기존 6곡 노트/공격 데이터/레벨/점수/저장 유지. EditMode 회귀 추가. Unity 컴파일/실제 화면/회피/음악 정합성 검증 NOT_RUN. 원복 2a429854675447420dd8e9cdb4cdf9d42ed37707.
+
+### 2026-12-03 — 보스 패턴 컴파일 오류 긴급 수정
+사용자 Safe Mode 진입 및 GitHub Actions 47008786487 PlayMode 로그의 CS0136 두 건 확인. MouseModeBulletPatternLibrary.Generate 내부 adv_chargefan의 spacing/spread 지역 변수가 같은 메서드 후반 지역 변수와 이름 충돌. chargeWaveSpacing/chargeFanSpread로 선언 및 참조만 변경. 직렬화 옵션 문자열, 계산식, 기존 패턴, 곡/씬/저장 유지. 재컴파일 CI 결과 확인 전 PASS 주장 금지. 원복 a666a3d4ba30cab36d3ff6989b5488326692535d.

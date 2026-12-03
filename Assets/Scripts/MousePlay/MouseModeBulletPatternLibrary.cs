@@ -298,21 +298,21 @@ public static class MouseModeBulletPatternLibrary
                 int count=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"count",13f)),5,39);
                 int waves=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"waves",2f)),1,6);
                 float source=Mathf.Clamp(GetParameter(encoded,"source",.5f),.12f,.88f);
-                float spacing=Mathf.Clamp(GetParameter(encoded,"spacing",1.5f),.5f,8f);
+                float chargeWaveSpacing=Mathf.Clamp(GetParameter(encoded,"spacing",1.5f),.5f,8f);
                 float delay=Mathf.Clamp(GetParameter(encoded,"boost",2.5f),1.5f,8f);
                 float warning=Mathf.Clamp(GetParameter(encoded,"warn",1.1f),1f,delay);
                 float slow=Mathf.Clamp(GetParameter(encoded,"slow",.055f),.025f,.10f);
                 float fast=Mathf.Clamp(GetParameter(encoded,"fast",.25f),slow*1.5f,.40f);
-                float spread=Mathf.Clamp(GetParameter(encoded,"spread",106f),40f,150f);
+                float chargeFanSpread=Mathf.Clamp(GetParameter(encoded,"spread",106f),40f,150f);
                 for(int waveIndex=0;waveIndex<waves;waveIndex++)
                     for(int i=0;i<count;i++)
                     {
-                        float angle=-90f+Mathf.Lerp(-spread*.5f,spread*.5f,i/(float)(count-1))+
+                        float angle=-90f+Mathf.Lerp(-chargeFanSpread*.5f,chargeFanSpread*.5f,i/(float)(count-1))+
                             (waveIndex%2==0?-5f:5f);
                         // Two deliberately offset openings rather than a
                         // uniform wall. Actual route still requires playtest.
                         if(i==count/3||i==count/3+1)continue;
-                        s.Add(new Pellet{atBeat=waveIndex*spacing,lifeBeats=24f,
+                        s.Add(new Pellet{atBeat=waveIndex*chargeWaveSpacing,lifeBeats=24f,
                             origin=new Vector2(source,ChoreographySourceY),angle=angle,
                             speed=slow,boostBeat=delay,boostSpeed=fast,boostWarn=warning,
                             color=0});
