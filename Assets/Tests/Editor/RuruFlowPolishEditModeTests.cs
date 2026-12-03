@@ -216,10 +216,26 @@ public sealed class RuruFlowPolishEditModeTests
         for(int i=0;i<5;i++)
         {
             var rect=(Vector4)method.Invoke(null,new object[]{i,new Vector2(1086f,1448f)});
-            Assert.AreEqual(51f,rect.y*head[i]/1448f,.001f);
+            Assert.AreEqual(84f,rect.y*head[i]/1448f,.001f);
             Assert.AreEqual(0f,rect.z+(eyeX[i]/1086f-.5f)*rect.x,.001f);
-            Assert.AreEqual(-4f,rect.w-(eyeY[i]/1448f-.5f)*rect.y,.001f);
+            Assert.AreEqual(-6.5f,rect.w-(eyeY[i]/1448f-.5f)*rect.y,.001f);
         }
+    }
+
+    [Test]
+    public void MovementProfileIsReadableAt1080And720()
+    {
+        var type=RuntimeType("MouseTutorialController");
+        float width=(float)type.GetField("MovementProfileWidth").GetRawConstantValue();
+        float height=(float)type.GetField("MovementProfileHeight").GetRawConstantValue();
+        float diameter=(float)type.GetField("MovementProfileDiameter").GetRawConstantValue();
+        float body=(float)type.GetField("MovementProfileBodySize").GetRawConstantValue();
+        Assert.AreEqual(640f,width);
+        Assert.AreEqual(156f,height);
+        Assert.AreEqual(112f,diameter);
+        Assert.GreaterOrEqual(body*2f/3f,20f);
+        Assert.Less(64f+width,1920f-64f-440f);
+        Assert.Less(diameter,height);
     }
 
 }

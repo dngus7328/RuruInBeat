@@ -659,39 +659,51 @@ public sealed class MouseTutorialController : MonoBehaviour
         yield return null;
     }
 
+    public const float MovementProfileWidth = 640f;
+    public const float MovementProfileHeight = 156f;
+    public const float MovementProfileDiameter = 112f;
+    public const float MovementProfileBodySize = 30f;
+
     private void BuildMovementProfile()
     {
         if (profileWindow != null) return;
         var stage = RuruConsoleUI.Stage(transform, "MovementProfileStage");
         profileWindow = RuruConsoleUI.Region(stage, "PinoMovementProfile",
-            64f/1920f, 64f/1080f, 480f/1920f, 168f/1080f);
+            64f/1920f, 64f/1080f, (64f+MovementProfileWidth)/1920f,
+            (64f+MovementProfileHeight)/1080f);
         AddImage(profileWindow, new Color(.09f,.075f,.135f,.94f), false);
-        RuruConsoleUI.Strip(profileWindow, "Accent", 0f, 0f, 3f/416f, 1f, RuruConsoleUI.Lilac);
-        const int size = 128;
+        RuruConsoleUI.Strip(profileWindow, "Accent", 0f, 0f, 3f/MovementProfileWidth, 1f, RuruConsoleUI.Lilac);
+        const int size = 256;
         profileDiscTexture = new Texture2D(size,size,TextureFormat.RGBA32,false);
         profileDiscTexture.name = "PinoProfileCircle_Runtime";
         var pixels = new Color32[size*size];
         for(int y=0;y<size;y++)
         for(int x=0;x<size;x++)
         {
-            float d = Vector2.Distance(new Vector2(x+.5f,y+.5f),new Vector2(64f,64f));
-            pixels[y*size+x] = new Color32(255,255,255,(byte)Mathf.RoundToInt(255f*Mathf.Clamp01(64f-d)));
+            float radius=size*.5f;
+            float d = Vector2.Distance(new Vector2(x+.5f,y+.5f),new Vector2(radius,radius));
+            pixels[y*size+x] = new Color32(255,255,255,(byte)Mathf.RoundToInt(255f*Mathf.Clamp01(radius-d)));
         }
         profileDiscTexture.SetPixels32(pixels);
         profileDiscTexture.Apply(false,true);
         profileDisc = Sprite.Create(profileDiscTexture,new Rect(0,0,size,size),new Vector2(.5f,.5f));
-        var rim = RuruConsoleUI.Region(profileWindow,"ProfileRim",12f/416f,16f/104f,84f/416f,88f/104f);
+        const float w = MovementProfileWidth, h = MovementProfileHeight, diameter = MovementProfileDiameter;
+        float bottom=(h-diameter)*.5f;
+        var rim = RuruConsoleUI.Region(profileWindow,"ProfileRim",16f/w,(bottom-2f)/h,(20f+diameter)/w,(bottom+diameter+2f)/h);
         var rimImage = AddImage(rim,RuruConsoleUI.Lilac,false); rimImage.sprite = profileDisc;
-        var crop = RuruConsoleUI.Region(profileWindow,"CircularMask",14f/416f,18f/104f,82f/416f,86f/104f);
+        var crop = RuruConsoleUI.Region(profileWindow,"CircularMask",18f/w,bottom/h,(18f+diameter)/w,(bottom+diameter)/h);
         var disc = AddImage(crop,RuruDialogueLayout.Cream,false); disc.sprite=profileDisc;
         crop.gameObject.AddComponent<Mask>().showMaskGraphic=true;
         var portrait = AddRect("OriginalPinoExpression",crop,new Vector2(.5f,.5f),new Vector2(.5f,.5f));
         profilePortrait = AddImage(portrait,Color.white,false);
         profilePortrait.preserveAspect = true;
-        RuruConsoleUI.Text(profileWindow,"Speaker","피노",96f/416f,.77f,.96f,.97f,17f,RuruConsoleUI.Mint);
-        profileText=RuruConsoleUI.Text(profileWindow,"Speech","",96f/416f,.25f,.96f,.77f,20f,RuruConsoleUI.Paper,TextAlignmentOptions.TopLeft);
-        profileText.enableWordWrapping=true; profileText.fontSizeMin=17f;
-        profileHint=RuruConsoleUI.Text(profileWindow,"ContinueHint","",96f/416f,.035f,.96f,.24f,15f,RuruConsoleUI.Muted);
+        var speaker=RuruConsoleUI.Text(profileWindow,"Speaker","피노",150f/w,116f/h,620f/w,146f/h,24f,RuruConsoleUI.Mint);
+        speaker.enableAutoSizing=false;
+        profileText=RuruConsoleUI.Text(profileWindow,"Speech","",150f/w,32f/h,620f/w,116f/h,MovementProfileBodySize,RuruConsoleUI.Paper,TextAlignmentOptions.TopLeft);
+        profileText.enableWordWrapping=true; profileText.fontSizeMin=26f;
+        profileText.overflowMode=TextOverflowModes.Overflow;
+        profileHint=RuruConsoleUI.Text(profileWindow,"ContinueHint","",150f/w,6f/h,620f/w,30f/h,20f,RuruConsoleUI.Muted);
+        profileHint.fontSizeMin=18f;
         profileWindow.gameObject.SetActive(false);
     }
 
