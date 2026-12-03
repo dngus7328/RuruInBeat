@@ -457,17 +457,18 @@ public sealed class MouseRuntimeRulesEditModeTests
             }
             return false;
         }
+        var origin=new UnityEngine.Vector2(.73f,.24f);
         for(int style=0;style<5;style++)
         foreach(int dir in new[]{-1,1})
         foreach(bool opening in new[]{false,true})
         foreach(bool accent in new[]{false,true})
         {
-            Call(matte,"BuildGeometry",style,0f,aspect,dir,opening,accent,vertices,colors);
+            Call(matte,"BuildGeometry",style,0f,aspect,dir,opening,accent,origin,vertices,colors);
             Assert.AreEqual(0,vertices.Count);
             var seen=new bool[81];
             for(int step=1;step<=10;step++)
             {
-                Call(matte,"BuildGeometry",style,step/10f,aspect,dir,opening,accent,vertices,colors);
+                Call(matte,"BuildGeometry",style,step/10f,aspect,dir,opening,accent,origin,vertices,colors);
                 Assert.AreEqual(vertices.Count,colors.Count);
                 Assert.AreEqual(0,vertices.Count%3);
                 foreach(int palette in colors)Assert.That(palette,Is.InRange(0,accent?1:0));
@@ -482,6 +483,48 @@ public sealed class MouseRuntimeRulesEditModeTests
             }
             Assert.AreEqual(6,vertices.Count,"Full coverage must be one solid quad.");
             foreach(int palette in colors)Assert.AreEqual(0,palette);
+        }
+    }
+
+    [TestCase(0f,0f)]
+    [TestCase(.12f,.83f)]
+    [TestCase(.85f,.22f)]
+    [TestCase(1f,1f)]
+    public void RecordPulseUsesTheSameCapturedOriginForCoverAndReveal(float x,float y)
+    {
+        var type=Resolve("SceneLoadingTransition");
+        var matte=Resolve("RuruTransitionMatte");
+        var origin=new UnityEngine.Vector2(x,y);
+        var viewport=new UnityEngine.Vector2(1920f,1080f);
+        var normalized=(UnityEngine.Vector2)Call(type,"NormalizeOrigin",
+            UnityEngine.Vector2.Scale(origin,viewport),viewport);
+        Assert.Less(UnityEngine.Vector2.Distance(origin,normalized),.0001f);
+        var p=new System.Collections.Generic.List<UnityEngine.Vector2>();
+        var colors=new System.Collections.Generic.List<int>();
+        Call(matte,"BuildGeometry",0,.10f,16f/9f,1,false,true,origin,p,colors);
+        Assert.Greater(p.Count,0);
+        bool hasOrigin=false;
+        foreach(var v in p)if(UnityEngine.Vector2.Distance(v,origin)<.0001f)hasOrigin=true;
+        Assert.IsTrue(hasOrigin,"Cover must expand from the click, not a fixed corner.");
+        Call(matte,"BuildGeometry",0,.90f,16f/9f,1,true,true,origin,p,colors);
+        foreach(var v in p)
+            Assert.Greater(UnityEngine.Vector2.Distance(v,origin),.001f,
+                "The reveal must open at the captured origin.");
+    }
+
+    [Test]
+    public void TransitionPalettesHaveDistinctOpaqueSurfaceAndRim()
+    {
+        var matte=Resolve("RuruTransitionMatte");
+        var used=new System.Collections.Generic.HashSet<UnityEngine.Color32>();
+        for(int profile=0;profile<5;profile++)
+        {
+            var a=(UnityEngine.Color32)Call(matte,"PaletteColor",profile,UnityEngine.Vector2.zero,0);
+            var b=(UnityEngine.Color32)Call(matte,"PaletteColor",profile,UnityEngine.Vector2.one,0);
+            var rim=(UnityEngine.Color32)Call(matte,"PaletteColor",profile,UnityEngine.Vector2.one,1);
+            Assert.AreEqual(255,a.a);Assert.AreEqual(255,b.a);Assert.AreEqual(255,rim.a);
+            Assert.AreNotEqual(a,b);Assert.AreNotEqual(b,rim);
+            Assert.IsTrue(used.Add(b),"Each transition profile needs a distinct surface palette.");
         }
     }
 

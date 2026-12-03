@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>Context-specific opaque transition mattes. Gameplay destinations
@@ -18,6 +19,7 @@ public sealed class SceneLoadingTransition : MonoBehaviour
     private TMP_Text loadingLabel;
     private TMP_Text songTitle;
     private Coroutine running;
+    private Vector2 transitionOrigin = new Vector2(.5f,.5f);
 
     private const float GameplayHandoffSeconds = .20f;
     private const float LoadingTextDelaySeconds = .12f;
@@ -34,9 +36,44 @@ public sealed class SceneLoadingTransition : MonoBehaviour
             Debug.LogError("[SceneLoading] Scene is not available in Build Settings: " + sceneName);
             return false;
         }
+        // Capture before building the overlay or replacing the EventSystem.
+        Vector2 origin = CaptureTransitionOrigin();
         EnsureInstance();
+        current.transitionOrigin = origin;
         current.running = current.StartCoroutine(current.ChangeScene(sceneName));
         return true;
+    }
+
+    public static Vector2 NormalizeOrigin(Vector2 screenPoint,Vector2 viewport)
+    {
+        if(viewport.x<=0f||viewport.y<=0f)return new Vector2(.5f,.5f);
+        return new Vector2(Mathf.Clamp01(screenPoint.x/viewport.x),
+            Mathf.Clamp01(screenPoint.y/viewport.y));
+    }
+
+    private static Vector2 CaptureTransitionOrigin()
+    {
+        Vector2 viewport=new Vector2(Screen.width,Screen.height);
+        if(Cursor.lockState!=CursorLockMode.Locked &&
+            (Input.GetMouseButtonDown(0)||Input.GetMouseButtonUp(0)))
+            return NormalizeOrigin(Input.mousePosition,viewport);
+        // Keyboard submit or programmatic navigation: use selected UI focus,
+        // never a stale pointer position left somewhere unrelated.
+        var selected=EventSystem.current!=null?EventSystem.current.currentSelectedGameObject:null;
+        var rt=selected!=null?selected.transform as RectTransform:null;
+        if(rt!=null&&rt.gameObject.activeInHierarchy)
+        {
+            Canvas canvas=rt.GetComponentInParent<Canvas>();
+            if(canvas!=null)
+            {
+                Canvas root=canvas.rootCanvas;
+                Camera cam=root.renderMode==RenderMode.ScreenSpaceOverlay?null:root.worldCamera;
+                if(root.renderMode!=RenderMode.ScreenSpaceOverlay&&cam==null)cam=Camera.main;
+                Vector2 point=RectTransformUtility.WorldToScreenPoint(cam,rt.TransformPoint(rt.rect.center));
+                return NormalizeOrigin(point,viewport);
+            }
+        }
+        return new Vector2(.5f,.5f);
     }
 
     private static void EnsureInstance()
@@ -177,8 +214,7 @@ public sealed class SceneLoadingTransition : MonoBehaviour
     {
         var save=SaveManager.Instance;
         bool effects=save==null || save.Data==null || save.Data.effectDisplay;
-        Color accent=Color.Lerp(RuruConsoleUI.Ink,RuruConsoleUI.Lilac,.62f);
-        matte.SetState(profile,coverage,direction,opening,effects,(Color32)accent);
+        matte.SetState(profile,coverage,direction,opening,effects,transitionOrigin);
     }
 
     private void UpdateLoadingText(float elapsed)
