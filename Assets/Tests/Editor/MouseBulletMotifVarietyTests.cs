@@ -1279,10 +1279,10 @@ public sealed class MouseBulletMotifVarietyTests
         Assert.IsNotNull(asset);
         var so=new SerializedObject(asset);
         Assert.AreEqual(1,so.FindProperty("data.level").intValue);
-        Assert.AreEqual(31,so.FindProperty("data.notes").arraySize);
+        Assert.AreEqual(51,so.FindProperty("data.notes").arraySize);
         var attacks=so.FindProperty("data.attacks");
         Assert.AreEqual(4,attacks.arraySize);
-        var expectedBeats=new[]{90f,100f,120f,136f};
+        var expectedBeats=new[]{90f,100f,120f,136.5f};
         var expectedCounts=new[]{11,18,6,12};
         var expectedWaves=new[]{3,3,2,3};
         var generate=PatternType.GetMethod("Generate",new[]{typeof(string)});
@@ -1342,7 +1342,7 @@ public sealed class MouseBulletMotifVarietyTests
         var controller=Type.GetType("MouseTutorialController, Assembly-CSharp");
         Assert.IsNotNull(controller);
         var starts=(float[])controller.GetField("ChapterBeats",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
-        CollectionAssert.AreEqual(new[]{0f,12f,36f,60f,84f,108f},starts);
+        CollectionAssert.AreEqual(new[]{0f,0f,36f,60f,84f,108f},starts);
         var notes=so.FindProperty("data.notes");
         int[] counts=new int[6];
         int combinedMask=0,judgements=0;
@@ -1365,9 +1365,25 @@ public sealed class MouseBulletMotifVarietyTests
             Assert.Less(.02f+.6f*end,clip.length-.13f);
             judgements+=kind==2?2:1;
         }
-        CollectionAssert.AreEqual(new[]{0,8,8,3,0,12},counts);
+        CollectionAssert.AreEqual(new[]{0,20,15,4,0,12},counts);
         Assert.AreEqual(7,combinedMask);
-        Assert.AreEqual(35,judgements);
+        Assert.AreEqual(56,judgements);
+        Assert.AreEqual(4.5f,notes.GetArrayElementAtIndex(0).FindPropertyRelative("beat").floatValue,.001f);
+        var eventBeats=new List<float>();
+        for(int i=0;i<notes.arraySize;i++)
+        {
+            var item=notes.GetArrayElementAtIndex(i);
+            eventBeats.Add(item.FindPropertyRelative("beat").floatValue);
+            if(item.FindPropertyRelative("kind").enumValueIndex==2)
+                eventBeats.Add(item.FindPropertyRelative("endBeat").floatValue);
+        }
+        eventBeats.Sort();
+        for(int i=1;i<eventBeats.Count;i++)
+            Assert.GreaterOrEqual((eventBeats[i]-eventBeats[i-1])*.6f,.4999f);
+        for(int i=2;i<eventBeats.Count;i++)
+            Assert.GreaterOrEqual((eventBeats[i]-eventBeats[i-2])*.6f,.9999f);
+        Assert.IsTrue(eventBeats.Exists(x=>Mathf.Abs(x-18.333333f)<.0001f));
+        Assert.IsTrue(eventBeats.Exists(x=>Mathf.Abs(x-42.333333f)<.0001f));
         Assert.IsNotNull(Type.GetType("MouseBootSequenceUI, Assembly-CSharp")
             .GetMethod("TryCloseForTutorial"));
     }

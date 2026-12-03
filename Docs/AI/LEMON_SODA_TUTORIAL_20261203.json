@@ -1,50 +1,42 @@
 {
-  "status": "STATIC_REBUILT_RUNTIME_QA_REQUIRED",
-  "base": "aef7569972842812fe67f0a4c38d258b006d2165",
+  "status": "STATIC_REAUTHORED_RUNTIME_AND_LISTENING_QA_REQUIRED",
+  "base": "2ef44965f123fbab41c2583a39e948ae59148013",
+  "previousReportCommit": "2ef44965f123fbab41c2583a39e948ae59148013",
   "songId": "TUTORIAL_MOUSE",
-  "title": "레몬 소다 (Lemon Soda)",
+  "title": "Lemon Soda",
   "level": 1,
   "audio": {
     "path": "Assets/Song/Lemon Soda.mp3",
+    "uploadedName": "Lemon Soda(2).mp3",
     "gitBlob": "d94a17613234c2c51f1a9e7da6e36a1bfb1f7def",
     "uploadedBlobMatches": true,
-    "decodedSeconds": 90.76,
     "containerSeconds": 90.792,
+    "decodedSeconds": 90.76,
     "sourceSampleRate": 48000,
     "analysisSampleRate": 24000,
-    "fft": 1024,
-    "hop": 120,
-    "method": "Mono PCM STFT positive log spectral flux, normalized three-band novelty, autocorrelation and phase match",
-    "onsets": 1257,
-    "periodCandidates": [
-      {
-        "bpm": 200,
-        "correlation": 0.764
-      },
-      {
-        "bpm": 100,
-        "correlation": 0.742
-      },
-      {
-        "bpm": 66.67,
-        "correlation": 0.738
-      }
-    ],
-    "chosenBpm": 100,
+    "bpm": 100,
     "beatZeroSeconds": 0.02,
-    "tempoChanges": [],
-    "limitation": "No human listening or isolated instrument transcription; phase grid at 100 BPM and half beats strongly supported by audio."
+    "method": "Hann STFT 1024/hop120 mono PCM; positive log spectral flux across 35–130,130–350,350–1500,1500–5000,5000–11000 Hz; each band normalized at 95th percentile; weighted 0.4 low,0.3 lower mid,0.3 mean upper bands; local max −35/+55 ms; harmonic median separation STFT 4096/hop480 to examine pitch-class continuity. No isolated stem transcription.",
+    "phasePeakSeconds": [
+      0.02,
+      0.32,
+      0.21,
+      0.51
+    ],
+    "interpretation": "100 BPM base remains viable; 200 BPM half-beat pulse and ternary-offset transients are clearly present. No evidence for changing global tempo or offset.",
+    "limitation": "Spectral strength is a relative proxy for accents, not proof of exact instrument/lead melody or subjective sync; actual Unity hit-sound and physical play review required."
   },
   "chapterStarts": [
     {
       "chapter": "이동",
       "beat": 0,
-      "seconds": 0
+      "seconds": 0,
+      "beforeMusic": true
     },
     {
       "chapter": "왼쪽 클릭",
-      "beat": 12,
-      "seconds": 7.22
+      "beat": 0,
+      "seconds": 0.02
     },
     {
       "chapter": "오른쪽 클릭",
@@ -67,353 +59,484 @@
       "seconds": 64.82
     }
   ],
-  "design": "Mirror the same entry rhythm and shape for L/R; 4/4/2-beat wheel gestures; no notes during dodge chapter; alternating clusters and moving gaps; short note response then silence during the mixed heavy attack; last strong accent at 88.22s.",
-  "notes": 31,
-  "wheels": 4,
-  "judgements": 35,
+  "firstHitSeconds": 2.72,
+  "notes": 51,
+  "wheels": 5,
+  "judgements": 56,
   "maxNps": 2,
+  "minGapSeconds": 0.5,
+  "oldComparison": {
+    "notes": 31,
+    "judgements": 35,
+    "firstHitSeconds": 9.62,
+    "meanWeightedLocalAccent": 0.9209142857,
+    "weakBelow1": 24
+  },
+  "newComparison": {
+    "meanWeightedLocalAccent": 1.403375,
+    "weakBelow1": 8,
+    "maxLocalPeakOffsetMs": 20
+  },
+  "design": "Replace copied sparse L/R rhythm with independent four-/five-note phrases from observed accents, include measured ternary subdivisions at beats 18⅓ and 42⅓. Smooth eight-point arc motifs. Four wheel-only phrases 64.5–67,70–72.5,76.5–78.5,80.5–82.5 and combined wheel 124–126.5; endpoint accents and harmonic continuity rather than fixed length. Note-free dodge segment unchanged. Mixed section remains 12 notes with a gap during final barrage; last four notes follow strong outro attacks.",
   "judgmentPoints": [
     {
-      "beat": 16,
-      "seconds": 9.62,
-      "nearestPcmOnsetSeconds": 9.62,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.6
+      "beat": 4.5,
+      "seconds": 2.72,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.88
     },
     {
-      "beat": 20,
-      "seconds": 12.02,
-      "nearestPcmOnsetSeconds": 12.02,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.71
+      "beat": 6,
+      "seconds": 3.62,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.449
     },
     {
-      "beat": 22,
-      "seconds": 13.22,
-      "nearestPcmOnsetSeconds": 13.22,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 2.13
+      "beat": 7,
+      "seconds": 4.22,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.702
     },
     {
-      "beat": 24,
-      "seconds": 14.42,
-      "nearestPcmOnsetSeconds": 14.42,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.66
+      "beat": 8.5,
+      "seconds": 5.12,
+      "localWeightedPeakOffsetMs": 15,
+      "weightedLocalAccent": 1.258
     },
     {
-      "beat": 28,
-      "seconds": 16.82,
-      "nearestPcmOnsetSeconds": 16.82,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 2.14
+      "beat": 11,
+      "seconds": 6.62,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.651
     },
     {
-      "beat": 30,
-      "seconds": 18.02,
-      "nearestPcmOnsetSeconds": 18.02,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.79
+      "beat": 12,
+      "seconds": 7.22,
+      "localWeightedPeakOffsetMs": 0,
+      "weightedLocalAccent": 1.225
     },
     {
-      "beat": 31.5,
-      "seconds": 18.92,
-      "nearestPcmOnsetSeconds": 18.92,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 2.43
+      "beat": 13.5,
+      "seconds": 8.12,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 2.303
     },
     {
-      "beat": 33,
-      "seconds": 19.82,
-      "nearestPcmOnsetSeconds": 19.82,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 2.13
+      "beat": 15,
+      "seconds": 9.02,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 0.983
     },
     {
-      "beat": 40,
-      "seconds": 24.02,
-      "nearestPcmOnsetSeconds": 24.025,
-      "onsetMinusEventMs": 5,
-      "noveltyStrength": 1.53
+      "beat": 16.5,
+      "seconds": 9.92,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 2.285
+    },
+    {
+      "beat": 18.333333,
+      "seconds": 11.02,
+      "localWeightedPeakOffsetMs": 0,
+      "weightedLocalAccent": 1.765
+    },
+    {
+      "beat": 20.5,
+      "seconds": 12.32,
+      "localWeightedPeakOffsetMs": 15,
+      "weightedLocalAccent": 1.277
+    },
+    {
+      "beat": 21.5,
+      "seconds": 12.92,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.227
+    },
+    {
+      "beat": 23.5,
+      "seconds": 14.12,
+      "localWeightedPeakOffsetMs": 0,
+      "weightedLocalAccent": 1.092
+    },
+    {
+      "beat": 24.5,
+      "seconds": 14.72,
+      "localWeightedPeakOffsetMs": 15,
+      "weightedLocalAccent": 1.193
+    },
+    {
+      "beat": 26.5,
+      "seconds": 15.92,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 0.967
+    },
+    {
+      "beat": 27.5,
+      "seconds": 16.52,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.297
+    },
+    {
+      "beat": 29,
+      "seconds": 17.42,
+      "localWeightedPeakOffsetMs": 0,
+      "weightedLocalAccent": 1.116
+    },
+    {
+      "beat": 31,
+      "seconds": 18.62,
+      "localWeightedPeakOffsetMs": 15,
+      "weightedLocalAccent": 0.904
+    },
+    {
+      "beat": 32.5,
+      "seconds": 19.52,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.272
+    },
+    {
+      "beat": 35,
+      "seconds": 21.02,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.538
+    },
+    {
+      "beat": 38,
+      "seconds": 22.82,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.595
+    },
+    {
+      "beat": 39.5,
+      "seconds": 23.72,
+      "localWeightedPeakOffsetMs": 0,
+      "weightedLocalAccent": 1.236
+    },
+    {
+      "beat": 41.5,
+      "seconds": 24.92,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.177
+    },
+    {
+      "beat": 42.333333,
+      "seconds": 25.42,
+      "localWeightedPeakOffsetMs": 0,
+      "weightedLocalAccent": 1.592
     },
     {
       "beat": 44,
       "seconds": 26.42,
-      "nearestPcmOnsetSeconds": 26.42,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 3.12
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.888
     },
     {
-      "beat": 46,
-      "seconds": 27.62,
-      "nearestPcmOnsetSeconds": 27.625,
-      "onsetMinusEventMs": 5,
-      "noveltyStrength": 1.35
+      "beat": 46.5,
+      "seconds": 27.92,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.43
     },
     {
-      "beat": 48,
-      "seconds": 28.82,
-      "nearestPcmOnsetSeconds": 28.82,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.12
+      "beat": 47.5,
+      "seconds": 28.52,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.031
     },
     {
-      "beat": 52,
-      "seconds": 31.22,
-      "nearestPcmOnsetSeconds": 31.22,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 2.93
+      "beat": 49.5,
+      "seconds": 29.72,
+      "localWeightedPeakOffsetMs": 0,
+      "weightedLocalAccent": 0.774
     },
     {
-      "beat": 54,
-      "seconds": 32.42,
-      "nearestPcmOnsetSeconds": 32.42,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 2.17
+      "beat": 51,
+      "seconds": 30.62,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.885
     },
     {
-      "beat": 55.5,
-      "seconds": 33.32,
-      "nearestPcmOnsetSeconds": 33.32,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.92
+      "beat": 52.5,
+      "seconds": 31.52,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.254
     },
     {
-      "beat": 57,
-      "seconds": 34.22,
-      "nearestPcmOnsetSeconds": 34.22,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 2.18
+      "beat": 53.5,
+      "seconds": 32.12,
+      "localWeightedPeakOffsetMs": 0,
+      "weightedLocalAccent": 0.987
     },
     {
-      "beat": 64,
-      "seconds": 38.42,
-      "nearestPcmOnsetSeconds": 38.42,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.3
+      "beat": 55,
+      "seconds": 33.02,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.535
     },
     {
-      "beat": 68,
-      "seconds": 40.82,
-      "nearestPcmOnsetSeconds": 40.815,
-      "onsetMinusEventMs": -5,
-      "noveltyStrength": 2.42
+      "beat": 56.5,
+      "seconds": 33.92,
+      "localWeightedPeakOffsetMs": 15,
+      "weightedLocalAccent": 1.187
     },
     {
-      "beat": 72,
-      "seconds": 43.22,
-      "nearestPcmOnsetSeconds": 43.22,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 2.03
+      "beat": 58,
+      "seconds": 34.82,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.05
     },
     {
-      "beat": 76,
-      "seconds": 45.62,
-      "nearestPcmOnsetSeconds": 45.62,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.77
+      "beat": 59.5,
+      "seconds": 35.72,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.133
     },
     {
-      "beat": 79,
-      "seconds": 47.42,
-      "nearestPcmOnsetSeconds": 47.42,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.59
+      "beat": 64.5,
+      "seconds": 38.72,
+      "localWeightedPeakOffsetMs": 15,
+      "weightedLocalAccent": 1.145
     },
     {
-      "beat": 81,
-      "seconds": 48.62,
-      "nearestPcmOnsetSeconds": 48.62,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 0.82
+      "beat": 67,
+      "seconds": 40.22,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.73
     },
     {
-      "beat": 112,
-      "seconds": 67.22,
-      "nearestPcmOnsetSeconds": 67.22,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.01
+      "beat": 70,
+      "seconds": 42.02,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.764
+    },
+    {
+      "beat": 72.5,
+      "seconds": 43.52,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 1.217
+    },
+    {
+      "beat": 76.5,
+      "seconds": 45.92,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.054
+    },
+    {
+      "beat": 78.5,
+      "seconds": 47.12,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 2.178
+    },
+    {
+      "beat": 80.5,
+      "seconds": 48.32,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.211
+    },
+    {
+      "beat": 82.5,
+      "seconds": 49.52,
+      "localWeightedPeakOffsetMs": 15,
+      "weightedLocalAccent": 0.815
+    },
+    {
+      "beat": 112.5,
+      "seconds": 67.52,
+      "localWeightedPeakOffsetMs": 10,
+      "weightedLocalAccent": 2.077
     },
     {
       "beat": 114,
       "seconds": 68.42,
-      "nearestPcmOnsetSeconds": 68.425,
-      "onsetMinusEventMs": 5,
-      "noveltyStrength": 2.17
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.448
     },
     {
-      "beat": 116,
-      "seconds": 69.62,
-      "nearestPcmOnsetSeconds": 69.62,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.83
+      "beat": 116.5,
+      "seconds": 69.92,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.074
     },
     {
       "beat": 118,
       "seconds": 70.82,
-      "nearestPcmOnsetSeconds": 70.82,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 2.1
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.075
     },
     {
-      "beat": 124.5,
-      "seconds": 74.72,
-      "nearestPcmOnsetSeconds": 74.72,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.08
+      "beat": 124,
+      "seconds": 74.42,
+      "localWeightedPeakOffsetMs": 15,
+      "weightedLocalAccent": 0.99
     },
     {
-      "beat": 128.5,
-      "seconds": 77.12,
-      "nearestPcmOnsetSeconds": 77.12,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.87
+      "beat": 126.5,
+      "seconds": 75.92,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.392
     },
     {
-      "beat": 130,
-      "seconds": 78.02,
-      "nearestPcmOnsetSeconds": 78.025,
-      "onsetMinusEventMs": 5,
-      "noveltyStrength": 1.99
+      "beat": 129.5,
+      "seconds": 77.72,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.484
     },
     {
       "beat": 132,
       "seconds": 79.22,
-      "nearestPcmOnsetSeconds": 79.22,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 2.17
+      "localWeightedPeakOffsetMs": 20,
+      "weightedLocalAccent": 0.975
     },
     {
-      "beat": 134,
-      "seconds": 80.42,
-      "nearestPcmOnsetSeconds": 80.42,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.97
+      "beat": 133.5,
+      "seconds": 80.12,
+      "localWeightedPeakOffsetMs": 0,
+      "weightedLocalAccent": 1.455
     },
     {
-      "beat": 142,
-      "seconds": 85.22,
-      "nearestPcmOnsetSeconds": 85.215,
-      "onsetMinusEventMs": -5,
-      "noveltyStrength": 1.19
+      "beat": 143,
+      "seconds": 85.82,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 2.112
     },
     {
-      "beat": 144,
-      "seconds": 86.42,
-      "nearestPcmOnsetSeconds": 86.42,
-      "onsetMinusEventMs": 0,
-      "noveltyStrength": 1.72
+      "beat": 144.5,
+      "seconds": 86.72,
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 2.131
     },
     {
       "beat": 145.5,
       "seconds": 87.32,
-      "nearestPcmOnsetSeconds": 87.315,
-      "onsetMinusEventMs": -5,
-      "noveltyStrength": 3.12
+      "localWeightedPeakOffsetMs": 5,
+      "weightedLocalAccent": 1.661
     },
     {
       "beat": 147,
       "seconds": 88.22,
-      "nearestPcmOnsetSeconds": 88.215,
-      "onsetMinusEventMs": -5,
-      "noveltyStrength": 3.69
+      "localWeightedPeakOffsetMs": 0,
+      "weightedLocalAccent": 1.463
     }
   ],
   "attackRiskBeats": [
     90,
     100,
     120,
-    136
+    136.5
   ],
   "nominalReleases": [
     {
       "beat": 85.5,
-      "seconds": 51.32,
-      "onsetMinusNominalReleaseMs": 0
+      "seconds": 51.32
     },
     {
       "beat": 87,
-      "seconds": 52.22,
-      "onsetMinusNominalReleaseMs": 0
+      "seconds": 52.22
     },
     {
       "beat": 88.5,
-      "seconds": 53.12,
-      "onsetMinusNominalReleaseMs": 0
+      "seconds": 53.12
     },
     {
       "beat": 95.5,
-      "seconds": 57.32,
-      "onsetMinusNominalReleaseMs": 0
+      "seconds": 57.32
     },
     {
       "beat": 97,
-      "seconds": 58.22,
-      "onsetMinusNominalReleaseMs": 15
+      "seconds": 58.22
     },
     {
       "beat": 98.5,
-      "seconds": 59.12,
-      "onsetMinusNominalReleaseMs": 0
+      "seconds": 59.12
     },
     {
       "beat": 115.5,
-      "seconds": 69.32,
-      "onsetMinusNominalReleaseMs": 0
+      "seconds": 69.32
     },
     {
       "beat": 117,
-      "seconds": 70.22,
-      "onsetMinusNominalReleaseMs": 0
+      "seconds": 70.22
     },
     {
-      "beat": 131.5,
-      "seconds": 78.92,
-      "onsetMinusNominalReleaseMs": 0
+      "beat": 132,
+      "seconds": 79.22
     },
     {
-      "beat": 133,
-      "seconds": 79.82,
-      "onsetMinusNominalReleaseMs": 0
+      "beat": 133.5,
+      "seconds": 80.12
     },
     {
-      "beat": 134.5,
-      "seconds": 80.72,
-      "onsetMinusNominalReleaseMs": 5
+      "beat": 135,
+      "seconds": 81.02
     }
   ],
+  "lastAttackComparison": {
+    "oldReleaseBeats": [
+      131.5,
+      133,
+      134.5
+    ],
+    "oldWeightedAccent": [
+      1.238,
+      0.638,
+      0.576
+    ],
+    "newReleaseBeats": [
+      132,
+      133.5,
+      135
+    ],
+    "newWeightedAccent": [
+      0.975,
+      1.455,
+      1.119
+    ]
+  },
   "pellets": 47,
   "volleyCount": 11,
   "routeModel": {
-    "stepSeconds": 0.05,
-    "gridPixels": 40,
-    "conservativeRadiusPixels": 83.3,
-    "speedPixelsPerSecond": 1350,
-    "lowerFieldOnly": true,
-    "results": [
-      {
-        "width": 1500,
-        "height": 720,
-        "minReachableCells": 105,
-        "peakActiveLowerField": 18,
-        "failedAt": null
-      },
-      {
-        "width": 1792.54,
-        "height": 859.26,
-        "minReachableCells": 204,
-        "peakActiveLowerField": 18,
-        "failedAt": null
-      }
-    ],
-    "limitation": "Independent approximate straight trajectory model; no Unity hitbox/actual human input validation. Runtime first crossing sampled at .05 beats."
+    "status": "PREVIOUS_MODEL_ONLY",
+    "firstTwoDodgeAttacksUnchanged": true,
+    "previous": {
+      "stepSeconds": 0.05,
+      "gridPixels": 40,
+      "conservativeRadiusPixels": 83.3,
+      "speedPixelsPerSecond": 1350,
+      "lowerFieldOnly": true,
+      "results": [
+        {
+          "width": 1500,
+          "height": 720,
+          "minReachableCells": 105,
+          "peakActiveLowerField": 18,
+          "failedAt": null
+        },
+        {
+          "width": 1792.54,
+          "height": 859.26,
+          "minReachableCells": 204,
+          "peakActiveLowerField": 18,
+          "failedAt": null
+        }
+      ],
+      "limitation": "Independent approximate straight trajectory model; no Unity hitbox/actual human input validation. Runtime first crossing sampled at .05 beats."
+    },
+    "limitation": "Last attack translated by +0.3 seconds, trajectory/cadence/pellet count unchanged. New whole-chart combined path and human play not yet verified."
   },
   "verified": {
-    "pcmOnsetMaxAbsMs": 5,
-    "nominalReleaseMaxAbsMs": 15,
-    "unityCompilation": "NOT_RUN",
-    "unityPlayback": "NOT_RUN",
-    "humanListening": "NOT_RUN",
-    "saveAndEnding": "NOT_RUN"
+    "audioBlob": "MATCH",
+    "pcm": "DECODED",
+    "chapterCounts": [
+      0,
+      20,
+      15,
+      4,
+      0,
+      12
+    ],
+    "orderedEvents": true,
+    "maxNps": 2,
+    "minGapSeconds": 0.5,
+    "unity": "NOT_RUN",
+    "humanPlay": "NOT_RUN",
+    "perceptualSync": "NOT_RUN"
   }
 }

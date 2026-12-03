@@ -22,7 +22,8 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     // Lemon Soda: 100 BPM, first observed beat at 0.02 s.
     // The actual song completion, not a fixed cutoff, ends the final chapter.
-    private static readonly float[] ChapterBeats = { 0f, 12f, 36f, 60f, 84f, 108f };
+    // Movement is completed before music. Chapter 1 begins at the song origin.
+    private static readonly float[] ChapterBeats = { 0f, 0f, 36f, 60f, 84f, 108f };
     private const float DodgeResolvedBeat = 107f;
     private static readonly string[] ChapterNames =
     {
