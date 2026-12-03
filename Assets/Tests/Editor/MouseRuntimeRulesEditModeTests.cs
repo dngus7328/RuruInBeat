@@ -348,8 +348,59 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.AreEqual(.25f,(float)Call(hud,"ComboAlpha",1,.25f,true),.0001f);
         Assert.AreEqual(0f,(float)Call(hud,"ComboAlpha",100,1f,false),.0001f);
         Assert.AreEqual(0f,(float)Call(hud,"ComboAlpha",100,0f,true),.0001f);
-        Assert.AreEqual(1.05f,(float)Call(hud,"ComboPulseScale",.04f),.0001f);
-        Assert.AreEqual(1f,(float)Call(hud,"ComboPulseScale",.12f),.0001f);
+        Assert.AreEqual(1f,(float)Call(hud,"ComboPulseScale",0f),.0001f);
+        Assert.AreEqual(1.13f,(float)Call(hud,"ComboPulseScale",.035f),.0001f);
+        Assert.AreEqual(.975f,(float)Call(hud,"ComboPulseScale",.11f),.0001f);
+        Assert.AreEqual(1f,(float)Call(hud,"ComboPulseScale",.18f),.0001f);
+    }
+
+    [TestCase(60)]
+    [TestCase(120)]
+    [TestCase(144)]
+    public void HudScoreRollReachesExactTargetAndNeverOvershoots(int fps)
+    {
+        var hud=Resolve("MouseGameplayScoreComboHUD");
+        int Roll(int from,int target,float seconds)
+            => (int)Call(hud,"ScoreRollValue",from,target,seconds);
+        int previous=125000;
+        for(int frame=0;frame<=fps;frame++)
+        {
+            int score=Roll(125000,137500,frame/(float)fps);
+            Assert.That(score,Is.InRange(previous,137500));
+            previous=score;
+        }
+        Assert.AreEqual(137500,previous);
+        Assert.That(Roll(125000,137500,.035f),Is.InRange(125001,137499));
+        int mid=Roll(125000,137500,.07f);
+        Assert.AreEqual(mid,Roll(mid,150000,0f));
+        Assert.AreEqual(150000,Roll(mid,150000,.18f));
+        Assert.AreEqual(120000,Roll(mid,120000,0f));
+        Assert.AreEqual(0,Roll(150000,0,0f));
+        Assert.AreEqual(1000000,Roll(994000,1000000,.18f));
+    }
+
+    [TestCase(60)]
+    [TestCase(120)]
+    [TestCase(144)]
+    public void HudComboBounceRapidRetriggerIsContinuousAndBounded(int fps)
+    {
+        var hud=Resolve("MouseGameplayScoreComboHUD");
+        float Scale(float t,float start)
+            => (float)Call(hud,"ComboBounceScale",t,start);
+        float current=1f;
+        for(int hit=0;hit<100;hit++)
+        {
+            float from=current;
+            Assert.AreEqual(from,Scale(0f,from),.0001f);
+            int frames=hit%4+1;
+            for(int frame=1;frame<=frames;frame++)
+            {
+                current=Scale(frame/(float)fps,from);
+                Assert.That(current,Is.InRange(.9749f,1.1301f));
+            }
+        }
+        Assert.AreEqual(1f,Scale(.18f,current),.0001f);
+        Assert.AreEqual(1f,Scale(1f,current),.0001f);
     }
 
     [Test]

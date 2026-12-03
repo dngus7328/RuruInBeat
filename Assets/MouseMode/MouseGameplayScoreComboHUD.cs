@@ -16,8 +16,14 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
     [SerializeField] private TMP_Text songTitle;
     [SerializeField] private Image songCover;
     private MouseModeChartAsset displayedChart;
+    private const float ScoreRollDuration = .18f;
+    private const float ComboBounceDuration = .18f;
     private int displayedScore = -1, displayedCombo = -1;
-    private float comboPulseElapsed = .12f;
+    private int scoreRollFrom, scoreRollTarget = -1;
+    private float scoreRollElapsed = ScoreRollDuration;
+    private float comboPulseElapsed = ComboBounceDuration;
+    private float comboPulseFrom = 1f;
+    private float comboVisualScale = 1f;
     private float perfectTintElapsed=.22f;
     private int displayedPerfect=-1;
     private RectTransform centerCombo;
@@ -96,11 +102,45 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         return combo>0 && hudRevealed ? Mathf.Clamp01(opacity) : 0f;
     }
 
+    // Display-only interpolation. The chart player remains the sole score
+    // authority, including penalties, final result and persisted records.
+    public static int ScoreRollValue(int from, int target, float seconds)
+    {
+        from = Mathf.Max(0, from);
+        target = Mathf.Max(0, target);
+        if (target <= from || seconds >= ScoreRollDuration) return target;
+        float t = Mathf.Clamp01(seconds / ScoreRollDuration);
+        float rest = 1f - t;
+        return Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(from, target,
+            1f - rest * rest * rest)), from, target);
+    }
+
     public static float ComboPulseScale(float seconds)
     {
-        float t=Mathf.Clamp(seconds,0f,.12f);
-        return t<.04f ? Mathf.Lerp(1f,1.05f,t/.04f) :
-            Mathf.Lerp(1.05f,1f,Mathf.SmoothStep(0f,1f,(t-.04f)/.08f));
+        return ComboBounceScale(seconds, 1f);
+    }
+
+    // Three bounded phases: quick expansion, elastic recoil, soft settle.
+    // Retrigger from the current visible scale; never multiply pulses.
+    public static float ComboBounceScale(float seconds, float fromScale)
+    {
+        float t = Mathf.Clamp(seconds, 0f, ComboBounceDuration);
+        float start = Mathf.Clamp(fromScale, .975f, 1.13f);
+        if (t < .035f)
+            return Mathf.Lerp(start, 1.13f, Mathf.SmoothStep(0f, 1f, t / .035f));
+        if (t < .11f)
+            return Mathf.Lerp(1.13f, .975f,
+                Mathf.SmoothStep(0f, 1f, (t - .035f) / .075f));
+        return Mathf.Lerp(.975f, 1f,
+            Mathf.SmoothStep(0f, 1f, (t - .11f) / .07f));
+    }
+
+    private void ResetComboPulse()
+    {
+        comboPulseElapsed = ComboBounceDuration;
+        comboPulseFrom = comboVisualScale = 1f;
+        if (centerCombo != null && comboValue != null)
+            comboValue.rectTransform.localScale = Vector3.one;
     }
 
     private TMP_Text GetText(RectTransform root,string name,string value,float l,float b,float r,float t,float size,TextAlignmentOptions align)
@@ -134,16 +174,29 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         if (chartPlayer == null) ResolveChartPlayer();
         if (readoutVisibility != null)
             readoutVisibility.alpha = bootSequence == null || bootSequence.IsHudRevealed ? 1f : 0f;
-        RefreshValues(false);
+        var save = SaveManager.Instance;
+        bool effects = save == null || save.Data == null || save.Data.effectDisplay;
+        bool revealed = bootSequence == null || bootSequence.IsHudRevealed;
+        bool paused = Time.timeScale <= 0f || AudioListener.pause ||
+            (chartPlayer != null && chartPlayer.IsChartPaused);
+        float dt = paused ? 0f : Time.unscaledDeltaTime;
+        bool chartChanged = chartPlayer != null && chartPlayer.ActiveChartAsset != displayedChart;
+        bool animate = effects && revealed && chartPlayer != null && chartPlayer.IsChartPlaying;
+        RefreshValues(chartChanged, dt, animate);
         RefreshSongReadout();
         if (centerComboVisibility != null)
         {
-            var save=SaveManager.Instance;
             float opacity=save!=null && save.Data!=null ? save.Data.comboOpacity : .25f;
-            centerComboVisibility.alpha=ComboAlpha(displayedCombo,opacity,bootSequence==null||bootSequence.IsHudRevealed);
-            comboPulseElapsed=displayedCombo>0 ? Mathf.Min(.12f,comboPulseElapsed+Time.unscaledDeltaTime) : .12f;
-            centerCombo.localScale=Vector3.one*ComboPulseScale(comboPulseElapsed);
-            perfectTintElapsed=Mathf.Min(.22f,perfectTintElapsed+Time.unscaledDeltaTime);
+            centerComboVisibility.alpha=ComboAlpha(displayedCombo,opacity,revealed);
+            if (animate && displayedCombo > 0 && opacity > 0f)
+            {
+                comboPulseElapsed = Mathf.Min(ComboBounceDuration, comboPulseElapsed + dt);
+                comboVisualScale = ComboBounceScale(comboPulseElapsed, comboPulseFrom);
+                // Keep the COMBO label and holder still; only digits bounce.
+                comboValue.rectTransform.localScale = Vector3.one * comboVisualScale;
+            }
+            else ResetComboPulse();
+            perfectTintElapsed=Mathf.Min(.22f,perfectTintElapsed+dt);
             float accent=displayedCombo>0?1f-Mathf.SmoothStep(0f,1f,perfectTintElapsed/.22f):0f;
             comboValue.color=Color.white;
             comboValue.enableVertexGradient=accent>0f;
@@ -177,26 +230,46 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         }
     }
 
-    private void RefreshValues(bool force)
+    private void RefreshValues(bool force, float dt = 0f, bool animate = false)
     {
         if (comboValue == null || scoreValue == null) return;
         int combo = chartPlayer != null ? chartPlayer.Combo : 0;
         int score = chartPlayer != null ? chartPlayer.Score : 0;
         int perfect=chartPlayer!=null?chartPlayer.PerfectCount:0;
-        if (force || score != displayedScore)
+        // Start each new target at the last visible integer. Rapid notes
+        // interrupt the roll without a queue, jump or accumulated delay.
+        // A deduction below the visible score and resets snap immediately.
+        if (force || !animate || displayedScore < 0 || score < displayedScore)
         {
-            displayedScore = score;
-            scoreValue.text = Mathf.Max(0,score).ToString("D7");
+            scoreRollFrom = scoreRollTarget = score;
+            scoreRollElapsed = ScoreRollDuration;
+        }
+        else if (score != scoreRollTarget)
+        {
+            scoreRollFrom = displayedScore;
+            scoreRollTarget = score;
+            scoreRollElapsed = 0f;
+        }
+        scoreRollElapsed = Mathf.Min(ScoreRollDuration, scoreRollElapsed + dt);
+        int nextScore = ScoreRollValue(scoreRollFrom, scoreRollTarget, scoreRollElapsed);
+        if (force || nextScore != displayedScore)
+        {
+            displayedScore = nextScore;
+            scoreValue.text = displayedScore.ToString("D7");
         }
         if (force || combo != displayedCombo)
         {
-            if(displayedCombo>=0&&combo>displayedCombo)
+            if (!force && displayedCombo >= 0 && combo > displayedCombo)
             {
-                comboPulseElapsed=0f;
+                comboPulseFrom = comboVisualScale;
+                comboPulseElapsed = 0f;
                 perfectTintElapsed=displayedPerfect>=0&&perfect-displayedPerfect==combo-displayedCombo?0f:.22f;
             }
-            if(combo<=0)perfectTintElapsed=.22f;
-            if (combo <= 0) comboPulseElapsed=.12f;
+            if (force || combo <= 0)
+            {
+                perfectTintElapsed=.22f;
+                ResetComboPulse();
+            }
             displayedCombo = combo;
             comboValue.text = Mathf.Max(0,combo).ToString();
             if (combo <= 0 && centerComboVisibility != null) centerComboVisibility.alpha=0f;
