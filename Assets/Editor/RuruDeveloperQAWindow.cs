@@ -21,8 +21,20 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
     private float seconds;
     private bool invincible=true,autoJudge,newRecord;
     private Vector2 scroll;
-    private string[] patternIds=Array.Empty<string>(),patternLabels=Array.Empty<string>();
-    [SerializeField] private int firstPattern,secondPattern,thirdPattern;
+    private sealed class PatternEntry
+    {
+        public string key,id,label,detail;
+        public int source,song,category;
+        public bool boss;
+    }
+    private readonly List<PatternEntry> patternEntries=new List<PatternEntry>();
+    private static readonly string[] PatternSources={"공통 패턴","수록곡 공격","사용자 정의"};
+    private static readonly string[] PatternCategories={"전체","보스형","레이저","폭탄·폭발","가속","기타 탄막"};
+    private const int PatternPageSize=8;
+    [SerializeField] private string firstPatternKey="",secondPatternKey="",thirdPatternKey="";
+    [SerializeField] private string patternSearch="",patternSongPath="";
+    [SerializeField] private int patternSource,patternCategory,patternPage,editingSlot;
+    [SerializeField] private bool showRawPatterns;
     [SerializeField] private float patternBpm=132f,patternSpacing=0f;
     [SerializeField] private bool multiplePatterns,thirdEnabled;
     [SerializeField] private string rawFirst="",rawSecond="",rawThird="";
@@ -82,36 +94,70 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         RefreshPatterns();
     }
 
+    private static string BasePatternId(string id)
+    {
+        return (id??"").Split('|')[0].Trim().ToLowerInvariant();
+    }
+
+    private static int PatternCategory(string id)
+    {
+        string key=BasePatternId(id);
+        if(key=="laser")return 2;
+        if(key=="burst"||key.Contains("burst")||key.Contains("seed")||key.Contains("split")||key.Contains("chain"))return 3;
+        if(key.Contains("accel")||key.Contains("brake")||key.Contains("chargefan"))return 4;
+        return 5;
+    }
+
+    private static string FriendlyPatternName(string id)
+    {
+        string key=BasePatternId(id);
+        if(key=="laser")return "레이저";
+        if(key=="burst")return "폭탄·방사";
+        if(key=="rain")return "비 탄막";
+        int i=Array.IndexOf(MouseModeBulletPatternLibrary.Ids,key);
+        if(i>=0)return MouseModeBulletPatternLibrary.Labels[i];
+        i=Array.IndexOf(MouseModeBulletDirector.AdvancedPatternIds,key);
+        if(i>=0)return MouseModeBulletDirector.AdvancedPatternLabels[i];
+        var custom=MouseModeBulletPatternLibrary.FindCustom(key);
+        if(custom!=null)return custom.displayName;
+        switch(key)
+        {
+            case "basic":return "기본탄";
+            case "left":return "왼쪽 발사";
+            case "right":return "오른쪽 발사";
+            case "split":return "분열";
+            case "spread":return "확산";
+            case "fan":return "부채꼴";
+            case "aim":return "조준탄";
+            case "ex_fan":return "부채꼴 연속탄";
+            case "ex_weave":return "엇갈림";
+            case "ex_cross":return "교차";
+            case "ex_gate":return "회피문";
+            case "ex_sweep":return "쓸기";
+            case "ex_spiral":return "나선";
+            case "ex_pincer":return "협공";
+            case "ex_aim":return "연속 조준";
+            case "ex_burst":return "폭발";
+            default:return key;
+        }
+    }
+
     private void RefreshPatterns()
     {
-        var ids=new List<string>();
-        var labels=new List<string>();
+        patternEntries.Clear();
         var seen=new HashSet<string>(StringComparer.Ordinal);
         void Add(string id,string label)
         {
             if(string.IsNullOrWhiteSpace(id)||!seen.Add(id))return;
-            ids.Add(id);labels.Add(label);
+            bool boss=label.StartsWith("[보스]",StringComparison.Ordinal);
+            bool custom=label.StartsWith("[사용자]",StringComparison.Ordinal);
+            int prefix=label.IndexOf(']');
+            string title=prefix>=0?label.Substring(prefix+1).Trim():label;
+            patternEntries.Add(new PatternEntry{key="library:"+id,id=id,label=title,
+                detail=BasePatternId(id),source=custom?2:0,song=-1,category=PatternCategory(id),boss=boss});
         }
-        // Use the full authored parameter string, not just its family ID.
-        foreach(var chart in charts)
-        {
-            if(chart.data.attacks==null)continue;
-            foreach(var attack in chart.data.attacks)
-            {
-                if(attack==null||string.IsNullOrWhiteSpace(attack.patternId))continue;
-                Add(attack.patternId,"[수록곡] "+chart.displayTitle+" · "+
-                    attack.patternId.Split('|')[0]+" · "+attack.beat.ToString("0.##")+"박");
-            }
-        }
-        for(int i=0;i<MouseModeBulletPatternLibrary.Ids.Length;i++)
-            Add(MouseModeBulletPatternLibrary.Ids[i],"[공통] "+MouseModeBulletPatternLibrary.Labels[i]);
-        for(int i=0;i<MouseModeBulletDirector.AdvancedPatternIds.Length;i++)
-            Add(MouseModeBulletDirector.AdvancedPatternIds[i],"[고급] "+MouseModeBulletDirector.AdvancedPatternLabels[i]);
-        foreach(var custom in MouseModeBulletPatternLibrary.CustomPatterns())
-            if(custom!=null)Add(custom.Id,"[사용자] "+custom.displayName);
-        foreach(string id in new[]{"basic","left","right","split","spread","fan","aim","ex_fan",
-            "ex_weave","ex_cross","ex_gate","ex_sweep","ex_spiral","ex_pincer","ex_aim","ex_burst"})
-            Add(id,"[기존] "+id);
+        // Library and authored events are separate namespaces. Library
+        // examples remain available even if a song uses the same encoding.
         Add("laser|x=0.35|angle=15|width=0.055|warning=1.5|duration=1.5","[특수] 레이저 · 왼쪽");
         Add("laser|x=0.65|angle=-15|width=0.055|warning=1.5|duration=1.5","[특수] 레이저 · 오른쪽");
         Add("laser|x=0.5|angle=0|width=0.30|warning=3|duration=1","[보스] 대형 와이드 레이저");
@@ -124,18 +170,191 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         Add("burst|source=0.28|x=0.64|y=0.53|travel=0.60|radius=0.38|count=30|rings=2|warning=4|duration=2","[보스] 지정 위치 폭탄 · 2중 방사");
         Add("adv_chargefan|source=0.50|waves=2|spacing=1.5|count=15|boost=2.5|warn=1.1|slow=0.055|fast=0.25","[보스] 지연 가속 부채꼴");
         Add("rain|rows=7|gap=3|warning=1.5|duration=3","[특수] 비 탄막");
-        patternIds=ids.ToArray();patternLabels=labels.ToArray();
-        int last=Mathf.Max(0,patternIds.Length-1);
-        firstPattern=Mathf.Clamp(firstPattern,0,last);
-        secondPattern=Mathf.Clamp(secondPattern,0,last);
-        thirdPattern=Mathf.Clamp(thirdPattern,0,last);
+        for(int i=0;i<MouseModeBulletPatternLibrary.Ids.Length;i++)
+            Add(MouseModeBulletPatternLibrary.Ids[i],"[공통] "+MouseModeBulletPatternLibrary.Labels[i]);
+        for(int i=0;i<MouseModeBulletDirector.AdvancedPatternIds.Length;i++)
+            Add(MouseModeBulletDirector.AdvancedPatternIds[i],"[고급] "+MouseModeBulletDirector.AdvancedPatternLabels[i]);
+        foreach(var custom in MouseModeBulletPatternLibrary.CustomPatterns())
+            if(custom!=null)Add(custom.Id,"[사용자] "+custom.displayName);
+        foreach(string id in new[]{"basic","left","right","split","spread","fan","aim","ex_fan",
+            "ex_weave","ex_cross","ex_gate","ex_sweep","ex_spiral","ex_pincer","ex_aim","ex_burst"})
+            Add(id,"[기존] "+FriendlyPatternName(id));
+
+        // Every chart occurrence is retained, including identical IDs.
+        // Time order within the chosen song, never a global flattened menu.
+        for(int songIndex=0;songIndex<charts.Length;songIndex++)
+        {
+            var chart=charts[songIndex];
+            if(chart.data.attacks==null)continue;
+            string path=AssetDatabase.GetAssetPath(chart);
+            int ordinal=0;
+            foreach(var attack in chart.data.attacks.Where(a=>a!=null&&!string.IsNullOrWhiteSpace(a.patternId)).OrderBy(a=>a.beat))
+            {
+                double at=MouseModeChartTiming.BeatToSeconds(chart.data,attack.beat);
+                string time=TimeSpan.FromSeconds(Math.Max(0d,at)).ToString(@"mm\:ss\.f");
+                string id=attack.patternId;
+                patternEntries.Add(new PatternEntry{
+                    key="song:"+path+":"+ordinal++ +":"+attack.beat.ToString("R",System.Globalization.CultureInfo.InvariantCulture)+":"+id,
+                    id=id,label=time+"  "+FriendlyPatternName(id),
+                    detail=BasePatternId(id)+" · "+attack.beat.ToString("0.##")+"박",
+                    source=1,song=songIndex,category=PatternCategory(id),boss=false});
+            }
+        }
+        // Stable keys survive page/category changes and play-mode reload.
+        // If an asset changed, fall back to a real available library entry.
+        firstPatternKey=ValidPatternKey(firstPatternKey,0);
+        secondPatternKey=ValidPatternKey(secondPatternKey,1);
+        thirdPatternKey=ValidPatternKey(thirdPatternKey,2);
+        patternPage=0;
     }
 
-    private void PatternPicker(string title,ref int index)
+    private string ValidPatternKey(string key,int offset)
     {
-        index=EditorGUILayout.Popup(title,index,patternLabels);
-        EditorGUILayout.SelectableLabel(patternIds[index],EditorStyles.wordWrappedMiniLabel,
-            GUILayout.MinHeight(34),GUILayout.MaxHeight(70));
+        if(FindPattern(key)!=null)return key;
+        var options=patternEntries.Where(p=>p.source==0&&p.boss).ToArray();
+        if(options.Length==0)options=patternEntries.ToArray();
+        return options.Length>0?options[Mathf.Clamp(offset,0,options.Length-1)].key:"";
+    }
+
+    private PatternEntry FindPattern(string key)
+    {
+        return patternEntries.Find(p=>p.key==key);
+    }
+
+    private string SlotKey(int slot)
+    {
+        return slot==0?firstPatternKey:slot==1?secondPatternKey:thirdPatternKey;
+    }
+
+    private void SetSlotKey(int slot,string key)
+    {
+        if(slot==0){firstPatternKey=key;rawFirst="";}
+        else if(slot==1){secondPatternKey=key;rawSecond="";}
+        else {thirdPatternKey=key;rawThird="";}
+    }
+
+    private string EffectivePattern(int slot)
+    {
+        string raw=slot==0?rawFirst:slot==1?rawSecond:rawThird;
+        return !string.IsNullOrWhiteSpace(raw)?raw.Trim():FindPattern(SlotKey(slot))?.id;
+    }
+
+    private void DrawPatternSlot(int slot)
+    {
+        var entry=FindPattern(SlotKey(slot));
+        string raw=slot==0?rawFirst:slot==1?rawSecond:rawThird;
+        using(new EditorGUILayout.HorizontalScope())
+        {
+            EditorGUILayout.LabelField((slot+1)+"번",GUILayout.Width(32));
+            EditorGUILayout.LabelField(string.IsNullOrWhiteSpace(raw)?entry?.label??"미선택":"직접 입력: "+BasePatternId(raw));
+            if(GUILayout.Button(editingSlot==slot?"선택 중":"변경",GUILayout.Width(62)))
+                editingSlot=slot;
+        }
+    }
+
+    // Pure predicate, used by the browser and EditMode tests.
+    public static bool PatternBrowserMatches(int entrySource,int entrySong,int category,bool boss,
+        string label,string id,string detail,int requestedSource,int requestedSong,int requestedCategory,string query)
+    {
+        if(entrySource!=requestedSource||(entrySource==1&&entrySong!=requestedSong))return false;
+        if(requestedCategory==1&&!boss)return false;
+        if(requestedCategory>=2&&category!=requestedCategory)return false;
+        string haystack=(label??"")+" "+(id??"")+" "+(detail??"");
+        foreach(string word in (query??"").Split(new[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries))
+            if(haystack.IndexOf(word,StringComparison.OrdinalIgnoreCase)<0)return false;
+        return true;
+    }
+
+    private void DrawPatternBrowser()
+    {
+        if(!multiplePatterns)editingSlot=0;
+        else if(!thirdEnabled)editingSlot=Mathf.Clamp(editingSlot,0,1);
+        else editingSlot=Mathf.Clamp(editingSlot,0,2);
+        using(new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+        {
+            EditorGUILayout.LabelField("선택한 공격",EditorStyles.boldLabel);
+            DrawPatternSlot(0);
+            multiplePatterns=EditorGUILayout.ToggleLeft("두 번째 패턴 추가",multiplePatterns);
+            if(multiplePatterns)
+            {
+                DrawPatternSlot(1);
+                thirdEnabled=EditorGUILayout.ToggleLeft("세 번째 패턴 추가",thirdEnabled);
+                if(thirdEnabled)DrawPatternSlot(2);
+            }
+            if(!multiplePatterns)editingSlot=0;
+            else if(!thirdEnabled)editingSlot=Mathf.Clamp(editingSlot,0,1);
+        }
+        EditorGUILayout.Space(4);
+        EditorGUILayout.LabelField((editingSlot+1)+"번 패턴 선택",EditorStyles.boldLabel);
+        EditorGUI.BeginChangeCheck();
+        patternSource=GUILayout.Toolbar(Mathf.Clamp(patternSource,0,2),PatternSources);
+        int songIndex=Array.FindIndex(charts,c=>AssetDatabase.GetAssetPath(c)==patternSongPath);
+        if(songIndex<0)songIndex=Mathf.Clamp(selected,0,Mathf.Max(0,charts.Length-1));
+        if(patternSource==1&&charts.Length>0)
+        {
+            songIndex=EditorGUILayout.Popup("공격을 볼 곡",songIndex,chartLabels);
+            patternSongPath=AssetDatabase.GetAssetPath(charts[songIndex]);
+        }
+        // Boss is a curated library-only group; don't leave users in an
+        // accidentally empty filter when switching to song/custom events.
+        if(patternSource!=0&&patternCategory==1)patternCategory=0;
+        patternCategory=EditorGUILayout.Popup("종류",Mathf.Clamp(patternCategory,0,PatternCategories.Length-1),PatternCategories);
+        if(patternSource!=0&&patternCategory==1)patternCategory=0;
+        using(new EditorGUILayout.HorizontalScope())
+        {
+            patternSearch=EditorGUILayout.TextField("검색",patternSearch??"");
+            if(GUILayout.Button("지우기",GUILayout.Width(52)))patternSearch="";
+        }
+        if(EditorGUI.EndChangeCheck())patternPage=0;
+        var visible=patternEntries.Where(p=>PatternBrowserMatches(p.source,p.song,p.category,p.boss,
+            p.label,p.id,p.detail,patternSource,songIndex,patternCategory,patternSearch)).ToArray();
+        int pages=Mathf.Max(1,(visible.Length+PatternPageSize-1)/PatternPageSize);
+        patternPage=Mathf.Clamp(patternPage,0,pages-1);
+        EditorGUILayout.LabelField("검색 결과 "+visible.Length+"개",EditorStyles.miniLabel);
+        if(visible.Length==0)EditorGUILayout.HelpBox("조건에 맞는 패턴이 없습니다. 종류 또는 검색어를 변경하세요.",MessageType.None);
+        foreach(var entry in visible.Skip(patternPage*PatternPageSize).Take(PatternPageSize))
+        {
+            bool chosen=SlotKey(editingSlot)==entry.key;
+            using(new EditorGUILayout.HorizontalScope())
+            {
+                using(new EditorGUILayout.VerticalScope(GUILayout.ExpandWidth(true)))
+                {
+                    EditorGUILayout.LabelField(entry.label,EditorStyles.wordWrappedLabel);
+                    EditorGUILayout.LabelField(entry.detail,EditorStyles.miniLabel);
+                }
+                using(new EditorGUI.DisabledScope(chosen))
+                    if(GUILayout.Button(chosen?"선택됨":"선택",GUILayout.Width(62),GUILayout.Height(32)))
+                        SetSlotKey(editingSlot,entry.key);
+            }
+            GUILayout.Space(2);
+        }
+        using(new EditorGUILayout.HorizontalScope())
+        {
+            using(new EditorGUI.DisabledScope(patternPage<=0))
+                if(GUILayout.Button("이전",GUILayout.Width(64)))patternPage--;
+            GUILayout.FlexibleSpace();
+            GUILayout.Label((patternPage+1)+" / "+pages);
+            GUILayout.FlexibleSpace();
+            using(new EditorGUI.DisabledScope(patternPage>=pages-1))
+                if(GUILayout.Button("다음",GUILayout.Width(64)))patternPage++;
+        }
+        var chosenEntry=FindPattern(SlotKey(editingSlot));
+        showRawPatterns=EditorGUILayout.Foldout(showRawPatterns,"상세 설정 / 직접 입력",true);
+        if(showRawPatterns)
+        {
+            if(chosenEntry!=null)
+                EditorGUILayout.SelectableLabel(chosenEntry.id,EditorStyles.wordWrappedMiniLabel,
+                    GUILayout.MinHeight(34),GUILayout.MaxHeight(70));
+            if(editingSlot==0)rawFirst=EditorGUILayout.TextField("1번 직접 입력",rawFirst);
+            else if(editingSlot==1)rawSecond=EditorGUILayout.TextField("2번 직접 입력",rawSecond);
+            else rawThird=EditorGUILayout.TextField("3번 직접 입력",rawThird);
+            if(GUILayout.Button("현재 슬롯 직접 입력 초기화"))
+            {
+                if(editingSlot==0)rawFirst="";
+                else if(editingSlot==1)rawSecond="";
+                else rawThird="";
+            }
+        }
     }
 
     private void Launch(string mode)
@@ -146,10 +365,11 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             invincible=invincible,autoJudge=autoJudge,newRecord=newRecord,sampleAchievement=sampleAchievement,songRankPreview=songRankPreview,storyClears=storyClears};
         if(mode=="patterns")
         {
-            if(patternIds.Length==0)return;
-            var list=new List<string>{string.IsNullOrWhiteSpace(rawFirst)?patternIds[firstPattern]:rawFirst.Trim()};
-            if(multiplePatterns)list.Add(string.IsNullOrWhiteSpace(rawSecond)?patternIds[secondPattern]:rawSecond.Trim());
-            if(multiplePatterns&&thirdEnabled)list.Add(string.IsNullOrWhiteSpace(rawThird)?patternIds[thirdPattern]:rawThird.Trim());
+            if(patternEntries.Count==0)return;
+            var list=new List<string>{EffectivePattern(0)};
+            if(multiplePatterns)list.Add(EffectivePattern(1));
+            if(multiplePatterns&&thirdEnabled)list.Add(EffectivePattern(2));
+            if(list.Any(string.IsNullOrWhiteSpace))return;
             request.patterns=list.ToArray();
             request.patternBpm=patternBpm;
             request.patternSpacing=patternSpacing;
@@ -225,24 +445,11 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             EditorGUILayout.Space(12);
             EditorGUILayout.LabelField("바이러스 · 탄막 단독 검수",EditorStyles.boldLabel);
             EditorGUILayout.HelpBox("선택곡 배경 + 실제 탄막/적/피노. 노트와 음악은 제외됩니다. 패턴당 적 한 마리, 최대 세 패턴을 겹쳐 확인합니다.",MessageType.Info);
-            if(patternIds.Length>0)
+            if(patternEntries.Count>0)
             {
-                PatternPicker("패턴 1",ref firstPattern);
-                rawFirst=EditorGUILayout.TextField("1번 설정 직접 입력 (선택)",rawFirst);
-                multiplePatterns=EditorGUILayout.Toggle("두 번째 패턴",multiplePatterns);
+                DrawPatternBrowser();
                 if(multiplePatterns)
-                {
-                    PatternPicker("패턴 2",ref secondPattern);
-                    rawSecond=EditorGUILayout.TextField("2번 설정 직접 입력 (선택)",rawSecond);
-                    thirdEnabled=EditorGUILayout.Toggle("세 번째 패턴",thirdEnabled);
-                    if(thirdEnabled)
-                    {
-                        PatternPicker("패턴 3",ref thirdPattern);
-                        rawThird=EditorGUILayout.TextField("3번 설정 직접 입력 (선택)",rawThird);
-                    }
                     patternSpacing=EditorGUILayout.Slider("공격 기준 간격 (초)",patternSpacing,0f,8f);
-                }
-                if(GUILayout.Button("직접 입력 초기화"))rawFirst=rawSecond=rawThird="";
                 patternBpm=EditorGUILayout.Slider("검수 BPM",patternBpm,60f,220f);
                 if(charts.Length>0&&GUILayout.Button("선택곡 BPM 사용"))
                     patternBpm=Mathf.Clamp(charts[selected].data.bpm,60f,220f);

@@ -179,3 +179,6 @@ PC 마우스 전용, 데모 일반곡 6곡·곡당 1채보·별도 Lv.1 튜토�
 
 ### 2026-12-03 — 보스 패턴 컴파일 오류 긴급 수정
 사용자 Safe Mode 진입 및 GitHub Actions 47008786487 PlayMode 로그의 CS0136 두 건 확인. MouseModeBulletPatternLibrary.Generate 내부 adv_chargefan의 spacing/spread 지역 변수가 같은 메서드 후반 지역 변수와 이름 충돌. chargeWaveSpacing/chargeFanSpread로 선언 및 참조만 변경. 직렬화 옵션 문자열, 계산식, 기존 패턴, 곡/씬/저장 유지. 재컴파일 CI 결과 확인 전 PASS 주장 금지. 원복 a666a3d4ba30cab36d3ff6989b5488326692535d.
+
+### 2026-12-03 — 개발자 탄막 선택 UI 개선
+사용자 캡처의 전곡 공격 이벤트 단일 긴 Popup을 별도 소스/종류/검색/8개 페이지의 목록으로 교체. 공통 라이브러리와 곡별 실제 이벤트 분리, 한 곡씩 시간순 및 한국어 패턴명, 중복 이벤트 보존, 다중 슬롯 독립 선택 및 안정 키, 상세 파라미터 접기. 신규 패턴 우선 노출. 기존 런타임/차트/씬/저장/QA 재생 유지. 이전 4912e8d Windows 빌드 및 UI 캡처 성공, Editor tests 실패 이력 유지. 신규 UI Unity 컴파일·화면 검수 NOT_RUN. 원복 4912e8da1360f47726ff4597fe4dc47c6585104f.
