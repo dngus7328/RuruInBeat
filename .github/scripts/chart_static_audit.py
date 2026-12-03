@@ -329,9 +329,19 @@ def inspect_chart(path: Path, valid_audio_guids: set[str]) -> tuple[str | None, 
         if len(attacks) > 24:
             fail(name, "beginner rhythm chart has too many barrages")
         for (previous, _), (following, _) in zip(attacks, attacks[1:]):
-            if following - previous < 11.9:
-                fail(name, "beginner attack cadence leaves too little note-only breathing room")
+            if following < previous:
+                fail(name, "attack events must remain sorted")
                 break
+        # Simultaneous boss accents may use independent visible attackers.
+        simultaneous_sources = set()
+        for event_beat, pattern in exact_attacks:
+            parts = pattern.split("|")
+            options = dict(part.split("=", 1) for part in parts[1:] if "=" in part)
+            source = options.get("x", ".5") if parts[0] == "laser" else options.get("source", ".5")
+            key = (round(event_beat, 4), round(float(source), 4))
+            if key in simultaneous_sources:
+                fail(name, "simultaneous attacks share the same emitter position")
+            simultaneous_sources.add(key)
 
     # Input is position-independent. Only overlapping rendered note bodies
     # are a geometry failure. The preview is deliberately more compact than

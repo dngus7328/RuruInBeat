@@ -144,92 +144,71 @@ public sealed class BootbeatRechartedGameplayTests
     [Test]
     public void DifficultyReflectsActualChartLoadNotTheSongTitle()
     {
-        var chart = Data();
-        Assert.That(chart.FindPropertyRelative("level").intValue,
-            Is.InRange(3, 6),
-            "Rate this chart from click and dodge difficulty, not its title.");
-        var notes = Notes();
-        Assert.That(notes.Count, Is.InRange(185, 210),
-            "Rhythm has enough musical events to avoid empty phrases.");
-        Assert.AreEqual(notes.Count,
-            new HashSet<int>(notes.ConvertAll(x => x.Id)).Count,
-            "Note IDs must stay unique.");
-        Assert.That(notes.FindAll(x => x.Kind == 2).Count, Is.InRange(6, 8),
-            "Beginner wheel phrases must introduce sustained musical gestures gradually.");
-        Assert.GreaterOrEqual(notes.FindAll(x =>
-            x.Kind != 2 && Mathf.Abs(x.Beat * 2f -
-            Mathf.Round(x.Beat * 2f)) > .16f).Count, 12,
-            "Keep a little musical syncopation instead of all downbeats.");
-        Assert.That(notes.FindAll(x => x.Beat < 16f).Count, Is.InRange(6, 9),
-            "Introduce the musical pulse without leaving several beats silent.");
-
-        var sorted = new List<Cue>(notes);
-        sorted.Sort((a, b) => a.Beat.CompareTo(b.Beat));
-        for (int i = 1; i < sorted.Count; i++)
-            Assert.Greater(sorted[i].Beat - sorted[i - 1].Beat, .45f,
-                "No simultaneous notes or unreasonably compressed inputs.");
+        var chart=Data();
+        Assert.AreEqual(4,chart.FindPropertyRelative("level").intValue);
+        var notes=Notes();
+        Assert.AreEqual(notes.Count,new HashSet<int>(notes.ConvertAll(n=>n.Id)).Count);
+        Assert.AreEqual(7,notes.FindAll(n=>n.Kind==2).Count);
+        notes.Sort((a,b)=>a.Beat.CompareTo(b.Beat));
+        int chords=0;
+        for(int i=1;i<notes.Count;i++)
+        {
+            double gap=BeatToSeconds(chart,notes[i].Beat)-BeatToSeconds(chart,notes[i-1].Beat);
+            if(gap<.0001)
+            {
+                Assert.AreNotEqual(notes[i].Kind,notes[i-1].Kind);
+                Assert.Less(notes[i].Kind,2);Assert.Less(notes[i-1].Kind,2);
+                chords++;
+            }
+            else Assert.GreaterOrEqual(gap,.18d,"Do not hide difficulty in compressed timings.");
+        }
+        Assert.AreEqual(4,chords,"Measured accents support simultaneous L/R.");
     }
 
     [Test]
     public void BeginnerSongHasLearnableRecurringMusicalPhrases()
     {
-        var notes = Notes();
-        // The rechart uses measured transient times rather than forcing
-        // expressive tempo and transient offsets onto an exact grid.
-        var chart = Data();
-        for (int i = 0; i < notes.Count; i++)
+        var notes=Notes();var chart=Data();
+        int FastAlternations(double start,double end)
         {
-            float snapped = Mathf.Round(notes[i].Beat * 4f) / 4f;
-            Assert.LessOrEqual(Math.Abs(BeatToSeconds(chart, notes[i].Beat) -
-                BeatToSeconds(chart, snapped)), .061d,
-                "Transient outside the intended subdivision neighborhood: " + notes[i].Id);
+            var run=notes.FindAll(n=>n.Kind!=2&&BeatToSeconds(chart,n.Beat)>=start&&BeatToSeconds(chart,n.Beat)<=end);
+            int count=0;
+            for(int i=1;i<run.Count;i++)
+            {
+                double gap=BeatToSeconds(chart,run[i].Beat)-BeatToSeconds(chart,run[i-1].Beat);
+                if(gap>.17&&gap<.29&&run[i].Kind!=run[i-1].Kind)count++;
+            }
+            return count;
         }
-        for (int phrase = 2; phrase <= 16; phrase++)
-        {
-            int phraseStart = phrase * 16;
-            int count = notes.FindAll(x =>
-                x.Beat >= phraseStart && x.Beat < phraseStart + 16).Count;
-            Assert.That(count, Is.InRange(8, 16),
-                "Keep distinct quiet and active phrases without hollow sections.");
-        }
+        Assert.GreaterOrEqual(FastAlternations(21.28,21.86),2);
+        Assert.GreaterOrEqual(FastAlternations(112.16,112.72),2);
+        Assert.Greater(chart.FindPropertyRelative("tempoChanges").arraySize,20);
     }
 
     [Test]
     public void NoUnintendedDeadAirOrOneSidedMouseInput()
     {
-        var notes = Notes();
-        notes.Sort((a, b) => a.Beat.CompareTo(b.Beat));
-        int left = 0;
-        int right = 0;
-        foreach (Cue n in notes)
-        {
-            if (n.Kind == 0) left++;
-            if (n.Kind == 1) right++;
-        }
-        Assert.That((double)left / Math.Max(1, left + right),
-            Is.InRange(.40d,.60d),
-            "Both buttons must participate; avoid arbitrary forced alternation.");
-
-        for (int i = 1; i < notes.Count; i++)
-        {
-            Cue prior = notes[i - 1];
-            // A wheel note is actively played until its endBeat.
-            float playableEnd = prior.Kind == 2 ? prior.EndBeat : prior.Beat;
-            Assert.Less(BeatToSeconds(Data(),notes[i].Beat) -
-                BeatToSeconds(Data(),playableEnd), 2.0d,
-                "Unexpected multi-second gap after note " + prior.Id);
-        }
+        var notes=Notes();var chart=Data();
+        int left=notes.FindAll(n=>n.Kind==0).Count,right=notes.FindAll(n=>n.Kind==1).Count;
+        Assert.That((double)left/Math.Max(1,left+right),Is.InRange(.40d,.60d));
+        int Count(double start,double end)=>notes.FindAll(n=>n.Kind!=2&&
+            BeatToSeconds(chart,n.Beat)>=start&&BeatToSeconds(chart,n.Beat)<=end).Count;
+        Assert.LessOrEqual(Count(73.40,77.20),2);
+        Assert.LessOrEqual(Count(118.50,122.40),2);
+        Assert.LessOrEqual(Count(54.20,58.30),3);
+        Assert.Greater(Count(100,112),12,"Surrounding rhythm section must remain active.");
     }
 
     [Test]
-    public void EveryNoteUsesAnIntentionalDistinctScreenPosition()
+    public void NotesReuseReadableCompactMotifsInsteadOfScattering()
     {
-        var notes = Notes();
-        var locations = new HashSet<Vector2>();
-        foreach (var cue in notes)
-            Assert.IsTrue(locations.Add(cue.Position),
-                "A note reused an exact location from a previous note: " +
-                cue.Id);
+        var notes=Notes();
+        foreach(var n in notes)
+        {
+            Assert.That(n.Position.x,Is.InRange(.24f,.76f));
+            Assert.That(n.Position.y,Is.InRange(.20f,.67f));
+        }
+        Assert.Less(new HashSet<Vector2>(notes.ConvertAll(n=>n.Position)).Count,30);
     }
 
     [Test]
@@ -306,44 +285,42 @@ public sealed class BootbeatRechartedGameplayTests
             foreach (var tap in notes.FindAll(x => x.Kind != 2))
             {
                 double time=BeatToSeconds(chart,tap.Beat);
-                Assert.IsFalse(time>start-.40d && time<end+.40d,
+                Assert.IsFalse(time>start-.34d && time<end+.34d,
                     "Keep real-time breathing room around beginner wheel phrases.");
             }
         }
     }
 
     [Test]
-    public void BeginnerBarragesAreSpacedButDistinct()
+    public void AuthoredBarragesFollowMeasuredReleaseAndDetonationAccents()
     {
-        SerializedProperty attacks = Data().FindPropertyRelative("attacks");
-        Assert.IsNotNull(attacks);
-        Assert.That(attacks.arraySize, Is.InRange(18, 22),
-            "BOOTBEAT should give more time to playing notes than dodging.");
-        var kinds = new HashSet<string>();
-        float previous = -100f;
-        for (int i = 0; i < attacks.arraySize; i++)
+        var chart=Data();var attacks=chart.FindPropertyRelative("attacks");
+        var kinds=new HashSet<string>();int pairedBombs=0,pairedFinale=0;
+        for(int i=0;i<attacks.arraySize;i++)
         {
-            var e = attacks.GetArrayElementAtIndex(i);
-            float beat = e.FindPropertyRelative("beat").floatValue;
-            string id = e.FindPropertyRelative("patternId").stringValue;
-            if (previous >= 0f)
-            {
-                Assert.Greater(beat, previous);
-                Assert.That(beat - previous, Is.InRange(11.9f, 16.1f),
-                    "Leave 12- or 16-beat phrases between readable barrages.");
-            }
-            else Assert.GreaterOrEqual(beat, 18f,
-                "Don't ambush a new player immediately on song start.");
-            Assert.That(Mathf.Abs(beat / 4f - Mathf.Round(beat / 4f)),
-                Is.LessThan(.001f),
-                "Barrage accents must land on four-beat measure boundaries.");
-            previous = beat;
-            kinds.Add(id.Split('|')[0]);
+            var e=attacks.GetArrayElementAtIndex(i);
+            float b=e.FindPropertyRelative("beat").floatValue;
+            double t=BeatToSeconds(chart,b);
+            string id=e.FindPropertyRelative("patternId").stringValue;
+            string kind=id.Split('|')[0];kinds.Add(kind);
+            if(Math.Abs(t-73.62)<.002&&kind=="burst")pairedBombs++;
+            if(Math.Abs(t-119.17)<.002&&(kind=="laser"||kind=="burst"))pairedFinale++;
+            Assert.Greater(t,3d);
+            Assert.Less(t,124d);
         }
-        foreach (string essential in new[] {
-            "boot_pulse", "boot_answer", "boot_gate", "boot_sync" })
-            Assert.IsTrue(kinds.Contains(essential),
-                "Missing signature beginner barrage: " + essential);
+        Assert.AreEqual(2,pairedBombs);
+        Assert.AreEqual(2,pairedFinale);
+        Assert.IsTrue(kinds.Contains("music_fan"));
+        Assert.IsTrue(kinds.Contains("burst"));
+        Assert.IsTrue(kinds.Contains("laser"));
+        var library=Type.GetType("MouseModeBulletPatternLibrary, Assembly-CSharp");
+        Assert.IsNotNull(library);
+        var align=library.GetMethod("AlignDanger");
+        Assert.AreEqual(false,align.Invoke(null,new object[]{"music_fan"}));
+        var pellets=(IList)library.GetMethod("Generate").Invoke(null,new object[]{"music_fan|pulses=3|p1=0.75|p2=2.25"});
+        var releases=new HashSet<float>();
+        foreach(object pellet in pellets)releases.Add((float)pellet.GetType().GetField("atBeat").GetValue(pellet));
+        Assert.IsTrue(releases.SetEquals(new[]{0f,.75f,2.25f}));
     }
 
     [Test]

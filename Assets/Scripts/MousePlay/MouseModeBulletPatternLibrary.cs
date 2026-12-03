@@ -34,7 +34,7 @@ public static class MouseModeBulletPatternLibrary
         "mix_arc", "mix_cross", "mix_gate", "mix_sweep",
         "mix_echo", "mix_comet", "mix_ribbon",
         "fh_beat", "fh_curtain", "fh_cross", "fh_gate",
-        "fh_sweep", "fh_orbit", "fh_comet", "fh_finale", "adv_chargefan"
+        "fh_sweep", "fh_orbit", "fh_comet", "fh_finale", "adv_chargefan", "music_fan"
     };
     public static readonly string[] Labels = {
         "이중 나선", "꽃잎 방사", "회전 소용돌이", "가속탄 편대", "감속 후 재가속",
@@ -49,7 +49,7 @@ public static class MouseModeBulletPatternLibrary
         "Full-Band Hit: 양쪽 박동", "Full-Band Hit: 열린 커튼",
         "Full-Band Hit: 대각 응답", "Full-Band Hit: 완만한 회피문",
         "Full-Band Hit: 왕복 쓸기", "Full-Band Hit: 유선형 흐름",
-        "Full-Band Hit: 분열 신호", "Full-Band Hit: 피날레", "충전 후 가속 부채꼴"
+        "Full-Band Hit: 분열 신호", "Full-Band Hit: 피날레", "충전 후 가속 부채꼴", "음악 악센트 전폭 부채꼴"
     };
 
     private static MouseCustomBulletPattern[] runtimePatterns;
@@ -288,6 +288,7 @@ public static class MouseModeBulletPatternLibrary
         id = encoded.Split('|')[0];
         var custom = FindCustom(id);
         if (custom != null) return custom.Build();
+        if(id=="music_fan")return GenerateMusicFan(encoded);
         if (UsesChoreography(encoded)) return GenerateChoreography(encoded);
         var s = new List<Pellet>(220);
         const float v = .112f;
@@ -871,6 +872,38 @@ public static class MouseModeBulletPatternLibrary
     }
 
 
+
+    // Explicit pulse offsets come from the original audio timeline.
+    // Unlike impact-aligned legacy motifs, this event beat is a release.
+    private static List<Pellet> GenerateMusicFan(string encoded)
+    {
+        var result=new List<Pellet>(120);
+        float source=Mathf.Clamp(GetParameter(encoded,"source",.5f),.12f,.88f);
+        int lanes=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"lanes",13f)),5,41);
+        int pulses=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"pulses",3f)),1,12);
+        float flight=Mathf.Clamp(GetParameter(encoded,"flight",4f),2f,9f);
+        float initialGap=Mathf.Clamp(GetParameter(encoded,"gapx",.5f),.12f,.88f);
+        float opening=Mathf.Clamp(GetParameter(encoded,"gapwidth",.26f),.10f,.70f);
+        float drift=Mathf.Clamp(GetParameter(encoded,"drift",.10f),-.35f,.35f);
+        float lo=Mathf.Clamp(GetParameter(encoded,"lo",.04f),.015f,.80f);
+        float hi=Mathf.Clamp(GetParameter(encoded,"hi",.96f),lo+.15f,.985f);
+        float previous=0f;
+        for(int row=0;row<pulses;row++)
+        {
+            float at=row==0?0f:Mathf.Clamp(GetParameter(encoded,"p"+row,previous+1f),previous+.125f,32f);
+            previous=at;
+            float gap=Mathf.Clamp(initialGap+row*drift,.12f,.88f);
+            for(int i=0;i<lanes;i++)
+            {
+                float target=Mathf.Lerp(lo,hi,i/(float)(lanes-1));
+                if(Mathf.Abs(target-gap)<opening*.5f)continue;
+                float dx=(target-source)*2f,dy=-.54f;
+                Add(result,at,source,ChoreographySourceY,Mathf.Atan2(dy,dx)*Mathf.Rad2Deg,
+                    Mathf.Sqrt(dx*dx+dy*dy)/flight,row%2,flight*3f);
+            }
+        }
+        return NormalizeChoreography(result);
+    }
 
     // Song-authored v2 gestures use one visible emitter. The target lanes
     // are at the same lower-field reference line used by the existing audit.

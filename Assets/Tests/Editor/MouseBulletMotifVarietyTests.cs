@@ -786,14 +786,16 @@ public sealed class MouseBulletMotifVarietyTests
             // Legacy aimed shots and special laser/burst/rain require their own scene-specific audit.
             if (!(id.StartsWith("boot_", StringComparison.Ordinal) ||
                   id.StartsWith("mix_", StringComparison.Ordinal) ||
-                  id.StartsWith("pop_", StringComparison.Ordinal))) continue;
+                  id.StartsWith("pop_", StringComparison.Ordinal) ||
+                  id.StartsWith("music_fan", StringComparison.Ordinal))) continue;
             MethodInfo impactLead = PatternType.GetMethod(
                 "FirstRiskCrossingBeat", BindingFlags.Public |
                 BindingFlags.Static);
             Assert.IsNotNull(impactLead);
             float authoredLead = (float)impactLead.Invoke(
                 null, new object[] { id });
-            float approachBeats = id.StartsWith("pop_", StringComparison.Ordinal) ? 0f :
+            float approachBeats = (id.StartsWith("pop_", StringComparison.Ordinal) ||
+                id.StartsWith("music_fan",StringComparison.Ordinal)) ? 0f :
                 Mathf.Min(authoredLead, Mathf.Max(0f, beat));
             float period = (float)(double)secondsPerBeat.Invoke(
                 null, new object[] { chart, beat });
