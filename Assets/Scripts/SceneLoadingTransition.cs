@@ -4,42 +4,39 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Reusable console loading overlay shared by Title, Song Select and Mouse.
-/// Does not create another scene or modify any scene's authored UI.
-/// </summary>
+/// <summary>Shared scene handoff. Menu scene changes use a directional
+/// opaque color-plane wipe. Gameplay destinations hand off to the existing
+/// power-on overlay; no extra opening animation is played over it.</summary>
 [DisallowMultipleComponent]
 public sealed class SceneLoadingTransition : MonoBehaviour
 {
     private static SceneLoadingTransition current;
-
     private Canvas loadingCanvas;
     private CanvasGroup overlayGroup;
-    private RectTransform barFill;
-    private TMP_Text progressText;
+    private RectTransform cover;
+    private RectTransform edge;
+    private CanvasGroup loadingTextGroup;
+    private TMP_Text songTitle;
     private Coroutine running;
 
-    private const float MinimumVisibleSeconds = 0.8f;
-    private const float FadeSeconds = 0.2f;
+    private const float CoverSeconds = .16f;
+    private const float RevealSeconds = .18f;
+    private const float GameplayHandoffSeconds = .20f;
+    private const float LoadingTextDelaySeconds = .12f;
+    private const float LoadingTextFadeSeconds = .10f;
 
     public static bool IsLoading => current != null && current.running != null;
 
-    /// <summary>Begin a scene change with a reusable loading screen.</summary>
     public static bool Load(string sceneName)
     {
-        if (IsLoading)
-            return false;
-
+        if (IsLoading) return false;
         if (string.IsNullOrWhiteSpace(sceneName) ||
             !Application.CanStreamedLevelBeLoaded(sceneName))
         {
-            Debug.LogError("[SceneLoading] Scene is not available in Build Settings: " +
-                sceneName);
+            Debug.LogError("[SceneLoading] Scene is not available in Build Settings: " + sceneName);
             return false;
         }
-
         EnsureInstance();
-
         current.running = current.StartCoroutine(current.ChangeScene(sceneName));
         return true;
     }
@@ -69,10 +66,14 @@ public sealed class SceneLoadingTransition : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-
         current = this;
         DontDestroyOnLoad(gameObject);
         BuildOverlay();
+    }
+
+    private void OnDestroy()
+    {
+        if (current == this) current = null;
     }
 
     private void BuildOverlay()
@@ -80,110 +81,180 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         loadingCanvas = GetComponent<Canvas>();
         loadingCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
         loadingCanvas.sortingOrder = 30000;
-
         CanvasScaler scaler = GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.matchWidthOrHeight = .5f;
 
         overlayGroup = GetComponent<CanvasGroup>();
-        overlayGroup.alpha = 0f;
+        overlayGroup.alpha = 1f;
         overlayGroup.interactable = false;
         overlayGroup.blocksRaycasts = true;
 
-        RectTransform background = AddRect("MatteBackground", transform,
-            Vector2.zero, Vector2.one);
-        Image bg = background.gameObject.AddComponent<Image>();
-        bg.color = new Color(0.085f, 0.075f, 0.118f, 1f);
-        bg.raycastTarget = true;
+        // The mask moves; the invisible input barrier stays over the whole
+        // viewport until the transition finishes, even in the uncovered area.
+        var barrier = RuruConsoleUI.Strip(transform,"TransitionInputBarrier",0f,0f,1f,1f,Color.clear);
+        barrier.raycastTarget = true;
+        cover = AddRect("MatteBackground", transform, Vector2.zero, Vector2.one);
+        var bg = cover.gameObject.AddComponent<Image>();
+        bg.color = RuruConsoleUI.Ink;
+        bg.raycastTarget = false;
+        edge = RuruConsoleUI.Strip(cover,"TransitionEdge",.982f,0f,1f,1f,RuruConsoleUI.Lilac).rectTransform;
 
-        var stage=RuruConsoleUI.Stage(transform,"LoadingConsoleStage");
-        // Compact 400px indicator at the 1920x1080 reference resolution.
-        var panel=RuruConsoleUI.Region(stage,"LoadingConsole",.395833f,.445f,.604167f,.555f);
-        RuruConsoleUI.Text(panel,"LoadingTitle","LOADING",0,.56f,.76f,.91f,28,RuruConsoleUI.Paper,display:true);
-        progressText=RuruConsoleUI.Text(panel,"LoadingPercent","00%",.76f,.56f,1,.91f,24,RuruConsoleUI.Mint,TextAlignmentOptions.MidlineRight,true);
-        var track=RuruConsoleUI.Strip(panel,"LoadingTrack",0,.36f,1,.46101f,new Color32(93,79,120,255)).rectTransform;
-        barFill=RuruConsoleUI.Strip(track,"LoadingFill",0,0,0,1,RuruConsoleUI.Lilac).rectTransform;
+        // An editorial text-only loading layout; no panel, progress graphic,
+        // fake percentage, jacket or metadata beyond the actual selected song.
+        var stage = RuruConsoleUI.Stage(cover,"LoadingConsoleStage");
+        loadingTextGroup = stage.gameObject.AddComponent<CanvasGroup>();
+        loadingTextGroup.interactable = false;
+        loadingTextGroup.blocksRaycasts = false;
+        var label = RuruConsoleUI.Text(stage,"LoadingTitle","LOADING",.30f,.445f,.70f,.555f,
+            48f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
+        label.characterSpacing = 8f;
+        songTitle = RuruConsoleUI.Text(stage,"LoadingSongTitle","",.034f,.046f,.67f,.101f,
+            30f,RuruConsoleUI.Paper,TextAlignmentOptions.MidlineLeft);
+        loadingTextGroup.alpha = 0f;
+
         foreach (var rt in GetComponentsInChildren<RectTransform>(true))
             RuruEditableUILayout.Apply(rt);
         loadingCanvas.enabled = false;
     }
 
-    private static RectTransform AddRect(string name, Transform parent,
-        Vector2 min, Vector2 max)
+    private static RectTransform AddRect(string name,Transform parent,Vector2 min,Vector2 max)
     {
-        GameObject obj = new GameObject(name, typeof(RectTransform));
-        RectTransform rect = obj.GetComponent<RectTransform>();
-        rect.SetParent(parent, false);
-        rect.anchorMin = min;
-        rect.anchorMax = max;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-        return rect;
+        var obj = new GameObject(name,typeof(RectTransform));
+        var rt = obj.GetComponent<RectTransform>();
+        rt.SetParent(parent,false);
+        rt.anchorMin=min; rt.anchorMax=max;
+        rt.offsetMin=rt.offsetMax=Vector2.zero;
+        return rt;
     }
 
-    private void DisplayProgress(float progress)
+    public static bool IsGameplayDestination(string sceneName)
     {
-        float amount = Mathf.Clamp01(progress);
-        barFill.anchorMax = new Vector2(amount, 1f);
-        progressText.text = Mathf.RoundToInt(amount * 100f).ToString("00") + "%";
+        return sceneName == "Mouse" || sceneName == "Tutorial" ||
+            (sceneName != null && sceneName.StartsWith("Mouse_",System.StringComparison.Ordinal));
+    }
+
+    public static int WipeDirection(string from,string to)
+    {
+        // Returning to the selection or title reverses the visual direction.
+        return to == "TitleScene" || (to == "SongSelectScene" && from != "TitleScene") ? -1 : 1;
+    }
+
+    public static float WipeOffset(float progress,bool revealing,int direction)
+    {
+        float t = Mathf.Clamp01(progress);
+        float eased = t*t*(3f-2f*t);
+        return (revealing ? eased : eased-1f)*(direction<0?-1f:1f);
+    }
+
+    private void SetCoverOffset(float offset)
+    {
+        cover.anchorMin=new Vector2(offset,0f);
+        cover.anchorMax=new Vector2(1f+offset,1f);
+        cover.offsetMin=cover.offsetMax=Vector2.zero;
+    }
+
+    private void SetEdge(int direction,bool revealing)
+    {
+        bool right = (direction>0) != revealing;
+        edge.anchorMin=new Vector2(right?.982f:0f,0f);
+        edge.anchorMax=new Vector2(right?1f:.018f,1f);
+        edge.offsetMin=edge.offsetMax=Vector2.zero;
+    }
+
+    private void SetLoadingTitle(string destination)
+    {
+        var chart = MouseModeSongSelection.CurrentChart;
+        bool show = destination != "Tutorial" && IsGameplayDestination(destination) && chart != null;
+        string value = show ? MouseModeSongSelection.DisplayTitle(chart) : "";
+        RuruConsoleUI.EnsureGlyphs(songTitle.font,value);
+        songTitle.text = value;
+        songTitle.gameObject.SetActive(!string.IsNullOrWhiteSpace(value));
+    }
+
+    private IEnumerator Wipe(bool revealing,int direction,float seconds)
+    {
+        float elapsed=0f;
+        float initialTextAlpha=loadingTextGroup.alpha;
+        SetEdge(direction,revealing);
+        edge.gameObject.SetActive(true);
+        SetCoverOffset(WipeOffset(0f,revealing,direction));
+        while(elapsed<seconds)
+        {
+            elapsed+=Time.unscaledDeltaTime;
+            float t=Mathf.Clamp01(elapsed/seconds);
+            SetCoverOffset(WipeOffset(t,revealing,direction));
+            if(revealing)loadingTextGroup.alpha=initialTextAlpha*(1f-Mathf.Clamp01(t*3f));
+            yield return null;
+        }
+        SetCoverOffset(WipeOffset(1f,revealing,direction));
     }
 
     private IEnumerator ChangeScene(string sceneName)
     {
-        loadingCanvas.enabled = true;
-        overlayGroup.alpha = 0f;
-        DisplayProgress(0f);
-
-        float begin = Time.realtimeSinceStartup;
-        float fade = 0f;
-        while (fade < FadeSeconds)
+        int direction=WipeDirection(SceneManager.GetActiveScene().name,sceneName);
+        bool gameplay=IsGameplayDestination(sceneName);
+        overlayGroup.alpha=1f;
+        loadingTextGroup.alpha=0f;
+        SetLoadingTitle(sceneName);
+        SetCoverOffset(WipeOffset(0f,false,direction));
+        loadingCanvas.enabled=true;
+        yield return Wipe(false,direction,CoverSeconds);
+        // The new scene is never activated before the viewport is opaque.
+        edge.gameObject.SetActive(false);
+        AsyncOperation operation=SceneManager.LoadSceneAsync(sceneName);
+        if(operation==null)
         {
-            fade += Time.unscaledDeltaTime;
-            overlayGroup.alpha = Mathf.Clamp01(fade / FadeSeconds);
-            yield return null;
-        }
-        overlayGroup.alpha = 1f;
-
-        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
-        if (operation == null)
-        {
-            Debug.LogError("[SceneLoading] Could not begin loading: " + sceneName);
-            loadingCanvas.enabled = false;
-            running = null;
+            Debug.LogError("[SceneLoading] Could not begin loading: "+sceneName);
+            yield return Wipe(true,direction,RevealSeconds);
+            loadingCanvas.enabled=false;
+            running=null;
             yield break;
         }
+        operation.allowSceneActivation=false;
 
-        operation.allowSceneActivation = false;
-
-        while (operation.progress < .9f ||
-            Time.realtimeSinceStartup - begin < MinimumVisibleSeconds)
+        float waitStart=Time.realtimeSinceStartup;
+        while(operation.progress<.9f)
         {
-            DisplayProgress(Mathf.Clamp01(operation.progress / .9f));
+            float elapsed=Time.realtimeSinceStartup-waitStart;
+            loadingTextGroup.alpha=Mathf.Clamp01((elapsed-LoadingTextDelaySeconds)/LoadingTextFadeSeconds);
+            yield return null;
+        }
+        // No artificial minimum hold or fake 100% screen.
+        operation.allowSceneActivation=true;
+        while(!operation.isDone)
+        {
+            float elapsed=Time.realtimeSinceStartup-waitStart;
+            loadingTextGroup.alpha=Mathf.Clamp01((elapsed-LoadingTextDelaySeconds)/LoadingTextFadeSeconds);
             yield return null;
         }
 
-        DisplayProgress(1f);
-        yield return new WaitForSecondsRealtime(.1f);
-        operation.allowSceneActivation = true;
-        while (!operation.isDone)
-            yield return null;
-
-        // A paused Mouse scene must never leave the next scene frozen.
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
+        Time.timeScale=1f;
+        AudioListener.pause=false;
         yield return null;
 
-        fade = FadeSeconds;
-        while (fade > 0f)
+        if(gameplay)
         {
-            fade -= Time.unscaledDeltaTime;
-            overlayGroup.alpha = Mathf.Clamp01(fade / FadeSeconds);
-            yield return null;
+            // The existing MouseBootSequence waits for IsLoading to clear.
+            // Fade onto its already-closed black screen, not a second wipe
+            // that reveals the board before the power-on sequence.
+            float elapsed=0f;
+            while(elapsed<GameplayHandoffSeconds)
+            {
+                elapsed+=Time.unscaledDeltaTime;
+                float t=Mathf.Clamp01(elapsed/GameplayHandoffSeconds);
+                overlayGroup.alpha=1f-t;
+                yield return null;
+            }
+            overlayGroup.alpha=0f;
         }
+        else
+            yield return Wipe(true,direction,RevealSeconds);
 
-        loadingCanvas.enabled = false;
-        running = null;
+        loadingCanvas.enabled=false;
+        loadingTextGroup.alpha=0f;
+        running=null;
     }
 }

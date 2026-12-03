@@ -353,6 +353,43 @@ public sealed class MouseRuntimeRulesEditModeTests
     }
 
     [Test]
+    public void SceneWipeFullyCoversBeforeActivationAndReversesReturnDirection()
+    {
+        var type=Resolve("SceneLoadingTransition");
+        Assert.AreEqual(1,(int)Call(type,"WipeDirection","TitleScene","SongSelectScene"));
+        Assert.AreEqual(-1,(int)Call(type,"WipeDirection","Mouse","SongSelectScene"));
+        Assert.IsTrue((bool)Call(type,"IsGameplayDestination","Mouse"));
+        Assert.IsTrue((bool)Call(type,"IsGameplayDestination","Tutorial"));
+        Assert.IsFalse((bool)Call(type,"IsGameplayDestination","SongSelectScene"));
+        foreach(int direction in new[]{-1,1})
+        {
+            Assert.AreEqual(-direction,(float)Call(type,"WipeOffset",0f,false,direction),.0001f);
+            Assert.AreEqual(0f,(float)Call(type,"WipeOffset",1f,false,direction),.0001f);
+            Assert.AreEqual(0f,(float)Call(type,"WipeOffset",0f,true,direction),.0001f);
+            Assert.AreEqual(direction,(float)Call(type,"WipeOffset",1f,true,direction),.0001f);
+            float prev=-1f;
+            for(int i=0;i<=20;i++)
+            {
+                float pos=(float)Call(type,"WipeOffset",i/20f,false,direction)*direction;
+                Assert.GreaterOrEqual(pos,prev-.0001f);prev=pos;
+            }
+        }
+    }
+
+    [Test]
+    public void TapImpactIsMirroredForLeftAndRight()
+    {
+        var player=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        for(int i=0;i<2;i++)
+        {
+            float right=(float)Call(player,"TapImpactAngle",1f,i);
+            float left=(float)Call(player,"TapImpactAngle",-1f,i);
+            Assert.AreEqual(180f,right+left,.0001f);
+            Assert.Less(right,90f);Assert.Greater(left,90f);
+        }
+    }
+
+    [Test]
     public void JudgementGainRespectsGradeAndSilence()
     {
         var manager=Resolve("NoteSoundManager");

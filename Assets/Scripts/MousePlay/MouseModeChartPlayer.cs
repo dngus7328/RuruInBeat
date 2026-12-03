@@ -3498,14 +3498,14 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 // Instant ivory strike at the exact judged center; then a
                 // crisp, rapidly opening gold outer print.
                 AddJudgementVfxPart(center,impactStarSprite,WithAlpha(Color.Lerp(ink,Color.white,.72f),1f),
-                    unit*1.24f,unit*1.78f,Vector2.zero,Vector2.zero,0f,.072f);
+                    unit*.82f,unit*1.42f,Vector2.zero,Vector2.zero,0f,.084f);
                 AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.98f),
-                    unit*1.02f,unit*2.02f,Vector2.zero,Vector2.zero,0f,.195f);
+                    unit*.92f,unit*1.96f,Vector2.zero,Vector2.zero,0f,.195f);
             }
             else if(result=="GREAT")
             {
                 AddJudgementVfxPart(center,impactStarSprite,WithAlpha(Color.Lerp(ink,Color.white,.45f),.95f),
-                    unit*.98f,unit*1.46f,Vector2.zero,Vector2.zero,45f,.075f);
+                    unit*.72f,unit*1.22f,Vector2.zero,Vector2.zero,45f,.075f);
                 AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.91f),
                     unit*.94f,unit*1.68f,Vector2.zero,Vector2.zero,0f,.165f);
             }
@@ -3517,6 +3517,12 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     unit*.72f,unit*.24f,Vector2.zero,Vector2.zero,0f,.12f);
             }
             visualOrderDirty=true;
+        }
+
+        public static float TapImpactAngle(float side,int index)
+        {
+            float angle=18f+(index==0?0f:24f);
+            return side<0f?180f-angle:angle;
         }
 
         private void CreateDistinctJudgementEffect(ActiveNote note,string result)
@@ -3543,12 +3549,27 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     AddJudgementVfxPart(center,JudgementArcSprite(),WithAlpha(accent,.64f),
                         unit*1.18f,unit*1.86f,Vector2.zero,Vector2.zero,
                         45f+i*180f+side*15f,.17f,.010f,side*24f);
-                for(int i=0;i<8;i++)
+                // The two strongest pieces lean into the actual L/R input.
+                // Wheel contacts stay rotational, not a copied tap burst.
+                if(!wheel)
                 {
-                    float angle=22.5f+i*45f,rad=angle*Mathf.Deg2Rad;
+                    for(int j=0;j<2;j++)
+                    {
+                        float a=TapImpactAngle(side,j);
+                        float rad=a*Mathf.Deg2Rad;
+                        Vector2 dir=new Vector2(Mathf.Cos(rad),Mathf.Sin(rad));
+                        Vector2 stroke=new Vector2(size*.52f,size*.15f);
+                        AddJudgementVfxPart(center,impactBladeSprite,WithAlpha(Color.Lerp(accent,Color.white,.65f),.96f),
+                            stroke,stroke*.10f,dir*size*.38f,dir*size*.66f,a,.125f,0f,0f);
+                    }
+                }
+                int pieces=wheel?8:6;
+                for(int i=0;i<pieces;i++)
+                {
+                    float angle=22.5f+i*(360f/pieces),rad=angle*Mathf.Deg2Rad;
                     Vector2 dir=new Vector2(Mathf.Cos(rad),Mathf.Sin(rad));
                     bool major=i%2==0;
-                    Vector2 piece=new Vector2(size*(major?.48f:.16f),size*(major?.25f:.13f));
+                    Vector2 piece=new Vector2(size*(major?.38f:.16f),size*(major?.20f:.13f));
                     AddJudgementVfxPart(center,major?impactBladeSprite:impactShardSprite,
                         WithAlpha(Color.Lerp(ink,Color.white,major?.30f:.08f),1f),
                         piece,piece*.10f,dir*size*.39f,dir*size*(major?.54f:.46f),

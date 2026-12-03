@@ -79,6 +79,7 @@ public class NoteSoundManager : MonoBehaviour
         source.loop = false;
         source.spatialBlend = 0f;
         LoadBuiltInPalette();
+        PreloadJudgementClips();
         var rightVoice = new GameObject("RightTapAudio", typeof(AudioSource));
         rightVoice.transform.SetParent(transform, false);
         rightTapSource = rightVoice.GetComponent<AudioSource>();
@@ -163,6 +164,22 @@ public class NoteSoundManager : MonoBehaviour
             longHoldTick = palette.holdTick;
         if (pinoHit == null)
             pinoHit = palette.pinoHit;
+    }
+
+    private void PreloadJudgementClips()
+    {
+        // The current short AudioClips import with preloadAudioData disabled.
+        // Load them during scene preparation rather than on the first hit.
+        var clips=new System.Collections.Generic.HashSet<AudioClip>();
+        foreach(var group in new[]{normal,longStart,longRelease})
+        {
+            if(group==null)continue;
+            clips.Add(group.perfect);clips.Add(group.great);clips.Add(group.good);clips.Add(group.miss);
+        }
+        clips.Add(longHoldTick);clips.Add(pinoHit);
+        foreach(var clip in clips)
+            if(clip!=null&&clip.loadState==AudioDataLoadState.Unloaded)
+                clip.LoadAudioData();
     }
 
     private void SyncRightTapSource()

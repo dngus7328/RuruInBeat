@@ -95,6 +95,8 @@ public class TitleIntroAnimation : MonoBehaviour
 
     private IEnumerator PlayIntro()
     {
+        // A returning title must not spend its authored intro behind the wipe.
+        while (SceneLoadingTransition.IsLoading) yield return null;
         yield return AnimateElement(
             logoGroup,
             logoRect,
