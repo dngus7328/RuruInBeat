@@ -1913,8 +1913,8 @@
       "patternId": "music_fan|source=0.33|lanes=15|flight=4.9|pulses=3|gapx=0.68|gapwidth=0.32|drift=-0.12|p1=1.243711|p2=2.257547"
     },
     {
-      "beat": 58.968049,
-      "patternId": "music_fan|source=0.38|lanes=17|flight=4.6|pulses=5|gapx=0.72|gapwidth=0.3|drift=-0.12|p1=0.997522|p2=3.50241|p3=3.990085|p4=5.006821"
+      "beat": 54.96712,
+      "patternId": "laser|x=0.36|angle=-18|sweep=20|width=0.074|warning=2.2589|duration=2.25711"
     },
     {
       "beat": 67.971678,

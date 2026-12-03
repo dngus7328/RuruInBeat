@@ -1,0 +1,1199 @@
+{
+  "baseCommit": "3c42cb3c7c09dc75f0d1baa9301cd2901dc4c190",
+  "status": "TARGETED_ALL_SONG_REVIEW_CANDIDATE",
+  "method": "Existing rhythm timestamps retained except local click-to-laser substitution. Archived PCM features, not fresh listening; body spacing proxy and single-laser geometric test only. Full combined collision and actual Unity play NOT_RUN.",
+  "songs": [
+    {
+      "song": "시작의 박동",
+      "id": "BOOTBEAT_MOUSE_LV6",
+      "level": 4,
+      "sourceChart": "61cc79af2af48215cb88bc426eb6c089cfe50a9a",
+      "analysisPath": "Reports/AudioChartRebuild/61a6c9eb97f5493eac6be01ad83712a1.analysis.json",
+      "analysisBlob": "1d7d4f9ecd1bf0ba786654c7a2c5a989e914863d",
+      "notesBefore": 158,
+      "notesAfter": 158,
+      "positionsMoved": 0,
+      "attackBefore": 26,
+      "attackAfter": 26,
+      "laserBefore": 2,
+      "laserAfter": 3,
+      "before": {
+        "fastPairs": 84,
+        "largeJumps": 0,
+        "medianDistance": 183,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "after": {
+        "fastPairs": 84,
+        "largeJumps": 0,
+        "medianDistance": 183,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "events": [
+        {
+          "seconds": 24.954666056938176,
+          "end": 25.973332102522495,
+          "sourceOnset": 24.954666137695312,
+          "endOnset": 25.97333335876465,
+          "energy": 0.11906776577234268,
+          "warningSeconds": 1.0199995439375193,
+          "replaces": {
+            "seconds": 26.76000021276671,
+            "pattern": "music_fan|source=0.38|lanes=17|flight=4.6|pulses=5|gapx=0.72|gapwidth=0.3|drift=-0.12|p1=0.997522|p2=3.50241|p3=3.990085|p4=5.006821"
+          },
+          "pattern": "laser|x=0.36|angle=-18|sweep=20|width=0.074|warning=2.2589|duration=2.25711",
+          "removed": [],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            800,
+            835,
+            870,
+            905,
+            940,
+            975,
+            1010,
+            1045,
+            1080,
+            1115,
+            1150,
+            1185,
+            1220,
+            1255,
+            1290,
+            1325,
+            1360,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        }
+      ],
+      "style": "preserve",
+      "groupCount": 0,
+      "fallbacks": 0,
+      "removedIds": []
+    },
+    {
+      "song": "솜결의 맥박",
+      "id": "RhythmGameTheme_MOUSE",
+      "level": 5,
+      "sourceChart": "9370b39d5c569bcb7deadd56f831b825b4b36d69",
+      "analysisPath": "Reports/AudioChartRebuild/ec854e01783b424687a1ab0b9642a458.analysis.json",
+      "analysisBlob": "65760eaf4f1c42a0b21263f677f15a36df52d7f4",
+      "notesBefore": 201,
+      "notesAfter": 198,
+      "positionsMoved": 184,
+      "attackBefore": 14,
+      "attackAfter": 16,
+      "laserBefore": 0,
+      "laserAfter": 3,
+      "before": {
+        "fastPairs": 140,
+        "largeJumps": 6,
+        "medianDistance": 318,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "after": {
+        "fastPairs": 138,
+        "largeJumps": 0,
+        "medianDistance": 190,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "events": [
+        {
+          "seconds": 51.706665060426616,
+          "end": 53.06133429429303,
+          "sourceOnset": 51.7066650390625,
+          "endOnset": 53.06133270263672,
+          "energy": 0.11991669982671738,
+          "warningSeconds": 1.0200007523269932,
+          "replaces": {
+            "seconds": 51.74999993092188,
+            "pattern": "mix_arc|choreo=1|phrase=2|waves=3|spokes=9|cadence=1.507323|flight=3.517088|source=0.5|flip=0|mass=1.65"
+          },
+          "pattern": "laser|x=0.5|angle=-9|sweep=0|width=0.104|warning=2.44043|duration=3.24115",
+          "removed": [
+            {
+              "id": 97,
+              "seconds": 51.74999993092188,
+              "kind": 1
+            },
+            {
+              "id": 98,
+              "seconds": 52.26999998664981,
+              "kind": 1
+            },
+            {
+              "id": 100,
+              "seconds": 53.10999981946603,
+              "kind": 0
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            415,
+            450,
+            485,
+            520,
+            555,
+            590,
+            625,
+            1010,
+            1045,
+            1080,
+            1115,
+            1150,
+            1185,
+            1220,
+            1255,
+            1290,
+            1325,
+            1360,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 57.765331115107145,
+          "end": 58.602665472439305,
+          "sourceOnset": 57.76533126831055,
+          "endOnset": 58.602664947509766,
+          "energy": 0.13265672326087952,
+          "warningSeconds": 1.0200002057140551,
+          "replaces": null,
+          "pattern": "laser|x=0.3|angle=12|sweep=0|width=0.085|warning=2.47917|duration=2.03519",
+          "removed": [],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            415,
+            450,
+            485,
+            800,
+            835,
+            870,
+            905,
+            940,
+            975,
+            1010,
+            1045,
+            1080,
+            1115,
+            1150,
+            1185,
+            1220,
+            1255,
+            1290,
+            1325,
+            1360,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 124.18133532134034,
+          "end": 125.41332855131965,
+          "sourceOnset": 124.18133544921875,
+          "endOnset": 125.413330078125,
+          "energy": 0.16133202612400055,
+          "warningSeconds": 1.019998820128606,
+          "replaces": null,
+          "pattern": "laser|x=0.63|angle=-15|sweep=20|width=0.095|warning=2.50705|duration=3.02811",
+          "removed": [],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            415,
+            450,
+            485,
+            520,
+            555,
+            590,
+            625,
+            660,
+            695,
+            730,
+            765,
+            800,
+            1360,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        }
+      ],
+      "style": "arch",
+      "groupCount": 40,
+      "fallbacks": 0,
+      "removedIds": [
+        97,
+        98,
+        100
+      ]
+    },
+    {
+      "song": "톡톡 튀는 질주",
+      "id": "popn_dash",
+      "level": 8,
+      "sourceChart": "a385d9cb6d7f9c745bb44a985df63b3a37029269",
+      "analysisPath": "Reports/AudioChartRebuild/b935e4ef14e74d3da5a32b021a1f63a2.analysis.json",
+      "analysisBlob": "644fcf969489b91a98ea891712e75d51b8fcdb4f",
+      "notesBefore": 225,
+      "notesAfter": 217,
+      "positionsMoved": 206,
+      "attackBefore": 16,
+      "attackAfter": 17,
+      "laserBefore": 3,
+      "laserAfter": 6,
+      "before": {
+        "fastPairs": 191,
+        "largeJumps": 52,
+        "medianDistance": 437,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "after": {
+        "fastPairs": 181,
+        "largeJumps": 0,
+        "medianDistance": 190,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "events": [
+        {
+          "seconds": 22.479999496897534,
+          "end": 23.488000503102466,
+          "sourceOnset": 22.479999542236328,
+          "endOnset": 23.487998962402344,
+          "energy": 0.10284901410341263,
+          "warningSeconds": 0.9400016770082154,
+          "replaces": {
+            "seconds": 22.42069277209458,
+            "pattern": "pop_twinfan|choreo=1|shape=0|waves=2|lanes=7|cadence=1|flight=3|source=0.5|flip=1|mass=1.8"
+          },
+          "pattern": "laser|x=0.34|angle=-20|sweep=30|width=0.094|warning=1.86841|duration=2.00357",
+          "removed": [
+            {
+              "id": 60,
+              "seconds": 22.43000016770082,
+              "kind": 0
+            },
+            {
+              "id": 61,
+              "seconds": 22.689999999999994,
+              "kind": 0
+            },
+            {
+              "id": 62,
+              "seconds": 22.919999832299176,
+              "kind": 1
+            },
+            {
+              "id": 64,
+              "seconds": 23.44,
+              "kind": 0
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            870,
+            905,
+            940,
+            975,
+            1010,
+            1045,
+            1080,
+            1115,
+            1150,
+            1185,
+            1220,
+            1255,
+            1290,
+            1325,
+            1360,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 55.1893310414221,
+          "end": 56.447997819889316,
+          "sourceOnset": 55.1893310546875,
+          "endOnset": 56.447998046875,
+          "energy": 0.10151144862174988,
+          "warningSeconds": 0.9400016770082189,
+          "replaces": {
+            "seconds": 55.140692604393756,
+            "pattern": "pop_pendulum|choreo=1|shape=1|waves=2|lanes=7|cadence=1|flight=3|source=0.36|flip=1|mass=1.8"
+          },
+          "pattern": "laser|x=0.66|angle=20|sweep=-28|width=0.105|warning=1.86841|duration=2.50181",
+          "removed": [
+            {
+              "id": 137,
+              "seconds": 55.12,
+              "kind": 1
+            },
+            {
+              "id": 138,
+              "seconds": 55.379999832299184,
+              "kind": 0
+            },
+            {
+              "id": 139,
+              "seconds": 55.640000167700826,
+              "kind": 0
+            },
+            {
+              "id": 141,
+              "seconds": 56.14,
+              "kind": 1
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            415,
+            450,
+            485,
+            520,
+            555,
+            590,
+            625,
+            660,
+            695,
+            730,
+            765,
+            800,
+            835,
+            870,
+            905,
+            940,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 60.22399916149589,
+          "end": 61.22666728156968,
+          "sourceOnset": 60.2239990234375,
+          "endOnset": 61.22666549682617,
+          "energy": 0.1170569658279419,
+          "warningSeconds": 0.9400016770082118,
+          "replaces": null,
+          "pattern": "laser|x=0.48|angle=-12|sweep=25|width=0.09|warning=1.86841|duration=1.99297",
+          "removed": [],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            415,
+            450,
+            485,
+            520,
+            555,
+            590,
+            1150,
+            1185,
+            1220,
+            1255,
+            1290,
+            1325,
+            1360,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        }
+      ],
+      "style": "bounce",
+      "groupCount": 35,
+      "fallbacks": 0,
+      "removedIds": [
+        60,
+        61,
+        62,
+        64,
+        137,
+        138,
+        139,
+        141
+      ]
+    },
+    {
+      "song": "엇박자의 춤",
+      "id": "ArcadeGroove_MOUSE",
+      "level": 9,
+      "sourceChart": "1e4e9967c18c53f7349538828751bc11bff934b6",
+      "analysisPath": "Reports/AudioChartRebuild/a832d6dd6c554d8fa489c83135d37acc.analysis.json",
+      "analysisBlob": "5a3fcaad0801fed36035b59501ba497f4e601ecc",
+      "notesBefore": 286,
+      "notesAfter": 279,
+      "positionsMoved": 265,
+      "attackBefore": 17,
+      "attackAfter": 18,
+      "laserBefore": 3,
+      "laserAfter": 6,
+      "before": {
+        "fastPairs": 238,
+        "largeJumps": 48,
+        "medianDistance": 262,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "after": {
+        "fastPairs": 232,
+        "largeJumps": 0,
+        "medianDistance": 190,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "events": [
+        {
+          "seconds": 27.423999663443798,
+          "end": 28.735999811741102,
+          "sourceOnset": 27.423999786376953,
+          "endOnset": 28.736000061035156,
+          "energy": 0.12244770675897598,
+          "warningSeconds": 0.9400009963725111,
+          "replaces": {
+            "seconds": 27.54000001564989,
+            "pattern": "mix_echo|choreo=1|phrase=2|waves=3|spokes=13|cadence=1.409781|flight=3.62515|source=0.5|flip=1|mass=1.8"
+          },
+          "pattern": "laser|x=0.58|angle=17|sweep=-34|width=0.1|warning=2.70448|duration=3.77476",
+          "removed": [
+            {
+              "id": 66,
+              "seconds": 27.54000001564989,
+              "kind": 0
+            },
+            {
+              "id": 68,
+              "seconds": 27.889999957721255,
+              "kind": 0
+            },
+            {
+              "id": 70,
+              "seconds": 28.58999984186399,
+              "kind": 0
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            415,
+            450,
+            485,
+            520,
+            555,
+            590,
+            625,
+            660,
+            695,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 62.421333332110684,
+          "end": 63.29066363803058,
+          "sourceOnset": 62.42133331298828,
+          "endOnset": 63.29066467285156,
+          "energy": 0.15493498742580414,
+          "warningSeconds": 0.940001488324441,
+          "replaces": null,
+          "pattern": "laser|x=0.33|angle=-17|sweep=26|width=0.105|warning=2.71581|duration=2.51163",
+          "removed": [],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            870,
+            905,
+            940,
+            975,
+            1010,
+            1045,
+            1080,
+            1115,
+            1150,
+            1185,
+            1220,
+            1255,
+            1290,
+            1325,
+            1360,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 92.77333054622787,
+          "end": 94.24532921990378,
+          "sourceOnset": 92.77333068847656,
+          "endOnset": 94.24533081054688,
+          "energy": 0.1261046826839447,
+          "warningSeconds": 0.9400011052700847,
+          "replaces": {
+            "seconds": 92.80999995304323,
+            "pattern": "mix_sweep|choreo=1|phrase=6|waves=3|spokes=13|cadence=1.418658|flight=3.647977|source=0.64|flip=1|mass=1.8"
+          },
+          "pattern": "laser|x=0.65|angle=14|sweep=-28|width=0.115|warning=2.72151|duration=4.26176",
+          "removed": [
+            {
+              "id": 244,
+              "seconds": 92.80999995304323,
+              "kind": 0
+            },
+            {
+              "id": 245,
+              "seconds": 93.15999995304323,
+              "kind": 0
+            },
+            {
+              "id": 246,
+              "seconds": 93.75999995304323,
+              "kind": 1
+            },
+            {
+              "id": 248,
+              "seconds": 94.35999995304323,
+              "kind": 0
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            415,
+            450,
+            485,
+            520,
+            555,
+            590,
+            625,
+            660,
+            695,
+            730,
+            765,
+            800,
+            835,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        }
+      ],
+      "style": "stairs",
+      "groupCount": 52,
+      "fallbacks": 0,
+      "removedIds": [
+        66,
+        68,
+        70,
+        244,
+        245,
+        246,
+        248
+      ]
+    },
+    {
+      "song": "합주의 일격",
+      "id": "FullBandHit_MOUSE",
+      "level": 13,
+      "sourceChart": "03b40e5d0debfd6c18fed829bf905103b2cf1e27",
+      "analysisPath": "Reports/AudioChartRebuild/03fbc1f66e3a46d19c0f2437f9347710.analysis.json",
+      "analysisBlob": "b6896b4a623a6cd9cf40bc8a370e6f4250167bde",
+      "notesBefore": 367,
+      "notesAfter": 355,
+      "positionsMoved": 337,
+      "attackBefore": 24,
+      "attackAfter": 25,
+      "laserBefore": 3,
+      "laserAfter": 6,
+      "before": {
+        "fastPairs": 328,
+        "largeJumps": 80,
+        "medianDistance": 335,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "after": {
+        "fastPairs": 315,
+        "largeJumps": 1,
+        "medianDistance": 190,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "events": [
+        {
+          "seconds": 16.858667491158158,
+          "end": 18.293332584176387,
+          "sourceOnset": 16.858667373657227,
+          "endOnset": 18.293333053588867,
+          "energy": 0.09880465269088745,
+          "warningSeconds": 0.9399987549530078,
+          "replaces": {
+            "seconds": 16.849999917426434,
+            "pattern": "fh_orbit|choreo=1|shape=4|waves=3|lanes=9|cadence=1.125741|flight=3.28341|source=0.64|flip=0|mass=2.1"
+          },
+          "pattern": "laser|x=0.64|angle=25|sweep=-48|width=0.12|warning=2.93943|duration=4.48628",
+          "removed": [
+            {
+              "id": 60,
+              "seconds": 16.849999917426434,
+              "kind": 0
+            },
+            {
+              "id": 63,
+              "seconds": 17.31999993448187,
+              "kind": 1
+            },
+            {
+              "id": 65,
+              "seconds": 17.649999960065028,
+              "kind": 1
+            },
+            {
+              "id": 67,
+              "seconds": 17.96999984920468,
+              "kind": 1
+            },
+            {
+              "id": 68,
+              "seconds": 18.2900000581338,
+              "kind": 1
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            415,
+            450,
+            485,
+            520,
+            555,
+            590,
+            625,
+            660,
+            695,
+            1605,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 84.01066592188161,
+          "end": 85.43466802714477,
+          "sourceOnset": 84.01066589355469,
+          "endOnset": 85.4346694946289,
+          "energy": 0.10118088871240616,
+          "warningSeconds": 0.9400010526315867,
+          "replaces": null,
+          "pattern": "laser|x=0.36|angle=-24|sweep=48|width=0.115|warning=2.97667|duration=4.50934",
+          "removed": [
+            {
+              "id": 321,
+              "seconds": 84.32000002714477,
+              "kind": 1
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            1080,
+            1115,
+            1150,
+            1185,
+            1220,
+            1255,
+            1290,
+            1325,
+            1360,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 115.24800110409863,
+          "end": 116.97599705323483,
+          "sourceOnset": 115.24800109863281,
+          "endOnset": 116.97599792480469,
+          "energy": 0.12813039124011993,
+          "warningSeconds": 0.9399984566421722,
+          "replaces": {
+            "seconds": 115.0799999005913,
+            "pattern": "fh_orbit|choreo=1|phrase=5|waves=4|spokes=15|cadence=1.282917|flight=3.720459|source=0.5|flip=1|mass=2.1"
+          },
+          "pattern": "laser|x=0.5|angle=-28|sweep=56|width=0.14|warning=3.01485|duration=5.51926",
+          "removed": [
+            {
+              "id": 424,
+              "seconds": 115.4000000253071,
+              "kind": 0
+            },
+            {
+              "id": 426,
+              "seconds": 115.72000015002287,
+              "kind": 0
+            },
+            {
+              "id": 428,
+              "seconds": 116.02999993956499,
+              "kind": 0
+            },
+            {
+              "id": 430,
+              "seconds": 116.34999992405044,
+              "kind": 0
+            },
+            {
+              "id": 432,
+              "seconds": 116.65000005016623,
+              "kind": 0
+            },
+            {
+              "id": 434,
+              "seconds": 116.95999989672535,
+              "kind": 0
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        }
+      ],
+      "style": "wings",
+      "groupCount": 50,
+      "fallbacks": 6,
+      "removedIds": [
+        60,
+        63,
+        65,
+        67,
+        68,
+        321,
+        424,
+        426,
+        428,
+        430,
+        432,
+        434
+      ]
+    },
+    {
+      "song": "찰나의 연주",
+      "id": "MabatakiNoSenritsu_MOUSE",
+      "level": 14,
+      "sourceChart": "eda2afe5de317acca99ffa01f1f018bd771226bf",
+      "analysisPath": "Reports/AudioChartRebuild/ff97f124a1e0446cbe7cfb18c62e381e.analysis.json",
+      "analysisBlob": "2848e453f55cb0188304e09db2b4d4cfcd4617aa",
+      "notesBefore": 326,
+      "notesAfter": 311,
+      "positionsMoved": 291,
+      "attackBefore": 26,
+      "attackAfter": 26,
+      "laserBefore": 3,
+      "laserAfter": 7,
+      "before": {
+        "fastPairs": 290,
+        "largeJumps": 122,
+        "medianDistance": 539,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "after": {
+        "fastPairs": 272,
+        "largeJumps": 0,
+        "medianDistance": 190,
+        "closeBodyPairsWithin1750ms": 0
+      },
+      "events": [
+        {
+          "seconds": 8.383999834948353,
+          "end": 9.818666567598543,
+          "sourceOnset": 8.383999824523926,
+          "endOnset": 9.818666458129883,
+          "energy": 0.09023746848106384,
+          "warningSeconds": 0.9399992076035746,
+          "replaces": {
+            "seconds": 8.400000068019189,
+            "pattern": "mix_cross|choreo=1|phrase=6|waves=4|spokes=17|cadence=1.503406|flight=4.593739|source=0.36|flip=1|mass=2.1"
+          },
+          "pattern": "laser|x=0.36|angle=-24|sweep=46|width=0.105|warning=3.92668|duration=5.99135",
+          "removed": [
+            {
+              "id": 28,
+              "seconds": 8.400000068019189,
+              "kind": 0
+            },
+            {
+              "id": 29,
+              "seconds": 8.64999990838163,
+              "kind": 1
+            },
+            {
+              "id": 30,
+              "seconds": 9.129999956272897,
+              "kind": 1
+            },
+            {
+              "id": 32,
+              "seconds": 9.530000036091678,
+              "kind": 1
+            },
+            {
+              "id": 34,
+              "seconds": 9.860000083982944,
+              "kind": 1
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            1045,
+            1080,
+            1115,
+            1150,
+            1185,
+            1220,
+            1255,
+            1290,
+            1325,
+            1360,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 73.67466743822916,
+          "end": 75.2106628586294,
+          "sourceOnset": 73.67466735839844,
+          "endOnset": 75.21066284179688,
+          "energy": 0.11339692026376724,
+          "warningSeconds": 0.940000233653052,
+          "replaces": {
+            "seconds": 73.60999998493055,
+            "pattern": "mix_ribbon|choreo=1|shape=2|waves=3|lanes=9|cadence=1.540746|flight=4.493843|source=0.5|flip=1|mass=2.1"
+          },
+          "pattern": "laser|x=0.62|angle=23|sweep=-46|width=0.12|warning=4.02306|duration=6.57383",
+          "removed": [
+            {
+              "id": 234,
+              "seconds": 73.60999998493055,
+              "kind": 1
+            },
+            {
+              "id": 236,
+              "seconds": 74.08000010175708,
+              "kind": 0
+            },
+            {
+              "id": 239,
+              "seconds": 74.54999998493055,
+              "kind": 1
+            },
+            {
+              "id": 242,
+              "seconds": 75.00999998493056,
+              "kind": 0
+            },
+            {
+              "id": 243,
+              "seconds": 75.24999998493055,
+              "kind": 0
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            415,
+            450,
+            485,
+            520,
+            555,
+            590,
+            625,
+            660,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 90.57599647079022,
+          "end": 92.12799812403202,
+          "sourceOnset": 90.57599639892578,
+          "endOnset": 92.12799835205078,
+          "energy": 0.13104498386383057,
+          "warningSeconds": 0.9399989868425251,
+          "replaces": {
+            "seconds": 87.58000005233447,
+            "pattern": "mix_arc|choreo=1|shape=0|waves=2|lanes=9|cadence=1.545562|flight=4.507888|source=0.64|flip=1|mass=2.1"
+          },
+          "pattern": "laser|x=0.64|angle=26|sweep=-52|width=0.13|warning=4.0415|duration=6.68399",
+          "removed": [],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            275,
+            310,
+            345,
+            380,
+            415,
+            450,
+            485,
+            520,
+            555,
+            590,
+            625,
+            660,
+            1640,
+            1675
+          ]
+        },
+        {
+          "seconds": 115.87200156970597,
+          "end": 117.56266770514208,
+          "sourceOnset": 115.87200164794922,
+          "endOnset": 117.56266784667969,
+          "energy": 0.09575262665748596,
+          "warningSeconds": 0.9400004307274799,
+          "replaces": {
+            "seconds": 115.80999988679217,
+            "pattern": "mix_echo|choreo=1|phrase=4|waves=4|spokes=17|cadence=1.560151|flight=4.767129|source=0.5|flip=1|mass=2.1"
+          },
+          "pattern": "laser|x=0.44|angle=-30|sweep=58|width=0.145|warning=4.07373|duration=7.32693",
+          "removed": [
+            {
+              "id": 394,
+              "seconds": 115.80999988679217,
+              "kind": 1
+            },
+            {
+              "id": 396,
+              "seconds": 116.28000010215591,
+              "kind": 1
+            },
+            {
+              "id": 398,
+              "seconds": 116.71999999447404,
+              "kind": 0
+            },
+            {
+              "id": 400,
+              "seconds": 117.18999997909091,
+              "kind": 0
+            },
+            {
+              "id": 403,
+              "seconds": 117.65000008677279,
+              "kind": 1
+            }
+          ],
+          "laserOnlySafeXs": [
+            100,
+            135,
+            170,
+            205,
+            240,
+            1325,
+            1360,
+            1395,
+            1430,
+            1465,
+            1500,
+            1535,
+            1570,
+            1605,
+            1640,
+            1675
+          ]
+        }
+      ],
+      "style": "ribbon",
+      "groupCount": 54,
+      "fallbacks": 2,
+      "removedIds": [
+        28,
+        29,
+        30,
+        32,
+        34,
+        234,
+        236,
+        239,
+        242,
+        243,
+        394,
+        396,
+        398,
+        400,
+        403
+      ]
+    }
+  ]
+}
