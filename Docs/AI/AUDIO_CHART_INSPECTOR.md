@@ -30,3 +30,13 @@ Reports/AudioChartInspector/<날짜별 폴더>/ 아래 manifest.json 및 곡별 
 
 ## 검수 상태
 신규 Editor 전용 스크립트와 합성 PCM 1kHz/휠 시간축 EditMode 테스트 제공. Unity 컴파일, 에디터 재생·반복·0.5배, 실제 6곡 추출, 타격음 청취 및 실제 플레이는 NOT_RUN. Test Runner의 RuruAudioChartInspectorEditModeTests 및 기존 RuruAudioChartRebuildEditModeTests 실행 후 Console 확인. 보고서 생성 중 원본 차트와 음원 meta/씬/저장 데이터 변경 여부 및 임시 PCM 정리도 확인한다. 숫자와 그래프는 실제 분석 데이터에서 생성되며 화면 예시의 임의 수치를 사용하지 않는다.
+
+
+## 2026-12-04 — 자동 전곡 PCM 싱크 검사 v2
+- Unity 메뉴의 전곡 AI 보고서 생성은 실제 카탈로그 일반곡과 별도 TUTORIAL_MOUSE를 포함한다. 신규 곡은 카탈로그에서 발견한다. 수록곡 수 고정 금지.
+- 무인 실행: Unity 2022.3.62f3에서 `-batchmode -nographics -projectPath . -executeMethod RuruAudioChartInspector.RunBatchAudit -quit -logFile audio-audit.log`. 출력 기본 `artifacts/audio-sync/<run>/`; 환경 변수 RURU_AUDIO_AUDIT_DIR로 출력 루트 변경. 실패/누락은 예외 및 PARTIAL_OR_ERROR manifest. 실행마다 다른 폴더를 사용한다.
+- GitHub Actions 기존 Unity EditMode 검사에 ExportAllActualSongAudioSyncEvidence가 연결된다. 실행 로그 RURU_AUDIO_SYNC 및 기존 unity-editmode-results artifact의 audio-sync 폴더를 읽는다. UNITY_CI_ENABLED/라이선스 및 artifact 실제 포함 여부 확인 필수. 실제 보고서가 없으면 실행 합격 처리 금지. 로컬 GUI 테스트는 중복 전체 분석을 피하고 메뉴 실행 사용.
+- v2 report: sourceFileSha256/chartAssetSha256/commit, noteSync(클릭, 휠 시작·끝), releaseEvidence(실제 라이브러리 GenerateForChart 및 AlignDanger 기반 묶음별 시각과 탄환수), releaseSync, 4초 windows, 기존 스펙트럼/온셋/차트/위험 근사 유지. 후보도 별도 noteSync/releaseSync. 4초 창은 진단 구간이지 악구 추정이 아님.
+- deltaMs = 판정/발사 시각 - PCM 검출 온셋 시각; 양수 늦음. ±150ms 내 최근접 검출점; 25/50/100ms 카운트, 전체 이벤트 분모의 25/50ms 비율, 매칭된 이벤트의 signed median/mean, 절대 median/p95, 평균 strength. hasMatched=false일 때 0은 미측정. 미매칭은 비율 분모에서 제외하지 않는다. 기준 위상/악기 해석·반복 악구 분석은 별도로 수행.
+- LIBRARY_SCHEDULE은 라이브러리 발사 묶음만, PARTIAL_LIBRARY_SCHEDULE은 감독 스크립트 추가 발사 가능, UNMODELED는 미측정이며 합격으로 간주 금지. 실제 가속/폭발/레이저/위험 도달/하드웨어 출력/입력 지연 및 음악성은 별도 검수. 단일 온셋 오차를 최적화해 모든 노트를 일괄 이동하거나 노트·탄막 수를 강제하지 않는다.
+- AI는 [작업 인계서](AI_HANDOFF.md) 및 [인계 기록](HANDOFF_LOG.md)을 읽고 실제 증거와 커밋을 확인한다.
