@@ -1,15 +1,20 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Shared tapered laser geometry, warning boundaries and direction cues.
-/// Only the director owns collision; this graphic never receives input.</summary>
+/// <summary>Shared smooth laser profile, streaming energy surface and warning contours.</summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class RuruLaserSweepWarning : MaskableGraphic
 {
+    public const int FlareSegments=12;
     private Rect viewport;
     private Vector2 source, beamEnd;
-    private float angleA,angleB,width,progress;
-    private int mode; // 0 directional arc, 1 warning, 2 live beam, 3 end outline
+    private float angleA,angleB,width,progress,phase;
+    private int mode;
+    private Texture2D energyTexture;
+    public override Texture mainTexture
+    {
+        get { return mode==2&&energyTexture!=null?energyTexture:Texture2D.whiteTexture; }
+    }
 
     public static float MouthHalfWidth(float fullWidth)
     {
@@ -18,28 +23,110 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
 
     public static float FlareLength(float fullWidth,float length)
     {
-        return Mathf.Min(length,Mathf.Max(40f,fullWidth*.62f));
+        return Mathf.Min(length,Mathf.Clamp(fullWidth*.37f,32f,180f));
     }
 
+    // Rendering and collision share this piecewise-linear sampling of a
+    // smooth curve, including the tangent where it joins the straight beam.
     public static float HalfWidthAt(float fullWidth,float length,float distance)
     {
         float flare=FlareLength(fullWidth,length);
-        return Mathf.Lerp(MouthHalfWidth(fullWidth),fullWidth*.5f,
-            Mathf.Clamp01(distance/Mathf.Max(.001f,flare)));
+        float t=Mathf.Clamp01(distance/Mathf.Max(.001f,flare))*FlareSegments;
+        int i=Mathf.Min(FlareSegments-1,Mathf.FloorToInt(t));
+        float a=Mathf.Sin(i*Mathf.PI/(2f*FlareSegments));
+        float b=Mathf.Sin((i+1)*Mathf.PI/(2f*FlareSegments));
+        return Mathf.Lerp(MouthHalfWidth(fullWidth),fullWidth*.5f,Mathf.Lerp(a,b,t-i));
+    }
+
+    public void SetEnergyTexture(Texture2D texture)
+    {
+        if(energyTexture==texture)return;
+        energyTexture=texture;
+        SetMaterialDirty();
     }
 
     public void SetGeometry(Rect rect,Vector2 origin,float from,float to,float beamWidth,Color tint)
     {
         if(mode==0&&viewport==rect&&source==origin&&angleA==from&&angleB==to&&width==beamWidth&&color==tint)return;
+        bool changed=mode!=0;
         mode=0;viewport=rect;source=origin;angleA=from;angleB=to;width=beamWidth;
-        color=tint;SetVerticesDirty();
+        color=tint;
+        if(changed)SetMaterialDirty();
+        SetVerticesDirty();
     }
 
-    public void SetBeam(Vector2 origin,Vector2 end,float beamWidth,int visualMode,float amount)
+    public void SetBeam(Vector2 origin,Vector2 end,float beamWidth,int visualMode,float amount,float streamPhase=0f)
     {
-        if(mode==visualMode&&source==origin&&beamEnd==end&&width==beamWidth&&progress==amount)return;
-        mode=visualMode;source=origin;beamEnd=end;width=beamWidth;progress=amount;
+        if(mode==visualMode&&source==origin&&beamEnd==end&&width==beamWidth&&progress==amount&&phase==streamPhase)return;
+        bool changed=mode!=visualMode;
+        mode=visualMode;source=origin;beamEnd=end;width=beamWidth;progress=amount;phase=streamPhase;
+        if(changed)SetMaterialDirty();
         SetVerticesDirty();
+    }
+
+    private static float Smooth(float low,float high,float value)
+    {
+        float t=Mathf.InverseLerp(low,high,value);
+        return t*t*(3f-2f*t);
+    }
+
+    private static float Bell(float value,float center,float spread)
+    {
+        float u=(value-center)/spread;
+        return Mathf.Exp(-u*u);
+    }
+
+    // A tileable energy surface rather than a flat coloured bar. The phase
+    // travels along the real beam via UVs using chart time, including pause.
+    // U is the transverse profile; V is one full periodic longitudinal tile.
+    public static Color EnergySample(float u,float v)
+    {
+        float z=Mathf.Abs(u);
+        float a=v*Mathf.PI*2f;
+        Color shell=new Color(.86f,.23f,.40f,1f);
+        Color inner=new Color(1f,.54f,.56f,1f);
+        Color hot=new Color(1f,.96f,.83f,1f);
+        Color ink=new Color(.43f,.105f,.25f,1f);
+        Color c=Color.Lerp(shell,inner,1f-Smooth(.30f,.93f,z));
+        float center=.025f*Mathf.Sin(a*2f)+.013f*Mathf.Sin(a*5f);
+        float coreWidth=.18f+.025f*Mathf.Sin(a*3f+.8f);
+        c=Color.Lerp(c,hot,Bell(u,center,coreWidth)*.92f);
+
+        // Stretched, interwoven streams. Their brightness envelopes vary
+        // along the beam; no oversized decorative drops or solid stripes.
+        float streams=0f;
+        for(int k=0;k<6;k++)
+        {
+            float sign=k%2==0?-1f:1f;
+            int band=k/2;
+            float lane=sign*(.27f+.23f*band)+
+                .065f*Mathf.Sin(a*(1f+band)+k*1.73f)+.022f*Mathf.Sin(a*5f+k);
+            float envelope=.5f+.5f*Mathf.Sin(a*(2f+band)+k*2.1f);
+            streams+=Bell(u,lane,.026f+.008f*band)*(.18f+.82f*envelope*envelope);
+        }
+        float ripple=.5f+.5f*Mathf.Sin(a*4f+u*8f+Mathf.Sin(a*2f)*1.4f);
+        c=Color.Lerp(c,hot,Mathf.Clamp01(streams*.34f+.055f*ripple*(1f-z)));
+        c=Color.Lerp(c,new Color(1f,.68f,.68f,1f),Bell(z,.91f,.025f)*.60f);
+        c=Color.Lerp(c,ink,Smooth(.95f,1f,z)*.55f);
+        float alpha=Mathf.Lerp(.78f,.97f,Bell(u,center,.42f));
+        alpha=Mathf.Max(alpha,Bell(z,.92f,.035f)*.96f);
+        c.a=alpha*(1f-Smooth(.985f,1f,z));
+        return c;
+    }
+
+    public static Texture2D BuildEnergyTexture()
+    {
+        const int w=256,h=512;
+        var tex=new Texture2D(w,h,TextureFormat.RGBA32,true);
+        tex.name="RuruStreamingLaserSurface";
+        tex.filterMode=FilterMode.Trilinear;
+        tex.wrapModeU=TextureWrapMode.Clamp;
+        tex.wrapModeV=TextureWrapMode.Repeat;
+        var pixels=new Color32[w*h];
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+            pixels[y*w+x]=EnergySample((x+.5f)/w*2f-1f,(y+.5f)/h);
+        tex.SetPixels32(pixels);tex.Apply(true,true);
+        return tex;
     }
 
     private static void Quad(VertexHelper vh,Vector2 a,Vector2 b,Vector2 c,Vector2 d,Color ca,Color cb)
@@ -47,6 +134,15 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
         int i=vh.currentVertCount;
         vh.AddVert(a,ca,Vector2.zero);vh.AddVert(b,ca,Vector2.zero);
         vh.AddVert(c,cb,Vector2.zero);vh.AddVert(d,cb,Vector2.zero);
+        vh.AddTriangle(i,i+1,i+2);vh.AddTriangle(i,i+2,i+3);
+    }
+
+    private static void TexturedQuad(VertexHelper vh,Vector2 a,Vector2 b,Vector2 c,Vector2 d,
+        float va,float vb,Color tint)
+    {
+        int i=vh.currentVertCount;
+        vh.AddVert(a,tint,new Vector2(0f,va));vh.AddVert(b,tint,new Vector2(1f,va));
+        vh.AddVert(c,tint,new Vector2(1f,vb));vh.AddVert(d,tint,new Vector2(0f,vb));
         vh.AddTriangle(i,i+1,i+2);vh.AddTriangle(i,i+2,i+3);
     }
 
@@ -78,8 +174,6 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
         vh.Clear();
         if(mode==0)
         {
-            // No filled sector: small arrows show direction, while the
-            // first/last beam contours separately mark the swept limits.
             float delta=angleB-angleA;
             int samples=Mathf.Max(2,Mathf.CeilToInt(Mathf.Abs(delta)/4f)+1);
             for(int ring=0;ring<2;ring++)
@@ -93,8 +187,7 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
                     if(i%3!=0)Stroke(vh,previous,current,2.5f,color);
                     previous=current;
                 }
-                float arrowAngle=Mathf.Lerp(angleA,angleB,.75f);
-                Vector2 radial=Ray(arrowAngle);
+                Vector2 radial=Ray(Mathf.Lerp(angleA,angleB,.75f));
                 Vector2 tip=source+radial*radius;
                 Vector2 tangent=new Vector2(-radial.y,radial.x)*Mathf.Sign(delta);
                 Stroke(vh,tip,tip-tangent*14f+radial*7f,2.8f,color);
@@ -107,43 +200,44 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
         Vector2 direction=(beamEnd-source)/length;
         Vector2 across=new Vector2(-direction.y,direction.x);
         float flare=FlareLength(width,length);
-        Vector2 mid=source+direction*flare;
-        float h0=MouthHalfWidth(width),h1=width*.5f;
-        if(mode==1||mode==3)
+        float prevD=0f,prevHalf=MouthHalfWidth(width);
+        float tileLength=Mathf.Clamp(width*1.8f,180f,420f);
+        float uvShift=Mathf.Repeat(phase*2.4f,1f);
+        Color edge=mode==1?new Color(1f,.61f,.68f,.76f+.20f*progress):
+            new Color(1f,.76f,.52f,.72f);
+        Color wash=new Color(.85f,.30f,.43f,.018f+.035f*progress);
+        Color liveTint=new Color(1f,1f,Mathf.Lerp(.94f,1f,progress),1f);
+        for(int i=1;i<=FlareSegments+1;i++)
         {
-            // Very faint current path only; future end is dashed and unfilled.
-            Color edge=mode==1?new Color(1f,.55f,.64f,.72f+.24f*progress):
-                new Color(1f,.72f,.43f,.68f);
-            if(mode==1)
+            float dist=i<=FlareSegments?flare*i/FlareSegments:length;
+            if(dist-prevD<.001f)continue;
+            float half=HalfWidthAt(width,length,dist);
+            Vector2 a=source+direction*prevD,b=source+direction*dist;
+            Vector2 leftA=a-across*prevHalf,rightA=a+across*prevHalf;
+            Vector2 leftB=b-across*half,rightB=b+across*half;
+            if(mode==2)
             {
-                Color wash=new Color(.85f,.30f,.43f,.025f+.045f*progress);
-                Quad(vh,source-across*h0,source+across*h0,mid+across*h1,mid-across*h1,wash,wash);
-                Quad(vh,mid-across*h1,mid+across*h1,beamEnd+across*h1,beamEnd-across*h1,wash,wash);
+                TexturedQuad(vh,leftA,rightA,rightB,leftB,
+                    prevD/tileLength-uvShift,dist/tileLength-uvShift,liveTint);
             }
-            for(int sign=-1;sign<=1;sign+=2)
+            else if(mode==1)
             {
-                Vector2 a=source+across*h0*sign,b=mid+across*h1*sign,c=beamEnd+across*h1*sign;
-                if(mode==1){Stroke(vh,a,b,2.5f,edge);Stroke(vh,b,c,2.5f,edge);}
-                else {Dashed(vh,a,b,2.5f,edge);Dashed(vh,b,c,2.5f,edge);}
+                Quad(vh,leftA,rightA,rightB,leftB,wash,wash);
+                Stroke(vh,leftA,leftB,2.2f,edge);
+                Stroke(vh,rightA,rightB,2.2f,edge);
             }
-            if(mode==1)Dashed(vh,source,beamEnd,2f,new Color(1f,.80f,.76f,.40f+.25f*progress));
-            return;
+            else
+            {
+                // Dashed destination boundaries; the direction arrows
+                // explain how the beam travels between them.
+                if(i%2!=0||i>FlareSegments)
+                {
+                    Dashed(vh,leftA,leftB,2.2f,edge);
+                    Dashed(vh,rightA,rightB,2.2f,edge);
+                }
+            }
+            prevD=dist;prevHalf=half;
         }
-        // Matte, readable hazard silhouette with layered flat colour. The
-        // entire collision shape remains visible; no saturated bloom wash.
-        Color outline=new Color(.29f,.075f,.19f,.98f);
-        Color shell=new Color(.93f,.31f,.44f,.94f);
-        Color inside=new Color(1f,.58f,.57f,.88f);
-        Color core=new Color(1f,.91f,.77f,.97f);
-        Color[] bands={outline,shell,inside,core,inside,shell,outline};
-        float[] edges={-1f,-.94f,-.78f,-.20f,.20f,.78f,.94f,1f};
-        for(int i=0;i<bands.Length;i++)
-        {
-            Color tint=bands[i];
-            if(i!=0&&i!=6)tint=Color.Lerp(tint,new Color(1f,.95f,.84f,tint.a),progress*.16f);
-            float lo=edges[i],hi=edges[i+1];
-            Quad(vh,source+across*h0*lo,source+across*h0*hi,mid+across*h1*hi,mid+across*h1*lo,tint,tint);
-            Quad(vh,mid+across*h1*lo,mid+across*h1*hi,beamEnd+across*h1*hi,beamEnd+across*h1*lo,tint,tint);
-        }
+        if(mode==1)Dashed(vh,source,beamEnd,1.6f,new Color(1f,.80f,.76f,.38f+.19f*progress));
     }
 }

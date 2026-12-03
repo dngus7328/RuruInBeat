@@ -30,6 +30,55 @@ public sealed class MouseBulletMotifVarietyTests
     }
 
     [Test]
+    public void LaserEnergySurfaceAndSmoothShoulderAreContinuous()
+    {
+        var graphic=Type.GetType("RuruLaserSweepWarning, Assembly-CSharp");
+        Assert.IsNotNull(graphic);
+        var profile=graphic.GetMethod("HalfWidthAt");
+        var flare=graphic.GetMethod("FlareLength");
+        var sample=graphic.GetMethod("EnergySample");
+        float distance=(float)flare.Invoke(null,new object[]{600f,1200f});
+        float At(float x)=>(float)profile.Invoke(null,new object[]{600f,1200f,x});
+        Assert.AreEqual(11f,At(0f),.001f);
+        Assert.AreEqual(300f,At(distance),.001f);
+        Assert.AreEqual(300f,At(distance+30f),.001f);
+        Assert.Less(At(distance)-At(distance-1f),.3f);
+        Assert.Greater(At(distance*.5f),200f);
+        Color a=(Color)sample.Invoke(null,new object[]{.35f,0f});
+        Color b=(Color)sample.Invoke(null,new object[]{.35f,1f});
+        Assert.AreEqual(a.r,b.r,.0001f);
+        Assert.AreEqual(a.g,b.g,.0001f);
+        Assert.AreEqual(a.b,b.b,.0001f);
+        Assert.AreEqual(a.a,b.a,.0001f);
+        Color middle=(Color)sample.Invoke(null,new object[]{0f,.35f});
+        Color outer=(Color)sample.Invoke(null,new object[]{1f,.35f});
+        Assert.Greater(middle.a,.85f);
+        Assert.AreEqual(0f,outer.a,.001f);
+    }
+
+    [TestCase(-70f)]
+    [TestCase(-24f)]
+    [TestCase(0f)]
+    [TestCase(24f)]
+    [TestCase(70f)]
+    public void FullWidthLaserCapCannotStopWithinViewport(float degrees)
+    {
+        var director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
+        var exit=director.GetMethod("FullWidthLaserExit");
+        Assert.IsNotNull(exit);
+        var rect=new Rect(-900f,-500f,1800f,1000f);
+        float angle=degrees*Mathf.Deg2Rad;
+        var direction=new Vector2(Mathf.Sin(angle),-Mathf.Cos(angle));
+        var normal=new Vector2(-direction.y,direction.x);
+        foreach(float width in new[]{100f,630f,900f})
+        {
+            var end=(Vector2)exit.Invoke(null,new object[]{rect,new Vector2(0f,350f),direction,width});
+            for(int i=0;i<=20;i++)
+                Assert.IsFalse(rect.Contains(end+normal*width*(i/20f-.5f)));
+        }
+    }
+
+    [Test]
     public void WideLaserFlareMatchesCollisionInsteadOfInvisibleRectangle()
     {
         var director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
