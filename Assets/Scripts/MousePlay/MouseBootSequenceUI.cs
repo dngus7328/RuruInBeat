@@ -246,6 +246,26 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         return SongIntroOpacity(elapsed - delay, enter, hold - delay, exit);
     }
 
+    // The fitted stage keeps the same optical center at every aspect ratio.
+    // All four slots share one center line; an absent artist leaves no visual gap.
+    public static Rect[] SongIntroLayout(bool hasJacket, bool hasArtist)
+    {
+        float shift = hasArtist ? 0f : 18f;
+        return new[]
+        {
+            hasJacket ? SongIntroSlot(800f, 282f + shift, 320f, 320f) : Rect.zero,
+            SongIntroSlot(360f, (hasJacket ? 614f : 474f) + shift, 1200f, 76f),
+            SongIntroSlot(660f, (hasJacket ? 696f : 552f) + shift, 600f, 38f),
+            hasArtist ? SongIntroSlot(560f, hasJacket ? 738f : 594f, 800f, 32f) : Rect.zero
+        };
+    }
+
+    private static Rect SongIntroSlot(float x, float top, float width, float height)
+    {
+        return new Rect(x / 1920f, 1f - (top + height) / 1080f,
+            width / 1920f, height / 1080f);
+    }
+
     private IEnumerator ShowSongIntroduction(MouseModeChartAsset chart)
     {
         Canvas parentCanvas = GetComponentInParent<Canvas>();
@@ -292,12 +312,13 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         group.alpha = 0f;
 
         bool hasJacket = chart.songSelectJacket != null;
+        bool hasArtist = !string.IsNullOrWhiteSpace(chart.artist);
+        Rect[] layout = SongIntroLayout(hasJacket, hasArtist);
         if (hasJacket)
         {
-            // 320 x 320 at 1920 x 1080, in one compact central information group.
-            // Preserve the existing sprite rather than stretching its art.
+            Rect a = layout[0];
             var jacket = RuruConsoleUI.Region(stage, "TrackIntroductionJacket",
-                .26041667f, .35185185f, .42708333f, .64814815f).gameObject.AddComponent<Image>();
+                a.xMin, a.yMin, a.xMax, a.yMax).gameObject.AddComponent<Image>();
             jacket.sprite = chart.songSelectJacket;
             jacket.preserveAspect = true;
             jacket.raycastTarget = false;
@@ -305,25 +326,23 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
 
         string title = MouseModeSongSelection.DisplayTitle(chart);
         if (string.IsNullOrWhiteSpace(title)) title = chart.name;
-        float left = hasJacket ? .45625f : .20f;
-        float right = hasJacket ? .76f : .80f;
-        bool hasArtist = !string.IsNullOrWhiteSpace(chart.artist);
-        float y = hasArtist ? .018f : 0f;
-        var align = hasJacket ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center;
+        Rect titleRect = layout[1];
         var titleLabel = RuruConsoleUI.Text(stage, "TrackIntroductionTitle",
-            title, left, .49f + y, right, .575f + y, 56f, RuruConsoleUI.Paper, align);
-        titleLabel.enableWordWrapping = true;
+            title, titleRect.xMin, titleRect.yMin, titleRect.xMax, titleRect.yMax,
+            58f, RuruConsoleUI.Paper, TextAlignmentOptions.Center);
+        titleLabel.enableWordWrapping = false;
         titleLabel.fontSizeMin = 28f;
-
-        // Keep the level adjacent to the title, not in a separate large field.
-        // Missing jackets still use centered typography without a dummy image.
-        RuruConsoleUI.Text(stage, "TrackIntroductionLevel",
-            "Lv. " + chart.data.level, left, .435f + y, right, .485f + y,
-            32f, RuruConsoleUI.Lilac, align);
+        Rect levelRect = layout[2];
+        RuruConsoleUI.Text(stage, "TrackIntroductionLevel", "Lv. " + chart.data.level,
+            levelRect.xMin, levelRect.yMin, levelRect.xMax, levelRect.yMax,
+            32f, RuruConsoleUI.Lilac, TextAlignmentOptions.Center);
         if (hasArtist)
-            RuruConsoleUI.Text(stage, "TrackIntroductionArtist",
-                chart.artist.Trim(), left, .398f + y, right, .435f + y,
-                22f, RuruConsoleUI.Muted, align);
+        {
+            Rect artistRect = layout[3];
+            RuruConsoleUI.Text(stage, "TrackIntroductionArtist", chart.artist.Trim(),
+                artistRect.xMin, artistRect.yMin, artistRect.xMax, artistRect.yMax,
+                22f, RuruConsoleUI.Muted, TextAlignmentOptions.Center);
+        }
 
         float enter = Mathf.Max(0f, songIntroEnterSeconds);
         float hold = Mathf.Max(0f, songIntroHoldSeconds);

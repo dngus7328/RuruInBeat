@@ -147,4 +147,38 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreSame(jacket, chart.GetType().GetField("songSelectJacket").GetValue(chart));
     }
 
+
+    [TestCase(true, true)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    [TestCase(false, false)]
+    public void SongIntroLayoutKeepsCompactCenteredStack(bool hasJacket, bool hasArtist)
+    {
+        var method = RuntimeType("MouseBootSequenceUI").GetMethod("SongIntroLayout",
+            BindingFlags.Public | BindingFlags.Static);
+        Assert.IsNotNull(method);
+        var slots = (Rect[])method.Invoke(null, new object[] { hasJacket, hasArtist });
+        Assert.AreEqual(4, slots.Length);
+        int first = hasJacket ? 0 : 1;
+        int last = hasArtist ? 3 : 2;
+        for (int i = first; i <= last; i++)
+        {
+            Assert.AreEqual(.5f, slots[i].center.x, .0001f);
+            Assert.GreaterOrEqual(slots[i].xMin, 0f);
+            Assert.LessOrEqual(slots[i].xMax, 1f);
+            Assert.GreaterOrEqual(slots[i].yMin, 0f);
+            Assert.LessOrEqual(slots[i].yMax, 1f);
+            if (i > first)
+                Assert.GreaterOrEqual(slots[i - 1].yMin, slots[i].yMax - .0001f);
+        }
+        if (hasJacket)
+        {
+            Assert.AreEqual(320f, slots[0].width * 1920f, .01f);
+            Assert.AreEqual(320f, slots[0].height * 1080f, .01f);
+        }
+        else Assert.AreEqual(Rect.zero, slots[0]);
+        if (!hasArtist) Assert.AreEqual(Rect.zero, slots[3]);
+        Assert.AreEqual(.5f, (slots[first].yMax + slots[last].yMin) * .5f, .035f);
+    }
+
 }
