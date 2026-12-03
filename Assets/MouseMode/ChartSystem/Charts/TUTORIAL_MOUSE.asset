@@ -254,10 +254,10 @@ MonoBehaviour:
       path: []
     attacks:
     - beat: 106
-      patternId: basic
+      patternId: mix_arc|choreo=1|shape=2|waves=3|lanes=7|cadence=2|flight=4.5|source=0.5
     - beat: 117
-      patternId: aim
+      patternId: mix_arc|choreo=1|shape=4|waves=3|lanes=9|cadence=2|flight=4.5|source=0.5|flip=1
     - beat: 138
-      patternId: left
+      patternId: mix_arc|choreo=1|shape=3|waves=2|lanes=7|cadence=2|flight=4.5|source=0.38
     - beat: 151
-      patternId: basic
+      patternId: mix_arc|choreo=1|shape=0|waves=2|lanes=7|cadence=2|flight=4.5|source=0.62

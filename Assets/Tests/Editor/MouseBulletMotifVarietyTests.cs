@@ -1270,4 +1270,55 @@ public sealed class MouseBulletMotifVarietyTests
             (float)lead.Invoke(null, new object[] { answer }), .051f);
     }
 
+
+    [Test]
+    public void TutorialUsesReadableMultiShotWavesWithoutChangingNoteCountOrAttackCues()
+    {
+        var asset=AssetDatabase.LoadMainAssetAtPath(
+            "Assets/MouseMode/ChartSystem/Charts/TUTORIAL_MOUSE.asset");
+        Assert.IsNotNull(asset);
+        var so=new SerializedObject(asset);
+        Assert.AreEqual(1,so.FindProperty("data.level").intValue);
+        Assert.AreEqual(23,so.FindProperty("data.notes").arraySize);
+        var attacks=so.FindProperty("data.attacks");
+        Assert.AreEqual(4,attacks.arraySize);
+        var expectedBeats=new[]{106f,117f,138f,151f};
+        var expectedCounts=new[]{11,18,6,8};
+        var expectedWaves=new[]{3,3,2,2};
+        var generate=PatternType.GetMethod("Generate",new[]{typeof(string)});
+        var lead=PatternType.GetMethod("FirstRiskCrossingBeat");
+        var align=PatternType.GetMethod("AlignDanger");
+        var position=PatternType.GetMethod("Position");
+        for(int a=0;a<attacks.arraySize;a++)
+        {
+            var item=attacks.GetArrayElementAtIndex(a);
+            Assert.AreEqual(expectedBeats[a],item.FindPropertyRelative("beat").floatValue,.001f);
+            string id=item.FindPropertyRelative("patternId").stringValue;
+            Assert.IsTrue((bool)align.Invoke(null,new object[]{id}));
+            Assert.AreEqual(4.5f,(float)lead.Invoke(null,new object[]{id}),.051f);
+            var shots=(IList)generate.Invoke(null,new object[]{id});
+            Assert.AreEqual(expectedCounts[a],shots.Count);
+            var groups=new Dictionary<float,List<float>>();
+            foreach(var shot in shots)
+            {
+                var t=shot.GetType();
+                float at=(float)t.GetField("atBeat").GetValue(shot);
+                Assert.IsFalse((bool)t.GetField("aimAtPino").GetValue(shot));
+                var p=(Vector2)position.Invoke(null,new object[]{shot,4.5f,1800f,900f});
+                Assert.AreEqual(-198f,p.y,.15f);
+                if(!groups.ContainsKey(at))groups[at]=new List<float>();
+                groups[at].Add(p.x/1800f+.5f);
+            }
+            Assert.AreEqual(expectedWaves[a],groups.Count);
+            foreach(var row in groups.Values)
+            {
+                Assert.That(row.Count,Is.InRange(3,6));
+                row.Sort();
+                float gap=row[0];
+                for(int j=1;j<row.Count;j++)gap=Mathf.Max(gap,row[j]-row[j-1]);
+                gap=Mathf.Max(gap,1f-row[row.Count-1]);
+                Assert.GreaterOrEqual(gap,.34f,"Beginner volley must have a broad open area.");
+            }
+        }
+    }
 }
