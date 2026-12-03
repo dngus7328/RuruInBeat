@@ -55,7 +55,7 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
     private sealed class EnemyView
     {
         public RectTransform transform;
-        public Image image;
+        public MouseEnemyDepartureImage image;
         public bool wasVisible;
         public float previousX;
     }
@@ -227,7 +227,12 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
                 frame = span - frame;
             view.image.sprite = frames[frame];
 
-            float alpha = lifecycle.x;
+            float departure = fullMotion ? DepartureProgress(songSeconds,
+                cue.lastShotAt,cue.disappearAt,departureSeconds) : 0f;
+            view.image.SetDeparture(departure);
+            // During departure, retain the upper part while the soft edge
+            // travels from the bottom of the artwork toward its top.
+            float alpha = departure > 0f ? 1f : lifecycle.x;
             // Release is driven exclusively by the actual scheduled volleys.
             // A new volley restarts the pulse; scale is never accumulated.
             Vector2 attack = AttackMotion(songSeconds,cue.volleyTimes,chargeSeconds,
@@ -248,25 +253,30 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
         }
     }
 
-    // x = opacity, y = visual-only displacement above/below the emitter.
+    // x = opacity, y = visual-only upward displacement from the emitter.
     // Entry is shortened for opening attacks rather than delaying a shot.
     // The sprite reaches its actual source by the first release and remains
     // there through the last release (through fireEnd for a sustained beam).
     public static Vector2 LifecycleMotion(double now,double appear,double fire,
-        double last,double disappear,float enter,float leave,float above,float below)
+        double last,double disappear,float enter,float leave,float above,float exitRise)
     {
         if(now<appear||now>=disappear)
-            return new Vector2(0f,now<appear?above:-below);
+            return new Vector2(0f,now<appear?above:exitRise);
         double enterEnd=Math.Min(fire,appear+Math.Max(.001f,enter));
         float a=enterEnd<=appear?1f:
             Mathf.Clamp01((float)((now-appear)/(enterEnd-appear)));
-        double exitStart=Math.Max(last,disappear-Math.Max(.001f,leave));
-        float b=now<=exitStart?0f:Mathf.Clamp01((float)((now-exitStart)/
-            Math.Max(.001d,disappear-exitStart)));
+        float depart=DepartureProgress(now,last,disappear,leave);
         float arrival=1f-(1f-a)*(1f-a)*(1f-a);
-        float depart=Mathf.SmoothStep(0f,1f,b);
         float opacity=Mathf.Min(Mathf.SmoothStep(0f,1f,a),1f-depart);
-        return new Vector2(opacity,above*(1f-arrival)-below*depart);
+        return new Vector2(opacity,above*(1f-arrival)+exitRise*depart);
+    }
+
+    public static float DepartureProgress(double now,double last,double disappear,float leave)
+    {
+        double start=Math.Max(last,disappear-Math.Max(.001f,leave));
+        float t=now<=start?0f:Mathf.Clamp01((float)((now-start)/
+            Math.Max(.001d,disappear-start)));
+        return Mathf.SmoothStep(0f,1f,t);
     }
 
     public static Vector2 AttackMotion(double now,double[] volleys,float chargeDuration,
@@ -313,7 +323,7 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
     {
         GameObject go = new GameObject(
             "Enemy01_AnimatedPreAttack_" + (slot + 1).ToString("00"),
-            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(MouseEnemyDepartureImage));
         RectTransform rect = go.GetComponent<RectTransform>();
         rect.SetParent(stage, false);
         rect.anchorMin = new Vector2(.5f, .5f);
@@ -321,7 +331,7 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
         rect.pivot = new Vector2(.5f, .5f);
         rect.localRotation = Quaternion.identity;
 
-        Image image = go.GetComponent<Image>();
+        MouseEnemyDepartureImage image = go.GetComponent<MouseEnemyDepartureImage>();
         image.preserveAspect = true;
         image.raycastTarget = false;
         image.enabled = false;
