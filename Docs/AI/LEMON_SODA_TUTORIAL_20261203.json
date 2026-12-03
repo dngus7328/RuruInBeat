@@ -1,0 +1,419 @@
+{
+  "status": "STATIC_REBUILT_RUNTIME_QA_REQUIRED",
+  "base": "aef7569972842812fe67f0a4c38d258b006d2165",
+  "songId": "TUTORIAL_MOUSE",
+  "title": "레몬 소다 (Lemon Soda)",
+  "level": 1,
+  "audio": {
+    "path": "Assets/Song/Lemon Soda.mp3",
+    "gitBlob": "d94a17613234c2c51f1a9e7da6e36a1bfb1f7def",
+    "uploadedBlobMatches": true,
+    "decodedSeconds": 90.76,
+    "containerSeconds": 90.792,
+    "sourceSampleRate": 48000,
+    "analysisSampleRate": 24000,
+    "fft": 1024,
+    "hop": 120,
+    "method": "Mono PCM STFT positive log spectral flux, normalized three-band novelty, autocorrelation and phase match",
+    "onsets": 1257,
+    "periodCandidates": [
+      {
+        "bpm": 200,
+        "correlation": 0.764
+      },
+      {
+        "bpm": 100,
+        "correlation": 0.742
+      },
+      {
+        "bpm": 66.67,
+        "correlation": 0.738
+      }
+    ],
+    "chosenBpm": 100,
+    "beatZeroSeconds": 0.02,
+    "tempoChanges": [],
+    "limitation": "No human listening or isolated instrument transcription; phase grid at 100 BPM and half beats strongly supported by audio."
+  },
+  "chapterStarts": [
+    {
+      "chapter": "이동",
+      "beat": 0,
+      "seconds": 0
+    },
+    {
+      "chapter": "왼쪽 클릭",
+      "beat": 12,
+      "seconds": 7.22
+    },
+    {
+      "chapter": "오른쪽 클릭",
+      "beat": 36,
+      "seconds": 21.62
+    },
+    {
+      "chapter": "휠",
+      "beat": 60,
+      "seconds": 36.02
+    },
+    {
+      "chapter": "탄막 회피",
+      "beat": 84,
+      "seconds": 50.42
+    },
+    {
+      "chapter": "종합",
+      "beat": 108,
+      "seconds": 64.82
+    }
+  ],
+  "design": "Mirror the same entry rhythm and shape for L/R; 4/4/2-beat wheel gestures; no notes during dodge chapter; alternating clusters and moving gaps; short note response then silence during the mixed heavy attack; last strong accent at 88.22s.",
+  "notes": 31,
+  "wheels": 4,
+  "judgements": 35,
+  "maxNps": 2,
+  "judgmentPoints": [
+    {
+      "beat": 16,
+      "seconds": 9.62,
+      "nearestPcmOnsetSeconds": 9.62,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.6
+    },
+    {
+      "beat": 20,
+      "seconds": 12.02,
+      "nearestPcmOnsetSeconds": 12.02,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.71
+    },
+    {
+      "beat": 22,
+      "seconds": 13.22,
+      "nearestPcmOnsetSeconds": 13.22,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 2.13
+    },
+    {
+      "beat": 24,
+      "seconds": 14.42,
+      "nearestPcmOnsetSeconds": 14.42,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.66
+    },
+    {
+      "beat": 28,
+      "seconds": 16.82,
+      "nearestPcmOnsetSeconds": 16.82,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 2.14
+    },
+    {
+      "beat": 30,
+      "seconds": 18.02,
+      "nearestPcmOnsetSeconds": 18.02,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.79
+    },
+    {
+      "beat": 31.5,
+      "seconds": 18.92,
+      "nearestPcmOnsetSeconds": 18.92,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 2.43
+    },
+    {
+      "beat": 33,
+      "seconds": 19.82,
+      "nearestPcmOnsetSeconds": 19.82,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 2.13
+    },
+    {
+      "beat": 40,
+      "seconds": 24.02,
+      "nearestPcmOnsetSeconds": 24.025,
+      "onsetMinusEventMs": 5,
+      "noveltyStrength": 1.53
+    },
+    {
+      "beat": 44,
+      "seconds": 26.42,
+      "nearestPcmOnsetSeconds": 26.42,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 3.12
+    },
+    {
+      "beat": 46,
+      "seconds": 27.62,
+      "nearestPcmOnsetSeconds": 27.625,
+      "onsetMinusEventMs": 5,
+      "noveltyStrength": 1.35
+    },
+    {
+      "beat": 48,
+      "seconds": 28.82,
+      "nearestPcmOnsetSeconds": 28.82,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.12
+    },
+    {
+      "beat": 52,
+      "seconds": 31.22,
+      "nearestPcmOnsetSeconds": 31.22,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 2.93
+    },
+    {
+      "beat": 54,
+      "seconds": 32.42,
+      "nearestPcmOnsetSeconds": 32.42,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 2.17
+    },
+    {
+      "beat": 55.5,
+      "seconds": 33.32,
+      "nearestPcmOnsetSeconds": 33.32,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.92
+    },
+    {
+      "beat": 57,
+      "seconds": 34.22,
+      "nearestPcmOnsetSeconds": 34.22,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 2.18
+    },
+    {
+      "beat": 64,
+      "seconds": 38.42,
+      "nearestPcmOnsetSeconds": 38.42,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.3
+    },
+    {
+      "beat": 68,
+      "seconds": 40.82,
+      "nearestPcmOnsetSeconds": 40.815,
+      "onsetMinusEventMs": -5,
+      "noveltyStrength": 2.42
+    },
+    {
+      "beat": 72,
+      "seconds": 43.22,
+      "nearestPcmOnsetSeconds": 43.22,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 2.03
+    },
+    {
+      "beat": 76,
+      "seconds": 45.62,
+      "nearestPcmOnsetSeconds": 45.62,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.77
+    },
+    {
+      "beat": 79,
+      "seconds": 47.42,
+      "nearestPcmOnsetSeconds": 47.42,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.59
+    },
+    {
+      "beat": 81,
+      "seconds": 48.62,
+      "nearestPcmOnsetSeconds": 48.62,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 0.82
+    },
+    {
+      "beat": 112,
+      "seconds": 67.22,
+      "nearestPcmOnsetSeconds": 67.22,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.01
+    },
+    {
+      "beat": 114,
+      "seconds": 68.42,
+      "nearestPcmOnsetSeconds": 68.425,
+      "onsetMinusEventMs": 5,
+      "noveltyStrength": 2.17
+    },
+    {
+      "beat": 116,
+      "seconds": 69.62,
+      "nearestPcmOnsetSeconds": 69.62,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.83
+    },
+    {
+      "beat": 118,
+      "seconds": 70.82,
+      "nearestPcmOnsetSeconds": 70.82,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 2.1
+    },
+    {
+      "beat": 124.5,
+      "seconds": 74.72,
+      "nearestPcmOnsetSeconds": 74.72,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.08
+    },
+    {
+      "beat": 128.5,
+      "seconds": 77.12,
+      "nearestPcmOnsetSeconds": 77.12,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.87
+    },
+    {
+      "beat": 130,
+      "seconds": 78.02,
+      "nearestPcmOnsetSeconds": 78.025,
+      "onsetMinusEventMs": 5,
+      "noveltyStrength": 1.99
+    },
+    {
+      "beat": 132,
+      "seconds": 79.22,
+      "nearestPcmOnsetSeconds": 79.22,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 2.17
+    },
+    {
+      "beat": 134,
+      "seconds": 80.42,
+      "nearestPcmOnsetSeconds": 80.42,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.97
+    },
+    {
+      "beat": 142,
+      "seconds": 85.22,
+      "nearestPcmOnsetSeconds": 85.215,
+      "onsetMinusEventMs": -5,
+      "noveltyStrength": 1.19
+    },
+    {
+      "beat": 144,
+      "seconds": 86.42,
+      "nearestPcmOnsetSeconds": 86.42,
+      "onsetMinusEventMs": 0,
+      "noveltyStrength": 1.72
+    },
+    {
+      "beat": 145.5,
+      "seconds": 87.32,
+      "nearestPcmOnsetSeconds": 87.315,
+      "onsetMinusEventMs": -5,
+      "noveltyStrength": 3.12
+    },
+    {
+      "beat": 147,
+      "seconds": 88.22,
+      "nearestPcmOnsetSeconds": 88.215,
+      "onsetMinusEventMs": -5,
+      "noveltyStrength": 3.69
+    }
+  ],
+  "attackRiskBeats": [
+    90,
+    100,
+    120,
+    136
+  ],
+  "nominalReleases": [
+    {
+      "beat": 85.5,
+      "seconds": 51.32,
+      "onsetMinusNominalReleaseMs": 0
+    },
+    {
+      "beat": 87,
+      "seconds": 52.22,
+      "onsetMinusNominalReleaseMs": 0
+    },
+    {
+      "beat": 88.5,
+      "seconds": 53.12,
+      "onsetMinusNominalReleaseMs": 0
+    },
+    {
+      "beat": 95.5,
+      "seconds": 57.32,
+      "onsetMinusNominalReleaseMs": 0
+    },
+    {
+      "beat": 97,
+      "seconds": 58.22,
+      "onsetMinusNominalReleaseMs": 15
+    },
+    {
+      "beat": 98.5,
+      "seconds": 59.12,
+      "onsetMinusNominalReleaseMs": 0
+    },
+    {
+      "beat": 115.5,
+      "seconds": 69.32,
+      "onsetMinusNominalReleaseMs": 0
+    },
+    {
+      "beat": 117,
+      "seconds": 70.22,
+      "onsetMinusNominalReleaseMs": 0
+    },
+    {
+      "beat": 131.5,
+      "seconds": 78.92,
+      "onsetMinusNominalReleaseMs": 0
+    },
+    {
+      "beat": 133,
+      "seconds": 79.82,
+      "onsetMinusNominalReleaseMs": 0
+    },
+    {
+      "beat": 134.5,
+      "seconds": 80.72,
+      "onsetMinusNominalReleaseMs": 5
+    }
+  ],
+  "pellets": 47,
+  "volleyCount": 11,
+  "routeModel": {
+    "stepSeconds": 0.05,
+    "gridPixels": 40,
+    "conservativeRadiusPixels": 83.3,
+    "speedPixelsPerSecond": 1350,
+    "lowerFieldOnly": true,
+    "results": [
+      {
+        "width": 1500,
+        "height": 720,
+        "minReachableCells": 105,
+        "peakActiveLowerField": 18,
+        "failedAt": null
+      },
+      {
+        "width": 1792.54,
+        "height": 859.26,
+        "minReachableCells": 204,
+        "peakActiveLowerField": 18,
+        "failedAt": null
+      }
+    ],
+    "limitation": "Independent approximate straight trajectory model; no Unity hitbox/actual human input validation. Runtime first crossing sampled at .05 beats."
+  },
+  "verified": {
+    "pcmOnsetMaxAbsMs": 5,
+    "nominalReleaseMaxAbsMs": 15,
+    "unityCompilation": "NOT_RUN",
+    "unityPlayback": "NOT_RUN",
+    "humanListening": "NOT_RUN",
+    "saveAndEnding": "NOT_RUN"
+  }
+}

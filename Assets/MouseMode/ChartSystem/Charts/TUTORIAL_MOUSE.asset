@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cb74ecfe31543dcaa09787b6724d51c, type: 3}
   m_Name: TUTORIAL_MOUSE
   m_EditorClassIdentifier: Assembly-CSharp:LuluInBeat.MouseMode.ChartSystem:MouseModeChartAsset
-  displayTitle: 첫 접속
+  displayTitle: Lemon Soda
   artist: Lulu In Beat
   hideFromSongSelect: 1
-  song: {fileID: 8300000, guid: 7d159141884b5b348a69f81e5f1405e9, type: 3}
+  song: {fileID: 8300000, guid: 0c04144f42a5b4a4abe8f175b506e9f2, type: 3}
   backgroundImage: {fileID: 0}
   songSelectJacket: {fileID: 0}
   data:
@@ -23,241 +23,222 @@ MonoBehaviour:
     songId: TUTORIAL_MOUSE
     level: 1
     difficulty: TUTORIAL
-    bpm: 132.1157434
-    beatZeroSeconds: 0.0617943
-    tempoChanges:
-    - beat: 8
-      bpm: 132.2428435
-    - beat: 16
-      bpm: 132.3698216
-    - beat: 24
-      bpm: 132.496678
-    - beat: 32
-      bpm: 132.6234131
-    - beat: 40
-      bpm: 132.7500271
-    - beat: 48
-      bpm: 132.8765205
-    - beat: 56
-      bpm: 133.0028936
-    - beat: 64
-      bpm: 133.1291468
-    - beat: 72
-      bpm: 133.2552803
-    - beat: 80
-      bpm: 133.3812945
-    - beat: 88
-      bpm: 133.5071899
-    - beat: 96
-      bpm: 133.6329665
-    - beat: 104
-      bpm: 133.758625
-    - beat: 112
-      bpm: 133.8841655
-    - beat: 120
-      bpm: 134.0095884
-    - beat: 128
-      bpm: 134.134894
-    - beat: 136
-      bpm: 134.2600826
-    - beat: 144
-      bpm: 134.3851547
-    - beat: 152
-      bpm: 134.5101104
-    - beat: 160
-      bpm: 134.6349502
-    - beat: 168
-      bpm: 134.7596743
-    - beat: 176
-      bpm: 134.8842831
-    - beat: 184
-      bpm: 135.0087769
-    - beat: 192
-      bpm: 135.133156
-    - beat: 200
-      bpm: 135.2574207
-    - beat: 208
-      bpm: 135.3815713
-    - beat: 216
-      bpm: 135.5056082
-    - beat: 224
-      bpm: 135.6295317
-    - beat: 232
-      bpm: 135.753342
-    - beat: 240
-      bpm: 135.8770396
-    - beat: 248
-      bpm: 136.0006246
-    - beat: 256
-      bpm: 136.1240974
-    - beat: 264
-      bpm: 136.2474583
-    - beat: 272
-      bpm: 136.3707077
-    - beat: 280
-      bpm: 136.4938457
-    - beat: 288
-      bpm: 136.6168727
-    - beat: 296
-      bpm: 136.7397891
+    bpm: 100
+    beatZeroSeconds: 0.02
+    tempoChanges: []
     approachSeconds: 1.75
     notes:
     - id: 1
       kind: 0
-      beat: 20
-      position: {x: 0.32, y: 0.3}
-      endBeat: 21
+      beat: 16
+      position: {x: 0.3, y: 0.45}
+      endBeat: 17
       path: []
     - id: 2
       kind: 0
-      beat: 24
-      position: {x: 0.54, y: 0.68}
-      endBeat: 25
+      beat: 20
+      position: {x: 0.4, y: 0.36}
+      endBeat: 21
       path: []
     - id: 3
       kind: 0
-      beat: 28
-      position: {x: 0.72, y: 0.37}
-      endBeat: 29
+      beat: 22
+      position: {x: 0.5, y: 0.29}
+      endBeat: 23
       path: []
     - id: 4
       kind: 0
-      beat: 32
-      position: {x: 0.39, y: 0.61}
-      endBeat: 33
+      beat: 24
+      position: {x: 0.6, y: 0.36}
+      endBeat: 25
       path: []
     - id: 5
       kind: 0
-      beat: 36
-      position: {x: 0.6, y: 0.28}
-      endBeat: 37
+      beat: 28
+      position: {x: 0.7, y: 0.45}
+      endBeat: 29
       path: []
     - id: 6
       kind: 0
-      beat: 40
-      position: {x: 0.28, y: 0.5}
-      endBeat: 41
+      beat: 30
+      position: {x: 0.6, y: 0.55}
+      endBeat: 31
       path: []
     - id: 7
-      kind: 1
-      beat: 45
-      position: {x: 0.71, y: 0.3}
-      endBeat: 46
+      kind: 0
+      beat: 31.5
+      position: {x: 0.5, y: 0.55}
+      endBeat: 32.5
       path: []
     - id: 8
-      kind: 1
-      beat: 49
-      position: {x: 0.4, y: 0.7}
-      endBeat: 50
+      kind: 0
+      beat: 33
+      position: {x: 0.4, y: 0.55}
+      endBeat: 34
       path: []
     - id: 9
       kind: 1
-      beat: 53
-      position: {x: 0.62, y: 0.53}
-      endBeat: 54
+      beat: 40
+      position: {x: 0.7, y: 0.45}
+      endBeat: 41
       path: []
     - id: 10
       kind: 1
-      beat: 57
-      position: {x: 0.31, y: 0.39}
-      endBeat: 58
+      beat: 44
+      position: {x: 0.6, y: 0.36}
+      endBeat: 45
       path: []
     - id: 11
       kind: 1
-      beat: 61
-      position: {x: 0.73, y: 0.7}
-      endBeat: 62
+      beat: 46
+      position: {x: 0.5, y: 0.29}
+      endBeat: 47
       path: []
     - id: 12
       kind: 1
-      beat: 65
-      position: {x: 0.49, y: 0.32}
-      endBeat: 66
+      beat: 48
+      position: {x: 0.4, y: 0.36}
+      endBeat: 49
       path: []
     - id: 13
-      kind: 2
-      beat: 72
-      position: {x: 0.29, y: 0.35}
-      endBeat: 77
-      path: 
-      - {x: 0.29, y: 0.35}
-      - {x: 0.48, y: 0.42}
-      - {x: 0.68, y: 0.66}
+      kind: 1
+      beat: 52
+      position: {x: 0.3, y: 0.45}
+      endBeat: 53
+      path: []
     - id: 14
-      kind: 2
-      beat: 83
-      position: {x: 0.7, y: 0.55}
-      endBeat: 88
-      path: 
-      - {x: 0.7, y: 0.55}
-      - {x: 0.52, y: 0.73}
-      - {x: 0.3, y: 0.44}
+      kind: 1
+      beat: 54
+      position: {x: 0.4, y: 0.55}
+      endBeat: 55
+      path: []
     - id: 15
-      kind: 2
-      beat: 94
-      position: {x: 0.48, y: 0.52}
-      endBeat: 99
-      path: 
-      - {x: 0.48, y: 0.52}
-      - {x: 0.62, y: 0.34}
-      - {x: 0.75, y: 0.52}
+      kind: 1
+      beat: 55.5
+      position: {x: 0.5, y: 0.55}
+      endBeat: 56.5
+      path: []
     - id: 16
-      kind: 0
-      beat: 136
-      position: {x: 0.28, y: 0.42}
-      endBeat: 137
+      kind: 1
+      beat: 57
+      position: {x: 0.6, y: 0.55}
+      endBeat: 58
       path: []
     - id: 17
-      kind: 1
-      beat: 140
-      position: {x: 0.72, y: 0.61}
-      endBeat: 141
-      path: []
+      kind: 2
+      beat: 64
+      position: {x: 0.32, y: 0.35}
+      endBeat: 68
+      path:
+      - {x: 0.32, y: 0.35}
+      - {x: 0.41, y: 0.31}
+      - {x: 0.5, y: 0.3}
+      - {x: 0.59, y: 0.31}
+      - {x: 0.68, y: 0.35}
     - id: 18
       kind: 2
-      beat: 144
-      position: {x: 0.45, y: 0.45}
-      endBeat: 150
-      path: 
-      - {x: 0.45, y: 0.45}
-      - {x: 0.58, y: 0.58}
-      - {x: 0.68, y: 0.38}
+      beat: 72
+      position: {x: 0.68, y: 0.5}
+      endBeat: 76
+      path:
+      - {x: 0.68, y: 0.5}
+      - {x: 0.59, y: 0.55}
+      - {x: 0.5, y: 0.57}
+      - {x: 0.41, y: 0.55}
+      - {x: 0.32, y: 0.5}
     - id: 19
-      kind: 0
-      beat: 156
-      position: {x: 0.33, y: 0.7}
-      endBeat: 157
-      path: []
+      kind: 2
+      beat: 79
+      position: {x: 0.4, y: 0.36}
+      endBeat: 81
+      path:
+      - {x: 0.4, y: 0.36}
+      - {x: 0.47, y: 0.3}
+      - {x: 0.55, y: 0.3}
+      - {x: 0.62, y: 0.36}
     - id: 20
-      kind: 1
-      beat: 160
-      position: {x: 0.67, y: 0.3}
-      endBeat: 161
+      kind: 0
+      beat: 112
+      position: {x: 0.32, y: 0.45}
+      endBeat: 113
       path: []
     - id: 21
-      kind: 0
-      beat: 164
-      position: {x: 0.46, y: 0.53}
-      endBeat: 165
+      kind: 1
+      beat: 114
+      position: {x: 0.44, y: 0.35}
+      endBeat: 115
       path: []
     - id: 22
-      kind: 1
-      beat: 168
-      position: {x: 0.65, y: 0.66}
-      endBeat: 169
+      kind: 0
+      beat: 116
+      position: {x: 0.56, y: 0.35}
+      endBeat: 117
       path: []
     - id: 23
+      kind: 1
+      beat: 118
+      position: {x: 0.68, y: 0.45}
+      endBeat: 119
+      path: []
+    - id: 24
+      kind: 2
+      beat: 124.5
+      position: {x: 0.32, y: 0.3}
+      endBeat: 128.5
+      path:
+      - {x: 0.32, y: 0.3}
+      - {x: 0.41, y: 0.26}
+      - {x: 0.5, y: 0.25}
+      - {x: 0.59, y: 0.26}
+      - {x: 0.68, y: 0.3}
+    - id: 25
       kind: 0
-      beat: 172
-      position: {x: 0.28, y: 0.47}
-      endBeat: 173
+      beat: 130
+      position: {x: 0.65, y: 0.5}
+      endBeat: 131
+      path: []
+    - id: 26
+      kind: 1
+      beat: 132
+      position: {x: 0.55, y: 0.55}
+      endBeat: 133
+      path: []
+    - id: 27
+      kind: 0
+      beat: 134
+      position: {x: 0.45, y: 0.55}
+      endBeat: 135
+      path: []
+    - id: 28
+      kind: 1
+      beat: 142
+      position: {x: 0.35, y: 0.45}
+      endBeat: 143
+      path: []
+    - id: 29
+      kind: 0
+      beat: 144
+      position: {x: 0.45, y: 0.35}
+      endBeat: 145
+      path: []
+    - id: 30
+      kind: 1
+      beat: 145.5
+      position: {x: 0.55, y: 0.35}
+      endBeat: 146.5
+      path: []
+    - id: 31
+      kind: 0
+      beat: 147
+      position: {x: 0.65, y: 0.45}
+      endBeat: 148
       path: []
     attacks:
-    - beat: 106
-      patternId: mix_arc|choreo=1|shape=2|waves=3|lanes=7|cadence=2|flight=4.5|source=0.5
-    - beat: 117
-      patternId: mix_arc|choreo=1|shape=4|waves=3|lanes=9|cadence=2|flight=4.5|source=0.5|flip=1
-    - beat: 138
-      patternId: mix_arc|choreo=1|shape=3|waves=2|lanes=7|cadence=2|flight=4.5|source=0.38
-    - beat: 151
-      patternId: mix_arc|choreo=1|shape=0|waves=2|lanes=7|cadence=2|flight=4.5|source=0.62
+    - beat: 90
+      patternId: mix_arc|choreo=1|shape=2|waves=3|lanes=7|cadence=1.5|flight=4.5|source=0.5
+    - beat: 100
+      patternId: mix_arc|choreo=1|shape=4|waves=3|lanes=9|cadence=1.5|flight=4.5|source=0.5|flip=1
+    - beat: 120
+      patternId: mix_arc|choreo=1|shape=3|waves=2|lanes=7|cadence=1.5|flight=4.5|source=0.38
+    - beat: 136
+      patternId: mix_arc|choreo=1|shape=0|waves=3|lanes=7|cadence=1.5|flight=4.5|source=0.62

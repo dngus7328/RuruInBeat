@@ -369,7 +369,15 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         StartCoroutine(PowerOffRoutine());
     }
 
-    private IEnumerator PowerOffRoutine()
+    public bool TryCloseForTutorial(System.Action onClosed)
+    {
+        if (!bootCompleted || shutdownStarted || onClosed == null || !gameObject.activeInHierarchy)
+            return false;
+        StartCoroutine(PowerOffRoutine(onClosed));
+        return true;
+    }
+
+    private IEnumerator PowerOffRoutine(System.Action onClosed = null)
     {
         shutdownStarted = true;
         gameplayStarted = false;
@@ -401,6 +409,12 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         SetLineAlpha(topEdgeImage, 0f);
         SetLineAlpha(bottomEdgeImage, 0f);
         yield return WaitUnscaled(darkHoldBeforeResults);
+
+        if (onClosed != null)
+        {
+            onClosed();
+            yield break;
+        }
 
         // Results render above the dark display and GameDeviceFrame.
         resultPanel.SetActive(true);

@@ -20,7 +20,10 @@ public sealed class MouseTutorialController : MonoBehaviour
     private const string TutorialScene = "Tutorial";
     private const string SongSelectScene = "SongSelectScene";
 
-    private static readonly float[] ChapterBeats = { 0f, 16f, 41f, 68f, 102f, 132f, 178f };
+    // Lemon Soda: 100 BPM, first observed beat at 0.02 s.
+    // The actual song completion, not a fixed cutoff, ends the final chapter.
+    private static readonly float[] ChapterBeats = { 0f, 12f, 36f, 60f, 84f, 108f };
+    private const float DodgeResolvedBeat = 107f;
     private static readonly string[] ChapterNames =
     {
         "피노 움직이기", "왼쪽 클릭", "오른쪽 클릭",
@@ -268,12 +271,6 @@ public sealed class MouseTutorialController : MonoBehaviour
 
         float songTime = chartPlayer.SongElapsedSeconds;
         MouseModeChartData chart = chartPlayer.ActiveChartAsset.data;
-        if (songTime >= MouseModeChartTiming.BeatToSeconds(chart, ChapterBeats[6]))
-        {
-            FinishTutorial();
-            return;
-        }
-
         int chapter = 0;
         while (chapter < 5 &&
             songTime >= MouseModeChartTiming.BeatToSeconds(chart,
@@ -380,7 +377,7 @@ public sealed class MouseTutorialController : MonoBehaviour
                 return chartPlayer != null &&
                     chartPlayer.SongElapsedSeconds >=
                         MouseModeChartTiming.BeatToSeconds(
-                            chartPlayer.ActiveChartAsset.data, 126f) &&
+                            chartPlayer.ActiveChartAsset.data, DodgeResolvedBeat) &&
                     distanceMoved[4] >= 100f &&
                     (bullets == null || bullets.HitCount - hitsAtDodgeStart <= 1);
             case 5:
@@ -517,7 +514,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         dialogueTools.StopAuto();
         for(int i=0;i<passed.Length;i++)passed[i]=success;
         currentChapter=-1;
-        FinishTutorial();
+        FinishTutorial(true);
     }
 #endif
 
@@ -744,7 +741,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         actor.rectTransform.localScale=Vector3.one;
     }
 
-    private void FinishTutorial()
+    private void FinishTutorial(bool directPreview = false)
     {
         if (completed || changingScene)
             return;
@@ -764,8 +761,25 @@ public sealed class MouseTutorialController : MonoBehaviour
             save.Save();
         }
 
-        dialogueOverlay.SetActive(true);
         guideRoot.SetActive(false);
+        // Actual song end -> display power-off -> separate conversation.
+        if (!directPreview && boot != null && boot.TryCloseForTutorial(ShowClosingDialogue))
+            return;
+        ShowClosingDialogue();
+    }
+
+    private void ShowClosingDialogue()
+    {
+        if (changingScene || dialogueOverlay == null) return;
+        var background = dialogueOverlay.GetComponent<Image>();
+        if (background != null)
+        {
+            Color color = background.color;
+            color.a = 1f;
+            background.color = color;
+        }
+        dialogueOverlay.SetActive(true);
+        dialogueOverlay.transform.SetAsLastSibling();
         nextButton.interactable=true;
         nextButton.gameObject.SetActive(true);
         replayButton.gameObject.SetActive(false);

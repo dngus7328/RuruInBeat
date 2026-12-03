@@ -1272,19 +1272,19 @@ public sealed class MouseBulletMotifVarietyTests
 
 
     [Test]
-    public void TutorialUsesReadableMultiShotWavesWithoutChangingNoteCountOrAttackCues()
+    public void LemonSodaTutorialUsesReadableMultiShotWaves()
     {
         var asset=AssetDatabase.LoadMainAssetAtPath(
             "Assets/MouseMode/ChartSystem/Charts/TUTORIAL_MOUSE.asset");
         Assert.IsNotNull(asset);
         var so=new SerializedObject(asset);
         Assert.AreEqual(1,so.FindProperty("data.level").intValue);
-        Assert.AreEqual(23,so.FindProperty("data.notes").arraySize);
+        Assert.AreEqual(31,so.FindProperty("data.notes").arraySize);
         var attacks=so.FindProperty("data.attacks");
         Assert.AreEqual(4,attacks.arraySize);
-        var expectedBeats=new[]{106f,117f,138f,151f};
-        var expectedCounts=new[]{11,18,6,8};
-        var expectedWaves=new[]{3,3,2,2};
+        var expectedBeats=new[]{90f,100f,120f,136f};
+        var expectedCounts=new[]{11,18,6,12};
+        var expectedWaves=new[]{3,3,2,3};
         var generate=PatternType.GetMethod("Generate",new[]{typeof(string)});
         var lead=PatternType.GetMethod("FirstRiskCrossingBeat");
         var align=PatternType.GetMethod("AlignDanger");
@@ -1317,8 +1317,58 @@ public sealed class MouseBulletMotifVarietyTests
                 float gap=row[0];
                 for(int j=1;j<row.Count;j++)gap=Mathf.Max(gap,row[j]-row[j-1]);
                 gap=Mathf.Max(gap,1f-row[row.Count-1]);
-                Assert.GreaterOrEqual(gap,.34f,"Beginner volley must have a broad open area.");
+                // The closing-wings shape has two symmetric escape lanes.
+                Assert.GreaterOrEqual(gap,a==0?.27f:.34f,"Beginner volley must have a broad open area.");
             }
         }
+    }
+
+    [Test]
+    public void LemonSodaTutorialUsesDedicatedAudioAndSixOrderedPracticeChapters()
+    {
+        var asset=AssetDatabase.LoadMainAssetAtPath(
+            "Assets/MouseMode/ChartSystem/Charts/TUTORIAL_MOUSE.asset");
+        Assert.IsNotNull(asset);
+        var so=new SerializedObject(asset);
+        Assert.AreEqual("Lemon Soda",so.FindProperty("displayTitle").stringValue);
+        Assert.IsTrue(so.FindProperty("hideFromSongSelect").boolValue);
+        var clip=so.FindProperty("song").objectReferenceValue as AudioClip;
+        Assert.IsNotNull(clip);
+        Assert.AreEqual("Assets/Song/Lemon Soda.mp3",AssetDatabase.GetAssetPath(clip));
+        Assert.That(clip.length,Is.InRange(90.5f,91f));
+        Assert.AreEqual(100f,so.FindProperty("data.bpm").floatValue,.001f);
+        Assert.AreEqual(.02f,so.FindProperty("data.beatZeroSeconds").floatValue,.0001f);
+        Assert.AreEqual(0,so.FindProperty("data.tempoChanges").arraySize);
+        var controller=Type.GetType("MouseTutorialController, Assembly-CSharp");
+        Assert.IsNotNull(controller);
+        var starts=(float[])controller.GetField("ChapterBeats",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+        CollectionAssert.AreEqual(new[]{0f,12f,36f,60f,84f,108f},starts);
+        var notes=so.FindProperty("data.notes");
+        int[] counts=new int[6];
+        int combinedMask=0,judgements=0;
+        float previousEnd=-100f;
+        for(int n=0;n<notes.arraySize;n++)
+        {
+            var note=notes.GetArrayElementAtIndex(n);
+            int kind=note.FindPropertyRelative("kind").enumValueIndex;
+            float beat=note.FindPropertyRelative("beat").floatValue;
+            float end=kind==2?note.FindPropertyRelative("endBeat").floatValue:beat;
+            Assert.Greater(beat-previousEnd,.5f);
+            previousEnd=end;
+            int chapter=0;
+            while(chapter<5&&beat>=starts[chapter+1])chapter++;
+            counts[chapter]++;
+            Assert.That(chapter,Is.Not.EqualTo(0).And.Not.EqualTo(4));
+            if(chapter>=1&&chapter<=3)Assert.AreEqual(chapter-1,kind);
+            if(chapter==5)combinedMask|=1<<kind;
+            if(chapter<5)Assert.Less(end,starts[chapter+1]);
+            Assert.Less(.02f+.6f*end,clip.length-.13f);
+            judgements+=kind==2?2:1;
+        }
+        CollectionAssert.AreEqual(new[]{0,8,8,3,0,12},counts);
+        Assert.AreEqual(7,combinedMask);
+        Assert.AreEqual(35,judgements);
+        Assert.IsNotNull(Type.GetType("MouseBootSequenceUI, Assembly-CSharp")
+            .GetMethod("TryCloseForTutorial"));
     }
 }

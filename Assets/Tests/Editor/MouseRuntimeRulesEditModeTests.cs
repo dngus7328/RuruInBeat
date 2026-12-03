@@ -688,6 +688,7 @@ public sealed class MouseRuntimeRulesEditModeTests
     [TestCase("Full-Band Hit","합주의 일격")]
     [TestCase("Fleeting Melody","찰나의 연주")]
     [TestCase("첫 접속","첫 접속")]
+    [TestCase("Lemon Soda","레몬 소다")]
     [TestCase("새로운 한국어 곡","새로운 한국어 곡")]
     public void SharedSongTitleKeepsKoreanDisplayWithoutChangingChartData(string raw,string expected)
     {

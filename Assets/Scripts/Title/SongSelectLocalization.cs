@@ -87,11 +87,12 @@ public static class SongSelectLocalization
             { "error", new[] { "오류", "ERROR", "ERROR" } }
         };
 
-    // Only a visual alias for the six built-in demo songs.
+    // Visual aliases for the demo songs and the dedicated tutorial.
     // No asset filename, song ID, clip reference or original title is changed.
     private static readonly Dictionary<string, string[]> SongTitles =
         new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
+            { "Lemon Soda", new[] { "레몬 소다", "Lemon Soda", "レモンソーダ" } },
             { "BOOTBEAT", new[] { "시작의 박동", "BOOTBEAT", "ブートビート" } },
             { "Cotton Pulse", new[] { "솜결의 맥박", "Cotton Pulse", "コットンパルス" } },
             { "Full-Band Hit", new[] { "합주의 일격", "Full-Band Hit", "フルバンドヒット" } },
