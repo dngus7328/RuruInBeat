@@ -14,7 +14,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
     private static readonly string[] Grades={"PERFECT","GREAT","GOOD","MISS"};
     private MouseModeChartAsset[] charts=Array.Empty<MouseModeChartAsset>();
     private string[] chartLabels=Array.Empty<string>();
-    private int selected,chapter,rank,kind,sampleAchievement;
+    private int selected,chapter,rank,kind;
     [SerializeField] private int songRankPreview=1;
     [SerializeField] private int storyClears=6;
     private static readonly string[] SongRankPreviews={"실제 기록","혼합 (SS~C + 미기록)","전곡 미기록","전곡 SS","전곡 S","전곡 A","전곡 B","전곡 C"};
@@ -389,7 +389,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         }
     }
 
-    private void Launch(string mode, bool unlockAllStories=false)
+    private void Launch(string mode, bool unlockAllStories=false, int sampleAchievement=0)
     {
         var request=new RuruEditorQARunner.Request{
             mode=mode,chartPath=charts.Length>0?AssetDatabase.GetAssetPath(charts[selected]):"",
@@ -426,6 +426,34 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         }
     }
 
+    private void DrawResultPreview()
+    {
+        EditorGUILayout.LabelField("결과 · 달성 연출 바로 검수",EditorStyles.boldLabel);
+        if(charts.Length>0)selected=EditorGUILayout.Popup("결과 검수곡",selected,chartLabels);
+        else EditorGUILayout.LabelField("등록 곡 없음");
+        newRecord=EditorGUILayout.Toggle("신기록 표시",newRecord);
+        using(new EditorGUI.DisabledScope(charts.Length==0))
+        {
+            if(GUILayout.Button("FULL COMBO (FC)  ·  풀콤보",GUILayout.Height(30)))
+                Launch("result",sampleAchievement:1);
+            if(GUILayout.Button("PERFECT COMBO (PC)  ·  퍼펙트 콤보",GUILayout.Height(30)))
+                Launch("result",sampleAchievement:2);
+            if(GUILayout.Button("ALL PERFECT (AP)  ·  올퍼펙트",GUILayout.Height(30)))
+                Launch("result",sampleAchievement:3);
+            EditorGUILayout.LabelField("FC: GREAT 포함 / PC: 전부 PERFECT + 피격 1회 / AP: 전부 PERFECT + 무피격",
+                EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("기본 랭크 결과");
+            rank=GUILayout.SelectionGrid(rank,Ranks,6);
+            if(GUILayout.Button("선택 랭크 결과 바로 보기",GUILayout.Height(28)))
+                Launch("result");
+        }
+        using(new EditorGUI.DisabledScope(!RuruEditorQARunner.CanReplayResult))
+            if(GUILayout.Button("현재 결과 등장 연출 다시 재생",GUILayout.Height(28)))
+                RuruEditorQARunner.ReplayResult();
+        EditorGUILayout.LabelField("실제 결과 UI와 연출을 사용하며 샘플 기록은 저장하지 않습니다.",
+            EditorStyles.wordWrappedMiniLabel);
+    }
+
     private void OnGUI()
     {
         EditorGUILayout.Space(6);
@@ -440,6 +468,8 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             (EditorApplication.isPlayingOrWillChangePlaymode&&!EditorApplication.isPlaying)))
         {
             EditorGUILayout.Space(8);
+            DrawResultPreview();
+            EditorGUILayout.Space(12);
             EditorGUILayout.LabelField("화면 바로 이동",EditorStyles.boldLabel);
             Pair("타이틀","title","설정","settings");
             if(GUILayout.Button("스토리 대화 (직접 미리보기)",GUILayout.Height(28)))Launch("story");
@@ -506,15 +536,6 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
                     if(GUILayout.Button(grade))
                         RuruEditorQARunner.HitEffect(kind==0?MouseModeNoteKind.Left:kind==1?MouseModeNoteKind.Right:MouseModeNoteKind.Wheel,grade);
             }
-            EditorGUILayout.Space(12);
-            EditorGUILayout.LabelField("결과 화면 (샘플 기록)",EditorStyles.boldLabel);
-            sampleAchievement=EditorGUILayout.Popup("달성 연출",sampleAchievement,new[]{"랭크별 기본 결과","FULL COMBO","PERFECT COMBO","ALL PERFECT"});
-            using(new EditorGUI.DisabledScope(sampleAchievement!=0))rank=GUILayout.SelectionGrid(rank,Ranks,6);
-            newRecord=EditorGUILayout.Toggle("신기록 표시",newRecord);
-            using(new EditorGUI.DisabledScope(charts.Length==0))
-                if(GUILayout.Button("결과 바로 보기",GUILayout.Height(30)))Launch("result");
-            using(new EditorGUI.DisabledScope(!EditorApplication.isPlaying||!RuruEditorQARunner.Active))
-                if(GUILayout.Button("결과 등장 연출 다시 재생"))RuruEditorQARunner.ReplayResult();
 
             EditorGUILayout.Space(12);
             EditorGUILayout.LabelField("화면 검수",EditorStyles.boldLabel);

@@ -664,8 +664,19 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    public bool EditorQAResultVisible => finished && resultPanel!=null && resultPanel.activeInHierarchy;
+    public string EditorQAResultStatus => "결과 검수 · "+achievement+" · "+finalRank+" · "+finalScore.ToString("N0")+"점";
+
     // Preview uses the exact same presenter and reveal animation without
     // invoking Finish or RecordClearedSong. These are synthetic QA values.
+    // [PERFECT, GREAT, GOOD, HIT], all samples have no MISS/empty clicks.
+    public static int[] EditorQAAchievementCounts(int count,int mode)
+    {
+        count=Mathf.Max(1,count);
+        int great=mode==1?Mathf.Clamp(Mathf.RoundToInt(count*.30f),1,count):0;
+        return new[]{count-great,great,0,mode==2?1:0};
+    }
+
     public void EditorQAPreview(string rank,bool newBest,int sampleAchievement=0)
     {
         if(!RuruEditorQARunner.Active||chartPlayer==null||resultPanel==null)return;
@@ -687,14 +698,10 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         int great=Mathf.Clamp(Mathf.RoundToInt(count*g),0,count-perfect);
         int good=Mathf.Clamp(Mathf.RoundToInt(count*d),0,count-perfect-great);
         int hitCount=rank=="SS"?0:failed?5:1;
-        if(sampleAchievement==1)
+        if(sampleAchievement>=1&&sampleAchievement<=3)
         {
-            great=Mathf.Clamp(Mathf.RoundToInt(count*.30f),1,count);
-            perfect=count-great;good=0;hitCount=0;
-        }
-        else if(sampleAchievement==2||sampleAchievement==3)
-        {
-            perfect=count;great=good=0;hitCount=sampleAchievement==2?1:0;
+            int[] sample=EditorQAAchievementCounts(count,sampleAchievement);
+            perfect=sample[0];great=sample[1];good=sample[2];hitCount=sample[3];
         }
         int miss=count-perfect-great-good;
         int maxCombo=miss==0?count:Mathf.Max(0,perfect/2);

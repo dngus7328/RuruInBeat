@@ -579,4 +579,24 @@ public sealed class MouseModeResultFlowEditModeTests
         Assert.IsTrue(bridge.StartsWith("#if UNITY_EDITOR",StringComparison.Ordinal));
         Assert.IsTrue(bridge.EndsWith("#endif",StringComparison.Ordinal));
     }
+
+    [TestCase(1,"FULL COMBO!")]
+    [TestCase(2,"PERFECT COMBO!")]
+    [TestCase(3,"ALL PERFECT!")]
+    public void DeveloperAchievementSamplesUseActualOutcomeAndRank(int mode,string expected)
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        const int count=200;
+        int[] values=(int[])type.GetMethod("EditorQAAchievementCounts").Invoke(null,new object[]{count,mode});
+        Assert.AreEqual(count,values[0]+values[1]+values[2]);
+        Assert.AreEqual(expected,type.GetMethod("AchievementForResult").Invoke(null,
+            new object[]{false,count,values[0],values[1],values[2],0,0,values[3],count}));
+        int baseScore=UnityEngine.Mathf.RoundToInt(1000000f*(values[0]+.8f*values[1]+.5f*values[2])/count);
+        var director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
+        Assert.IsNotNull(director);
+        int score=(int)director.GetMethod("CalculateBattleScore").Invoke(null,new object[]{baseScore,values[3]});
+        Assert.AreEqual(mode==1?940000:mode==2?990000:1000000,score);
+        Assert.AreEqual(mode==3?"SS":"S",type.GetMethod("RankForScore").Invoke(null,new object[]{score}));
+    }
 }

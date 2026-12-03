@@ -22,6 +22,16 @@ public sealed class RuruEditorQARunner : MonoBehaviour
     private static RuruEditorQARunner instance;
     private bool busy;
     private Request lastResult;
+    public static bool CanReplayResult
+    {
+        get
+        {
+            if(!Application.isPlaying||!Active||Busy||instance==null||instance.lastResult==null)
+                return false;
+            var result=FindObjectOfType<MouseModeResultFlow>(true);
+            return result!=null&&result.EditorQAResultVisible&&!SceneLoadingTransition.IsLoading;
+        }
+    }
     private MouseModeChartAsset patternPreview;
 
     [Serializable]
@@ -171,6 +181,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             if(scene=="Mouse"&&(selected==null||selected.data==null||selected.song==null))
             {SetStatus("유효한 곡을 선택하세요.");yield break;}
 
+            lastResult=null;
             var previous=FindObjectOfType<PinoMouseCursorUI>(true);
             if(previous!=null)previous.ExitGameplay();
             Time.timeScale=1f;AudioListener.pause=false;
@@ -240,7 +251,11 @@ public sealed class RuruEditorQARunner : MonoBehaviour
                 var result=FindObjectOfType<MouseModeResultFlow>(true);
                 if(result==null){SetStatus("결과 컨트롤러 없음");yield break;}
                 result.EditorQAPreview(r.rank,r.newRecord,r.sampleAchievement);
+                if(!result.EditorQAResultVisible)
+                {SetStatus("결과 UI 표시 실패");yield break;}
                 lastResult=r;
+                SetStatus(result.EditorQAResultStatus+" · 저장 차단");
+                yield break;
             }
             else if(r.mode=="play"||r.mode=="pause"||r.mode=="practice"||r.mode=="patterns")
             {
@@ -286,12 +301,12 @@ public sealed class RuruEditorQARunner : MonoBehaviour
 
     public static void ReplayResult()
     {
-        if(!Active||Busy||instance==null||instance.lastResult==null)return;
+        if(!CanReplayResult)return;
         var result=FindObjectOfType<MouseModeResultFlow>(true);
-        if(result==null){Begin(instance.lastResult);return;}
+        if(result==null)return;
         FocusGame();
         result.EditorQAPreview(instance.lastResult.rank,instance.lastResult.newRecord,instance.lastResult.sampleAchievement);
-        SetStatus("결과 등장 연출 재생 · 저장 차단");
+        SetStatus(result.EditorQAResultStatus+" · 연출 다시 재생 · 저장 차단");
     }
 
     public static void HitEffect(MouseModeNoteKind kind,string grade)
