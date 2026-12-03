@@ -35,6 +35,11 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
     [SerializeField, Min(1f)] private float idleFPS = 6f;
     [SerializeField] private bool idlePingPong = true;
     [SerializeField, Range(0.05f, 0.45f)] private float fadeSeconds = 0.20f;
+    [Header("Entrance and departure")]
+    [SerializeField, Range(.10f,.60f)] private float entranceSeconds = .34f;
+    [SerializeField, Range(.10f,.60f)] private float departureSeconds = .32f;
+    [SerializeField, Range(0f,.8f)] private float entranceDistance = .46f;
+    [SerializeField, Range(0f,.8f)] private float departureDistance = .42f;
     [Header("Actual firing response")]
     [SerializeField, Range(.05f,.3f)] private float chargeSeconds = .13f;
     [SerializeField, Range(.06f,.3f)] private float recoilSeconds = .16f;
@@ -152,6 +157,8 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
             (.5f - screenTopFraction) * height,
             -verticalLimit, verticalLimit);
 
+        var save = SaveManager.Instance;
+        bool fullMotion = save == null || save.Data == null || save.Data.effectDisplay;
         int count = visible.Count;
         float gap = count <= 1 ? 0f :
             Mathf.Min(size * .98f, horizontalLimit * 2f / (count - 1));
@@ -199,9 +206,17 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
 
             RectTransform rect = view.transform;
             rect.sizeDelta = new Vector2(size, size);
-            rect.anchoredPosition = active.cue.fixedSource
+            Vector2 anchor = active.cue.fixedSource
                 ? new Vector2(targetX,(.5f-active.cue.sourceY)*height)
                 : new Vector2(finalX, baselineY + bob);
+            Cue cue = active.cue;
+            Vector2 lifecycle = LifecycleMotion(songSeconds,cue.appearAt,cue.fireAt,
+                cue.lastShotAt,cue.disappearAt,
+                fullMotion?entranceSeconds:fadeSeconds,
+                fullMotion?departureSeconds:fadeSeconds,
+                fullMotion?size*entranceDistance:0f,
+                fullMotion?size*departureDistance:0f);
+            rect.anchoredPosition = anchor + Vector2.up*lifecycle.y;
 
             // 6 FPS ping-pong playback, like Pino's idle animation.
             int length = frames.Count;
@@ -212,28 +227,12 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
                 frame = span - frame;
             view.image.sprite = frames[frame];
 
-            Cue cue = active.cue;
-            float fadeIn = Mathf.Clamp01((float)
-                ((songSeconds - cue.appearAt) / fadeSeconds));
-            float fadeOut = Mathf.Clamp01((float)
-                ((cue.disappearAt - songSeconds) / fadeSeconds));
-            float alpha = Mathf.Min(fadeIn, fadeOut);
-
-            // Every real volley has a brief anticipation and recoil.
-            // No independent oscillator or fake firing timer.
-            float charge = 0f, recoil = 0f;
-            if(cue.volleyTimes != null)
-                foreach(double fire in cue.volleyTimes)
-                {
-                    double dt = songSeconds-fire;
-                    if(dt < 0d && dt >= -chargeSeconds)
-                        charge=Mathf.Max(charge,1f+(float)dt/chargeSeconds);
-                    else if(dt >= 0d && dt < recoilSeconds)
-                        recoil=Mathf.Max(recoil,1f-(float)dt/recoilSeconds);
-                    else if(dt < -chargeSeconds) break;
-                }
-            rect.localScale = new Vector3(1f-charge*.045f+recoil*recoilScale,
-                1f+charge*.035f-recoil*recoilScale*.5f,1f);
+            float alpha = lifecycle.x;
+            // Release is driven exclusively by the actual scheduled volleys.
+            // A new volley restarts the pulse; scale is never accumulated.
+            Vector2 attack = AttackMotion(songSeconds,cue.volleyTimes,chargeSeconds,
+                recoilSeconds,fullMotion?Mathf.Max(.20f,recoilScale):recoilScale,fullMotion);
+            rect.localScale = new Vector3(attack.x,attack.y,1f);
             view.image.color = new Color(1f, 1f, 1f, alpha);
             view.image.enabled = alpha > .001f;
             view.wasVisible = true;
@@ -247,6 +246,67 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
             views[i].image.enabled = false;
             views[i].wasVisible = false;
         }
+    }
+
+    // x = opacity, y = visual-only displacement above/below the emitter.
+    // Entry is shortened for opening attacks rather than delaying a shot.
+    // The sprite reaches its actual source by the first release and remains
+    // there through the last release (through fireEnd for a sustained beam).
+    public static Vector2 LifecycleMotion(double now,double appear,double fire,
+        double last,double disappear,float enter,float leave,float above,float below)
+    {
+        if(now<appear||now>=disappear)
+            return new Vector2(0f,now<appear?above:-below);
+        double enterEnd=Math.Min(fire,appear+Math.Max(.001f,enter));
+        float a=enterEnd<=appear?1f:
+            Mathf.Clamp01((float)((now-appear)/(enterEnd-appear)));
+        double exitStart=Math.Max(last,disappear-Math.Max(.001f,leave));
+        float b=now<=exitStart?0f:Mathf.Clamp01((float)((now-exitStart)/
+            Math.Max(.001d,disappear-exitStart)));
+        float arrival=1f-(1f-a)*(1f-a)*(1f-a);
+        float depart=Mathf.SmoothStep(0f,1f,b);
+        float opacity=Mathf.Min(Mathf.SmoothStep(0f,1f,a),1f-depart);
+        return new Vector2(opacity,above*(1f-arrival)-below*depart);
+    }
+
+    public static Vector2 AttackMotion(double now,double[] volleys,float chargeDuration,
+        float recovery,float amplitude,bool fullMotion)
+    {
+        if(volleys==null||volleys.Length==0)return Vector2.one;
+        float charge=0f;
+        double since=double.PositiveInfinity;
+        foreach(double fire in volleys)
+        {
+            double dt=now-fire;
+            if(dt>=0d)since=Math.Min(since,dt);
+            else
+            {
+                charge=Mathf.Clamp01(1f+(float)dt/Mathf.Max(.001f,chargeDuration));
+                break;
+            }
+        }
+        float t=Mathf.Clamp01((float)(since/Math.Max(.001f,recovery)));
+        if(!fullMotion)
+        {
+            float recoil=1f-t;
+            return new Vector2(1f-charge*.045f+recoil*amplitude,
+                1f+charge*.035f-recoil*amplitude*.5f);
+        }
+        // Instant expansion, elastic squash, then a smooth return.
+        // Actual volley takes precedence over anticipation for the next one.
+        if(t<1f)
+        {
+            float squash=1f-amplitude*.35f;
+            float scale=t<.55f?
+                Mathf.Lerp(1f+amplitude,squash,Mathf.SmoothStep(0f,1f,t/.55f)):
+                Mathf.Lerp(squash,1f,Mathf.SmoothStep(0f,1f,(t-.55f)/.45f));
+            float stretch=t<.55f?
+                Mathf.Lerp(1f+amplitude*.65f,1f-amplitude*.22f,Mathf.SmoothStep(0f,1f,t/.55f)):
+                Mathf.Lerp(1f-amplitude*.22f,1f,Mathf.SmoothStep(0f,1f,(t-.55f)/.45f));
+            return new Vector2(scale,stretch);
+        }
+        float prep=charge*charge;
+        return new Vector2(1f-prep*.10f,1f-prep*.07f);
     }
 
     private void CreateView(int slot)

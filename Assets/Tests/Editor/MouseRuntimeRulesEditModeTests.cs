@@ -822,4 +822,53 @@ public sealed class MouseRuntimeRulesEditModeTests
         }
         Assert.AreEqual(0f,(float)Call(type,"StrikeCoreFade",duration,duration),.0001f);
     }
+
+    [Test]
+    public void VirusLifecycleArrivesBeforeFireAndLeavesOnlyAfterLastRelease()
+    {
+        Type type=Resolve("MouseEnemy01TelegraphUI");
+        UnityEngine.Vector2 Sample(double now,double appear=0d,double fire=1d)
+        {
+            return (UnityEngine.Vector2)Call(type,"LifecycleMotion",now,appear,fire,
+                2d,2.4d,.34f,.32f,80f,70f);
+        }
+        var start=Sample(0d);
+        Assert.AreEqual(0f,start.x,.0001f);
+        Assert.AreEqual(80f,start.y,.0001f);
+        var mid=Sample(.17d);
+        Assert.That(mid.x,Is.InRange(.1f,.9f));
+        Assert.Greater(mid.y,0f);
+        foreach(double now in new[]{.34d,1d,2d})
+        {
+            Assert.AreEqual(1f,Sample(now).x,.0001f);
+            Assert.AreEqual(0f,Sample(now).y,.0001f);
+        }
+        var departure=Sample(2.24d);
+        Assert.That(departure.x,Is.InRange(.1f,.9f));
+        Assert.Less(departure.y,0f);
+        Assert.AreEqual(0f,Sample(2.4d).x,.0001f);
+        Assert.AreEqual(-70f,Sample(2.4d).y,.0001f);
+        // A release at music start must not be postponed or hidden.
+        Assert.AreEqual(1f,Sample(0d,0d,0d).x,.0001f);
+        Assert.AreEqual(0f,Sample(0d,0d,0d).y,.0001f);
+    }
+
+    [Test]
+    public void VirusAttackPulseUsesRealVolleyTimesAndDoesNotAccumulate()
+    {
+        Type type=Resolve("MouseEnemy01TelegraphUI");
+        double[] shots={1d,1.08d,2d};
+        UnityEngine.Vector2 Sample(double now)
+        {
+            return (UnityEngine.Vector2)Call(type,"AttackMotion",now,shots,.13f,.16f,.20f,true);
+        }
+        Assert.AreEqual(UnityEngine.Vector2.one,Sample(.5d));
+        Assert.Less(Sample(.95d).x,1f);
+        Assert.AreEqual(1.20f,Sample(1d).x,.0001f);
+        Assert.AreEqual(1.20f,Sample(1.08d).x,.0001f);
+        Assert.Less(Sample(1.17d).x,1f);
+        Assert.AreEqual(UnityEngine.Vector2.one,Sample(1.5d));
+        Assert.AreEqual(1.20f,Sample(2d).x,.0001f);
+        Assert.AreEqual(UnityEngine.Vector2.one,Sample(2.2d));
+    }
 }
