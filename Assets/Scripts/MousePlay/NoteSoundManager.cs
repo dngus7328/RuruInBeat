@@ -220,8 +220,8 @@ public class NoteSoundManager : MonoBehaviour
     // Preserve original clips and the user volume controls. Only the per-hit gain changes.
     public static float JudgementGain(float baseVolume, NoteJudgement judgement)
     {
-        float gain = judgement == NoteJudgement.Perfect ? 1.16f :
-            judgement == NoteJudgement.Great ? 1.07f :
+        float gain = judgement == NoteJudgement.Perfect ? 1.24f :
+            judgement == NoteJudgement.Great ? 1.10f :
             judgement == NoteJudgement.Good ? .95f : 1f;
         return Mathf.Clamp01(baseVolume * gain);
     }

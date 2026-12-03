@@ -804,4 +804,22 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.AreEqual(2560,texture.width);
         Assert.AreEqual(1440,texture.height);
     }
+
+    [Test]
+    public void LocalStrikeCoreHoldsBrieflyAndDissolvesAtEndpoint()
+    {
+        var type=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        float duration=.106f;
+        Assert.AreEqual(1f,(float)Call(type,"StrikeCoreFade",0f,duration),.0001f);
+        Assert.AreEqual(1f,(float)Call(type,"StrikeCoreFade",1f/60f,duration),.0001f);
+        float previous=1f;
+        for(int j=0;j<=100;j++)
+        {
+            float value=(float)Call(type,"StrikeCoreFade",duration*j/100f,duration);
+            Assert.That(value,Is.InRange(0f,1f));
+            Assert.LessOrEqual(value,previous+.0001f);
+            previous=value;
+        }
+        Assert.AreEqual(0f,(float)Call(type,"StrikeCoreFade",duration,duration),.0001f);
+    }
 }

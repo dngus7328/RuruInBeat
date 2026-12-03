@@ -1877,7 +1877,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 CreateEssentialJudgementEffect(note, result);
                 if (score > 0f && showHitPop && continuingWheel)
                     PulseWheelBody(note, allowEffects ?
-                        (result=="PERFECT"?.18f:result=="GREAT"?.12f:.06f) : .06f);
+                        (result=="PERFECT"?.24f:result=="GREAT"?.14f:.06f) : .06f);
                 if (distinct) CreateDistinctJudgementEffect(note, result);
             }
 
@@ -3452,7 +3452,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 float ax=Mathf.Abs(dx),ay=Mathf.Abs(dy);
                 // Concave star (long tips, narrow shoulders) or a tapered
                 // angular slash. No blurred bloom, circular halo or text.
-                float d=blade?Mathf.Min(.95f-ax,.19f*(1f-ax)-ay):
+                float d=blade?Mathf.Min(.95f-ax,.32f*(1f-ax)-ay):
                     Mathf.Min(.94f-Mathf.Max(ax,ay),.30f-ax*ay*2.2f-Mathf.Min(ax,ay)*.70f);
                 float alpha=Mathf.Clamp01(d*n*.5f+.5f);
                 float edge=Mathf.Clamp01(d*96f-1.4f);
@@ -3475,6 +3475,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             Vector2 unit = Vector2.one * size;
             Color ink = JudgementColor(result);
             bool miss = result == "MISS";
+            bool strong = OptionalEffectsEnabled() && useDistinctJudgementEffects;
             // Distinct essential confirmation, visible even with decoration
             // disabled. Hit and miss do not share a success silhouette.
             if(miss)
@@ -3491,7 +3492,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 // Instant ivory strike at the exact judged center; then a
                 // crisp, rapidly opening gold outer print.
                 AddJudgementVfxPart(center,impactStarSprite,WithAlpha(Color.Lerp(ink,Color.white,.72f),1f),
-                    unit*.82f,unit*1.42f,Vector2.zero,Vector2.zero,0f,.084f);
+                    unit*(strong?1.04f:.82f),unit*(strong?1.58f:1.42f),
+                    Vector2.zero,Vector2.zero,0f,strong?.106f:.084f);
                 AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.98f),
                     unit*.92f,unit*1.96f,Vector2.zero,Vector2.zero,0f,.195f);
             }
@@ -3551,9 +3553,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
                         float a=TapImpactAngle(side,j);
                         float rad=a*Mathf.Deg2Rad;
                         Vector2 dir=new Vector2(Mathf.Cos(rad),Mathf.Sin(rad));
-                        Vector2 stroke=new Vector2(size*.52f,size*.15f);
-                        AddJudgementVfxPart(center,impactBladeSprite,WithAlpha(Color.Lerp(accent,Color.white,.65f),.96f),
-                            stroke,stroke*.10f,dir*size*.38f,dir*size*.66f,a,.125f,0f,0f);
+                        Vector2 stroke=new Vector2(size*.64f,size*.32f);
+                        AddJudgementVfxPart(center,impactBladeSprite,WithAlpha(Color.Lerp(accent,Color.white,.65f),.98f),
+                            stroke,new Vector2(stroke.x*.25f,stroke.y*.12f),dir*size*.38f,dir*size*.66f,a,.145f,0f,0f);
                     }
                 }
                 int pieces=wheel?8:6;
@@ -3562,11 +3564,11 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     float angle=22.5f+i*(360f/pieces),rad=angle*Mathf.Deg2Rad;
                     Vector2 dir=new Vector2(Mathf.Cos(rad),Mathf.Sin(rad));
                     bool major=i%2==0;
-                    Vector2 piece=new Vector2(size*(major?.38f:.16f),size*(major?.20f:.13f));
+                    Vector2 piece=new Vector2(size*(major?.48f:.19f),size*(major?.32f:.16f));
                     AddJudgementVfxPart(center,major?impactBladeSprite:impactShardSprite,
                         WithAlpha(Color.Lerp(ink,Color.white,major?.30f:.08f),1f),
-                        piece,piece*.10f,dir*size*.39f,dir*size*(major?.54f:.46f),
-                        angle,major?.145f:.18f,major?0f:.010f,side*(major?8f:25f));
+                        piece,new Vector2(piece.x*.24f,piece.y*.12f),dir*size*.39f,dir*size*(major?.54f:.46f),
+                        angle,major?.155f:.18f,major?0f:.010f,side*(major?8f:25f));
                 }
             }
             else if(result=="GREAT")
@@ -3720,6 +3722,15 @@ namespace LuluInBeat.MouseMode.ChartSystem
             return 1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((t-.055f)/.945f));
         }
 
+        // A strike should read at the first displayed frame even at 60 Hz.
+        // Hold only the localized core for 20 ms, not the outer ring or trails.
+        public static float StrikeCoreFade(float elapsed,float duration)
+        {
+            float hold=Mathf.Min(.020f,Mathf.Max(0f,duration)*.30f);
+            float t=Mathf.Clamp01((elapsed-hold)/Mathf.Max(.001f,duration-hold));
+            return 1f-Mathf.SmoothStep(0f,1f,t);
+        }
+
         public static float JudgementImpactProgress(float progress)
         {
             float t=Mathf.Clamp01(progress);
@@ -3748,7 +3759,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 part.rect.localRotation = Quaternion.Euler(0f, 0f, part.rotation + part.spin * eased);
                 Color c = part.color;
                 // Brief ink-like impact dwell; never a long opaque trail.
-                c.a *= JudgementVfxFade(t);
+                bool core=part.image.sprite==impactStarSprite &&
+                    part.duration>=.100f && part.delay<=0f;
+                c.a *= core?StrikeCoreFade(part.elapsed,part.duration):JudgementVfxFade(t);
                 if(part.delay>0f)
                     c.a *= Mathf.SmoothStep(0f,1f,Mathf.Clamp01((part.elapsed-part.delay)/.018f));
                 part.image.color = c;
