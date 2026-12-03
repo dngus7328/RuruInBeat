@@ -714,4 +714,57 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.IsNotNull(player.GetEvent("Judged",
             BindingFlags.Public | BindingFlags.Instance));
     }
+
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    public void MenuClickPoolRepairsMissingSlotRootOrImage(int damage)
+    {
+        Type type=Resolve("RuruMenuClickFX");
+        const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        var host=new UnityEngine.GameObject("MenuClickPoolRegression",
+            typeof(UnityEngine.RectTransform),typeof(UnityEngine.Canvas));
+        try
+        {
+            var fx=host.AddComponent(type);
+            var ensure=type.GetMethod("EnsurePulse",flags);
+            var show=type.GetMethod("ShowAtScreenPoint");
+            var slots=(Array)type.GetField("pulses",flags).GetValue(fx);
+            Assert.IsNotNull(ensure);Assert.IsNotNull(show);
+            object original=ensure.Invoke(fx,new object[]{0});
+            Assert.IsNotNull(original);
+            var pulseType=original.GetType();
+            var rootField=pulseType.GetField("root");
+            var originalRoot=(UnityEngine.RectTransform)rootField.GetValue(original);
+            Assert.IsNotNull(originalRoot);
+            if(damage==0)
+            {
+                UnityEngine.Object.DestroyImmediate(originalRoot.gameObject);
+                slots.SetValue(null,0);
+            }
+            else if(damage==1)
+                UnityEngine.Object.DestroyImmediate(originalRoot.gameObject);
+            else
+                UnityEngine.Object.DestroyImmediate(originalRoot.Find("Ring").gameObject);
+            type.GetField("next",flags).SetValue(fx,0);
+            UnityEngine.Canvas.ForceUpdateCanvases();
+            var point=new UnityEngine.Vector2(UnityEngine.Screen.width*.5f,
+                UnityEngine.Screen.height*.5f);
+            show.Invoke(fx,new object[]{point,true});
+            var repaired=slots.GetValue(0);
+            Assert.IsNotNull(repaired);
+            Assert.AreNotSame(original,repaired,"A damaged slot must be rebuilt, not skipped.");
+            var root=(UnityEngine.RectTransform)rootField.GetValue(repaired);
+            Assert.IsTrue(root!=null);
+            Assert.AreSame(host.transform,root.parent);
+            Assert.AreEqual(9,root.childCount);
+            Assert.IsTrue(root.gameObject.activeSelf);
+            for(int i=0;i<16;i++)show.Invoke(fx,new object[]{point,i%2==0});
+            Assert.AreEqual(8,host.transform.childCount,"A recovered pool must remain bounded.");
+            type.GetMethod("Clear",flags).Invoke(fx,null);
+            foreach(UnityEngine.Transform child in host.transform)
+                Assert.IsFalse(child.gameObject.activeSelf);
+        }
+        finally { UnityEngine.Object.DestroyImmediate(host); }
+    }
 }

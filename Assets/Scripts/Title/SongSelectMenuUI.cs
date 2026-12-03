@@ -173,7 +173,6 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private float previewReadyAt;
     private const float PreviewDebounce = .18f;
     private const float PreviewFadeOut = .12f;
-    private int lastPreviewSecond = -1;
 
     private sealed class SongEntry
     {
@@ -1444,7 +1443,6 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         previewRequestedClip = clip;
         previewPending = true;
         previewReadyAt = Time.unscaledTime + PreviewDebounce;
-        lastPreviewSecond = -1;
         if (previewStatus != null) previewStatus.text = "";
     }
 
@@ -1457,7 +1455,6 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         previewSource.clip = clip;
         previewSource.volume = 0f;
         previewShownVolume = 0f;
-        lastPreviewSecond = -1;
 
         previewStart = Mathf.Min(clip.length * .22f,
             Mathf.Max(0f, clip.length - previewSegmentSeconds - 1f));

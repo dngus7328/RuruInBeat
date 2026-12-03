@@ -107,9 +107,6 @@ namespace LuluInBeat.MouseMode.ChartSystem
         [SerializeField, Range(1.00f, 1.15f)]
         private float hitVisualImpactMultiplier = 1.07f;
 
-        [Tooltip("기존의 바깥쪽 타격 링도 함께 보일지 선택합니다. 기본값은 끔.")]
-        [SerializeField] private bool showOldTapRing = false;
-
         [Header("휠 롱노트 종료")]
         [Tooltip("끝지점 직전 휠 입력을 유지 중이라고 인정할 시간")]
         [SerializeField, Range(0.02f, 0.30f)]
@@ -126,10 +123,6 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         [SerializeField, HideInInspector] private float wheelMiddleRequiredRatio = 0.60f;
         [SerializeField, HideInInspector] private bool softenWheelEndWhenUnderplayed = true;
-
-        [Header("타격 연출: 코드 생성")]
-        [Tooltip("이미지 에셋 없이 성공한 노트 주위에 짧은 무광 타격 원을 생성합니다.")]
-        [SerializeField] private bool showCompactHitPulse = true;
 
         [Header("판정별 이펙트 (사운드 미포함)")]
         [Tooltip("PERFECT/GREAT/GOOD/MISS에 서로 다른 무광 UI 연출을 표시합니다. 기존 노트 이미지와 채보에는 영향을 주지 않습니다.")]

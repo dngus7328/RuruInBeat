@@ -53,6 +53,31 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         window.Show();
     }
 
+    [MenuItem("Tools/Ruru In Beat/누락 스크립트 찾기",false,11)]
+    public static void FindMissingScripts()
+    {
+        // Read-only diagnostic: include inactive scene objects and persistent
+        // runtime objects, but never scan or modify unloaded assets.
+        int total=0,objects=0;
+        var matches=new List<UnityEngine.Object>();
+        foreach(var go in Resources.FindObjectsOfTypeAll<GameObject>())
+        {
+            if(go==null||EditorUtility.IsPersistent(go)||
+                !go.scene.IsValid()||!go.scene.isLoaded||
+                UnityEditor.SceneManagement.EditorSceneManager.IsPreviewScene(go.scene))continue;
+            int count=GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go);
+            if(count==0)continue;
+            string hierarchy=go.name;
+            for(var parent=go.transform.parent;parent!=null;parent=parent.parent)
+                hierarchy=parent.name+"/"+hierarchy;
+            string scene=string.IsNullOrEmpty(go.scene.path)?go.scene.name:go.scene.path;
+            Debug.LogWarning("[Ruru Missing Script] "+scene+" / "+hierarchy+" ("+count+")",go);
+            total+=count;objects++;matches.Add(go);
+        }
+        if(total>0)Selection.objects=matches.ToArray();
+        Debug.Log("[Ruru Missing Script] 검사 결과: "+objects+"개 오브젝트, "+total+"개 누락 컴포넌트. 자동 삭제하지 않았습니다.");
+    }
+
     private void OnEnable(){RefreshCharts();}
     private void OnInspectorUpdate(){Repaint();}
 

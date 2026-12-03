@@ -7,6 +7,8 @@ using UnityEngine.InputSystem;
 
 /// <summary>Pooled uGUI click feedback for non-playing screens.</summary>
 [DefaultExecutionOrder(-8000)]
+[DisallowMultipleComponent]
+[RequireComponent(typeof(Canvas),typeof(CanvasScaler))]
 public sealed class RuruMenuClickFX : MonoBehaviour
 {
     private const int Capacity=8;
@@ -49,23 +51,67 @@ public sealed class RuruMenuClickFX : MonoBehaviour
     }
     private void Awake()
     {
-        canvasRect=GetComponent<RectTransform>();
-        ringSprite=MakeSprite("MenuClickRing",false,false);
-        arcSprite=MakeSprite("MenuClickArc",true,false);
-        chipSprite=MakeSprite("MenuClickChip",false,true);
-        for(int i=0;i<Capacity;i++)
+        // Build the persistent pool on first use as well as at startup.
+        // During scene activation or editor teardown, a child or an entire
+        // slot may no longer exist even though its managed Pulse still does.
+        EnsureResources();
+        for(int i=0;i<Capacity;i++)EnsurePulse(i);
+    }
+
+    private bool EnsureResources()
+    {
+        if(canvasRect==null)canvasRect=GetComponent<RectTransform>();
+        if(canvasRect==null)return false;
+        if(ringSprite==null||ringSprite.texture==null)
+            ringSprite=MakeSprite("MenuClickRing",false,false);
+        if(arcSprite==null||arcSprite.texture==null)
+            arcSprite=MakeSprite("MenuClickArc",true,false);
+        if(chipSprite==null||chipSprite.texture==null)
+            chipSprite=MakeSprite("MenuClickChip",false,true);
+        return true;
+    }
+
+    private bool IsUsable(Pulse p)
+    {
+        if(p==null||p.root==null||p.root.parent!=canvasRect||
+            p.dark==null||p.ring==null||p.core==null||p.arcA==null||p.arcB==null||
+            p.chips==null||p.chips.Length!=4)return false;
+        if(p.dark.sprite!=ringSprite||p.ring.sprite!=ringSprite||
+            p.core.sprite!=chipSprite||p.arcA.sprite!=arcSprite||p.arcB.sprite!=arcSprite)return false;
+        for(int k=0;k<p.chips.Length;k++)
+            if(p.chips[k]==null||p.chips[k].sprite!=chipSprite)return false;
+        return true;
+    }
+
+    private Pulse EnsurePulse(int index)
+    {
+        if(!EnsureResources())return null;
+        var old=pulses[index];
+        if(IsUsable(old))return old;
+        if(old!=null&&old.root!=null)
         {
-            var obj=new GameObject("ClickPulse_"+i,typeof(RectTransform));
-            var root=obj.GetComponent<RectTransform>();
-            root.SetParent(canvasRect,false);
-            root.anchorMin=root.anchorMax=root.pivot=new Vector2(.5f,.5f);
-            root.sizeDelta=Vector2.one;
-            var p=new Pulse{root=root,dark=Part(root,"Contrast",ringSprite),ring=Part(root,"Ring",ringSprite),
-                core=Part(root,"Core",chipSprite),arcA=Part(root,"ArcA",arcSprite),arcB=Part(root,"ArcB",arcSprite),chips=new Image[4]};
-            for(int k=0;k<4;k++)p.chips[k]=Part(root,"Chip_"+k,chipSprite);
-            pulses[i]=p;
-            obj.SetActive(false);
+            old.root.gameObject.SetActive(false);
+            DestroyOwned(old.root.gameObject);
         }
+        pulses[index]=null;
+        var obj=new GameObject("ClickPulse_"+index,typeof(RectTransform));
+        obj.SetActive(false);
+        var root=obj.GetComponent<RectTransform>();
+        root.SetParent(canvasRect,false);
+        root.anchorMin=root.anchorMax=root.pivot=new Vector2(.5f,.5f);
+        root.sizeDelta=Vector2.one;
+        var p=new Pulse{root=root,dark=Part(root,"Contrast",ringSprite),ring=Part(root,"Ring",ringSprite),
+            core=Part(root,"Core",chipSprite),arcA=Part(root,"ArcA",arcSprite),arcB=Part(root,"ArcB",arcSprite),chips=new Image[4]};
+        for(int k=0;k<4;k++)p.chips[k]=Part(root,"Chip_"+k,chipSprite);
+        pulses[index]=p;
+        return p;
+    }
+
+    private static void DestroyOwned(Object value)
+    {
+        if(value==null)return;
+        if(Application.isPlaying)Destroy(value);
+        else DestroyImmediate(value);
     }
     private static Image Part(Transform parent,string name,Sprite sprite)
     {
@@ -101,11 +147,15 @@ public sealed class RuruMenuClickFX : MonoBehaviour
     private void OnEnable(){SceneManager.activeSceneChanged+=SceneChanged;}
     private void OnDisable(){SceneManager.activeSceneChanged-=SceneChanged;}
     private void SceneChanged(Scene oldScene,Scene newScene){Clear();}
-    private void Clear(){foreach(var p in pulses)if(p!=null)p.root.gameObject.SetActive(false);}
+    private void Clear()
+    {
+        foreach(var p in pulses)
+            if(p!=null&&p.root!=null)p.root.gameObject.SetActive(false);
+    }
     private void OnDestroy()
     {
         foreach(Sprite s in new[]{ringSprite,arcSprite,chipSprite})
-            if(s!=null){Destroy(s.texture);Destroy(s);}
+            if(s!=null){DestroyOwned(s.texture);DestroyOwned(s);}
         if(instance==this)instance=null;
     }
     public static bool AllowsScene(string scene,bool pausedMenu,bool tutorialDialogue,bool results)
@@ -148,14 +198,20 @@ public sealed class RuruMenuClickFX : MonoBehaviour
     {
         Vector2 screen;
         bool click=ReadClick(out screen),active=false;
-        foreach(var p in pulses)if(p!=null&&p.root.gameObject.activeSelf){active=true;break;}
+        foreach(var p in pulses)
+            if(p!=null&&p.root!=null&&p.root.gameObject.activeSelf){active=true;break;}
         if(!click&&!active)return;
         if(!CanShow()){if(active)Clear();return;}
         if(click)ShowAtScreenPoint(screen,FullEffects());
         for(int i=0;i<Capacity;i++)
         {
             var p=pulses[i];
-            if(!p.root.gameObject.activeSelf)continue;
+            if(p==null||p.root==null||!p.root.gameObject.activeSelf)continue;
+            if(!IsUsable(p))
+            {
+                p.root.gameObject.SetActive(false);
+                continue;
+            }
             Draw(p);
             p.age+=Time.unscaledDeltaTime;
             if(p.age>=Duration)p.root.gameObject.SetActive(false);
@@ -164,10 +220,13 @@ public sealed class RuruMenuClickFX : MonoBehaviour
     // Shared by real input and render-path regression tests.
     public void ShowAtScreenPoint(Vector2 screen,bool full)
     {
+        if(!EnsureResources())return;
         Vector2 local;
         if(!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect,screen,null,out local))return;
-        var p=pulses[next];
+        int index=next;
         next=(next+1)%Capacity;
+        var p=EnsurePulse(index);
+        if(p==null||p.root==null)return;
         p.root.anchoredPosition=local;
         p.root.SetAsLastSibling();
         p.age=0f;p.full=full;

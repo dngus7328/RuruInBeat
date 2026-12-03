@@ -196,4 +196,40 @@ public sealed class LuluCoreScenesEditModeTests
         }
     }
 
+
+    [TestCase("Assets/Scene/TitleScene.unity")]
+    [TestCase("Assets/Scene/SongSelectScene.unity")]
+    [TestCase("Assets/Scene/Mouse.unity")]
+    [TestCase("Assets/Scene/Tutorial.unity")]
+    [TestCase("Assets/Scene/StoryScene.unity")]
+    public void ReleasedScenesHaveNoMissingBehaviourReferences(string path)
+    {
+        var scene=SceneManager.GetSceneByPath(path);
+        bool wasPresent=scene.IsValid();
+        bool openedForTest=!wasPresent||!scene.isLoaded;
+        var previousActive=SceneManager.GetActiveScene();
+        if(openedForTest)scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Additive);
+        try
+        {
+            var missing=new System.Collections.Generic.List<string>();
+            foreach(var root in scene.GetRootGameObjects())
+            foreach(var item in root.GetComponentsInChildren<Transform>(true))
+            {
+                int count=GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(item.gameObject);
+                if(count==0)continue;
+                string hierarchy=item.name;
+                for(var parent=item.parent;parent!=null;parent=parent.parent)
+                    hierarchy=parent.name+"/"+hierarchy;
+                missing.Add(hierarchy+" ("+count+")");
+            }
+            Assert.IsEmpty(missing,path+" has missing scripts: "+string.Join(", ",missing));
+        }
+        finally
+        {
+            if(openedForTest&&scene.IsValid()&&scene.isLoaded)
+                EditorSceneManager.CloseScene(scene,!wasPresent);
+            if(previousActive.IsValid()&&previousActive.isLoaded&&SceneManager.GetActiveScene()!=previousActive)
+                SceneManager.SetActiveScene(previousActive);
+        }
+    }
 }
