@@ -260,4 +260,18 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(expected,method.Invoke(null,new object[]{line,finished,auto,distance}));
     }
 
+    [TestCase(null,false)]
+    [TestCase(" ",false)]
+    [TestCase(" Lulu In Beat ",false)]
+    [TestCase("RURU IN BEAT",false)]
+    [TestCase("루루 인 비트",false)]
+    [TestCase("루루인비트",false)]
+    [TestCase("External Artist",true)]
+    public void SongIntroOnlySuppressesProjectBrand(string artist,bool visible)
+    {
+        var method=RuntimeType("MouseBootSequenceUI").GetMethod("ShouldShowSongIntroArtist");
+        Assert.IsNotNull(method);
+        Assert.AreEqual(visible,method.Invoke(null,new object[]{artist}));
+    }
+
 }

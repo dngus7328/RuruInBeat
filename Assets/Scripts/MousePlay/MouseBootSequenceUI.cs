@@ -273,6 +273,18 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
 
     // The fitted stage keeps the same optical center at every aspect ratio.
     // All four slots share one center line; an absent artist leaves no visual gap.
+    // The project name is not an artist credit on this short introduction.
+    // Keep stored metadata and genuine external artist credits intact.
+    public static bool ShouldShowSongIntroArtist(string artist)
+    {
+        if (string.IsNullOrWhiteSpace(artist)) return false;
+        string value = artist.Trim();
+        return !string.Equals(value, "Lulu In Beat", System.StringComparison.OrdinalIgnoreCase) &&
+               !string.Equals(value, "Ruru In Beat", System.StringComparison.OrdinalIgnoreCase) &&
+               !string.Equals(value, "루루 인 비트", System.StringComparison.Ordinal) &&
+               !string.Equals(value, "루루인비트", System.StringComparison.Ordinal);
+    }
+
     public static Rect[] SongIntroLayout(bool hasJacket, bool hasArtist)
     {
         float shift = hasArtist ? 0f : 18f;
@@ -337,7 +349,7 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         group.alpha = 0f;
 
         bool hasJacket = chart.songSelectJacket != null;
-        bool hasArtist = !string.IsNullOrWhiteSpace(chart.artist);
+        bool hasArtist = ShouldShowSongIntroArtist(chart.artist);
         Rect[] layout = SongIntroLayout(hasJacket, hasArtist);
         if (hasJacket)
         {
