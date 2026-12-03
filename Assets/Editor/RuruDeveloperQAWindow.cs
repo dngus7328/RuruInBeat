@@ -246,7 +246,10 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         using(new EditorGUILayout.HorizontalScope())
         {
             EditorGUILayout.LabelField((slot+1)+"번",GUILayout.Width(32));
-            EditorGUILayout.LabelField(string.IsNullOrWhiteSpace(raw)?entry?.label??"미선택":"직접 입력: "+BasePatternId(raw));
+            string title=entry?.label??"미선택";
+            if(entry!=null&&entry.source==1&&entry.song>=0&&entry.song<chartLabels.Length)
+                title=chartLabels[entry.song]+" · "+title;
+            EditorGUILayout.LabelField(string.IsNullOrWhiteSpace(raw)?title:"직접 입력: "+BasePatternId(raw),EditorStyles.wordWrappedLabel);
             if(GUILayout.Button(editingSlot==slot?"선택 중":"변경",GUILayout.Width(62)))
                 editingSlot=slot;
         }

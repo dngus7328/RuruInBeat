@@ -23,6 +23,30 @@ public sealed class MouseModeResultFlowEditModeTests
     }
 
     [Test]
+    public void PatternBrowserSeparatesLibrarySongAndCustomAndSearchesFullEncoding()
+    {
+        var browser=Type.GetType("RuruDeveloperQAWindow, Assembly-CSharp-Editor");
+        Assert.IsNotNull(browser);
+        var match=browser.GetMethod("PatternBrowserMatches");
+        Assert.IsNotNull(match);
+        bool Matches(int source,int song,int category,bool boss,int requestedSource,int requestedSong,
+            int requestedCategory,string query)
+        {
+            return (bool)match.Invoke(null,new object[]{source,song,category,boss,
+                "좌→우 회전 레이저","laser|sweep=104|width=0.045","레이저 · 8박",
+                requestedSource,requestedSong,requestedCategory,query});
+        }
+        Assert.IsTrue(Matches(0,-1,2,true,0,0,1,"회전 SWEEP=104"));
+        Assert.IsFalse(Matches(0,-1,2,true,1,0,0,""));
+        Assert.IsTrue(Matches(1,2,2,false,1,2,2,"8박"));
+        Assert.IsFalse(Matches(1,2,2,false,1,1,0,""));
+        Assert.IsFalse(Matches(1,2,2,false,1,2,3,""));
+        Assert.IsFalse(Matches(2,-1,2,false,0,0,0,""));
+        Assert.IsTrue(Matches(2,-1,2,false,2,0,0,""));
+        Assert.IsFalse(Matches(0,-1,2,true,0,0,0,"없는 패턴"));
+    }
+
+    [Test]
     public void PatternPreviewPreservesSourceAndSchedulesOneEventPerPattern()
     {
         var runner=Type.GetType("RuruEditorQARunner, Assembly-CSharp");
