@@ -1279,10 +1279,10 @@ public sealed class MouseBulletMotifVarietyTests
         Assert.IsNotNull(asset);
         var so=new SerializedObject(asset);
         Assert.AreEqual(1,so.FindProperty("data.level").intValue);
-        Assert.AreEqual(51,so.FindProperty("data.notes").arraySize);
+        Assert.AreEqual(52,so.FindProperty("data.notes").arraySize);
         var attacks=so.FindProperty("data.attacks");
         Assert.AreEqual(4,attacks.arraySize);
-        var expectedBeats=new[]{90f,100f,120f,136.5f};
+        var expectedBeats=new[]{90f,100f,120f,136f};
         var expectedCounts=new[]{11,18,6,12};
         var expectedWaves=new[]{3,3,2,3};
         var generate=PatternType.GetMethod("Generate",new[]{typeof(string)});
@@ -1310,6 +1310,8 @@ public sealed class MouseBulletMotifVarietyTests
                 groups[at].Add(p.x/1800f+.5f);
             }
             Assert.AreEqual(expectedWaves[a],groups.Count);
+            for(int wave=0;wave<expectedWaves[a];wave++)
+                Assert.IsTrue(groups.ContainsKey(wave*2f),"Musical volleys must follow the measured 1.2-second pulse.");
             foreach(var row in groups.Values)
             {
                 Assert.That(row.Count,Is.InRange(3,6));
@@ -1365,9 +1367,9 @@ public sealed class MouseBulletMotifVarietyTests
             Assert.Less(.02f+.6f*end,clip.length-.13f);
             judgements+=kind==2?2:1;
         }
-        CollectionAssert.AreEqual(new[]{0,20,15,4,0,12},counts);
+        CollectionAssert.AreEqual(new[]{0,22,14,4,0,12},counts);
         Assert.AreEqual(7,combinedMask);
-        Assert.AreEqual(56,judgements);
+        Assert.AreEqual(57,judgements);
         Assert.AreEqual(4.5f,notes.GetArrayElementAtIndex(0).FindPropertyRelative("beat").floatValue,.001f);
         var eventBeats=new List<float>();
         for(int i=0;i<notes.arraySize;i++)
@@ -1382,8 +1384,9 @@ public sealed class MouseBulletMotifVarietyTests
             Assert.GreaterOrEqual((eventBeats[i]-eventBeats[i-1])*.6f,.4999f);
         for(int i=2;i<eventBeats.Count;i++)
             Assert.GreaterOrEqual((eventBeats[i]-eventBeats[i-2])*.6f,.9999f);
-        Assert.IsTrue(eventBeats.Exists(x=>Mathf.Abs(x-18.333333f)<.0001f));
-        Assert.IsTrue(eventBeats.Exists(x=>Mathf.Abs(x-42.333333f)<.0001f));
+        Assert.AreEqual(45,eventBeats.FindAll(x=>Mathf.Abs((x-1.5f)%2f)<.0001f).Count,
+            "Keep the recurring 1.2-second mid/high-frequency transient motif; not independent strong onsets.");
+        Assert.AreEqual(148f,eventBeats[eventBeats.Count-1],.001f);
         Assert.IsNotNull(Type.GetType("MouseBootSequenceUI, Assembly-CSharp")
             .GetMethod("TryCloseForTutorial"));
     }
