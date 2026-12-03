@@ -253,6 +253,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public Image muzzleCore;
         public Image sweepEndLeft,sweepEndRight;
         public RuruLaserSweepWarning sweepWarning,beamShape,sweepEndShape;
+        public RuruBombTelegraphGraphic bombEffect;
         public float lastLaserAngle, attackBeat;
         public double lastLaserTime;
         public MouseModeChartData musicalChart;
@@ -2309,25 +2310,11 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         }
         else
         {
-            EnsureAttackRingSprite();
-            RectTransform ring = MakeImage("DetonationWarning", attack.root, attackRingSprite,
-                new Color(0.98f, 0.67f, 0.31f, 0.26f));
-            attack.ring = ring.GetComponent<Image>();
-            // A six-sided bomb icon, not a pointed ordinary bullet.
-            RectTransform orb = MakeImage("IncomingBomb_Hex", attack.root, blastSprite,
-                BurstTint);
-            attack.orb = orb.GetComponent<Image>();
-            // Smaller incoming bomb: the larger burst occurs only after impact.
-            orb.sizeDelta = Vector2.one * VisibleBulletSize();
-            RectTransform flight = MakeImage("BombFlightGuide", attack.root, null,
-                new Color(1.0f, .75f, .39f, .36f));
-            attack.bombTrail = flight.GetComponent<Image>();
-            RectTransform horizontal = MakeImage("TargetHorizontal", attack.root, null,
-                new Color(1.0f, .82f, .46f, .74f));
-            RectTransform vertical = MakeImage("TargetVertical", attack.root, null,
-                new Color(1.0f, .82f, .46f, .74f));
-            attack.reticleH = horizontal.GetComponent<Image>();
-            attack.reticleV = vertical.GetComponent<Image>();
+            // Independent bomb body and compact countdown; no tether or
+            // editor-style crosshair. Children spawn from the target itself.
+            attack.bombEffect=MakeRect("BombCountdownAndImpact",attack.root).gameObject.AddComponent<RuruBombTelegraphGraphic>();
+            attack.bombEffect.raycastTarget=false;
+            attack.orb=MakeImage("IncomingEnergyBomb",attack.root,blastSprite,Color.white).GetComponent<Image>();
             // Fragment sprites are spawned by QueueBurstProjectiles on
             // BulletLayer, not parented to this short-lived warning visual.
         }
@@ -2373,7 +2360,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             lastFire = Math.Max(lastFire, shot.launchTime);
             volleyTimes.Add(shot.launchTime);
         }
-        for (int i = advancedStart; i < advancedShots.Count; i++)
+        for (int i = advancedStart; spec.kind!=AttackKind.Burst && i < advancedShots.Count; i++)
         {
             AdvancedShot shot = advancedShots[i];
             warningAt = Math.Min(warningAt, shot.launch);
@@ -2385,13 +2372,13 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         {
             SpecialAttack attack = specialAttacks[i];
             warningAt = Math.Min(warningAt, attack.warnStart);
-            firstFire = Math.Min(firstFire, attack.fireStart);
-            // A laser fires continuously until fireEnd. Burst children are
-            // accounted for by advancedShots above.
-            double last = attack.spec.kind == AttackKind.Laser ?
-                attack.fireEnd : attack.fireStart;
+            // A burst's enemy fires the bomb at warning start. Its later
+            // fragments come from the bomb, not from the distant enemy.
+            double release=attack.spec.kind==AttackKind.Burst?attack.warnStart:attack.fireStart;
+            firstFire = Math.Min(firstFire, release);
+            double last = attack.spec.kind == AttackKind.Laser ? attack.fireEnd : release;
             lastFire = Math.Max(lastFire, last);
-            volleyTimes.Add(attack.fireStart);
+            volleyTimes.Add(release);
         }
         for (int i = rainStart; i < rainCues.Count; i++)
         {
@@ -2674,6 +2661,12 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                     // Non-damaging residual light starts ONLY after the live
                     // window. Never shorten the visible active danger width.
                     RenderLaserAfterglow(a,now);
+                    continue;
+                }
+                if(a.spec.kind==AttackKind.Burst&&a.root!=null&&
+                    now<a.fireStart+RuruBombTelegraphGraphic.FlashSeconds)
+                {
+                    UpdateBurst(a,true,1f,1f,now,pinoLocal);
                     continue;
                 }
                 if (a.root != null) Destroy(a.root.gameObject);
@@ -2984,53 +2977,29 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private void UpdateBurst(SpecialAttack a, bool firing, float prep,
         float active, double now, Vector2 pinoLocal)
     {
-        Vector2 target = LocalPoint(a.spec.x, a.spec.y);
-        float radius = a.spec.radius * Mathf.Min(bulletLayer.rect.width,
-            bulletLayer.rect.height);
-        // The ring is a compact timing cue, not the full flying shrapnel.
-        float cueRadius = Mathf.Min(radius * .55f, VisibleBulletSize() * 3.5f);
-        a.orb.enabled = !firing;
-        a.ring.enabled = true;
-        a.bombTrail.enabled = !firing;
-        a.reticleH.enabled = !firing;
-        a.reticleV.enabled = !firing;
-        float targetWidth = Mathf.Max(24f, VisibleBulletSize() * 1.55f);
-        SetLine(a.reticleH.rectTransform,
-            target - new Vector2(targetWidth, 0),
-            target + new Vector2(targetWidth, 0), 2.2f);
-        SetLine(a.reticleV.rectTransform,
-            target - new Vector2(0, targetWidth),
-            target + new Vector2(0, targetWidth), 2.2f);
-        if (!firing)
+        Vector2 target=LocalPoint(a.spec.x,a.spec.y);
+        float diameter=RuruBombTelegraphGraphic.BombSize(VisibleBulletSize());
+        bool motion=LaserOptionalMotion();
+        a.orb.enabled=!firing;
+        if(!firing)
         {
             Vector2 source=LocalPoint(a.spec.sourceX,MouseModeBulletPatternLibrary.ChoreographySourceY);
-            float travel=Mathf.Clamp01(prep/Mathf.Max(.20f,a.spec.travel));
-            Vector2 orbPos=Vector2.Lerp(source,target,Mathf.SmoothStep(0f,1f,travel));
-            float armed=a.spec.travel<.999f?Mathf.InverseLerp(a.spec.travel,1f,prep):0f;
-            a.orb.rectTransform.anchoredPosition=orbPos;
-            a.orb.rectTransform.localRotation=Quaternion.Euler(0,0,travel*270f);
-            a.orb.rectTransform.sizeDelta=Vector2.one*VisibleBulletSize()*(1f+.28f*armed);
-            a.orb.color=Color.Lerp(new Color(1f,.78f,.48f,.92f),new Color(1f,.41f,.35f,1f),armed);
-            SetLine(a.bombTrail.rectTransform, source, orbPos,
-                Mathf.Max(3f, VisibleBulletSize() * .12f));
-            a.bombTrail.enabled=travel<.999f;
-            a.bombTrail.color = new Color(.99f, .68f, .31f, .20f + .26f * prep);
-            // Compact warning ring; departing shrapnel travels beyond it.
-            float ringSize = Mathf.Max(16f, cueRadius * 2f * (0.92f + prep * 0.08f));
-            a.ring.rectTransform.anchoredPosition = target;
-            a.ring.rectTransform.sizeDelta = Vector2.one * ringSize;
-            a.ring.color = Color.Lerp(new Color(.99f,.70f,.34f,.50f),new Color(1f,.42f,.38f,.96f),armed);
+            float flight=RuruBombTelegraphGraphic.FlightProgress(prep,a.spec.travel);
+            float armed=RuruBombTelegraphGraphic.ArmedProgress(prep,a.spec.travel);
+            Vector2 position=Vector2.Lerp(source,target,Mathf.SmoothStep(0f,1f,flight));
+            a.orb.rectTransform.anchoredPosition=position;
+            a.orb.rectTransform.localRotation=Quaternion.identity;
+            float pulse=motion&&flight>=1f?
+                Mathf.Sin(armed*Mathf.PI*6f)*.035f:0f;
+            a.orb.rectTransform.sizeDelta=Vector2.one*diameter*(1f+pulse);
+            a.orb.color=Color.Lerp(Color.white,new Color(1f,.71f,.72f,1f),armed);
+            a.bombEffect.SetPreview(source,target,position,diameter,prep,flight,armed,motion);
         }
         else
         {
-            // A quick flash at detonation, then a real expanding ring of bullets.
-            float flash = Mathf.Clamp01(1f - active * 8f);
-            a.ring.rectTransform.anchoredPosition = target;
-            a.ring.rectTransform.sizeDelta = Vector2.one *
-                Mathf.Max(16f, cueRadius * 2f * Mathf.Min(1f, active * 3f));
-            a.ring.color = new Color(1f, 0.79f, 0.40f, flash * 0.27f);
-            // Independent explosion pellets were already scheduled at chart
-            // load. Do not clamp, fade, or delete them when this flash ends.
+            a.bombEffect.SetExplosion(target,diameter,(float)(now-a.fireStart),motion);
+            // Child projectiles are independently scheduled and collide.
+            // The incoming body and countdown are only advance information.
         }
     }
 
@@ -3463,32 +3432,10 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     // this icon remains distinct even with color filters / grayscale rendering.
     private void EnsureBlastSprite()
     {
-        if (blastSprite != null) return;
-        const int size = 72;
-        blastTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        blastTexture.filterMode = FilterMode.Bilinear;
-        blastTexture.wrapMode = TextureWrapMode.Clamp;
-        Color[] pixels = new Color[size * size];
-        for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float nx = (x + 0.5f - size * 0.5f) / (size * 0.5f);
-                float ny = (y + 0.5f - size * 0.5f) / (size * 0.5f);
-                float edge = Mathf.Max(Mathf.Abs(nx) / 0.82f,
-                    Mathf.Max(Mathf.Abs(ny) / 0.84f,
-                        (Mathf.Abs(nx) + 0.54f * Mathf.Abs(ny)) / 0.94f));
-                float alpha = Mathf.Clamp01((1.0f - edge) * 25f);
-                // Keep the center opaque and visibly dangerous.
-                Color fill = edge > .86f ? bulletBorderColor :
-                    edge > .68f || edge < .34f ? Color.white :
-                    new Color(.79f,.79f,.79f,1f);
-                fill.a = alpha;
-                pixels[y * size + x] = fill;
-            }
-        blastTexture.SetPixels(pixels);
-        blastTexture.Apply();
-        blastSprite = Sprite.Create(blastTexture, new Rect(0f, 0f, size, size),
-            new Vector2(0.5f, 0.5f));
+        if(blastSprite!=null)return;
+        blastTexture=RuruBombTelegraphGraphic.BuildBombTexture();
+        blastSprite=Sprite.Create(blastTexture,new Rect(0f,0f,blastTexture.width,blastTexture.height),
+            new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect);
     }
 
     private static bool InsidePoly(Vector2 p, Vector2[] poly)

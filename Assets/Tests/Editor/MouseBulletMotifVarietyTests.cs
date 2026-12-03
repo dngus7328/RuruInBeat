@@ -30,6 +30,27 @@ public sealed class MouseBulletMotifVarietyTests
     }
 
     [Test]
+    public void BombArrivalHasArmingTimeAndNoCoinSizedBody()
+    {
+        var graphic=Type.GetType("RuruBombTelegraphGraphic, Assembly-CSharp");
+        Assert.IsNotNull(graphic);
+        var travel=graphic.GetMethod("FlightProgress");
+        var armed=graphic.GetMethod("ArmedProgress");
+        var diameter=graphic.GetMethod("BombSize");
+        var sample=graphic.GetMethod("BombSample");
+        Assert.AreEqual(0f,(float)travel.Invoke(null,new object[]{0f,.6f}),.001f);
+        Assert.AreEqual(1f,(float)travel.Invoke(null,new object[]{.6f,.6f}),.001f);
+        Assert.AreEqual(1f,(float)travel.Invoke(null,new object[]{.78f,1f}),.001f);
+        Assert.AreEqual(0f,(float)armed.Invoke(null,new object[]{.4f,.6f}),.001f);
+        Assert.AreEqual(.5f,(float)armed.Invoke(null,new object[]{.8f,.6f}),.001f);
+        Assert.AreEqual(1f,(float)armed.Invoke(null,new object[]{1f,1f}),.001f);
+        Assert.Greater((float)diameter.Invoke(null,new object[]{34f}),80f);
+        Assert.AreEqual(0f,((Color)sample.Invoke(null,new object[]{.99f,.99f})).a,.001f);
+        Assert.AreEqual(1f,((Color)sample.Invoke(null,new object[]{0f,-.09f})).a,.001f);
+        Assert.Greater(((Color)sample.Invoke(null,new object[]{0f,.85f})).a,.9f);
+    }
+
+    [Test]
     public void LaserEnergySurfaceAndSmoothShoulderAreContinuous()
     {
         var graphic=Type.GetType("RuruLaserSweepWarning, Assembly-CSharp");
