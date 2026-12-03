@@ -18,6 +18,8 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
     private MouseModeChartAsset displayedChart;
     private int displayedScore = -1, displayedCombo = -1;
     private float comboPulseElapsed = .12f;
+    private float perfectTintElapsed=.22f;
+    private int displayedPerfect=-1;
     private RectTransform centerCombo;
     private CanvasGroup centerComboVisibility;
     private MouseBootSequenceUI bootSequence;
@@ -141,6 +143,16 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
             centerComboVisibility.alpha=ComboAlpha(displayedCombo,opacity,bootSequence==null||bootSequence.IsHudRevealed);
             comboPulseElapsed=displayedCombo>0 ? Mathf.Min(.12f,comboPulseElapsed+Time.unscaledDeltaTime) : .12f;
             centerCombo.localScale=Vector3.one*ComboPulseScale(comboPulseElapsed);
+            perfectTintElapsed=Mathf.Min(.22f,perfectTintElapsed+Time.unscaledDeltaTime);
+            float accent=displayedCombo>0?1f-Mathf.SmoothStep(0f,1f,perfectTintElapsed/.22f):0f;
+            comboValue.color=Color.white;
+            comboValue.enableVertexGradient=accent>0f;
+            comboValue.colorGradient=new VertexGradient(
+                Color.Lerp(RuruConsoleUI.Paper,new Color32(255,249,231,255),accent),
+                Color.Lerp(RuruConsoleUI.Paper,new Color32(255,249,231,255),accent),
+                Color.Lerp(RuruConsoleUI.Paper,new Color32(243,209,140,255),accent),
+                Color.Lerp(RuruConsoleUI.Paper,new Color32(192,172,229,255),accent));
+            if(accent<=0f)comboValue.color=RuruConsoleUI.Paper;
         }
     }
 
@@ -170,6 +182,7 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         if (comboValue == null || scoreValue == null) return;
         int combo = chartPlayer != null ? chartPlayer.Combo : 0;
         int score = chartPlayer != null ? chartPlayer.Score : 0;
+        int perfect=chartPlayer!=null?chartPlayer.PerfectCount:0;
         if (force || score != displayedScore)
         {
             displayedScore = score;
@@ -177,11 +190,17 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         }
         if (force || combo != displayedCombo)
         {
-            if (displayedCombo >= 0 && combo > displayedCombo) comboPulseElapsed=0f;
+            if(displayedCombo>=0&&combo>displayedCombo)
+            {
+                comboPulseElapsed=0f;
+                perfectTintElapsed=displayedPerfect>=0&&perfect-displayedPerfect==combo-displayedCombo?0f:.22f;
+            }
+            if(combo<=0)perfectTintElapsed=.22f;
             if (combo <= 0) comboPulseElapsed=.12f;
             displayedCombo = combo;
             comboValue.text = Mathf.Max(0,combo).ToString();
             if (combo <= 0 && centerComboVisibility != null) centerComboVisibility.alpha=0f;
         }
+        displayedPerfect=perfect;
     }
 }
