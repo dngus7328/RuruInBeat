@@ -1364,11 +1364,11 @@ MonoBehaviour:
     - beat: 119.095022
       patternId: laser|x=0.48|angle=-12|sweep=25|width=0.09|warning=1.86841|duration=1.99297
     - beat: 127.971943
-      patternId: laser|x=0.63|angle=0|width=0.045|warning=1.84853|duration=1.7889
+      patternId: laser|x=0.37|angle=-8|width=0.045|warning=1.84853|duration=1.7889
     - beat: 137.971283
       patternId: pop_pendulum|choreo=1|phrase=1|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.5|flip=1|mass=1.8
     - beat: 151.94458
-      patternId: pop_ribbon|choreo=1|shape=3|waves=2|lanes=7|cadence=1|flight=3|source=0.36|flip=0|mass=1.8
+      patternId: pop_ribbon|choreo=1|waves=2|lanes=7|cadence=1|flight=3|source=0.36|flip=0|gesture=6
     - beat: 160.586896
       patternId: music_fan|source=0.66|lanes=25|flight=2.106927|pulses=4|gapx=0.32|gapwidth=0.35|drift=0.045|p1=0.477051|p2=1.240305|p3=1.982374
     - beat: 167.189983
@@ -1380,6 +1380,6 @@ MonoBehaviour:
     - beat: 196.943976
       patternId: laser|x=0.5|angle=0|width=0.045|warning=1.84853|duration=1.7889
     - beat: 206.943316
-      patternId: pop_pinwheel|choreo=1|shape=4|waves=2|lanes=7|cadence=1|flight=3|source=0.64|flip=0|mass=1.8
+      patternId: pop_pinwheel|choreo=1|waves=2|lanes=9|cadence=1|flight=3|source=0.64|flip=0|gesture=2
     - beat: 223.91799
-      patternId: pop_pendulum|choreo=1|phrase=1|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.5|flip=1|mass=1.8
+      patternId: pop_pendulum|choreo=1|phrase=1|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.64|flip=0|mass=1.8

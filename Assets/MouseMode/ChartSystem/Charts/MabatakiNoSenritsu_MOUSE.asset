@@ -1923,7 +1923,7 @@ MonoBehaviour:
     - beat: 219.043017
       patternId: laser|x=0.37|angle=18|width=0.064|warning=3.402763|duration=3.19009
     - beat: 240.020515
-      patternId: mix_cross|choreo=1|shape=1|waves=2|lanes=9|cadence=1.507972|flight=4.398251|source=0.36|flip=1|mass=2.1
+      patternId: mix_cross|choreo=1|waves=2|lanes=9|cadence=1.507972|flight=4.398251|source=0.36|flip=1|gesture=6
     - beat: 263.854076
       patternId: mix_ribbon|choreo=1|phrase=5|waves=4|spokes=17|cadence=1.575018|flight=4.812555|source=0.64|flip=0|mass=2.1
     - beat: 273.613366
@@ -1941,7 +1941,7 @@ MonoBehaviour:
     - beat: 385.878123
       patternId: laser|x=0.64|angle=26|sweep=-52|width=0.13|warning=4.0415|duration=6.68399
     - beat: 410.960301
-      patternId: mix_cross|choreo=1|shape=1|waves=2|lanes=9|cadence=1.550408|flight=4.522025|source=0.5|flip=0|mass=2.1
+      patternId: mix_cross|choreo=1|shape=3|waves=2|lanes=9|cadence=1.550408|flight=4.522025|source=0.5|flip=0|mass=2.1
     - beat: 424.239033
       patternId: burst|x=0.3|y=0.39|source=0.22|travel=0.58|radius=0.62|count=34|rings=1|warning=4.40652|duration=1.4
     - beat: 442.913473
@@ -1955,7 +1955,7 @@ MonoBehaviour:
     - beat: 524.244234
       patternId: burst|x=0.29|y=0.48|source=0.22|travel=0.58|radius=0.48|count=24|rings=1|warning=3.814|duration=1.4
     - beat: 540.969415
-      patternId: mix_arc|choreo=1|shape=0|waves=2|lanes=9|cadence=1.56013|flight=4.550378|source=0.36|flip=0|mass=2.1
+      patternId: mix_arc|choreo=1|shape=4|waves=2|lanes=9|cadence=1.56013|flight=4.550378|source=0.36|flip=1|mass=2.1
     - beat: 562.542818
       patternId: burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=26|rings=2|warning=3.814|duration=1.4
     - beat: 566.818775

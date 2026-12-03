@@ -1743,15 +1743,15 @@ MonoBehaviour:
     - beat: 220.262028
       patternId: laser|x=0.37|angle=0|width=0.045|warning=2.565974|duration=2.594805
     - beat: 247.229787
-      patternId: mix_cross|choreo=1|shape=1|waves=2|lanes=9|cadence=1.360753|flight=4.111212|source=0.36|flip=0|mass=1.8
+      patternId: mix_cross|choreo=1|shape=3|waves=2|lanes=9|cadence=1.360753|flight=4.111212|source=0.36|flip=0|mass=1.8
     - beat: 267.187495
       patternId: laser|x=0.65|angle=14|sweep=-28|width=0.115|warning=2.72151|duration=4.26176
     - beat: 282.261949
-      patternId: mix_sweep|choreo=1|shape=4|waves=2|lanes=9|cadence=1.360753|flight=4.111212|source=0.5|flip=0|mass=1.8
+      patternId: mix_sweep|choreo=1|waves=2|lanes=9|cadence=1.360753|flight=4.111212|source=0.5|flip=0|gesture=2
     - beat: 291.437363
       patternId: burst|x=0.69|y=0.35|source=0.78|travel=0.58|radius=0.62|count=28|rings=2|warning=2.95934|duration=1.4
     - beat: 303.284376
-      patternId: mix_echo|choreo=1|shape=3|waves=2|lanes=9|cadence=1.363616|flight=4.11986|source=0.36|flip=1|mass=1.8
+      patternId: mix_echo|choreo=1|shape=2|waves=2|lanes=9|cadence=1.363616|flight=4.11986|source=0.36|flip=1|mass=1.8
     - beat: 327.800446
       patternId: laser|x=0.63|angle=0|width=0.045|warning=2.582166|duration=2.611179
     - beat: 346.833039

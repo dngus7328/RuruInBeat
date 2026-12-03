@@ -1087,15 +1087,15 @@ MonoBehaviour:
       path: []
     attacks:
     - beat: 7.438569
-      patternId: music_fan|source=0.5|lanes=13|flight=4|pulses=3|gapx=0.3|gapwidth=0.3|drift=0.15|p1=0.991281|p2=1.740657
+      patternId: music_fan|source=0.5|lanes=13|flight=4|pulses=3|gapx=0.46|gapwidth=0.42|drift=0.06|p1=0.991281|p2=1.740657
     - beat: 20.93153
-      patternId: adv_ribbon|choreo=1|phrase=2|waves=5|spokes=13|cadence=1.002|flight=4.8|source=0.36|mass=1.8
+      patternId: adv_ribbon|choreo=1|phrase=2|waves=5|spokes=11|cadence=1.002|flight=4.8|source=0.36|mass=1.35
     - beat: 29.187549
       patternId: burst|source=0.33|x=0.31|y=0.33|travel=0.6|radius=0.34|count=16|rings=1|warning=3|duration=1
     - beat: 35.462366
-      patternId: music_fan|source=0.65|lanes=17|flight=4.4|pulses=3|gapx=0.38|gapwidth=0.3|drift=0.12|p1=0.50839|p2=2.254598
+      patternId: music_fan|source=0.65|lanes=17|flight=4.4|pulses=3|gapx=0.64|gapwidth=0.42|drift=-0.04|p1=0.50839|p2=2.254598
     - beat: 37.716964
-      patternId: music_fan|source=0.33|lanes=15|flight=4.9|pulses=3|gapx=0.68|gapwidth=0.32|drift=-0.12|p1=1.243711|p2=2.257547
+      patternId: music_fan|source=0.33|lanes=15|flight=4.9|pulses=3|gapx=0.6|gapwidth=0.46|drift=-0.04|p1=1.243711|p2=2.257547
     - beat: 54.967120
       patternId: laser|x=0.36|angle=-18|sweep=20|width=0.074|warning=2.2589|duration=2.25711
     - beat: 67.971678
@@ -1111,7 +1111,7 @@ MonoBehaviour:
     - beat: 131.958868
       patternId: adv_chargefan|source=0.38|count=17|waves=1|boost=2.995679|warn=1.4|slow=0.055|fast=0.19|spread=120
     - beat: 134.954547
-      patternId: music_fan|source=0.66|lanes=17|flight=4.5|pulses=4|gapx=0.48|gapwidth=0.33|drift=0.1|p1=1.006012|p2=2.005467|p3=3.019872
+      patternId: music_fan|source=0.66|lanes=17|flight=4.5|pulses=4|gapx=0.62|gapwidth=0.43|drift=-0.035|p1=1.006012|p2=2.005467|p3=3.019872
     - beat: 148.697225
       patternId: music_fan|source=0.65|lanes=13|flight=4.2|pulses=3|gapx=0.66|gapwidth=0.32|drift=-0.16|p1=0.761516|p2=1.478237
     - beat: 163.471067
@@ -1119,9 +1119,9 @@ MonoBehaviour:
     - beat: 163.471067
       patternId: burst|source=0.76|x=0.78|y=0.27|travel=0.6|radius=0.35|count=16|rings=1|warning=3.5|duration=1
     - beat: 182.946061
-      patternId: adv_helix|choreo=1|phrase=1|waves=5|spokes=13|cadence=1.001|flight=4.8|source=0.5|mass=2.0
+      patternId: adv_helix|choreo=1|phrase=1|waves=5|spokes=11|cadence=1.001|flight=4.8|source=0.5|mass=1.55
     - beat: 187.836899
-      patternId: music_fan|source=0.65|lanes=17|flight=4.8|pulses=1|gapx=0.5|gapwidth=0.32|drift=0
+      patternId: music_fan|source=0.65|lanes=17|flight=4.8|pulses=1|gapx=0.5|gapwidth=0.4|drift=0
     - beat: 196.697806
       patternId: burst|source=0.64|x=0.63|y=0.32|travel=0.6|radius=0.36|count=18|rings=1|warning=3|duration=1
     - beat: 206.929247
@@ -1129,13 +1129,13 @@ MonoBehaviour:
     - beat: 214.205767
       patternId: burst|x=0.28|y=0.32|source=0.22|travel=0.58|radius=0.47|count=18|rings=1|warning=2.30149|duration=1.4
     - beat: 226.9549
-      patternId: music_fan|source=0.64|lanes=17|flight=4.5|pulses=3|gapx=0.34|gapwidth=0.32|drift=0.15|p1=0.972012|p2=2.509146
+      patternId: music_fan|source=0.64|lanes=17|flight=4.5|pulses=3|gapx=0.38|gapwidth=0.42|drift=0.035|p1=0.972012|p2=2.509146
     - beat: 229.464046
-      patternId: music_fan|source=0.36|lanes=17|flight=5|pulses=3|gapx=0.66|gapwidth=0.34|drift=-0.15|p1=1.006674|p2=2.01937
+      patternId: music_fan|source=0.36|lanes=17|flight=5|pulses=3|gapx=0.42|gapwidth=0.44|drift=0.035|p1=1.006674|p2=2.01937
     - beat: 243.47011
-      patternId: music_fan|source=0.36|lanes=17|flight=4.3|pulses=3|gapx=0.66|gapwidth=0.33|drift=-0.15|p1=0.520862|p2=2.015509
+      patternId: music_fan|source=0.36|lanes=17|flight=4.3|pulses=3|gapx=0.64|gapwidth=0.42|drift=-0.04|p1=0.520862|p2=2.015509
     - beat: 245.485619
-      patternId: music_fan|source=0.65|lanes=15|flight=4.8|pulses=2|gapx=0.36|gapwidth=0.33|drift=0.14|p1=1.497662
+      patternId: music_fan|source=0.65|lanes=15|flight=4.8|pulses=2|gapx=0.6|gapwidth=0.44|drift=-0.04|p1=1.497662
     - beat: 257.017102
       patternId: music_fan|source=0.36|lanes=23|flight=2.109924|pulses=3|gapx=0.65|gapwidth=0.42|drift=-0.035|p1=1.00429|p2=2.008597
     - beat: 266.280149

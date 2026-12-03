@@ -1,0 +1,376 @@
+{
+  "baseCommit": "c3f13fd302f80fe85e8e3b913e85c4568a8daf0a",
+  "status": "STATIC_REVIEW_CANDIDATE_NOT_RELEASE_VERIFIED",
+  "model": {
+    "viewport": [
+      1792.5,
+      859.3
+    ],
+    "scale": [
+      1,
+      0.84
+    ],
+    "dtSeconds": 0.05,
+    "gridCell": 40,
+    "gridNodes": [
+      738,
+      476
+    ],
+    "edgeInset": 85,
+    "clearance": 53.28,
+    "movementCap": 1350,
+    "gridMaxSpeed": 1131.37,
+    "start": "lower center",
+    "method": "Independent JS approximation of existing deterministic fan, phrase, choreography, gesture, charge, burst and laser trajectories; tempo map; projectile segments sampled start/mid/end; enlarged hit margin and conservative full-width swept beam; viewport exit approximation. Reachable nodes propagated without reset. No dead interval in any of 12 candidate simulations. Not exact Unity collision or human play verification."
+  },
+  "preservation": "All notes, wheel paths, attack marker beats, tempo and metadata byte-identical outside attack block. Explicit music_fan pulse offsets preserved. Impact-aligned attacks may shift actual launch and sub-volley timing. No new audio alignment or listening evidence. Locked mouse input independent of note coordinates; wheel visual track does not constrain player movement.",
+  "songs": [
+    {
+      "title": "시작의 박동",
+      "id": "BOOTBEAT_MOUSE_LV6",
+      "notes": 158,
+      "wheels": 7,
+      "attacks": 28,
+      "changed": 11,
+      "pellets": [
+        736,
+        616
+      ],
+      "peak": [
+        97,
+        65
+      ],
+      "minimumReachable": {
+        "base": [
+          445,
+          465
+        ],
+        "stress": [
+          244,
+          272
+        ],
+        "lowerBase": [
+          118,
+          148
+        ],
+        "lowerStress": [
+          60,
+          72
+        ]
+      },
+      "multiAttackSeconds": [
+        39.05,
+        39
+      ],
+      "deadAt": {
+        "base": [
+          null,
+          null
+        ],
+        "stress": [
+          null,
+          null
+        ]
+      },
+      "beforeBlob": "b795f020255b26ef39f2b9c538d046d96317a942",
+      "afterBlob": "db0bac4d62653c7a95c2f433322f8be8d0227e8d",
+      "changedZeroBasedAttackIndices": [
+        0,
+        1,
+        3,
+        4,
+        12,
+        16,
+        17,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "title": "솜결의 맥박",
+      "id": "RhythmGameTheme_MOUSE",
+      "notes": 193,
+      "wheels": 9,
+      "attacks": 20,
+      "changed": 4,
+      "pellets": [
+        483,
+        465
+      ],
+      "peak": [
+        48,
+        48
+      ],
+      "minimumReachable": {
+        "base": [
+          537,
+          537
+        ],
+        "stress": [
+          319,
+          319
+        ],
+        "lowerBase": [
+          178,
+          178
+        ],
+        "lowerStress": [
+          91,
+          91
+        ]
+      },
+      "multiAttackSeconds": [
+        11.65,
+        11.45
+      ],
+      "deadAt": {
+        "base": [
+          null,
+          null
+        ],
+        "stress": [
+          null,
+          null
+        ]
+      },
+      "beforeBlob": "dd642111b27360285b4d6700988cb0cdef18fc14",
+      "afterBlob": "aa8cba09402e84db249b46fc5d185e485df85c24",
+      "changedZeroBasedAttackIndices": [
+        3,
+        10,
+        15,
+        17
+      ]
+    },
+    {
+      "title": "톡톡 튀는 질주",
+      "id": "popn_dash",
+      "notes": 210,
+      "wheels": 10,
+      "attacks": 22,
+      "changed": 4,
+      "pellets": [
+        511,
+        509
+      ],
+      "peak": [
+        63,
+        63
+      ],
+      "minimumReachable": {
+        "base": [
+          491,
+          491
+        ],
+        "stress": [
+          283,
+          283
+        ],
+        "lowerBase": [
+          163,
+          163
+        ],
+        "lowerStress": [
+          82,
+          82
+        ]
+      },
+      "multiAttackSeconds": [
+        7.95,
+        8.3
+      ],
+      "deadAt": {
+        "base": [
+          null,
+          null
+        ],
+        "stress": [
+          null,
+          null
+        ]
+      },
+      "beforeBlob": "e0961b8a051e7e1c76b7ba83c7f617b6ecdac8ba",
+      "afterBlob": "f7fb941ff2a3cf3ce237ff56ca14ef3d1b8ac5da",
+      "changedZeroBasedAttackIndices": [
+        12,
+        14,
+        20,
+        21
+      ]
+    },
+    {
+      "title": "엇박자의 춤",
+      "id": "ArcadeGroove_MOUSE",
+      "notes": 268,
+      "wheels": 11,
+      "attacks": 22,
+      "changed": 3,
+      "pellets": [
+        537,
+        521
+      ],
+      "peak": [
+        72,
+        72
+      ],
+      "minimumReachable": {
+        "base": [
+          494,
+          494
+        ],
+        "stress": [
+          301,
+          301
+        ],
+        "lowerBase": [
+          162,
+          162
+        ],
+        "lowerStress": [
+          77,
+          77
+        ]
+      },
+      "multiAttackSeconds": [
+        6.2,
+        6.2
+      ],
+      "deadAt": {
+        "base": [
+          null,
+          null
+        ],
+        "stress": [
+          null,
+          null
+        ]
+      },
+      "beforeBlob": "2977354d563aaaebe2dd12cbe68042b485c6460d",
+      "afterBlob": "f4335781ad9fd1798c80f57f160a1fb05e66563d",
+      "changedZeroBasedAttackIndices": [
+        14,
+        16,
+        18
+      ]
+    },
+    {
+      "title": "합주의 일격",
+      "id": "FullBandHit_MOUSE",
+      "notes": 328,
+      "wheels": 12,
+      "attacks": 29,
+      "changed": 4,
+      "pellets": [
+        1037,
+        982
+      ],
+      "peak": [
+        100,
+        100
+      ],
+      "minimumReachable": {
+        "base": [
+          433,
+          433
+        ],
+        "stress": [
+          250,
+          250
+        ],
+        "lowerBase": [
+          120,
+          120
+        ],
+        "lowerStress": [
+          59,
+          59
+        ]
+      },
+      "multiAttackSeconds": [
+        16.35,
+        16.35
+      ],
+      "deadAt": {
+        "base": [
+          null,
+          null
+        ],
+        "stress": [
+          null,
+          null
+        ]
+      },
+      "beforeBlob": "a4ef682fc3200a7e6ed48553fc02743c5a602fa9",
+      "afterBlob": "cf216f63216a2e093cdada97eebf0c812a7caaad",
+      "changedZeroBasedAttackIndices": [
+        10,
+        11,
+        24,
+        28
+      ]
+    },
+    {
+      "title": "찰나의 연주",
+      "id": "MabatakiNoSenritsu_MOUSE",
+      "notes": 295,
+      "wheels": 13,
+      "attacks": 30,
+      "changed": 3,
+      "pellets": [
+        1112,
+        1096
+      ],
+      "peak": [
+        104,
+        104
+      ],
+      "minimumReachable": {
+        "base": [
+          446,
+          446
+        ],
+        "stress": [
+          245,
+          245
+        ],
+        "lowerBase": [
+          130,
+          130
+        ],
+        "lowerStress": [
+          65,
+          65
+        ]
+      },
+      "multiAttackSeconds": [
+        12.5,
+        12.5
+      ],
+      "deadAt": {
+        "base": [
+          null,
+          null
+        ],
+        "stress": [
+          null,
+          null
+        ]
+      },
+      "beforeBlob": "b69c68191c07493e4d0d223fa95702a7a6e9aabe",
+      "afterBlob": "d819910049c565801ab9917c5fb0cdcc5f989483",
+      "changedZeroBasedAttackIndices": [
+        11,
+        20,
+        27
+      ]
+    }
+  ],
+  "remaining": [
+    "Unity compile / EditMode / PlayMode NOT_RUN",
+    "Actual music listening, visual readability, performance, player difficulty and fun NOT_RUN",
+    "Exact scene transformed movement geometry, actual collider and continuous collision verification NOT_RUN",
+    "Five historically stale Editor JSON exports left unchanged; BOOTBEAT synchronized."
+  ]
+}
