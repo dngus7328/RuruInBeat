@@ -113,4 +113,38 @@ public sealed class RuruFlowPolishEditModeTests
         float opacity = (float)method.Invoke(null, new object[] { seconds, .18f, 1.10f, .22f });
         Assert.AreEqual(expected, opacity, .001f);
     }
+
+    [TestCase(0f, 0f)]
+    [TestCase(.09f, 0f)]
+    [TestCase(.189f, .5f)]
+    [TestCase(.279f, 1f)]
+    [TestCase(.75f, 1f)]
+    [TestCase(1.28f, 1f)]
+    [TestCase(1.39f, .5f)]
+    [TestCase(1.5f, 0f)]
+    public void SongIntroductionInformationFollowsBackgroundAndSharesExit(float seconds, float expected)
+    {
+        var method = RuntimeType("MouseBootSequenceUI").GetMethod("SongIntroForegroundOpacity",
+            BindingFlags.Public | BindingFlags.Static);
+        Assert.IsNotNull(method);
+        Assert.AreEqual(expected, (float)method.Invoke(null,
+            new object[] { seconds, .18f, 1.10f, .22f }), .001f);
+    }
+
+    [Test]
+    public void LemonSodaTutorialUsesItsOwnImportedArt()
+    {
+        var chart = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(
+            "Assets/MouseMode/ChartSystem/Charts/TUTORIAL_MOUSE.asset");
+        Assert.IsNotNull(chart);
+        var illustration = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(
+            "Assets/Image2/SongIllust/Lemon_Soda.png");
+        var jacket = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(
+            "Assets/Image2/SongJaket/Lemon_Soda_J.png");
+        Assert.IsNotNull(illustration);
+        Assert.IsNotNull(jacket);
+        Assert.AreSame(illustration, chart.GetType().GetField("backgroundImage").GetValue(chart));
+        Assert.AreSame(jacket, chart.GetType().GetField("songSelectJacket").GetValue(chart));
+    }
+
 }

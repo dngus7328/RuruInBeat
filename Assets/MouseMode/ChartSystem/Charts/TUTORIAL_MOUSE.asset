@@ -16,8 +16,8 @@ MonoBehaviour:
   artist: Lulu In Beat
   hideFromSongSelect: 1
   song: {fileID: 8300000, guid: 0c04144f42a5b4a4abe8f175b506e9f2, type: 3}
-  backgroundImage: {fileID: 0}
-  songSelectJacket: {fileID: 0}
+  backgroundImage: {fileID: 21300000, guid: 87529a241b0c5ea4389a68cc4b6ca707, type: 3}
+  songSelectJacket: {fileID: 21300000, guid: 0c4f3216792fe5f49b9724d759548421, type: 3}
   data:
     version: 1
     songId: TUTORIAL_MOUSE

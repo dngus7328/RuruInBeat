@@ -236,6 +236,16 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
             (elapsed - enter - hold) / Mathf.Max(.001f, exit));
     }
 
+    // Start the information after the background, while preserving the total
+    // introduction time and the shared exit to the closed display.
+    public static float SongIntroForegroundOpacity(float elapsed, float enter, float hold, float exit)
+    {
+        enter = Mathf.Max(0f, enter);
+        hold = Mathf.Max(0f, hold);
+        float delay = Mathf.Min(enter * .55f, hold);
+        return SongIntroOpacity(elapsed - delay, enter, hold - delay, exit);
+    }
+
     private IEnumerator ShowSongIntroduction(MouseModeChartAsset chart)
     {
         Canvas parentCanvas = GetComponentInParent<Canvas>();
@@ -256,6 +266,25 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         var matte = songIntroRoot.gameObject.AddComponent<Image>();
         matte.color = Color.black;
         matte.raycastTarget = true; // Do not pass clicks into the waiting board.
+        // Use the actual song illustration. Keep it behind all information,
+        // fill the display without distortion, and dim it instead of recoloring it.
+        Image illustration = null;
+        if (chart.backgroundImage != null)
+        {
+            var artRect = RuruConsoleUI.Region(songIntroRoot, "TrackIntroductionIllustration", 0f, 0f, 1f, 1f);
+            illustration = artRect.gameObject.AddComponent<Image>();
+            illustration.sprite = chart.backgroundImage;
+            illustration.raycastTarget = false;
+            illustration.color = new Color(1f, 1f, 1f, 0f);
+            var cover = artRect.gameObject.AddComponent<AspectRatioFitter>();
+            cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            Rect spriteRect = chart.backgroundImage.rect;
+            cover.aspectRatio = spriteRect.width / Mathf.Max(1f, spriteRect.height);
+            var scrim = RuruConsoleUI.Strip(songIntroRoot, "TrackIntroductionDim", 0f, 0f, 1f, 1f,
+                new Color(0f, 0f, 0f, .70f));
+            scrim.raycastTarget = false;
+        }
+
         var stage = RuruConsoleUI.Stage(songIntroRoot, "TrackIntroductionStage");
         var group = stage.gameObject.AddComponent<CanvasGroup>();
         group.interactable = false;
@@ -265,10 +294,10 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         bool hasJacket = chart.songSelectJacket != null;
         if (hasJacket)
         {
-            // 480 x 480 within the 1920 x 1080 fitted stage.
+            // 320 x 320 at 1920 x 1080, in one compact central information group.
             // Preserve the existing sprite rather than stretching its art.
             var jacket = RuruConsoleUI.Region(stage, "TrackIntroductionJacket",
-                .18f, .278f, .43f, .7224444f).gameObject.AddComponent<Image>();
+                .26041667f, .35185185f, .42708333f, .64814815f).gameObject.AddComponent<Image>();
             jacket.sprite = chart.songSelectJacket;
             jacket.preserveAspect = true;
             jacket.raycastTarget = false;
@@ -276,23 +305,25 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
 
         string title = MouseModeSongSelection.DisplayTitle(chart);
         if (string.IsNullOrWhiteSpace(title)) title = chart.name;
-        float left = hasJacket ? .477f : .12f;
-        float right = hasJacket ? .86f : .88f;
+        float left = hasJacket ? .45625f : .20f;
+        float right = hasJacket ? .76f : .80f;
+        bool hasArtist = !string.IsNullOrWhiteSpace(chart.artist);
+        float y = hasArtist ? .018f : 0f;
         var align = hasJacket ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center;
         var titleLabel = RuruConsoleUI.Text(stage, "TrackIntroductionTitle",
-            title, left, .48f, right, .65f, 76f, RuruConsoleUI.Paper, align);
+            title, left, .49f + y, right, .575f + y, 56f, RuruConsoleUI.Paper, align);
         titleLabel.enableWordWrapping = true;
-        titleLabel.fontSizeMin = 34f;
+        titleLabel.fontSizeMin = 28f;
 
-        // A jacketless chart uses a deliberate centered typography-only
-        // composition. No unrelated song art, fake frame, or missing-image box.
+        // Keep the level adjacent to the title, not in a separate large field.
+        // Missing jackets still use centered typography without a dummy image.
         RuruConsoleUI.Text(stage, "TrackIntroductionLevel",
-            "Lv. " + chart.data.level, left, .375f, right, .46f,
-            44f, RuruConsoleUI.Lilac, align);
-        if (!string.IsNullOrWhiteSpace(chart.artist))
+            "Lv. " + chart.data.level, left, .435f + y, right, .485f + y,
+            32f, RuruConsoleUI.Lilac, align);
+        if (hasArtist)
             RuruConsoleUI.Text(stage, "TrackIntroductionArtist",
-                chart.artist.Trim(), left, .315f, right, .37f,
-                26f, RuruConsoleUI.Muted, align);
+                chart.artist.Trim(), left, .398f + y, right, .435f + y,
+                22f, RuruConsoleUI.Muted, align);
 
         float enter = Mathf.Max(0f, songIntroEnterSeconds);
         float hold = Mathf.Max(0f, songIntroHoldSeconds);
@@ -308,8 +339,11 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
                 continue;
             }
             float alpha = SongIntroOpacity(elapsed, enter, hold, exit);
-            group.alpha = alpha;
-            matte.color = Color.Lerp(Color.black, RuruConsoleUI.Ink, alpha);
+            group.alpha = SongIntroForegroundOpacity(elapsed, enter, hold, exit);
+            if (illustration != null)
+                illustration.color = new Color(1f, 1f, 1f, alpha);
+            else
+                matte.color = Color.Lerp(Color.black, RuruConsoleUI.Ink, alpha);
             yield return null;
             if (Application.isFocused) elapsed += Time.unscaledDeltaTime;
         }
