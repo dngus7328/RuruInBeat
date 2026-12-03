@@ -677,8 +677,14 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(previousDifficultyButton!=null) previousDifficultyButton.gameObject.SetActive(false);
         if(nextDifficultyButton!=null) nextDifficultyButton.gameObject.SetActive(false);
         bestRecord=RuruConsoleUI.Text(detail,"BestRecord","BEST  -------",.009f,.112f,.61f,.218f,32,RuruConsoleUI.Paper,display:true);
-        bestRankBadge=DeckImage(detail,"BestRankBadge",.39f,.856f,.52f,.962f,null);
+        bestRankBadge=DeckImage(detail,"BestRankBadge",.389f,.856f,.584f,1.015f,null);
         bestRankBadge.preserveAspect=true;bestRankBadge.enabled=false;
+        var stickerMaterial=Resources.Load<Material>("RuruArt/UI/RankSticker");
+        if(stickerMaterial!=null)
+        {
+            bestRankBadge.material=stickerMaterial;
+            bestRankBadge.gameObject.AddComponent<RuruRankStickerOutline>();
+        }
         if(previewStatus!=null)
         {
             previewStatus.gameObject.SetActive(true);
