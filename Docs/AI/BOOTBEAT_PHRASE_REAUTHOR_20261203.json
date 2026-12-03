@@ -1,0 +1,2504 @@
+{
+  "status": "STATIC_REVISION_PLAY_QA_REQUIRED",
+  "base": "a8faa0da0a2f184a99fb7be83c584bd16ac83103",
+  "songId": "BOOTBEAT_MOUSE_LV6",
+  "level": 4,
+  "audio": {
+    "source": "Reports/AudioChartRebuild/61a6c9eb97f5493eac6be01ad83712a1.analysis.json",
+    "path": "Assets/Song/BOOTBEAT.wav",
+    "dependencyHash": "e648e3bc6becd00ca9f2a510c47bc1bf",
+    "gitBlob": "667de55f9d140f0d93133a142e5f28a3479856c3",
+    "duration": 128.6000213623047,
+    "onsets": 995,
+    "observedBeatFraction": 0.9409722089767456,
+    "bpmCandidates": [
+      {
+        "bpm": 268.3321838378906,
+        "correlation": 0.687516987323761
+      },
+      {
+        "bpm": 134.24586486816406,
+        "correlation": 0.6611441373825073
+      },
+      {
+        "bpm": 89.57242584228516,
+        "correlation": 0.5433400273323059
+      },
+      {
+        "bpm": 67.28894805908203,
+        "correlation": 0.4644413888454437
+      },
+      {
+        "bpm": 179.3201446533203,
+        "correlation": 0.3902326822280884
+      },
+      {
+        "bpm": 107.45391845703125,
+        "correlation": 0.30437758564949036
+      }
+    ],
+    "limitation": "previous PCM spectral-flux report; no new actual listening or instrument transcription"
+  },
+  "before": {
+    "notes": 158,
+    "events": 165,
+    "wheels": 7,
+    "left": 75,
+    "right": 76,
+    "halfBeat": 5,
+    "oneBeat": 82,
+    "chords": 4,
+    "minDistinctMs": 220,
+    "peakNps": 5
+  },
+  "after": {
+    "notes": 186,
+    "events": 193,
+    "wheels": 7,
+    "left": 87,
+    "right": 92,
+    "halfBeat": 54,
+    "oneBeat": 36,
+    "chords": 4,
+    "minDistinctMs": 202.7,
+    "peakNps": 5
+  },
+  "phrases": [
+    {
+      "beat": 0,
+      "time": 0.062,
+      "pattern": "4R 6R 7.5L",
+      "role": "도입 두 번의 응답",
+      "motif": "right",
+      "events": [
+        {
+          "beat": 3.927226,
+          "time": 1.8453333377838135,
+          "kind": "R",
+          "nominal": 4,
+          "strength": 1,
+          "low": 0.107,
+          "middle": 0.71,
+          "high": 0.183,
+          "deltaMs": -33
+        },
+        {
+          "beat": 5.923642,
+          "time": 2.751999855041504,
+          "kind": "R",
+          "nominal": 6,
+          "strength": 1,
+          "low": 0.025,
+          "middle": 0.78,
+          "high": 0.194,
+          "deltaMs": -34.7
+        },
+        {
+          "beat": 7.426825,
+          "time": 3.434666633605957,
+          "kind": "L",
+          "nominal": 7.5,
+          "strength": 1,
+          "low": 0.03,
+          "middle": 0.727,
+          "high": 0.244,
+          "deltaMs": -33.2
+        }
+      ]
+    },
+    {
+      "beat": 8,
+      "time": 3.695,
+      "pattern": "1L 1.5L 3R 4.5L 5R 6R",
+      "role": "짧은 두 음과 응답",
+      "motif": "stair",
+      "events": [
+        {
+          "beat": 8.930904,
+          "time": 4.11733341217041,
+          "kind": "L",
+          "nominal": 9,
+          "strength": 0.785,
+          "low": 0.088,
+          "middle": 0.491,
+          "high": 0.421,
+          "deltaMs": -31.3
+        },
+        {
+          "beat": 9.42461,
+          "time": 4.341333389282227,
+          "kind": "L",
+          "nominal": 9.5,
+          "strength": 1,
+          "low": 0.063,
+          "middle": 0.623,
+          "high": 0.314,
+          "deltaMs": -34.2
+        },
+        {
+          "beat": 10.92924,
+          "time": 5.02400016784668,
+          "kind": "R",
+          "nominal": 11,
+          "strength": 1,
+          "low": 0.038,
+          "middle": 0.531,
+          "high": 0.43,
+          "deltaMs": -32.1
+        },
+        {
+          "beat": 12.422114,
+          "time": 5.701333045959473,
+          "kind": "L",
+          "nominal": 12.5,
+          "strength": 1,
+          "low": 0,
+          "middle": 0.701,
+          "high": 0.299,
+          "deltaMs": -35.3
+        },
+        {
+          "beat": 12.927576,
+          "time": 5.930666446685791,
+          "kind": "R",
+          "nominal": 13,
+          "strength": 0.791,
+          "low": 0.084,
+          "middle": 0.457,
+          "high": 0.458,
+          "deltaMs": -32.9
+        },
+        {
+          "beat": 13.926744,
+          "time": 6.383999824523926,
+          "kind": "R",
+          "nominal": 14,
+          "strength": 1,
+          "low": 0.152,
+          "middle": 0.478,
+          "high": 0.37,
+          "deltaMs": -33.2
+        }
+      ]
+    },
+    {
+      "beat": 16,
+      "time": 7.325,
+      "pattern": "4.5L 5.5R 6R 7.5L",
+      "role": "휠 뒤 응답",
+      "motif": "left",
+      "events": [
+        {
+          "beat": 20.431465,
+          "time": 9.333333015441895,
+          "kind": "L",
+          "nominal": 20.5,
+          "strength": 0.824,
+          "low": 0.018,
+          "middle": 0.548,
+          "high": 0.434,
+          "deltaMs": -31.1
+        },
+        {
+          "beat": 21.443359,
+          "time": 9.791999816894531,
+          "kind": "R",
+          "nominal": 21.5,
+          "strength": 1,
+          "low": 0.032,
+          "middle": 0.57,
+          "high": 0.397,
+          "deltaMs": -25.7
+        },
+        {
+          "beat": 21.93754,
+          "time": 10.015999794006348,
+          "kind": "R",
+          "nominal": 22,
+          "strength": 1,
+          "low": 0.016,
+          "middle": 0.52,
+          "high": 0.464,
+          "deltaMs": -28.3
+        },
+        {
+          "beat": 23.443615,
+          "time": 10.6986665725708,
+          "kind": "L",
+          "nominal": 23.5,
+          "strength": 0.905,
+          "low": 0.045,
+          "middle": 0.472,
+          "high": 0.483,
+          "deltaMs": -25.6
+        }
+      ]
+    },
+    {
+      "beat": 24,
+      "time": 10.951,
+      "pattern": "0L 1.5R 2L 3R 6.5L",
+      "role": "문답과 폭탄 사이 여백",
+      "motif": "arch",
+      "events": [
+        {
+          "beat": 23.937795,
+          "time": 10.922666549682617,
+          "kind": "L",
+          "nominal": 24,
+          "strength": 1,
+          "low": 0.024,
+          "middle": 0.511,
+          "high": 0.465,
+          "deltaMs": -28.2
+        },
+        {
+          "beat": 25.445254,
+          "time": 11.60533332824707,
+          "kind": "R",
+          "nominal": 25.5,
+          "strength": 1,
+          "low": 0.097,
+          "middle": 0.411,
+          "high": 0.493,
+          "deltaMs": -24.8
+        },
+        {
+          "beat": 25.951685,
+          "time": 11.83466625213623,
+          "kind": "L",
+          "nominal": 26,
+          "strength": 1,
+          "low": 0.048,
+          "middle": 0.571,
+          "high": 0.381,
+          "deltaMs": -21.9
+        },
+        {
+          "beat": 26.952772,
+          "time": 12.288000106811523,
+          "kind": "R",
+          "nominal": 27,
+          "strength": 1,
+          "low": 0.042,
+          "middle": 0.524,
+          "high": 0.434,
+          "deltaMs": -21.4
+        },
+        {
+          "beat": 30.450683,
+          "time": 13.871999740600586,
+          "kind": "L",
+          "nominal": 30.5,
+          "strength": 1,
+          "low": 0.039,
+          "middle": 0.639,
+          "high": 0.322,
+          "deltaMs": -22.3
+        }
+      ]
+    },
+    {
+      "beat": 32,
+      "time": 14.574,
+      "pattern": "0.5R 1L 2.5R 3L 4.5R 6.5L",
+      "role": "당김음과 이중 부채",
+      "motif": "stair",
+      "events": [
+        {
+          "beat": 32.453288,
+          "time": 14.778666496276855,
+          "kind": "R",
+          "nominal": 32.5,
+          "strength": 1,
+          "low": 0,
+          "middle": 0.601,
+          "high": 0.399,
+          "deltaMs": -21.1
+        },
+        {
+          "beat": 32.948416,
+          "time": 15.002666473388672,
+          "kind": "L",
+          "nominal": 33,
+          "strength": 1,
+          "low": 0.008,
+          "middle": 0.518,
+          "high": 0.474,
+          "deltaMs": -23.3
+        },
+        {
+          "beat": 34.457375,
+          "time": 15.685333251953125,
+          "kind": "R",
+          "nominal": 34.5,
+          "strength": 1,
+          "low": 0.006,
+          "middle": 0.394,
+          "high": 0.6,
+          "deltaMs": -19.3
+        },
+        {
+          "beat": 34.964291,
+          "time": 15.914666175842285,
+          "kind": "L",
+          "nominal": 35,
+          "strength": 1,
+          "low": 0.045,
+          "middle": 0.584,
+          "high": 0.371,
+          "deltaMs": -16.2
+        },
+        {
+          "beat": 36.461461,
+          "time": 16.591999053955078,
+          "kind": "R",
+          "nominal": 36.5,
+          "strength": 0.836,
+          "low": 0.032,
+          "middle": 0.594,
+          "high": 0.374,
+          "deltaMs": -17.4
+        },
+        {
+          "beat": 38.46555,
+          "time": 17.498666763305664,
+          "kind": "L",
+          "nominal": 38.5,
+          "strength": 1,
+          "low": 0.045,
+          "middle": 0.563,
+          "high": 0.392,
+          "deltaMs": -15.6
+        }
+      ]
+    },
+    {
+      "beat": 40,
+      "time": 18.193,
+      "pattern": "1R 3L 5R 7L 7.5R",
+      "role": "중첩 탄막의 긴 호흡에서 짧은 필인",
+      "motif": "right",
+      "events": [
+        {
+          "beat": 40.965686,
+          "time": 18.62933349609375,
+          "kind": "R",
+          "nominal": 41,
+          "strength": 1,
+          "low": 0.02,
+          "middle": 0.609,
+          "high": 0.371,
+          "deltaMs": -15.5
+        },
+        {
+          "beat": 42.959885,
+          "time": 19.53066635131836,
+          "kind": "L",
+          "nominal": 43,
+          "strength": 1,
+          "low": 0.05,
+          "middle": 0.446,
+          "high": 0.505,
+          "deltaMs": -18.1
+        },
+        {
+          "beat": 44.965888,
+          "time": 20.437334060668945,
+          "kind": "R",
+          "nominal": 45,
+          "strength": 1,
+          "low": 0.029,
+          "middle": 0.604,
+          "high": 0.368,
+          "deltaMs": -15.4
+        },
+        {
+          "beat": 46.971886,
+          "time": 21.3439998626709,
+          "kind": "L",
+          "nominal": 47,
+          "strength": 1,
+          "low": 0.098,
+          "middle": 0.511,
+          "high": 0.39,
+          "deltaMs": -12.7
+        },
+        {
+          "beat": 47.467484,
+          "time": 21.5679988861084,
+          "kind": "R",
+          "nominal": 47.5,
+          "strength": 1,
+          "low": 0.038,
+          "middle": 0.624,
+          "high": 0.338,
+          "deltaMs": -14.7
+        }
+      ]
+    },
+    {
+      "beat": 48,
+      "time": 21.809,
+      "pattern": "0L 1R 1.5R 2L 3LR 4L",
+      "role": "짧은 연타에서 합주 및 휠",
+      "motif": "left",
+      "events": [
+        {
+          "beat": 47.963087,
+          "time": 21.79199981689453,
+          "kind": "L",
+          "nominal": 48,
+          "strength": 1,
+          "low": 0.173,
+          "middle": 0.477,
+          "high": 0.35,
+          "deltaMs": -16.7
+        },
+        {
+          "beat": 48.978817,
+          "time": 22.25066566467285,
+          "kind": "R",
+          "nominal": 49,
+          "strength": 1,
+          "low": 0.117,
+          "middle": 0.517,
+          "high": 0.366,
+          "deltaMs": -9.6
+        },
+        {
+          "beat": 49.463081,
+          "time": 22.46933364868164,
+          "kind": "R",
+          "nominal": 49.5,
+          "strength": 1,
+          "low": 0.031,
+          "middle": 0.519,
+          "high": 0.45,
+          "deltaMs": -16.7
+        },
+        {
+          "beat": 49.970962,
+          "time": 22.698665618896484,
+          "kind": "L",
+          "nominal": 50,
+          "strength": 0.678,
+          "low": 0.003,
+          "middle": 0.514,
+          "high": 0.483,
+          "deltaMs": -13.1
+        },
+        {
+          "beat": 50.974921,
+          "time": 23.152000427246094,
+          "kind": "LR",
+          "nominal": 51,
+          "strength": 1,
+          "low": 0.103,
+          "middle": 0.488,
+          "high": 0.409,
+          "deltaMs": -11.3
+        },
+        {
+          "beat": 51.967065,
+          "time": 23.600000381469727,
+          "kind": "L",
+          "nominal": 52,
+          "strength": 1,
+          "low": 0.086,
+          "middle": 0.474,
+          "high": 0.44,
+          "deltaMs": -14.9
+        }
+      ]
+    },
+    {
+      "beat": 56,
+      "time": 25.421,
+      "pattern": "4R 5.5R 6L 7.5L",
+      "role": "휠 끝 뒤 반전",
+      "motif": "stair",
+      "events": [
+        {
+          "beat": 59.967048,
+          "time": 27.21066665649414,
+          "kind": "R",
+          "nominal": 60,
+          "strength": 1,
+          "low": 0.079,
+          "middle": 0.506,
+          "high": 0.415,
+          "deltaMs": -14.9
+        },
+        {
+          "beat": 61.468504,
+          "time": 27.88800048828125,
+          "kind": "R",
+          "nominal": 61.5,
+          "strength": 1,
+          "low": 0.043,
+          "middle": 0.522,
+          "high": 0.435,
+          "deltaMs": -14.2
+        },
+        {
+          "beat": 61.988694,
+          "time": 28.12266731262207,
+          "kind": "L",
+          "nominal": 62,
+          "strength": 0.272,
+          "low": 0.121,
+          "middle": 0.394,
+          "high": 0.485,
+          "deltaMs": -5.1
+        },
+        {
+          "beat": 63.466502,
+          "time": 28.78933334350586,
+          "kind": "L",
+          "nominal": 63.5,
+          "strength": 1,
+          "low": 0.005,
+          "middle": 0.611,
+          "high": 0.384,
+          "deltaMs": -15.1
+        }
+      ]
+    },
+    {
+      "beat": 64,
+      "time": 29.03,
+      "pattern": "0L 1.5R 2L 3R 6R 7.5L",
+      "role": "폭탄의 응답을 남김",
+      "motif": "arch",
+      "events": [
+        {
+          "beat": 63.97487,
+          "time": 29.018667221069336,
+          "kind": "L",
+          "nominal": 64,
+          "strength": 0.82,
+          "low": 0.123,
+          "middle": 0.391,
+          "high": 0.485,
+          "deltaMs": -11.3
+        },
+        {
+          "beat": 65.454058,
+          "time": 29.685333251953125,
+          "kind": "R",
+          "nominal": 65.5,
+          "strength": 0.447,
+          "low": 0.013,
+          "middle": 0.668,
+          "high": 0.319,
+          "deltaMs": -20.7
+        },
+        {
+          "beat": 65.962908,
+          "time": 29.9146671295166,
+          "kind": "L",
+          "nominal": 66,
+          "strength": 0.324,
+          "low": 0.027,
+          "middle": 0.631,
+          "high": 0.342,
+          "deltaMs": -16.7
+        },
+        {
+          "beat": 66.968772,
+          "time": 30.368000030517578,
+          "kind": "R",
+          "nominal": 67,
+          "strength": 0.871,
+          "low": 0.053,
+          "middle": 0.7,
+          "high": 0.247,
+          "deltaMs": -14.1
+        },
+        {
+          "beat": 69.962697,
+          "time": 31.71733283996582,
+          "kind": "R",
+          "nominal": 70,
+          "strength": 1,
+          "low": 0.082,
+          "middle": 0.5,
+          "high": 0.417,
+          "deltaMs": -16.8
+        },
+        {
+          "beat": 71.465574,
+          "time": 32.3946647644043,
+          "kind": "L",
+          "nominal": 71.5,
+          "strength": 1,
+          "low": 0.024,
+          "middle": 0.567,
+          "high": 0.409,
+          "deltaMs": -15.5
+        }
+      ]
+    },
+    {
+      "beat": 72,
+      "time": 32.636,
+      "pattern": "0.5L 2L 3.5R 4L 5R 6L",
+      "role": "엇박에서 정박으로",
+      "motif": "right",
+      "events": [
+        {
+          "beat": 72.460045,
+          "time": 32.84266662597656,
+          "kind": "L",
+          "nominal": 72.5,
+          "strength": 1,
+          "low": 0.106,
+          "middle": 0.395,
+          "high": 0.5,
+          "deltaMs": -18
+        },
+        {
+          "beat": 73.96435,
+          "time": 33.52000045776367,
+          "kind": "L",
+          "nominal": 74,
+          "strength": 1,
+          "low": 0.096,
+          "middle": 0.558,
+          "high": 0.346,
+          "deltaMs": -16.1
+        },
+        {
+          "beat": 75.456811,
+          "time": 34.19200134277344,
+          "kind": "R",
+          "nominal": 75.5,
+          "strength": 1,
+          "low": 0.007,
+          "middle": 0.594,
+          "high": 0.399,
+          "deltaMs": -19.4
+        },
+        {
+          "beat": 75.966139,
+          "time": 34.42133331298828,
+          "kind": "L",
+          "nominal": 76,
+          "strength": 1,
+          "low": 0.067,
+          "middle": 0.545,
+          "high": 0.388,
+          "deltaMs": -15.2
+        },
+        {
+          "beat": 76.961108,
+          "time": 34.86933135986328,
+          "kind": "R",
+          "nominal": 77,
+          "strength": 1,
+          "low": 0.013,
+          "middle": 0.526,
+          "high": 0.46,
+          "deltaMs": -17.5
+        },
+        {
+          "beat": 77.956085,
+          "time": 35.31733322143555,
+          "kind": "L",
+          "nominal": 78,
+          "strength": 1,
+          "low": 0.101,
+          "middle": 0.438,
+          "high": 0.461,
+          "deltaMs": -19.8
+        }
+      ]
+    },
+    {
+      "beat": 80,
+      "time": 36.238,
+      "pattern": "1R 3R 5L 6.5R 7L",
+      "role": "부채꼴 뒤 리듬 회복",
+      "motif": "left",
+      "events": [
+        {
+          "beat": 80.965607,
+          "time": 36.672000885009766,
+          "kind": "R",
+          "nominal": 81,
+          "strength": 1,
+          "low": 0.178,
+          "middle": 0.508,
+          "high": 0.313,
+          "deltaMs": -15.5
+        },
+        {
+          "beat": 82.957434,
+          "time": 37.56800079345703,
+          "kind": "R",
+          "nominal": 83,
+          "strength": 1,
+          "low": 0.069,
+          "middle": 0.482,
+          "high": 0.448,
+          "deltaMs": -19.1
+        },
+        {
+          "beat": 84.961117,
+          "time": 38.46933364868164,
+          "kind": "L",
+          "nominal": 85,
+          "strength": 1,
+          "low": 0.01,
+          "middle": 0.552,
+          "high": 0.438,
+          "deltaMs": -17.5
+        },
+        {
+          "beat": 86.466845,
+          "time": 39.14666748046875,
+          "kind": "R",
+          "nominal": 86.5,
+          "strength": 1,
+          "low": 0.06,
+          "middle": 0.5,
+          "high": 0.44,
+          "deltaMs": -14.9
+        },
+        {
+          "beat": 86.964799,
+          "time": 39.37066650390625,
+          "kind": "L",
+          "nominal": 87,
+          "strength": 1,
+          "low": 0.155,
+          "middle": 0.478,
+          "high": 0.367,
+          "deltaMs": -15.8
+        }
+      ]
+    },
+    {
+      "beat": 88,
+      "time": 39.836,
+      "pattern": "0.5L 1.5R",
+      "role": "지속음 전 짧은 문장",
+      "motif": "arch",
+      "events": [
+        {
+          "beat": 88.459105,
+          "time": 40.042667388916016,
+          "kind": "L",
+          "nominal": 88.5,
+          "strength": 0.662,
+          "low": 0.097,
+          "middle": 0.397,
+          "high": 0.506,
+          "deltaMs": -18.4
+        },
+        {
+          "beat": 89.467821,
+          "time": 40.49599838256836,
+          "kind": "R",
+          "nominal": 89.5,
+          "strength": 1,
+          "low": 0.123,
+          "middle": 0.436,
+          "high": 0.441,
+          "deltaMs": -14.5
+        }
+      ]
+    },
+    {
+      "beat": 96,
+      "time": 43.432,
+      "pattern": "5L 5.5L 7R 7.5R",
+      "role": "레이저 후 두 음 반복",
+      "motif": "right",
+      "events": [
+        {
+          "beat": 100.971918,
+          "time": 45.663997650146484,
+          "kind": "L",
+          "nominal": 101,
+          "strength": 1,
+          "low": 0.082,
+          "middle": 0.575,
+          "high": 0.343,
+          "deltaMs": -12.6
+        },
+        {
+          "beat": 101.458943,
+          "time": 45.882667541503906,
+          "kind": "L",
+          "nominal": 101.5,
+          "strength": 1,
+          "low": 0.151,
+          "middle": 0.477,
+          "high": 0.372,
+          "deltaMs": -18.4
+        },
+        {
+          "beat": 102.955626,
+          "time": 46.554664611816406,
+          "kind": "R",
+          "nominal": 103,
+          "strength": 1,
+          "low": 0.097,
+          "middle": 0.477,
+          "high": 0.426,
+          "deltaMs": -19.9
+        },
+        {
+          "beat": 103.454529,
+          "time": 46.77866744995117,
+          "kind": "R",
+          "nominal": 103.5,
+          "strength": 0.833,
+          "low": 0.016,
+          "middle": 0.462,
+          "high": 0.522,
+          "deltaMs": -20.4
+        }
+      ]
+    },
+    {
+      "beat": 104,
+      "time": 47.024,
+      "pattern": "0L 1.5L 2R 3.5R 4L 5.5L 6R 7R",
+      "role": "당김음 반복·끝 변주",
+      "motif": "stair",
+      "events": [
+        {
+          "beat": 103.965301,
+          "time": 47.007999420166016,
+          "kind": "L",
+          "nominal": 104,
+          "strength": 1,
+          "low": 0.047,
+          "middle": 0.577,
+          "high": 0.376,
+          "deltaMs": -15.6
+        },
+        {
+          "beat": 105.463366,
+          "time": 47.68000030517578,
+          "kind": "L",
+          "nominal": 105.5,
+          "strength": 1,
+          "low": 0.063,
+          "middle": 0.547,
+          "high": 0.39,
+          "deltaMs": -16.4
+        },
+        {
+          "beat": 105.96273,
+          "time": 47.90399932861328,
+          "kind": "R",
+          "nominal": 106,
+          "strength": 1,
+          "low": 0.087,
+          "middle": 0.563,
+          "high": 0.35,
+          "deltaMs": -16.7
+        },
+        {
+          "beat": 107.460828,
+          "time": 48.57600021362305,
+          "kind": "R",
+          "nominal": 107.5,
+          "strength": 1,
+          "low": 0.08,
+          "middle": 0.464,
+          "high": 0.456,
+          "deltaMs": -17.6
+        },
+        {
+          "beat": 107.960192,
+          "time": 48.79999923706055,
+          "kind": "L",
+          "nominal": 108,
+          "strength": 1,
+          "low": 0.137,
+          "middle": 0.509,
+          "high": 0.354,
+          "deltaMs": -17.9
+        },
+        {
+          "beat": 109.45829,
+          "time": 49.47200012207031,
+          "kind": "L",
+          "nominal": 109.5,
+          "strength": 1,
+          "low": 0.023,
+          "middle": 0.488,
+          "high": 0.489,
+          "deltaMs": -18.7
+        },
+        {
+          "beat": 109.957653,
+          "time": 49.69599914550781,
+          "kind": "R",
+          "nominal": 110,
+          "strength": 0.689,
+          "low": 0.077,
+          "middle": 0.43,
+          "high": 0.493,
+          "deltaMs": -19
+        },
+        {
+          "beat": 110.956389,
+          "time": 50.14400100708008,
+          "kind": "R",
+          "nominal": 111,
+          "strength": 1,
+          "low": 0.064,
+          "middle": 0.523,
+          "high": 0.413,
+          "deltaMs": -19.6
+        }
+      ]
+    },
+    {
+      "beat": 112,
+      "time": 50.612,
+      "pattern": "0.5R 2L 2.5R 3L 4.5R 5L 6.5R 7L",
+      "role": "반박 문답·마무리",
+      "motif": "left",
+      "events": [
+        {
+          "beat": 112.478714,
+          "time": 50.82666778564453,
+          "kind": "R",
+          "nominal": 112.5,
+          "strength": 0.727,
+          "low": 0.407,
+          "middle": 0.265,
+          "high": 0.328,
+          "deltaMs": -9.5
+        },
+        {
+          "beat": 113.95441,
+          "time": 51.487998962402344,
+          "kind": "L",
+          "nominal": 114,
+          "strength": 1,
+          "low": 0.096,
+          "middle": 0.531,
+          "high": 0.373,
+          "deltaMs": -20.4
+        },
+        {
+          "beat": 114.466142,
+          "time": 51.71733093261719,
+          "kind": "R",
+          "nominal": 114.5,
+          "strength": 1,
+          "low": 0.117,
+          "middle": 0.373,
+          "high": 0.51,
+          "deltaMs": -15.2
+        },
+        {
+          "beat": 114.965982,
+          "time": 51.94133377075195,
+          "kind": "L",
+          "nominal": 115,
+          "strength": 1,
+          "low": 0.082,
+          "middle": 0.562,
+          "high": 0.356,
+          "deltaMs": -15.2
+        },
+        {
+          "beat": 116.524987,
+          "time": 52.63999938964844,
+          "kind": "R",
+          "nominal": 116.5,
+          "strength": 0.372,
+          "low": 0.32,
+          "middle": 0.322,
+          "high": 0.358,
+          "deltaMs": 11.2
+        },
+        {
+          "beat": 116.977219,
+          "time": 52.84266662597656,
+          "kind": "L",
+          "nominal": 117,
+          "strength": 1,
+          "low": 0.392,
+          "middle": 0.404,
+          "high": 0.203,
+          "deltaMs": -10.2
+        },
+        {
+          "beat": 118.476724,
+          "time": 53.51466751098633,
+          "kind": "R",
+          "nominal": 118.5,
+          "strength": 0.572,
+          "low": 0.317,
+          "middle": 0.289,
+          "high": 0.394,
+          "deltaMs": -10.4
+        },
+        {
+          "beat": 118.964656,
+          "time": 53.733333587646484,
+          "kind": "L",
+          "nominal": 119,
+          "strength": 1,
+          "low": 0.152,
+          "middle": 0.489,
+          "high": 0.359,
+          "deltaMs": -15.8
+        }
+      ]
+    },
+    {
+      "beat": 120,
+      "time": 54.197,
+      "pattern": "2.5R 5.5L 7R",
+      "role": "폭발 회피 중심",
+      "motif": "arch",
+      "events": [
+        {
+          "beat": 122.465805,
+          "time": 55.301334381103516,
+          "kind": "R",
+          "nominal": 122.5,
+          "strength": 0.808,
+          "low": 0.067,
+          "middle": 0.432,
+          "high": 0.501,
+          "deltaMs": -15.3
+        },
+        {
+          "beat": 125.467615,
+          "time": 56.64533233642578,
+          "kind": "L",
+          "nominal": 125.5,
+          "strength": 1,
+          "low": 0.055,
+          "middle": 0.517,
+          "high": 0.429,
+          "deltaMs": -14.5
+        },
+        {
+          "beat": 126.968524,
+          "time": 57.31733322143555,
+          "kind": "R",
+          "nominal": 127,
+          "strength": 1,
+          "low": 0.069,
+          "middle": 0.486,
+          "high": 0.445,
+          "deltaMs": -14.1
+        }
+      ]
+    },
+    {
+      "beat": 128,
+      "time": 57.779,
+      "pattern": "1.5L 2R 3.5L 4R 5.5R 6L",
+      "role": "반복 변주 뒤 가속",
+      "motif": "stair",
+      "events": [
+        {
+          "beat": 129.471409,
+          "time": 58.43733215332031,
+          "kind": "L",
+          "nominal": 129.5,
+          "strength": 1,
+          "low": 0.014,
+          "middle": 0.465,
+          "high": 0.52,
+          "deltaMs": -12.8
+        },
+        {
+          "beat": 129.972177,
+          "time": 58.66133117675781,
+          "kind": "R",
+          "nominal": 130,
+          "strength": 1,
+          "low": 0.041,
+          "middle": 0.534,
+          "high": 0.425,
+          "deltaMs": -12.4
+        },
+        {
+          "beat": 131.474489,
+          "time": 59.33333206176758,
+          "kind": "L",
+          "nominal": 131.5,
+          "strength": 0.839,
+          "low": 0.003,
+          "middle": 0.489,
+          "high": 0.508,
+          "deltaMs": -11.4
+        },
+        {
+          "beat": 131.975258,
+          "time": 59.55733108520508,
+          "kind": "R",
+          "nominal": 132,
+          "strength": 1,
+          "low": 0.14,
+          "middle": 0.472,
+          "high": 0.387,
+          "deltaMs": -11.1
+        },
+        {
+          "beat": 133.465648,
+          "time": 60.2239990234375,
+          "kind": "R",
+          "nominal": 133.5,
+          "strength": 1,
+          "low": 0.086,
+          "middle": 0.521,
+          "high": 0.393,
+          "deltaMs": -15.4
+        },
+        {
+          "beat": 133.966416,
+          "time": 60.447998046875,
+          "kind": "L",
+          "nominal": 134,
+          "strength": 0.934,
+          "low": 0.059,
+          "middle": 0.66,
+          "high": 0.281,
+          "deltaMs": -15
+        }
+      ]
+    },
+    {
+      "beat": 136,
+      "time": 61.358,
+      "pattern": "1R 3.5L 5R 7L",
+      "role": "가속 및 부채꼴 회피",
+      "motif": "left",
+      "events": [
+        {
+          "beat": 136.960015,
+          "time": 61.78666687011719,
+          "kind": "R",
+          "nominal": 137,
+          "strength": 1,
+          "low": 0.053,
+          "middle": 0.557,
+          "high": 0.39,
+          "deltaMs": -17.9
+        },
+        {
+          "beat": 139.466201,
+          "time": 62.90666580200195,
+          "kind": "L",
+          "nominal": 139.5,
+          "strength": 1,
+          "low": 0.044,
+          "middle": 0.563,
+          "high": 0.392,
+          "deltaMs": -15.1
+        },
+        {
+          "beat": 140.957982,
+          "time": 63.573333740234375,
+          "kind": "R",
+          "nominal": 141,
+          "strength": 1,
+          "low": 0.039,
+          "middle": 0.583,
+          "high": 0.379,
+          "deltaMs": -18.8
+        },
+        {
+          "beat": 142.950991,
+          "time": 64.46399688720703,
+          "kind": "L",
+          "nominal": 143,
+          "strength": 1,
+          "low": 0.071,
+          "middle": 0.593,
+          "high": 0.337,
+          "deltaMs": -21.9
+        }
+      ]
+    },
+    {
+      "beat": 144,
+      "time": 64.933,
+      "pattern": "0L 1.5R 2L 3.5R 4L 5.5R 6L 7R",
+      "role": "엇박 질문·응답",
+      "motif": "right",
+      "events": [
+        {
+          "beat": 143.953479,
+          "time": 64.91200256347656,
+          "kind": "L",
+          "nominal": 144,
+          "strength": 1,
+          "low": 0,
+          "middle": 0.561,
+          "high": 0.439,
+          "deltaMs": -20.8
+        },
+        {
+          "beat": 145.458543,
+          "time": 65.58399963378906,
+          "kind": "R",
+          "nominal": 145.5,
+          "strength": 0.658,
+          "low": 0.061,
+          "middle": 0.319,
+          "high": 0.62,
+          "deltaMs": -18.5
+        },
+        {
+          "beat": 145.9483,
+          "time": 65.80266571044922,
+          "kind": "L",
+          "nominal": 146,
+          "strength": 1,
+          "low": 0.131,
+          "middle": 0.483,
+          "high": 0.386,
+          "deltaMs": -23.1
+        },
+        {
+          "beat": 147.465352,
+          "time": 66.47999572753906,
+          "kind": "R",
+          "nominal": 147.5,
+          "strength": 1,
+          "low": 0.225,
+          "middle": 0.286,
+          "high": 0.489,
+          "deltaMs": -15.5
+        },
+        {
+          "beat": 147.955127,
+          "time": 66.69866943359375,
+          "kind": "L",
+          "nominal": 148,
+          "strength": 1,
+          "low": 0.084,
+          "middle": 0.537,
+          "high": 0.379,
+          "deltaMs": -20
+        },
+        {
+          "beat": 149.460234,
+          "time": 67.37066650390625,
+          "kind": "R",
+          "nominal": 149.5,
+          "strength": 1,
+          "low": 0.166,
+          "middle": 0.454,
+          "high": 0.38,
+          "deltaMs": -17.8
+        },
+        {
+          "beat": 149.949992,
+          "time": 67.5893325805664,
+          "kind": "L",
+          "nominal": 150,
+          "strength": 0.835,
+          "low": 0.15,
+          "middle": 0.603,
+          "high": 0.248,
+          "deltaMs": -22.3
+        },
+        {
+          "beat": 150.953397,
+          "time": 68.0373306274414,
+          "kind": "R",
+          "nominal": 151,
+          "strength": 1,
+          "low": 0.084,
+          "middle": 0.539,
+          "high": 0.377,
+          "deltaMs": -20.8
+        }
+      ]
+    },
+    {
+      "beat": 152,
+      "time": 68.505,
+      "pattern": "1L 2.5R",
+      "role": "지속음 진입",
+      "motif": "arch",
+      "events": [
+        {
+          "beat": 152.949161,
+          "time": 68.9280014038086,
+          "kind": "L",
+          "nominal": 153,
+          "strength": 1,
+          "low": 0.087,
+          "middle": 0.556,
+          "high": 0.357,
+          "deltaMs": -22.7
+        },
+        {
+          "beat": 154.455667,
+          "time": 69.5999984741211,
+          "kind": "R",
+          "nominal": 154.5,
+          "strength": 1,
+          "low": 0.03,
+          "middle": 0.452,
+          "high": 0.518,
+          "deltaMs": -19.8
+        }
+      ]
+    },
+    {
+      "beat": 160,
+      "time": 72.073,
+      "pattern": "7R",
+      "role": "쌍폭탄 회피",
+      "motif": "left",
+      "events": [
+        {
+          "beat": 166.956614,
+          "time": 75.17333221435547,
+          "kind": "R",
+          "nominal": 167,
+          "strength": 1,
+          "low": 0.005,
+          "middle": 0.591,
+          "high": 0.404,
+          "deltaMs": -19.3
+        }
+      ]
+    },
+    {
+      "beat": 168,
+      "time": 75.638,
+      "pattern": "2R 4L 5.5R 6L",
+      "role": "쌍폭탄 해소 뒤 리프의 짧은 변주",
+      "motif": "stair",
+      "events": [
+        {
+          "beat": 169.96229,
+          "time": 76.51200103759766,
+          "kind": "R",
+          "nominal": 170,
+          "strength": 1,
+          "low": 0.011,
+          "middle": 0.743,
+          "high": 0.246,
+          "deltaMs": -16.8
+        },
+        {
+          "beat": 171.962715,
+          "time": 77.40266418457031,
+          "kind": "L",
+          "nominal": 172,
+          "strength": 1,
+          "low": 0.06,
+          "middle": 0.566,
+          "high": 0.373,
+          "deltaMs": -16.6
+        },
+        {
+          "beat": 173.460056,
+          "time": 78.0693359375,
+          "kind": "R",
+          "nominal": 173.5,
+          "strength": 1,
+          "low": 0.055,
+          "middle": 0.55,
+          "high": 0.395,
+          "deltaMs": -17.8
+        },
+        {
+          "beat": 173.963156,
+          "time": 78.2933349609375,
+          "kind": "L",
+          "nominal": 174,
+          "strength": 0.759,
+          "low": 0.124,
+          "middle": 0.568,
+          "high": 0.309,
+          "deltaMs": -16.4
+        }
+      ]
+    },
+    {
+      "beat": 176,
+      "time": 79.2,
+      "pattern": "4L 4.5R 5L 6R",
+      "role": "휠 뒤 짧은 교대",
+      "motif": "right",
+      "events": [
+        {
+          "beat": 179.968113,
+          "time": 80.96533203125,
+          "kind": "L",
+          "nominal": 180,
+          "strength": 1,
+          "low": 0.229,
+          "middle": 0.491,
+          "high": 0.279,
+          "deltaMs": -14.2
+        },
+        {
+          "beat": 180.45969,
+          "time": 81.18399810791016,
+          "kind": "R",
+          "nominal": 180.5,
+          "strength": 0.594,
+          "low": 0.029,
+          "middle": 0.568,
+          "high": 0.402,
+          "deltaMs": -17.9
+        },
+        {
+          "beat": 180.963256,
+          "time": 81.40799713134766,
+          "kind": "L",
+          "nominal": 181,
+          "strength": 1,
+          "low": 0.241,
+          "middle": 0.462,
+          "high": 0.296,
+          "deltaMs": -16.3
+        },
+        {
+          "beat": 181.958398,
+          "time": 81.85066223144531,
+          "kind": "R",
+          "nominal": 182,
+          "strength": 1,
+          "low": 0.067,
+          "middle": 0.499,
+          "high": 0.435,
+          "deltaMs": -18.5
+        }
+      ]
+    },
+    {
+      "beat": 184,
+      "time": 82.759,
+      "pattern": "1R 3L 5.5R 7L",
+      "role": "회전 공격과 클릭 교대",
+      "motif": "left",
+      "events": [
+        {
+          "beat": 184.956715,
+          "time": 83.18399810791016,
+          "kind": "R",
+          "nominal": 185,
+          "strength": 1,
+          "low": 0.081,
+          "middle": 0.574,
+          "high": 0.345,
+          "deltaMs": -19.2
+        },
+        {
+          "beat": 186.948854,
+          "time": 84.0693359375,
+          "kind": "L",
+          "nominal": 187,
+          "strength": 1,
+          "low": 0.091,
+          "middle": 0.457,
+          "high": 0.452,
+          "deltaMs": -22.7
+        },
+        {
+          "beat": 189.457007,
+          "time": 85.18399810791016,
+          "kind": "R",
+          "nominal": 189.5,
+          "strength": 1,
+          "low": 0.14,
+          "middle": 0.5,
+          "high": 0.36,
+          "deltaMs": -19.1
+        },
+        {
+          "beat": 190.945099,
+          "time": 85.84532928466797,
+          "kind": "L",
+          "nominal": 191,
+          "strength": 1,
+          "low": 0.095,
+          "middle": 0.5,
+          "high": 0.405,
+          "deltaMs": -24.4
+        }
+      ]
+    },
+    {
+      "beat": 192,
+      "time": 86.314,
+      "pattern": "1L 2.5R 3L 4R 6L 7.5R",
+      "role": "폭발 전후 문답",
+      "motif": "arch",
+      "events": [
+        {
+          "beat": 192.962124,
+          "time": 86.7413330078125,
+          "kind": "L",
+          "nominal": 193,
+          "strength": 0.81,
+          "low": 0.274,
+          "middle": 0.476,
+          "high": 0.25,
+          "deltaMs": -16.8
+        },
+        {
+          "beat": 194.451587,
+          "time": 87.40266418457031,
+          "kind": "R",
+          "nominal": 194.5,
+          "strength": 0.865,
+          "low": 0.061,
+          "middle": 0.448,
+          "high": 0.491,
+          "deltaMs": -21.5
+        },
+        {
+          "beat": 194.956082,
+          "time": 87.62666320800781,
+          "kind": "L",
+          "nominal": 195,
+          "strength": 1,
+          "low": 0.022,
+          "middle": 0.612,
+          "high": 0.366,
+          "deltaMs": -19.5
+        },
+        {
+          "beat": 195.953078,
+          "time": 88.0693359375,
+          "kind": "R",
+          "nominal": 196,
+          "strength": 1,
+          "low": 0.065,
+          "middle": 0.591,
+          "high": 0.345,
+          "deltaMs": -20.8
+        },
+        {
+          "beat": 197.959047,
+          "time": 88.95999908447266,
+          "kind": "L",
+          "nominal": 198,
+          "strength": 0.788,
+          "low": 0.014,
+          "middle": 0.749,
+          "high": 0.236,
+          "deltaMs": -18.2
+        },
+        {
+          "beat": 199.448509,
+          "time": 89.62133026123047,
+          "kind": "R",
+          "nominal": 199.5,
+          "strength": 0.35,
+          "low": 0.084,
+          "middle": 0.702,
+          "high": 0.214,
+          "deltaMs": -22.9
+        }
+      ]
+    },
+    {
+      "beat": 200,
+      "time": 89.866,
+      "pattern": "1R 3L 4.5L 6R 7R",
+      "role": "당김과 응답",
+      "motif": "stair",
+      "events": [
+        {
+          "beat": 200.950874,
+          "time": 90.28800201416016,
+          "kind": "R",
+          "nominal": 201,
+          "strength": 1,
+          "low": 0.108,
+          "middle": 0.58,
+          "high": 0.312,
+          "deltaMs": -21.8
+        },
+        {
+          "beat": 202.946665,
+          "time": 91.17333221435547,
+          "kind": "L",
+          "nominal": 203,
+          "strength": 1,
+          "low": 0.01,
+          "middle": 0.645,
+          "high": 0.345,
+          "deltaMs": -23.7
+        },
+        {
+          "beat": 204.44952,
+          "time": 91.83999633789062,
+          "kind": "L",
+          "nominal": 204.5,
+          "strength": 1,
+          "low": 0.248,
+          "middle": 0.368,
+          "high": 0.385,
+          "deltaMs": -22.4
+        },
+        {
+          "beat": 205.952391,
+          "time": 92.50666809082031,
+          "kind": "R",
+          "nominal": 206,
+          "strength": 1,
+          "low": 0.138,
+          "middle": 0.535,
+          "high": 0.327,
+          "deltaMs": -21.1
+        },
+        {
+          "beat": 206.950287,
+          "time": 92.94933319091797,
+          "kind": "R",
+          "nominal": 207,
+          "strength": 1,
+          "low": 0.045,
+          "middle": 0.633,
+          "high": 0.322,
+          "deltaMs": -22.1
+        }
+      ]
+    },
+    {
+      "beat": 208,
+      "time": 93.415,
+      "pattern": "0L 1.5R 3L 5R",
+      "role": "공격 연속 구간",
+      "motif": "right",
+      "events": [
+        {
+          "beat": 207.960205,
+          "time": 93.39733123779297,
+          "kind": "L",
+          "nominal": 208,
+          "strength": 1,
+          "low": 0.185,
+          "middle": 0.523,
+          "high": 0.292,
+          "deltaMs": -17.7
+        },
+        {
+          "beat": 209.452369,
+          "time": 94.05866241455078,
+          "kind": "R",
+          "nominal": 209.5,
+          "strength": 1,
+          "low": 0.073,
+          "middle": 0.49,
+          "high": 0.437,
+          "deltaMs": -21.1
+        },
+        {
+          "beat": 210.956621,
+          "time": 94.72533416748047,
+          "kind": "L",
+          "nominal": 211,
+          "strength": 1,
+          "low": 0.087,
+          "middle": 0.643,
+          "high": 0.27,
+          "deltaMs": -19.2
+        },
+        {
+          "beat": 212.954244,
+          "time": 95.61066436767578,
+          "kind": "R",
+          "nominal": 213,
+          "strength": 1,
+          "low": 0.102,
+          "middle": 0.617,
+          "high": 0.28,
+          "deltaMs": -20.3
+        }
+      ]
+    },
+    {
+      "beat": 216,
+      "time": 96.961,
+      "pattern": "0.5R 1.5R 2L",
+      "role": "짧은 선행 리프·휠",
+      "motif": "left",
+      "events": [
+        {
+          "beat": 216.456536,
+          "time": 97.16266632080078,
+          "kind": "R",
+          "nominal": 216.5,
+          "strength": 1,
+          "low": 0.197,
+          "middle": 0.492,
+          "high": 0.311,
+          "deltaMs": -19.2
+        },
+        {
+          "beat": 217.456263,
+          "time": 97.60533142089844,
+          "kind": "R",
+          "nominal": 217.5,
+          "strength": 1,
+          "low": 0.072,
+          "middle": 0.469,
+          "high": 0.459,
+          "deltaMs": -19.4
+        },
+        {
+          "beat": 217.950105,
+          "time": 97.8239974975586,
+          "kind": "L",
+          "nominal": 218,
+          "strength": 1,
+          "low": 0.123,
+          "middle": 0.547,
+          "high": 0.33,
+          "deltaMs": -22.1
+        }
+      ]
+    },
+    {
+      "beat": 224,
+      "time": 100.503,
+      "pattern": "0L 0.5L 1R 2.5R 3L 4.5L 5R 7L",
+      "role": "후반 3연타와 반박 응답",
+      "motif": "stair",
+      "events": [
+        {
+          "beat": 223.960527,
+          "time": 100.4853286743164,
+          "kind": "L",
+          "nominal": 224,
+          "strength": 1,
+          "low": 0.168,
+          "middle": 0.55,
+          "high": 0.283,
+          "deltaMs": -17.5
+        },
+        {
+          "beat": 224.466856,
+          "time": 100.70933532714844,
+          "kind": "L",
+          "nominal": 224.5,
+          "strength": 0.968,
+          "low": 0.133,
+          "middle": 0.358,
+          "high": 0.509,
+          "deltaMs": -14.7
+        },
+        {
+          "beat": 224.961149,
+          "time": 100.9280014038086,
+          "kind": "R",
+          "nominal": 225,
+          "strength": 1,
+          "low": 0.154,
+          "middle": 0.614,
+          "high": 0.232,
+          "deltaMs": -17.2
+        },
+        {
+          "beat": 226.468138,
+          "time": 101.59466552734375,
+          "kind": "R",
+          "nominal": 226.5,
+          "strength": 0.918,
+          "low": 0.161,
+          "middle": 0.397,
+          "high": 0.442,
+          "deltaMs": -14.1
+        },
+        {
+          "beat": 226.962431,
+          "time": 101.8133316040039,
+          "kind": "L",
+          "nominal": 227,
+          "strength": 1,
+          "low": 0.148,
+          "middle": 0.582,
+          "high": 0.269,
+          "deltaMs": -16.6
+        },
+        {
+          "beat": 228.46942,
+          "time": 102.47999572753906,
+          "kind": "L",
+          "nominal": 228.5,
+          "strength": 1,
+          "low": 0.157,
+          "middle": 0.424,
+          "high": 0.418,
+          "deltaMs": -13.5
+        },
+        {
+          "beat": 228.963713,
+          "time": 102.69866180419922,
+          "kind": "R",
+          "nominal": 229,
+          "strength": 1,
+          "low": 0.031,
+          "middle": 0.65,
+          "high": 0.318,
+          "deltaMs": -16.1
+        },
+        {
+          "beat": 230.965012,
+          "time": 103.58399963378906,
+          "kind": "L",
+          "nominal": 231,
+          "strength": 1,
+          "low": 0.022,
+          "middle": 0.627,
+          "high": 0.351,
+          "deltaMs": -15.5
+        }
+      ]
+    },
+    {
+      "beat": 232,
+      "time": 104.042,
+      "pattern": "1R 3.5L 5R 6.5L 7R",
+      "role": "이중 부채 회피 이후 응답",
+      "motif": "arch",
+      "events": [
+        {
+          "beat": 232.967176,
+          "time": 104.46932983398438,
+          "kind": "R",
+          "nominal": 233,
+          "strength": 1,
+          "low": 0.078,
+          "middle": 0.6,
+          "high": 0.322,
+          "deltaMs": -14.5
+        },
+        {
+          "beat": 235.477113,
+          "time": 105.57866668701172,
+          "kind": "L",
+          "nominal": 235.5,
+          "strength": 1,
+          "low": 0.194,
+          "middle": 0.467,
+          "high": 0.338,
+          "deltaMs": -10.1
+        },
+        {
+          "beat": 236.973411,
+          "time": 106.23999786376953,
+          "kind": "R",
+          "nominal": 237,
+          "strength": 1,
+          "low": 0.026,
+          "middle": 0.647,
+          "high": 0.327,
+          "deltaMs": -11.8
+        },
+        {
+          "beat": 238.46971,
+          "time": 106.90132904052734,
+          "kind": "L",
+          "nominal": 238.5,
+          "strength": 1,
+          "low": 0.129,
+          "middle": 0.43,
+          "high": 0.442,
+          "deltaMs": -13.4
+        },
+        {
+          "beat": 238.976537,
+          "time": 107.12533569335938,
+          "kind": "R",
+          "nominal": 239,
+          "strength": 1,
+          "low": 0.035,
+          "middle": 0.669,
+          "high": 0.295,
+          "deltaMs": -10.4
+        }
+      ]
+    },
+    {
+      "beat": 240,
+      "time": 107.578,
+      "pattern": "0L 1.5L 2R 3.5R 4L 5.5L 6R 7R",
+      "role": "앞 리프 재현",
+      "motif": "left",
+      "events": [
+        {
+          "beat": 239.978092,
+          "time": 107.56800079345703,
+          "kind": "L",
+          "nominal": 240,
+          "strength": 1,
+          "low": 0.054,
+          "middle": 0.563,
+          "high": 0.383,
+          "deltaMs": -9.7
+        },
+        {
+          "beat": 241.475734,
+          "time": 108.22933197021484,
+          "kind": "L",
+          "nominal": 241.5,
+          "strength": 1,
+          "low": 0.107,
+          "middle": 0.441,
+          "high": 0.452,
+          "deltaMs": -10.7
+        },
+        {
+          "beat": 241.995083,
+          "time": 108.45866394042969,
+          "kind": "R",
+          "nominal": 242,
+          "strength": 1,
+          "low": 0.348,
+          "middle": 0.468,
+          "high": 0.184,
+          "deltaMs": -2.2
+        },
+        {
+          "beat": 243.492745,
+          "time": 109.1199951171875,
+          "kind": "R",
+          "nominal": 243.5,
+          "strength": 1,
+          "low": 0.15,
+          "middle": 0.434,
+          "high": 0.416,
+          "deltaMs": -3.2
+        },
+        {
+          "beat": 243.987957,
+          "time": 109.33866882324219,
+          "kind": "L",
+          "nominal": 244,
+          "strength": 1,
+          "low": 0.253,
+          "middle": 0.422,
+          "high": 0.325,
+          "deltaMs": -5.3
+        },
+        {
+          "beat": 245.485619,
+          "time": 110,
+          "kind": "L",
+          "nominal": 245.5,
+          "strength": 1,
+          "low": 0.145,
+          "middle": 0.463,
+          "high": 0.392,
+          "deltaMs": -6.4
+        },
+        {
+          "beat": 245.992891,
+          "time": 110.2239990234375,
+          "kind": "R",
+          "nominal": 246,
+          "strength": 1,
+          "low": 0.263,
+          "middle": 0.463,
+          "high": 0.274,
+          "deltaMs": -3.1
+        },
+        {
+          "beat": 246.983281,
+          "time": 110.66133117675781,
+          "kind": "R",
+          "nominal": 247,
+          "strength": 1,
+          "low": 0.044,
+          "middle": 0.592,
+          "high": 0.364,
+          "deltaMs": -7.4
+        }
+      ]
+    },
+    {
+      "beat": 248,
+      "time": 111.11,
+      "pattern": "0.5R 1.5L 2R 2.5R 3L 3.5R 4.5L 5.5LR 6.5R 7L",
+      "role": "후반 짧은 트릴·합주",
+      "motif": "right",
+      "events": [
+        {
+          "beat": 248.493469,
+          "time": 111.32799530029297,
+          "kind": "R",
+          "nominal": 248.5,
+          "strength": 0.754,
+          "low": 0.132,
+          "middle": 0.459,
+          "high": 0.409,
+          "deltaMs": -2.9
+        },
+        {
+          "beat": 249.496865,
+          "time": 111.77066802978516,
+          "kind": "L",
+          "nominal": 249.5,
+          "strength": 1,
+          "low": 0.161,
+          "middle": 0.53,
+          "high": 0.309,
+          "deltaMs": -1.4
+        },
+        {
+          "beat": 249.99251,
+          "time": 111.98933410644531,
+          "kind": "R",
+          "nominal": 250,
+          "strength": 1,
+          "low": 0.156,
+          "middle": 0.578,
+          "high": 0.266,
+          "deltaMs": -3.3
+        },
+        {
+          "beat": 250.500244,
+          "time": 112.21333312988281,
+          "kind": "R",
+          "nominal": 250.5,
+          "strength": 1,
+          "low": 0.135,
+          "middle": 0.549,
+          "high": 0.317,
+          "deltaMs": 0.1
+        },
+        {
+          "beat": 250.995889,
+          "time": 112.43199920654297,
+          "kind": "L",
+          "nominal": 251,
+          "strength": 1,
+          "low": 0.061,
+          "middle": 0.645,
+          "high": 0.294,
+          "deltaMs": -1.8
+        },
+        {
+          "beat": 251.491535,
+          "time": 112.65066528320312,
+          "kind": "R",
+          "nominal": 251.5,
+          "strength": 1,
+          "low": 0.238,
+          "middle": 0.476,
+          "high": 0.285,
+          "deltaMs": -3.7
+        },
+        {
+          "beat": 252.507002,
+          "time": 113.09866333007812,
+          "kind": "L",
+          "nominal": 252.5,
+          "strength": 1,
+          "low": 0.263,
+          "middle": 0.493,
+          "high": 0.244,
+          "deltaMs": 3.1
+        },
+        {
+          "beat": 253.498293,
+          "time": 113.53599548339844,
+          "kind": "LR",
+          "nominal": 253.5,
+          "strength": 1,
+          "low": 0.149,
+          "middle": 0.539,
+          "high": 0.313,
+          "deltaMs": -0.8
+        },
+        {
+          "beat": 254.513777,
+          "time": 113.98400115966797,
+          "kind": "R",
+          "nominal": 254.5,
+          "strength": 1,
+          "low": 0.248,
+          "middle": 0.451,
+          "high": 0.301,
+          "deltaMs": 6.1
+        },
+        {
+          "beat": 255.009422,
+          "time": 114.20266723632812,
+          "kind": "L",
+          "nominal": 255,
+          "strength": 1,
+          "low": 0.09,
+          "middle": 0.639,
+          "high": 0.271,
+          "deltaMs": 4.2
+        }
+      ]
+    },
+    {
+      "beat": 256,
+      "time": 114.64,
+      "pattern": "7.5LR",
+      "role": "휠·탄막 뒤 합주",
+      "motif": "arch",
+      "events": [
+        {
+          "beat": 263.538954,
+          "time": 117.96266174316406,
+          "kind": "LR",
+          "nominal": 263.5,
+          "strength": 1,
+          "low": 0.364,
+          "middle": 0.458,
+          "high": 0.178,
+          "deltaMs": 17.2
+        }
+      ]
+    },
+    {
+      "beat": 264,
+      "time": 118.166,
+      "pattern": "0.5L 1.5R",
+      "role": "레이저 폭탄 동안 쉼",
+      "motif": "left",
+      "events": [
+        {
+          "beat": 264.531643,
+          "time": 118.4000015258789,
+          "kind": "L",
+          "nominal": 264.5,
+          "strength": 0.834,
+          "low": 0.098,
+          "middle": 0.565,
+          "high": 0.337,
+          "deltaMs": 13.9
+        },
+        {
+          "beat": 265.536843,
+          "time": 118.84266662597656,
+          "kind": "R",
+          "nominal": 265.5,
+          "strength": 1,
+          "low": 0.231,
+          "middle": 0.512,
+          "high": 0.257,
+          "deltaMs": 16.2
+        }
+      ]
+    },
+    {
+      "beat": 272,
+      "time": 121.689,
+      "pattern": "0.5R 2L 2.5L 3R 4.5L 5R 6.5LR 7.5R",
+      "role": "마지막 문답과 동타",
+      "motif": "stair",
+      "events": [
+        {
+          "beat": 272.549536,
+          "time": 121.9306640625,
+          "kind": "R",
+          "nominal": 272.5,
+          "strength": 1,
+          "low": 0.11,
+          "middle": 0.499,
+          "high": 0.391,
+          "deltaMs": 21.8
+        },
+        {
+          "beat": 274.05264,
+          "time": 122.59199523925781,
+          "kind": "L",
+          "nominal": 274,
+          "strength": 0.821,
+          "low": 0.026,
+          "middle": 0.577,
+          "high": 0.397,
+          "deltaMs": 23.2
+        },
+        {
+          "beat": 274.549651,
+          "time": 122.8106689453125,
+          "kind": "L",
+          "nominal": 274.5,
+          "strength": 0.755,
+          "low": 0.056,
+          "middle": 0.474,
+          "high": 0.471,
+          "deltaMs": 21.8
+        },
+        {
+          "beat": 275.046645,
+          "time": 123.02933502197266,
+          "kind": "R",
+          "nominal": 275,
+          "strength": 1,
+          "low": 0.094,
+          "middle": 0.466,
+          "high": 0.44,
+          "deltaMs": 20.5
+        },
+        {
+          "beat": 276.56187,
+          "time": 123.69599914550781,
+          "kind": "L",
+          "nominal": 276.5,
+          "strength": 0.955,
+          "low": 0.101,
+          "middle": 0.464,
+          "high": 0.434,
+          "deltaMs": 27.2
+        },
+        {
+          "beat": 277.058864,
+          "time": 123.91466522216797,
+          "kind": "R",
+          "nominal": 277,
+          "strength": 1,
+          "low": 0.045,
+          "middle": 0.561,
+          "high": 0.394,
+          "deltaMs": 25.9
+        },
+        {
+          "beat": 278.561967,
+          "time": 124.57599639892578,
+          "kind": "LR",
+          "nominal": 278.5,
+          "strength": 0.591,
+          "low": 0.05,
+          "middle": 0.421,
+          "high": 0.529,
+          "deltaMs": 27.3
+        },
+        {
+          "beat": 279.568094,
+          "time": 125.01866912841797,
+          "kind": "R",
+          "nominal": 279.5,
+          "strength": 1,
+          "low": 0.252,
+          "middle": 0.417,
+          "high": 0.331,
+          "deltaMs": 30
+        }
+      ]
+    },
+    {
+      "beat": 280,
+      "time": 125.209,
+      "pattern": "0R",
+      "role": "끝 악센트",
+      "motif": "right",
+      "events": [
+        {
+          "beat": 280.065147,
+          "time": 125.23733520507812,
+          "kind": "R",
+          "nominal": 280,
+          "strength": 1,
+          "low": 0.219,
+          "middle": 0.509,
+          "high": 0.272,
+          "deltaMs": 28.6
+        }
+      ]
+    }
+  ],
+  "dropped": [],
+  "fanRhythmChanges": [
+    {
+      "index": 0,
+      "beat": 7.438569,
+      "role": "짧게 두 번 응답하고 한 박 뒤 해소",
+      "before": [
+        0.991281,
+        1.740657
+      ],
+      "after": [
+        0.493232,
+        1.492335
+      ],
+      "releaseSeconds": [
+        3.44,
+        3.664,
+        4.1173
+      ]
+    },
+    {
+      "index": 3,
+      "beat": 35.462366,
+      "role": "빠른 응답 뒤 긴 간격; 뒤쪽 발사원은 기존 응답 유지",
+      "before": [
+        0.50839,
+        2.254598
+      ],
+      "after": [
+        0.503969,
+        2.012929
+      ],
+      "releaseSeconds": [
+        16.14,
+        16.368,
+        17.0507
+      ]
+    },
+    {
+      "index": 9,
+      "beat": 106.957004,
+      "role": "짧은 질문과 긴 답",
+      "before": [
+        1.003189,
+        2.496827
+      ],
+      "after": [
+        0.503824,
+        2.501286
+      ],
+      "releaseSeconds": [
+        48.35,
+        48.576,
+        49.472
+      ]
+    },
+    {
+      "index": 13,
+      "beat": 148.697225,
+      "role": "도입 리듬을 뒤에서 재현",
+      "before": [
+        0.761516,
+        1.478237
+      ],
+      "after": [
+        0.524102,
+        1.503618
+      ],
+      "releaseSeconds": [
+        67.03,
+        67.264,
+        67.7013
+      ]
+    },
+    {
+      "index": 19,
+      "beat": 206.929247,
+      "role": "짧은 두 발 이후 긴 호흡의 응답",
+      "before": [
+        1.036974,
+        4.015338
+      ],
+      "after": [
+        0.525999,
+        3.533984
+      ],
+      "releaseSeconds": [
+        92.94,
+        93.1733,
+        94.5067
+      ]
+    },
+    {
+      "index": 21,
+      "beat": 226.9549,
+      "role": "후반 리프와 첫 바이러스의 짧은 응답",
+      "before": [
+        0.972012,
+        2.509146
+      ],
+      "after": [
+        0.501824,
+        2.515178
+      ],
+      "releaseSeconds": [
+        101.81,
+        102.032,
+        102.9227
+      ]
+    }
+  ],
+  "verification": {
+    "uniqueIds": true,
+    "compactBodyOverlapPairs": 0,
+    "minVisibleTapCenterDistance": 151.2,
+    "maxShortTapJump": 306,
+    "minWheelInputGapMs": 427.3,
+    "heavyWindows": [
+      {
+        "start": 73.4,
+        "end": 77.2,
+        "limit": 2,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "start": 118.5,
+        "end": 122.4,
+        "limit": 2,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "start": 54.2,
+        "end": 58.3,
+        "limit": 3,
+        "before": 3,
+        "after": 3
+      }
+    ],
+    "fills": [
+      2,
+      2
+    ],
+    "fanRouteBefore": {
+      "width": 1500,
+      "height": 720,
+      "fanPellets": 379,
+      "minReach": 37,
+      "peakLowerFieldPellets": 53,
+      "fail": null,
+      "grid": 40,
+      "step": 0.05,
+      "collisionMargin": 83.3,
+      "movementPerSecond": 1350,
+      "scope": "fan-only lower-field swept grid; nonfan and actual runtime excluded"
+    },
+    "fanRouteAfter": {
+      "width": 1500,
+      "height": 720,
+      "fanPellets": 379,
+      "minReach": 37,
+      "peakLowerFieldPellets": 53,
+      "fail": null,
+      "grid": 40,
+      "step": 0.05,
+      "collisionMargin": 83.3,
+      "movementPerSecond": 1350,
+      "scope": "fan-only lower-field swept grid; nonfan and actual runtime excluded"
+    },
+    "fanRouteWide": {
+      "width": 1792.54,
+      "height": 859.26,
+      "fanPellets": 379,
+      "minReach": 150,
+      "peakLowerFieldPellets": 51,
+      "fail": null,
+      "grid": 40,
+      "step": 0.05,
+      "collisionMargin": 83.3,
+      "movementPerSecond": 1350,
+      "scope": "fan-only lower-field swept grid; nonfan and actual runtime excluded"
+    },
+    "unity": "NOT_RUN",
+    "humanPlay": "NOT_RUN",
+    "combinedAllPatternCollision": "NOT_RUN"
+  }
+}
