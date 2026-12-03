@@ -898,36 +898,6 @@ MonoBehaviour:
       position: {x: 0.582, y: 0.14}
       endBeat: 216.315162
       path: []
-    - id: 168
-      kind: 0
-      beat: 216.060747
-      position: {x: 0.582, y: 0.43}
-      endBeat: 217.060747
-      path: []
-    - id: 169
-      kind: 0
-      beat: 217.046842
-      position: {x: 0.476, y: 0.43}
-      endBeat: 218.046842
-      path: []
-    - id: 170
-      kind: 0
-      beat: 217.816478
-      position: {x: 0.37, y: 0.43}
-      endBeat: 218.816478
-      path: []
-    - id: 171
-      kind: 1
-      beat: 218.802574
-      position: {x: 0.264, y: 0.43}
-      endBeat: 219.802574
-      path: []
-    - id: 172
-      kind: 0
-      beat: 220.053232
-      position: {x: 0.158, y: 0.43}
-      endBeat: 221.053232
-      path: []
     - id: 173
       kind: 0
       beat: 221.039328
@@ -1282,6 +1252,8 @@ MonoBehaviour:
     attacks:
     - beat: 5.908034
       patternId: mix_arc|choreo=1|phrase=2|waves=3|spokes=9|cadence=1.523188|flight=3.554105|source=0.5|flip=0|mass=1.65
+    - beat: 19.771460
+      patternId: burst|x=0.3|y=0.32|source=0.22|travel=0.58|radius=0.47|count=22|rings=1|warning=2.46611|duration=1.4
     - beat: 29.771309
       patternId: mix_cross|choreo=1|phrase=4|waves=3|spokes=9|cadence=1.523188|flight=3.554105|source=0.36|flip=1|mass=1.65
     - beat: 45.800833
@@ -1290,6 +1262,8 @@ MonoBehaviour:
       patternId: mix_echo|choreo=1|phrase=5|waves=3|spokes=9|cadence=1.502102|flight=3.504904|source=0.5|flip=1|mass=1.65
     - beat: 81.803714
       patternId: mix_comet|choreo=1|phrase=3|waves=3|spokes=9|cadence=1.502102|flight=3.504904|source=0.36|flip=0|mass=1.65
+    - beat: 96.928088
+      patternId: burst|x=0.68|y=0.35|source=0.78|travel=0.58|radius=0.47|count=24|rings=1|warning=2.43519|duration=1.4
     - beat: 107.809524
       patternId: mix_sweep|choreo=1|phrase=6|waves=3|spokes=9|cadence=1.507323|flight=3.517088|source=0.64|flip=1|mass=1.65
     - beat: 123.712180
@@ -1298,10 +1272,14 @@ MonoBehaviour:
       patternId: laser|x=0.3|angle=12|sweep=0|width=0.085|warning=2.47917|duration=2.03519
     - beat: 160.300792
       patternId: mix_cross|choreo=1|phrase=4|waves=3|spokes=9|cadence=1.509943|flight=3.5232|source=0.36|flip=1|mass=1.65
+    - beat: 180.444545
+      patternId: burst|x=0.32|y=0.34|source=0.22|travel=0.58|radius=0.47|count=22|rings=1|warning=2.44467|duration=1.4
     - beat: 188.797971
       patternId: mix_ribbon|choreo=1|phrase=1|waves=3|spokes=9|cadence=1.509943|flight=3.5232|source=0.64|flip=0|mass=1.65
     - beat: 206.055482
       patternId: mix_echo|choreo=1|phrase=5|waves=3|spokes=9|cadence=1.51522|flight=3.535514|source=0.5|flip=1|mass=1.65
+    - beat: 214.447722
+      patternId: music_fan|source=0.64|lanes=23|flight=2.308907|pulses=3|gapx=0.36|gapwidth=0.4|drift=0.035|p1=1.000527|p2=2.001054
     - beat: 223.059622
       patternId: mix_arc|choreo=1|phrase=2|waves=2|spokes=9|cadence=1.51522|flight=3.535514|source=0.36|flip=0|mass=1.65
     - beat: 240.814606

@@ -1,0 +1,1834 @@
+{
+  "baseCommit": "bb139a323706e42295cec32fe5d810774868ae34",
+  "status": "APPLIED_REVIEW_CANDIDATE_NOT_RELEASE_VERIFIED",
+  "method": "Hand-selected archived PCM onset times for additional bombs and wide moving-gap music_fan phrases. Rhythm-first/attack-first alternating local changes. No original audio listening or Unity playback; approximate new projectile + all existing special attacks grid checks do not include existing procedural/legacy bullets.",
+  "songs": [
+    {
+      "song": "시작의 박동",
+      "id": "BOOTBEAT_MOUSE_LV6",
+      "level": 4,
+      "chartSource": "77aad32e4a737d7cc325949fba8c0f0ddf529d71",
+      "analysisPath": "Reports/AudioChartRebuild/61a6c9eb97f5493eac6be01ad83712a1.analysis.json",
+      "analysisBlob": "1d7d4f9ecd1bf0ba786654c7a2c5a989e914863d",
+      "notesBefore": 158,
+      "notesAfter": 158,
+      "attackBefore": 26,
+      "attackAfter": 28,
+      "addedProjectiles": 55,
+      "before": {
+        "pairs": 84,
+        "jumps": 0,
+        "near": 0
+      },
+      "after": {
+        "pairs": 84,
+        "jumps": 0,
+        "near": 0
+      },
+      "editorJsonSynced": true,
+      "events": [
+        {
+          "type": "fan",
+          "onsets": [
+            {
+              "seconds": 115.08799743652344,
+              "energy": 0.11336128413677216,
+              "lowFlux": 0.002154164481908083,
+              "midFlux": 0.5053883194923401,
+              "highFlux": 0.4924575090408325
+            },
+            {
+              "seconds": 115.5306625366211,
+              "energy": 0.1114116832613945,
+              "lowFlux": 0.003551379544660449,
+              "midFlux": 0.5552747845649719,
+              "highFlux": 0.4411737620830536
+            },
+            {
+              "seconds": 115.97333526611328,
+              "energy": 0.1138390600681305,
+              "lowFlux": 0.01690129190683365,
+              "midFlux": 0.7018532156944275,
+              "highFlux": 0.28124549984931946
+            }
+          ],
+          "flightBeats": 2.109924,
+          "pulseOffsets": [
+            0,
+            1.00429,
+            2.008597
+          ],
+          "plannedGap": 0.65,
+          "gapWidth": 0.42,
+          "drift": -0.035,
+          "projectiles": 39,
+          "pattern": "music_fan|source=0.36|lanes=23|flight=2.109924|pulses=3|gapx=0.65|gapwidth=0.42|drift=-0.035|p1=1.00429|p2=2.008597",
+          "seconds": 115.08799723277995,
+          "riskProxy": [
+            115.45021955784951,
+            117.55722429837672
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 183,
+              "start": 114.63000018622392,
+              "end": 117.27999982453264
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              450,
+              450,
+              450
+            ],
+            "peakLowerAreaProjectiles": 34
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 96.16532897949219,
+              "energy": 0.1435772180557251,
+              "lowFlux": 0.26598939299583435,
+              "midFlux": 0.3801622688770294,
+              "highFlux": 0.3538483679294586
+            }
+          ],
+          "rings": 1,
+          "count": 18,
+          "projectiles": 16,
+          "secondRingOnset": null,
+          "warningSeconds": 1.0200013916221167,
+          "pattern": "burst|x=0.28|y=0.32|source=0.22|travel=0.58|radius=0.47|count=18|rings=1|warning=2.30149|duration=1.4",
+          "seconds": 96.16532909418993,
+          "riskProxy": [
+            96.01532909418992,
+            98.31532909418993
+          ],
+          "removed": [],
+          "retainedClicks": [
+            151,
+            152,
+            153
+          ],
+          "wheels": [
+            {
+              "id": 154,
+              "start": 98.25999981911822,
+              "end": 100.02999991210329
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              426,
+              426,
+              426
+            ],
+            "peakLowerAreaProjectiles": 6
+          }
+        }
+      ],
+      "removedIds": []
+    },
+    {
+      "song": "솜결의 맥박",
+      "id": "RhythmGameTheme_MOUSE",
+      "level": 5,
+      "chartSource": "b7da152a3e92e12b01319081be51274abbaba8b2",
+      "analysisPath": "Reports/AudioChartRebuild/ec854e01783b424687a1ab0b9642a458.analysis.json",
+      "analysisBlob": "65760eaf4f1c42a0b21263f677f15a36df52d7f4",
+      "notesBefore": 198,
+      "notesAfter": 193,
+      "attackBefore": 16,
+      "attackAfter": 20,
+      "addedProjectiles": 100,
+      "before": {
+        "pairs": 138,
+        "jumps": 0,
+        "near": 0
+      },
+      "after": {
+        "pairs": 132,
+        "jumps": 0,
+        "near": 0
+      },
+      "editorJsonSynced": false,
+      "events": [
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 8.223999977111816,
+              "energy": 0.12984764575958252,
+              "lowFlux": 0.23557636141777039,
+              "midFlux": 0.41860514879226685,
+              "highFlux": 0.345818430185318
+            }
+          ],
+          "rings": 1,
+          "count": 22,
+          "projectiles": 20,
+          "secondRingOnset": null,
+          "warningSeconds": 1.0199985523780635,
+          "pattern": "burst|x=0.3|y=0.32|source=0.22|travel=0.58|radius=0.47|count=22|rings=1|warning=2.46611|duration=1.4",
+          "seconds": 8.223999773895242,
+          "riskProxy": [
+            8.073999773895242,
+            10.373999773895243
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 10,
+              "start": 7.319999994485251,
+              "end": 10.690000166821196
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              428,
+              428,
+              428
+            ],
+            "peakLowerAreaProjectiles": 8
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 40.512001037597656,
+              "energy": 0.12993597984313965,
+              "lowFlux": 0.20577898621559143,
+              "midFlux": 0.5344350337982178,
+              "highFlux": 0.2597860097885132
+            }
+          ],
+          "rings": 1,
+          "count": 24,
+          "projectiles": 21,
+          "secondRingOnset": null,
+          "warningSeconds": 1.0200003478943742,
+          "pattern": "burst|x=0.68|y=0.35|source=0.78|travel=0.58|radius=0.47|count=24|rings=1|warning=2.43519|duration=1.4",
+          "seconds": 40.51200100925723,
+          "riskProxy": [
+            40.362001009257234,
+            42.66200100925723
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 75,
+              "start": 39.93000012032091,
+              "end": 43.379999805534055
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              425,
+              425,
+              425
+            ],
+            "peakLowerAreaProjectiles": 8
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 75.19466400146484,
+              "energy": 0.1117754727602005,
+              "lowFlux": 0.12047398835420609,
+              "midFlux": 0.5772985816001892,
+              "highFlux": 0.3022274076938629
+            }
+          ],
+          "rings": 1,
+          "count": 22,
+          "projectiles": 20,
+          "secondRingOnset": null,
+          "warningSeconds": 1.0200001251702702,
+          "pattern": "burst|x=0.32|y=0.34|source=0.22|travel=0.58|radius=0.47|count=22|rings=1|warning=2.44467|duration=1.4",
+          "seconds": 75.1946641342108,
+          "riskProxy": [
+            75.04466413421079,
+            77.3446641342108
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 136,
+              "start": 73.89000008082151,
+              "end": 77.21999985134265
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              426,
+              426,
+              426
+            ],
+            "peakLowerAreaProjectiles": 8
+          }
+        },
+        {
+          "type": "fan",
+          "onsets": [
+            {
+              "seconds": 89.34933471679688,
+              "energy": 0.11319928616285324,
+              "lowFlux": 0.04926539584994316,
+              "midFlux": 0.5680396556854248,
+              "highFlux": 0.38269495964050293
+            },
+            {
+              "seconds": 89.76533508300781,
+              "energy": 0.11023862659931183,
+              "lowFlux": 0.05082707852125168,
+              "midFlux": 0.5238837599754333,
+              "highFlux": 0.42528918385505676
+            },
+            {
+              "seconds": 90.18133544921875,
+              "energy": 0.11070269346237183,
+              "lowFlux": 0.0670384019613266,
+              "midFlux": 0.5892770886421204,
+              "highFlux": 0.34368449449539185
+            }
+          ],
+          "flightBeats": 2.308907,
+          "pulseOffsets": [
+            0,
+            1.000527,
+            2.001054
+          ],
+          "plannedGap": 0.36,
+          "gapWidth": 0.4,
+          "drift": 0.035,
+          "projectiles": 39,
+          "pattern": "music_fan|source=0.64|lanes=23|flight=2.308907|pulses=3|gapx=0.36|gapwidth=0.4|drift=0.035|p1=1.000527|p2=2.001054",
+          "seconds": 89.34933485588576,
+          "riskProxy": [
+            89.72711259054549,
+            91.81244629069016
+          ],
+          "removed": [
+            {
+              "id": 168,
+              "t": 90.02000018188932
+            },
+            {
+              "id": 169,
+              "t": 90.42999985619412
+            },
+            {
+              "id": 170,
+              "t": 90.74999996706909
+            },
+            {
+              "id": 171,
+              "t": 91.16000005715499
+            },
+            {
+              "id": 172,
+              "t": 91.68000002943626
+            }
+          ],
+          "retainedClicks": [],
+          "wheels": [],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              450,
+              450,
+              450
+            ],
+            "peakLowerAreaProjectiles": 34
+          }
+        }
+      ],
+      "removedIds": [
+        168,
+        169,
+        170,
+        171,
+        172
+      ]
+    },
+    {
+      "song": "톡톡 튀는 질주",
+      "id": "popn_dash",
+      "level": 8,
+      "chartSource": "30aad4dd7c81e3cc1846cf0d15175bb80a0311c4",
+      "analysisPath": "Reports/AudioChartRebuild/b935e4ef14e74d3da5a32b021a1f63a2.analysis.json",
+      "analysisBlob": "644fcf969489b91a98ea891712e75d51b8fcdb4f",
+      "notesBefore": 217,
+      "notesAfter": 210,
+      "attackBefore": 17,
+      "attackAfter": 22,
+      "addedProjectiles": 253,
+      "before": {
+        "pairs": 181,
+        "jumps": 0,
+        "near": 0
+      },
+      "after": {
+        "pairs": 174,
+        "jumps": 0,
+        "near": 0
+      },
+      "editorJsonSynced": false,
+      "events": [
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 12.405333518981934,
+              "energy": 0.11321739852428436,
+              "lowFlux": 0.08368778228759766,
+              "midFlux": 0.535456657409668,
+              "highFlux": 0.38085559010505676
+            }
+          ],
+          "rings": 2,
+          "count": 24,
+          "projectiles": 43,
+          "secondRingOnset": 12.656000137329102,
+          "warningSeconds": 1.0199999999999996,
+          "pattern": "burst|x=0.31|y=0.34|source=0.22|travel=0.58|radius=0.62|count=24|rings=2|warning=2.02742|duration=1.4",
+          "seconds": 12.405333389233606,
+          "riskProxy": [
+            12.255333389233606,
+            14.806884621834646
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 32,
+              "start": 11.840000167700822,
+              "end": 14.870000167700821
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              400,
+              400,
+              400
+            ],
+            "peakLowerAreaProjectiles": 16
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 27.007999420166016,
+              "energy": 0.11501821130514145,
+              "lowFlux": 0.020331192761659622,
+              "midFlux": 0.6751291155815125,
+              "highFlux": 0.30453965067863464
+            }
+          ],
+          "rings": 2,
+          "count": 26,
+          "projectiles": 47,
+          "secondRingOnset": 27.263999938964844,
+          "warningSeconds": 1.0199999999999996,
+          "pattern": "burst|x=0.7|y=0.37|source=0.78|travel=0.58|radius=0.62|count=26|rings=2|warning=2.02742|duration=1.4",
+          "seconds": 27.007999664598355,
+          "riskProxy": [
+            26.857999664598356,
+            29.40955089719939
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 73,
+              "start": 25.949999832299174,
+              "end": 29.969999832299173
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              409,
+              409,
+              409
+            ],
+            "peakLowerAreaProjectiles": 18
+          }
+        },
+        {
+          "type": "fan",
+          "onsets": [
+            {
+              "seconds": 34.442665100097656,
+              "energy": 0.11150205880403519,
+              "lowFlux": 0,
+              "midFlux": 0.6012113094329834,
+              "highFlux": 0.3987886905670166
+            },
+            {
+              "seconds": 34.944000244140625,
+              "energy": 0.12435358017683029,
+              "lowFlux": 0.20644310116767883,
+              "midFlux": 0.5303583741188049,
+              "highFlux": 0.2631985545158386
+            },
+            {
+              "seconds": 35.32266616821289,
+              "energy": 0.12352541834115982,
+              "lowFlux": 0.17103661596775055,
+              "midFlux": 0.4364261329174042,
+              "highFlux": 0.3925372362136841
+            }
+          ],
+          "flightBeats": 2.047297,
+          "pulseOffsets": [
+            0,
+            0.996487,
+            1.749148
+          ],
+          "plannedGap": 0.66,
+          "gapWidth": 0.33,
+          "drift": -0.06,
+          "projectiles": 53,
+          "pattern": "music_fan|source=0.35|lanes=27|flight=2.047297|pulses=3|gapx=0.66|gapwidth=0.33|drift=-0.06|p1=0.996487|p2=1.749148",
+          "seconds": 34.44266526915982,
+          "riskProxy": [
+            34.856739430189876,
+            37.06396250023292
+          ],
+          "removed": [
+            {
+              "id": 90,
+              "t": 34.889999832299175
+            },
+            {
+              "id": 91,
+              "t": 35.27000016770082
+            },
+            {
+              "id": 92,
+              "t": 35.77
+            },
+            {
+              "id": 93,
+              "t": 36.02000016770083
+            },
+            {
+              "id": 94,
+              "t": 36.26999983229918
+            },
+            {
+              "id": 95,
+              "t": 36.53000016770082
+            },
+            {
+              "id": 96,
+              "t": 36.89999983229918
+            }
+          ],
+          "retainedClicks": [],
+          "wheels": [],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              450,
+              450,
+              450
+            ],
+            "peakLowerAreaProjectiles": 47
+          }
+        },
+        {
+          "type": "fan",
+          "onsets": [
+            {
+              "seconds": 81.09866333007812,
+              "energy": 0.10056113451719284,
+              "lowFlux": 0.2947564125061035,
+              "midFlux": 0.33651670813560486,
+              "highFlux": 0.368726909160614
+            },
+            {
+              "seconds": 81.33866882324219,
+              "energy": 0.1084786206483841,
+              "lowFlux": 0.10005197674036026,
+              "midFlux": 0.6006025671958923,
+              "highFlux": 0.2993454337120056
+            },
+            {
+              "seconds": 81.72266387939453,
+              "energy": 0.09958714991807938,
+              "lowFlux": 0.27710798382759094,
+              "midFlux": 0.4941018521785736,
+              "highFlux": 0.22879017889499664
+            },
+            {
+              "seconds": 82.09600067138672,
+              "energy": 0.08765888959169388,
+              "lowFlux": 0.17346259951591492,
+              "midFlux": 0.5088288187980652,
+              "highFlux": 0.3177086114883423
+            }
+          ],
+          "flightBeats": 2.106927,
+          "pulseOffsets": [
+            0,
+            0.477051,
+            1.240305,
+            1.982374
+          ],
+          "plannedGap": 0.32,
+          "gapWidth": 0.35,
+          "drift": 0.045,
+          "projectiles": 63,
+          "pattern": "music_fan|source=0.66|lanes=25|flight=2.106927|pulses=4|gapx=0.32|gapwidth=0.35|drift=0.045|p1=0.477051|p2=1.240305|p3=1.982374",
+          "seconds": 81.09866325674996,
+          "riskProxy": [
+            81.52829297333557,
+            83.8845192855945
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 206,
+              "start": 80.27999983229917,
+              "end": 84.29999983229918
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              450,
+              450,
+              450
+            ],
+            "peakLowerAreaProjectiles": 55
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 93.413330078125,
+              "energy": 0.11269222944974899,
+              "lowFlux": 0.1641504466533661,
+              "midFlux": 0.5854674577713013,
+              "highFlux": 0.25038212537765503
+            }
+          ],
+          "rings": 2,
+          "count": 26,
+          "projectiles": 47,
+          "secondRingOnset": 93.6586685180664,
+          "warningSeconds": 1.0199999999999818,
+          "pattern": "burst|x=0.33|y=0.38|source=0.22|travel=0.58|radius=0.62|count=26|rings=2|warning=2.02742|duration=1.4",
+          "seconds": 93.41333020291798,
+          "riskProxy": [
+            93.26333020291797,
+            95.81488143551903
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 234,
+              "start": 92.60000016770081,
+              "end": 95.61999999999999
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              402,
+              402,
+              402
+            ],
+            "peakLowerAreaProjectiles": 18
+          }
+        }
+      ],
+      "removedIds": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96
+      ]
+    },
+    {
+      "song": "엇박자의 춤",
+      "id": "ArcadeGroove_MOUSE",
+      "level": 9,
+      "chartSource": "e0506450bdaa8ccb451aae4e5aa285738fe4b148",
+      "analysisPath": "Reports/AudioChartRebuild/a832d6dd6c554d8fa489c83135d37acc.analysis.json",
+      "analysisBlob": "5a3fcaad0801fed36035b59501ba497f4e601ecc",
+      "notesBefore": 279,
+      "notesAfter": 268,
+      "attackBefore": 18,
+      "attackAfter": 22,
+      "addedProjectiles": 221,
+      "before": {
+        "pairs": 232,
+        "jumps": 0,
+        "near": 0
+      },
+      "after": {
+        "pairs": 221,
+        "jumps": 0,
+        "near": 0
+      },
+      "editorJsonSynced": false,
+      "events": [
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 9.359999656677246,
+              "energy": 0.1267569661140442,
+              "lowFlux": 0.05879264697432518,
+              "midFlux": 0.6416196823120117,
+              "highFlux": 0.2995876967906952
+            }
+          ],
+          "rings": 2,
+          "count": 24,
+          "projectiles": 43,
+          "secondRingOnset": 9.541333198547363,
+          "warningSeconds": 1.0199999651700011,
+          "pattern": "burst|x=0.69|y=0.34|source=0.78|travel=0.58|radius=0.62|count=24|rings=2|warning=2.92851|duration=1.4",
+          "seconds": 9.359999670566271,
+          "riskProxy": [
+            9.20999967056627,
+            11.684149658985298
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 15,
+              "start": 7.400000065306246,
+              "end": 11.66000017068651
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              426,
+              426,
+              426
+            ],
+            "peakLowerAreaProjectiles": 16
+          }
+        },
+        {
+          "type": "fan",
+          "onsets": [
+            {
+              "seconds": 57.231998443603516,
+              "energy": 0.11801132559776306,
+              "lowFlux": 0.06291340291500092,
+              "midFlux": 0.5353847742080688,
+              "highFlux": 0.40170183777809143
+            },
+            {
+              "seconds": 57.57866668701172,
+              "energy": 0.12289288640022278,
+              "lowFlux": 0.07825054973363876,
+              "midFlux": 0.6755970120429993,
+              "highFlux": 0.24615243077278137
+            },
+            {
+              "seconds": 58.10133361816406,
+              "energy": 0.14280307292938232,
+              "lowFlux": 0.2742493152618408,
+              "midFlux": 0.4551330804824829,
+              "highFlux": 0.2706175446510315
+            },
+            {
+              "seconds": 58.447998046875,
+              "energy": 0.11050793528556824,
+              "lowFlux": 0.0891605094075203,
+              "midFlux": 0.5463392734527588,
+              "highFlux": 0.3645002245903015
+            }
+          ],
+          "flightBeats": 2.946938,
+          "pulseOffsets": [
+            0,
+            1.001578,
+            2.511644,
+            3.513211
+          ],
+          "plannedGap": 0.65,
+          "gapWidth": 0.34,
+          "drift": -0.045,
+          "projectiles": 76,
+          "pattern": "music_fan|source=0.35|lanes=29|flight=2.946938|pulses=4|gapx=0.65|gapwidth=0.34|drift=-0.045|p1=1.001578|p2=2.511644|p3=3.513211",
+          "seconds": 57.231998388156484,
+          "riskProxy": [
+            57.64088725909831,
+            60.17355337696937
+          ],
+          "removed": [
+            {
+              "id": 148,
+              "t": 58.04000003569703
+            },
+            {
+              "id": 149,
+              "t": 58.22000007030922
+            },
+            {
+              "id": 150,
+              "t": 58.389999949166544
+            },
+            {
+              "id": 151,
+              "t": 58.569999983778736
+            },
+            {
+              "id": 152,
+              "t": 58.73999986263605
+            },
+            {
+              "id": 153,
+              "t": 58.910000087615316
+            },
+            {
+              "id": 154,
+              "t": 59.090000122227515
+            },
+            {
+              "id": 155,
+              "t": 59.26000000108483
+            },
+            {
+              "id": 156,
+              "t": 59.58999994916654
+            },
+            {
+              "id": 157,
+              "t": 59.78000013953361
+            },
+            {
+              "id": 158,
+              "t": 59.93999986263604
+            }
+          ],
+          "retainedClicks": [],
+          "wheels": [],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              450,
+              450,
+              450
+            ],
+            "peakLowerAreaProjectiles": 51
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 73.1520004272461,
+              "energy": 0.13806039094924927,
+              "lowFlux": 0.30928468704223633,
+              "midFlux": 0.4704972803592682,
+              "highFlux": 0.2202180176973343
+            }
+          ],
+          "rings": 2,
+          "count": 28,
+          "projectiles": 51,
+          "secondRingOnset": 73.32266235351562,
+          "warningSeconds": 1.0200003468468708,
+          "pattern": "burst|x=0.29|y=0.37|source=0.22|travel=0.58|radius=0.62|count=28|rings=2|warning=2.94078|duration=1.4",
+          "seconds": 73.1520005014843,
+          "riskProxy": [
+            73.00200050148429,
+            75.4754239379275
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 193,
+              "start": 71.53999983091369,
+              "end": 75.69000011995274
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              424,
+              424,
+              424
+            ],
+            "peakLowerAreaProjectiles": 20
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 101.14666748046875,
+              "energy": 0.13837605714797974,
+              "lowFlux": 0.10423126816749573,
+              "midFlux": 0.6547916531562805,
+              "highFlux": 0.24097704887390137
+            }
+          ],
+          "rings": 2,
+          "count": 28,
+          "projectiles": 51,
+          "secondRingOnset": 101.32266235351562,
+          "warningSeconds": 1.0200013097531837,
+          "pattern": "burst|x=0.69|y=0.35|source=0.78|travel=0.58|radius=0.62|count=28|rings=2|warning=2.95934|duration=1.4",
+          "seconds": 101.14666756275213,
+          "riskProxy": [
+            100.99666756275212,
+            103.46900350754949
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 269,
+              "start": 99.70999995304322,
+              "end": 103.84999985058073
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              424,
+              424,
+              424
+            ],
+            "peakLowerAreaProjectiles": 20
+          }
+        }
+      ],
+      "removedIds": [
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158
+      ]
+    },
+    {
+      "song": "합주의 일격",
+      "id": "FullBandHit_MOUSE",
+      "level": 13,
+      "chartSource": "504bc90c1966b7f6b550be7d7e55ae0ae911fa68",
+      "analysisPath": "Reports/AudioChartRebuild/03fbc1f66e3a46d19c0f2437f9347710.analysis.json",
+      "analysisBlob": "b6896b4a623a6cd9cf40bc8a370e6f4250167bde",
+      "notesBefore": 355,
+      "notesAfter": 328,
+      "attackBefore": 25,
+      "attackAfter": 29,
+      "addedProjectiles": 248,
+      "before": {
+        "pairs": 315,
+        "jumps": 1,
+        "near": 0
+      },
+      "after": {
+        "pairs": 288,
+        "jumps": 1,
+        "near": 0
+      },
+      "editorJsonSynced": false,
+      "events": [
+        {
+          "type": "fan",
+          "onsets": [
+            {
+              "seconds": 19.733333587646484,
+              "energy": 0.12419024854898453,
+              "lowFlux": 0.21734748780727386,
+              "midFlux": 0.43379712104797363,
+              "highFlux": 0.3488553762435913
+            },
+            {
+              "seconds": 20.213333129882812,
+              "energy": 0.10688421130180359,
+              "lowFlux": 0.42622196674346924,
+              "midFlux": 0.1951274573802948,
+              "highFlux": 0.37865060567855835
+            },
+            {
+              "seconds": 20.53333282470703,
+              "energy": 0.11186641454696655,
+              "lowFlux": 0.01309914980083704,
+              "midFlux": 0.585050642490387,
+              "highFlux": 0.40185022354125977
+            },
+            {
+              "seconds": 20.933332443237305,
+              "energy": 0.11657380312681198,
+              "lowFlux": 0.031307391822338104,
+              "midFlux": 0.5197328925132751,
+              "highFlux": 0.44895970821380615
+            }
+          ],
+          "flightBeats": 3.220869,
+          "pulseOffsets": [
+            0,
+            1.500986,
+            2.501643,
+            3.752465
+          ],
+          "plannedGap": 0.66,
+          "gapWidth": 0.29,
+          "drift": -0.05,
+          "projectiles": 92,
+          "pattern": "music_fan|source=0.35|lanes=33|flight=3.220869|pulses=4|gapx=0.66|gapwidth=0.29|drift=-0.05|p1=1.500986|p2=2.501643|p3=3.752465",
+          "seconds": 19.73333368425216,
+          "riskProxy": [
+            20.147407749482667,
+            22.67462873850195
+          ],
+          "removed": [
+            {
+              "id": 80,
+              "t": 20.359999840676963
+            },
+            {
+              "id": 81,
+              "t": 20.520000105036253
+            },
+            {
+              "id": 82,
+              "t": 20.839999994175905
+            },
+            {
+              "id": 83,
+              "t": 20.99999993874573
+            },
+            {
+              "id": 84,
+              "t": 21.159999883315557
+            },
+            {
+              "id": 85,
+              "t": 21.489999908898714
+            },
+            {
+              "id": 86,
+              "t": 21.640000036814502
+            },
+            {
+              "id": 87,
+              "t": 21.799999981384325
+            },
+            {
+              "id": 88,
+              "t": 21.970000062397656
+            },
+            {
+              "id": 89,
+              "t": 22.119999870523976
+            },
+            {
+              "id": 90,
+              "t": 22.280000134883274
+            },
+            {
+              "id": 91,
+              "t": 22.440000079453096
+            },
+            {
+              "id": 92,
+              "t": 22.600000024022926
+            }
+          ],
+          "retainedClicks": [],
+          "wheels": [],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              450,
+              450,
+              450
+            ],
+            "peakLowerAreaProjectiles": 65
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 24.288000106811523,
+              "energy": 0.12982477247714996,
+              "lowFlux": 0.07554712146520615,
+              "midFlux": 0.5209587812423706,
+              "highFlux": 0.40349408984184265
+            }
+          ],
+          "rings": 1,
+          "count": 30,
+          "projectiles": 28,
+          "secondRingOnset": null,
+          "warningSeconds": 1.02000048607999,
+          "pattern": "burst|x=0.68|y=0.35|source=0.78|travel=0.58|radius=0.62|count=30|rings=1|warning=3.1896|duration=1.4",
+          "seconds": 24.28800009480299,
+          "riskProxy": [
+            24.13800009480299,
+            26.438000094802987
+          ],
+          "removed": [
+            {
+              "id": 96,
+              "t": 24.34999991742643
+            },
+            {
+              "id": 97,
+              "t": 26.280000028286782
+            }
+          ],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 95,
+              "start": 23.400000066661516,
+              "end": 25.95000000270362
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              434,
+              434,
+              434
+            ],
+            "peakLowerAreaProjectiles": 12
+          }
+        },
+        {
+          "type": "fan",
+          "onsets": [
+            {
+              "seconds": 79.91466522216797,
+              "energy": 0.10854777693748474,
+              "lowFlux": 0.07114538550376892,
+              "midFlux": 0.5463462471961975,
+              "highFlux": 0.3825083374977112
+            },
+            {
+              "seconds": 80.22933197021484,
+              "energy": 0.10675676167011261,
+              "lowFlux": 0.06005441024899483,
+              "midFlux": 0.5666313171386719,
+              "highFlux": 0.3733142912387848
+            },
+            {
+              "seconds": 80.6240005493164,
+              "energy": 0.14007870852947235,
+              "lowFlux": 0.059553954750299454,
+              "midFlux": 0.6260662078857422,
+              "highFlux": 0.31437987089157104
+            },
+            {
+              "seconds": 80.93866729736328,
+              "energy": 0.12781000137329102,
+              "lowFlux": 0.09658453613519669,
+              "midFlux": 0.6231866478919983,
+              "highFlux": 0.2802288234233856
+            }
+          ],
+          "flightBeats": 3.166667,
+          "pulseOffsets": [
+            0,
+            0.996445,
+            2.246229,
+            3.242673
+          ],
+          "plannedGap": 0.35,
+          "gapWidth": 0.28,
+          "drift": 0.055,
+          "projectiles": 100,
+          "pattern": "music_fan|source=0.64|lanes=35|flight=3.166667|pulses=4|gapx=0.35|gapwidth=0.28|drift=0.055|p1=0.996445|p2=2.246229|p3=3.242673",
+          "seconds": 79.9146651850395,
+          "riskProxy": [
+            80.3131837581389,
+            82.63274142480559
+          ],
+          "removed": [
+            {
+              "id": 305,
+              "t": 80.55000013240792
+            },
+            {
+              "id": 307,
+              "t": 80.87000002714475
+            },
+            {
+              "id": 308,
+              "t": 81.02000002714476
+            },
+            {
+              "id": 309,
+              "t": 81.17000002714477
+            },
+            {
+              "id": 310,
+              "t": 81.48000013240792
+            },
+            {
+              "id": 311,
+              "t": 81.6399999218816
+            },
+            {
+              "id": 312,
+              "t": 81.80000002714476
+            },
+            {
+              "id": 313,
+              "t": 82.11000013240792
+            },
+            {
+              "id": 314,
+              "t": 82.2699999218816
+            },
+            {
+              "id": 315,
+              "t": 82.44000013240793
+            },
+            {
+              "id": 316,
+              "t": 82.59000013240792
+            }
+          ],
+          "retainedClicks": [],
+          "wheels": [],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              450,
+              450,
+              450
+            ],
+            "peakLowerAreaProjectiles": 71
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 110.4000015258789,
+              "energy": 0.11976230144500732,
+              "lowFlux": 0.139351487159729,
+              "midFlux": 0.576789915561676,
+              "highFlux": 0.28385859727859497
+            }
+          ],
+          "rings": 1,
+          "count": 30,
+          "projectiles": 28,
+          "secondRingOnset": null,
+          "warningSeconds": 1.0200005144526187,
+          "pattern": "burst|x=0.3|y=0.37|source=0.22|travel=0.58|radius=0.62|count=30|rings=1|warning=3.27144|duration=1.4",
+          "seconds": 110.40000142835967,
+          "riskProxy": [
+            110.25000142835967,
+            112.46191793478935
+          ],
+          "removed": [
+            {
+              "id": 405,
+              "t": 111.01000004869131
+            }
+          ],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 404,
+              "start": 109.14000004089658,
+              "end": 112.25000014222815
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              435,
+              435,
+              435
+            ],
+            "peakLowerAreaProjectiles": 12
+          }
+        }
+      ],
+      "removedIds": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        96,
+        97,
+        305,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        405
+      ]
+    },
+    {
+      "song": "찰나의 연주",
+      "id": "MabatakiNoSenritsu_MOUSE",
+      "level": 14,
+      "chartSource": "3e53bedabe389c72fa692a447837bf38a788edac",
+      "analysisPath": "Reports/AudioChartRebuild/ff97f124a1e0446cbe7cfb18c62e381e.analysis.json",
+      "analysisBlob": "2848e453f55cb0188304e09db2b4d4cfcd4617aa",
+      "notesBefore": 311,
+      "notesAfter": 295,
+      "attackBefore": 26,
+      "attackAfter": 30,
+      "addedProjectiles": 187,
+      "before": {
+        "pairs": 272,
+        "jumps": 0,
+        "near": 0
+      },
+      "after": {
+        "pairs": 258,
+        "jumps": 0,
+        "near": 0
+      },
+      "editorJsonSynced": false,
+      "events": [
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 22.07466697692871,
+              "energy": 0.10987447202205658,
+              "lowFlux": 0.10249537229537964,
+              "midFlux": 0.5290935039520264,
+              "highFlux": 0.3684110939502716
+            }
+          ],
+          "rings": 1,
+          "count": 30,
+          "projectiles": 28,
+          "secondRingOnset": null,
+          "warningSeconds": 1.0199997204899525,
+          "pattern": "burst|x=0.31|y=0.35|source=0.22|travel=0.58|radius=0.62|count=30|rings=1|warning=4.37909|duration=1.4",
+          "seconds": 22.074666946148078,
+          "riskProxy": [
+            21.92466694614808,
+            23.696929001645064
+          ],
+          "removed": [
+            {
+              "id": 74,
+              "t": 23.28999989086153
+            }
+          ],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 72,
+              "start": 20.19000009107093,
+              "end": 24.87000009713085
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              435,
+              435,
+              435
+            ],
+            "peakLowerAreaProjectiles": 12
+          }
+        },
+        {
+          "type": "fan",
+          "onsets": [
+            {
+              "seconds": 64.49066925048828,
+              "energy": 0.11704229563474655,
+              "lowFlux": 0.09700188040733337,
+              "midFlux": 0.5875943899154663,
+              "highFlux": 0.3154037892818451
+            },
+            {
+              "seconds": 64.70933532714844,
+              "energy": 0.12487639486789703,
+              "lowFlux": 0.5499542951583862,
+              "midFlux": 0.24209028482437134,
+              "highFlux": 0.20795539021492004
+            },
+            {
+              "seconds": 65.11466217041016,
+              "energy": 0.11910691857337952,
+              "lowFlux": 0.03776546195149422,
+              "midFlux": 0.6486321687698364,
+              "highFlux": 0.31360235810279846
+            },
+            {
+              "seconds": 65.58399963378906,
+              "energy": 0.112179696559906,
+              "lowFlux": 0.19776085019111633,
+              "midFlux": 0.5109347105026245,
+              "highFlux": 0.29130443930625916
+            }
+          ],
+          "flightBeats": 4.550052,
+          "pulseOffsets": [
+            0,
+            0.956675,
+            2.73,
+            4.783375
+          ],
+          "plannedGap": 0.31,
+          "gapWidth": 0.27,
+          "drift": 0.065,
+          "projectiles": 100,
+          "pattern": "music_fan|source=0.62|lanes=35|flight=4.550052|pulses=4|gapx=0.31|gapwidth=0.27|drift=0.065|p1=0.956675|p2=2.73|p3=4.783375",
+          "seconds": 64.49066930234368,
+          "riskProxy": [
+            64.90992856160292,
+            67.34103670131942
+          ],
+          "removed": [
+            {
+              "id": 212,
+              "t": 65.05000005284938
+            },
+            {
+              "id": 214,
+              "t": 65.37000005284939
+            },
+            {
+              "id": 215,
+              "t": 65.53000005284937
+            },
+            {
+              "id": 216,
+              "t": 65.67999993856498
+            },
+            {
+              "id": 217,
+              "t": 65.83999993856497
+            },
+            {
+              "id": 218,
+              "t": 65.9900000528494
+            },
+            {
+              "id": 219,
+              "t": 66.15999993856497
+            },
+            {
+              "id": 220,
+              "t": 66.29999993856497
+            },
+            {
+              "id": 221,
+              "t": 66.45999993856498
+            },
+            {
+              "id": 222,
+              "t": 66.63999993856498
+            },
+            {
+              "id": 223,
+              "t": 66.77999993856497
+            },
+            {
+              "id": 224,
+              "t": 66.93000005284938
+            },
+            {
+              "id": 225,
+              "t": 67.09000005284939
+            },
+            {
+              "id": 226,
+              "t": 67.25000005284939
+            }
+          ],
+          "retainedClicks": [],
+          "wheels": [],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              437,
+              437,
+              437
+            ],
+            "peakLowerAreaProjectiles": 74
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 79.72799682617188,
+              "energy": 0.11081438511610031,
+              "lowFlux": 0.4424970746040344,
+              "midFlux": 0.35192665457725525,
+              "highFlux": 0.20557625591754913
+            }
+          ],
+          "rings": 1,
+          "count": 32,
+          "projectiles": 29,
+          "secondRingOnset": null,
+          "warningSeconds": 1.0200009287997602,
+          "pattern": "burst|x=0.7|y=0.35|source=0.78|travel=0.58|radius=0.62|count=32|rings=1|warning=4.39277|duration=1.4",
+          "seconds": 79.7279967409526,
+          "riskProxy": [
+            79.5779967409526,
+            81.34567560463913
+          ],
+          "removed": [
+            {
+              "id": 262,
+              "t": 80.59999992983178
+            }
+          ],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 260,
+              "start": 78.27000008463175,
+              "end": 81.97999992983178
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              435,
+              435,
+              435
+            ],
+            "peakLowerAreaProjectiles": 12
+          }
+        },
+        {
+          "type": "bomb",
+          "onsets": [
+            {
+              "seconds": 99.47733306884766,
+              "energy": 0.12141706794500351,
+              "lowFlux": 0.5827370882034302,
+              "midFlux": 0.20139768719673157,
+              "highFlux": 0.21586523950099945
+            }
+          ],
+          "rings": 1,
+          "count": 34,
+          "projectiles": 30,
+          "secondRingOnset": null,
+          "warningSeconds": 1.0199994444598701,
+          "pattern": "burst|x=0.3|y=0.39|source=0.22|travel=0.58|radius=0.62|count=34|rings=1|warning=4.40652|duration=1.4",
+          "seconds": 99.47733305089933,
+          "riskProxy": [
+            99.32733305089933,
+            101.00308099920056
+          ],
+          "removed": [],
+          "retainedClicks": [],
+          "wheels": [
+            {
+              "id": 326,
+              "start": 97.79000006014907,
+              "end": 101.49000006014907
+            }
+          ],
+          "approxNewAndSpecialHazards": {
+            "initialZones": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "minReachableGridPoints": [
+              150,
+              160,
+              140
+            ],
+            "finalReachable": [
+              438,
+              438,
+              438
+            ],
+            "peakLowerAreaProjectiles": 12
+          }
+        }
+      ],
+      "removedIds": [
+        74,
+        212,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        262
+      ]
+    }
+  ],
+  "model": {
+    "geometry": [
+      1792,
+      860
+    ],
+    "stepSeconds": 0.04,
+    "gridStepPx": 36,
+    "clearancePx": 55,
+    "limitations": "New fan and burst plus prior burst and laser approximations only. Does not include previous procedural/legacy barrage, true Pino hitbox, swept collision, input movement and actual render performance. Never a release safety or musical acceptance claim."
+  }
+}

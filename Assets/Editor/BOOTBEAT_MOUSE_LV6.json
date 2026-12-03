@@ -1973,6 +1973,10 @@
       "patternId": "music_fan|source=0.34|lanes=15|flight=4|pulses=3|gapx=0.6|gapwidth=0.31|drift=-0.14|p1=1.036974|p2=4.015338"
     },
     {
+      "beat": 214.205767,
+      "patternId": "burst|x=0.28|y=0.32|source=0.22|travel=0.58|radius=0.47|count=18|rings=1|warning=2.30149|duration=1.4"
+    },
+    {
       "beat": 226.9549,
       "patternId": "music_fan|source=0.64|lanes=17|flight=4.5|pulses=3|gapx=0.34|gapwidth=0.32|drift=0.15|p1=0.972012|p2=2.509146"
     },
@@ -1987,6 +1991,10 @@
     {
       "beat": 245.485619,
       "patternId": "music_fan|source=0.65|lanes=15|flight=4.8|pulses=2|gapx=0.36|gapwidth=0.33|drift=0.14|p1=1.497662"
+    },
+    {
+      "beat": 257.017102,
+      "patternId": "music_fan|source=0.36|lanes=23|flight=2.109924|pulses=3|gapx=0.65|gapwidth=0.42|drift=-0.035|p1=1.00429|p2=2.008597"
     },
     {
       "beat": 266.280149,
