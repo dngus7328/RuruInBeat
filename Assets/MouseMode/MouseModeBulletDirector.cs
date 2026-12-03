@@ -119,6 +119,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public AttackKind kind;
         public string legacyId;
         public float x, y, angle, width, radius, warning, duration;
+        public float sweep, travel, sourceX;
         // Rain: a real barrage serialized with the chart attack, not just a preview.
         public float drift;
         public int rows, gap;
@@ -144,6 +145,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             x = 0.5f,
             y = 0.62f,
             angle = 0f,
+            sweep = 0f,
+            travel = 1f,
+            sourceX = .5f,
             width = 0.055f,
             radius = 0.34f,
             warning = 1.5f,
@@ -167,6 +171,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 case "x": spec.x = number; break;
                 case "y": spec.y = number; break;
                 case "angle": spec.angle = number; break;
+                case "sweep": spec.sweep = number; break;
+                case "travel": spec.travel = number; break;
+                case "source": spec.sourceX = number; break;
                 case "width": spec.width = number; break;
                 case "radius": spec.radius = number; break;
                 case "count": spec.count = Mathf.RoundToInt(number); break;
@@ -182,7 +189,10 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         spec.x = Mathf.Clamp01(spec.x);
         spec.y = Mathf.Clamp01(spec.y);
         spec.angle = Mathf.Clamp(spec.angle, -70f, 70f);
-        spec.width = Mathf.Clamp(spec.width, 0.015f, 0.16f);
+        spec.sweep = Mathf.Clamp(spec.sweep,-70f-spec.angle,70f-spec.angle);
+        spec.travel = Mathf.Clamp(spec.travel,.20f,1f);
+        spec.sourceX = Mathf.Clamp(spec.sourceX,.12f,.88f);
+        spec.width = Mathf.Clamp(spec.width, 0.015f, spec.kind==AttackKind.Laser?.42f:.16f);
         spec.radius = Mathf.Clamp(spec.radius, 0.10f, 0.9f);
         spec.warning = Mathf.Clamp(spec.warning, 0.25f, 8f);
         spec.duration = Mathf.Clamp(spec.duration, 0.25f, 8f);
@@ -217,6 +227,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         {
             s += "|angle=" + spec.angle.ToString("0.###", c);
             s += "|width=" + spec.width.ToString("0.###", c);
+            if(Mathf.Abs(spec.sweep)>.001f)s += "|sweep=" + spec.sweep.ToString("0.###",c);
         }
         else
         {
@@ -224,6 +235,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             s += "|radius=" + spec.radius.ToString("0.###", c);
             s += "|count=" + spec.count.ToString(c);
             s += "|rings=" + Mathf.Clamp(spec.rings, 1, 3).ToString(c);
+            if(spec.travel<.999f)s += "|travel="+spec.travel.ToString("0.###",c);
+            if(Mathf.Abs(spec.sourceX-.5f)>.001f)s += "|source="+spec.sourceX.ToString("0.###",c);
         }
         return s + "|warning=" + spec.warning.ToString("0.###", c) +
             "|duration=" + spec.duration.ToString("0.###", c);
@@ -238,6 +251,11 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public Image chargeBand, tickA, tickB, bombTrail, reticleH, reticleV;
         public Image[] laserStreaks;
         public Image muzzleCore;
+        public Image sweepEndLeft,sweepEndRight;
+        public RuruLaserSweepWarning sweepWarning;
+        public float lastLaserAngle, attackBeat;
+        public double lastLaserTime;
+        public MouseModeChartData musicalChart;
         public readonly List<RectTransform> pellets = new List<RectTransform>();
         public bool wasFiring;
     }
@@ -915,6 +933,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 specialAttacks.Add(new SpecialAttack
                 {
                     spec = spec,
+                    attackBeat = attack.beat,
+                    musicalChart = chart,
                     warnStart = EnsureTelegraphLead(
                         MouseModeChartTiming.BeatToSeconds(chart, attack.beat - spec.warning),
                         hit, 0.65d),
@@ -1578,6 +1598,15 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 : shot.start + shot.direction * shot.speed * elapsed;
             SetProjectileVisualLayer(shot.body, current);
             shot.body.anchoredPosition = current;
+            if(shot.proceduralMotion&&shot.motion.boostBeat>0f)
+            {
+                float charge=MouseModeBulletPatternLibrary.ChargeWarningProgress(shot.motion,motionBeat);
+                // Baked hazard outline remains opaque. The pale-to-deep
+                // cue is essential, even with optional effects switched off.
+                shot.image.color=Color.Lerp(new Color(1f,.91f,.94f,1f),
+                    new Color(.78f,.49f,.62f,1f),charge);
+                shot.image.sprite=GetProjectileSprite(0,false);
+            }
             if (shot.proceduralMotion)
             {
                 float prevBeat = Mathf.Max(0f, motionBeat - .02f);
@@ -2236,6 +2265,18 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             EnsureLaserArtwork();
             // Ordered back-to-front: warning footprint, live body, interior
             // flow, and the emitter. All live beam layers share one axis.
+            if(Mathf.Abs(attack.spec.sweep)>.001f)
+            {
+                var go=new GameObject("SweepDangerPreview",typeof(RectTransform),typeof(CanvasRenderer),typeof(RuruLaserSweepWarning));
+                var rt=go.GetComponent<RectTransform>();
+                rt.SetParent(attack.root,false);
+                rt.anchorMin=rt.anchorMax=rt.pivot=new Vector2(.5f,.5f);
+                rt.anchoredPosition=Vector2.zero;
+                attack.sweepWarning=go.GetComponent<RuruLaserSweepWarning>();
+                attack.sweepWarning.raycastTarget=false;
+                attack.sweepEndLeft=MakeImage("SweepEndLeft",attack.root,null,Color.clear).GetComponent<Image>();
+                attack.sweepEndRight=MakeImage("SweepEndRight",attack.root,null,Color.clear).GetComponent<Image>();
+            }
             attack.chargeBand=MakeImage("FullDangerWidthPreview",attack.root,null,Color.clear).GetComponent<Image>();
             attack.outer=MakeImage("BeamOutline",attack.root,null,Color.clear).GetComponent<Image>();
             attack.face=MakeImage("BeamBody",attack.root,laserBodySprite,Color.white).GetComponent<Image>();
@@ -2247,7 +2288,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             for(int i=0;i<attack.laserStreaks.Length;i++)
                 attack.laserStreaks[i]=MakeImage("BeamFlow"+i,attack.root,laserStreakSprite,Color.clear).GetComponent<Image>();
             attack.source=MakeImage("LaserEmitterRing",attack.root,laserMuzzleSprite,Color.white).GetComponent<Image>();
-            attack.muzzleCore=MakeImage("LaserEmitterCore",attack.root,laserMuzzleSprite,Color.white).GetComponent<Image>();
+            attack.muzzleCore=MakeImage("LaserEmitterCore",attack.root,DangerPelletSprite(2),Color.white).GetComponent<Image>();
         }
         else
         {
@@ -2365,15 +2406,17 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             fireAt = firstFire,
             lastShotAt = lastFire,
             disappearAt = Math.Max(0.01d, lastFire + enemyLeaveAfterAttack),
-            fixedSource = spec.kind == AttackKind.Laser ||
+            fixedSource = spec.kind == AttackKind.Laser || spec.kind==AttackKind.Burst ||
                 (spec.kind == AttackKind.Legacy &&
-                MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId)),
-            sourceY = spec.kind == AttackKind.Laser
-                ? LaserSourceNormalized(spec.x).y
-                : MouseModeBulletPatternLibrary.ChoreographySourceY,
+                (MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId)||
+                 (spec.legacyId??"").Split('|')[0]=="adv_chargefan")),
+            sourceY = MouseModeBulletPatternLibrary.ChoreographySourceY,
             sourceX = spec.kind == AttackKind.Laser ? LaserSourceNormalized(spec.x).x :
+                spec.kind == AttackKind.Burst ? spec.sourceX :
                 spec.kind == AttackKind.Legacy
-                ? (MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId)
+                ? ((spec.legacyId??"").Split('|')[0]=="adv_chargefan" ?
+                    Mathf.Clamp(MouseModeBulletPatternLibrary.GetParameter(spec.legacyId,"source",.5f),.12f,.88f):
+                    MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId)
                     ? MouseModeBulletPatternLibrary.ChoreographySourceX(spec.legacyId) : .5f)
                 : Mathf.Clamp(spec.x, .14f, .86f)
         });
@@ -2647,12 +2690,54 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         return 1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(progress));
     }
 
-    private void LaserGeometry(SpecialAttack a,out Vector2 start,out Vector2 end,out float width)
+    public static float LaserAngleAtProgress(float angle,float sweep,float progress)
+    {
+        return Mathf.Lerp(angle,angle+sweep,Mathf.Clamp01(progress));
+    }
+
+    private float LaserAngleAtTime(SpecialAttack a,double now)
+    {
+        float progress=a.musicalChart!=null?
+            ((float)MouseModeChartTiming.SecondsToBeat(a.musicalChart,now)-a.attackBeat)/
+                Mathf.Max(.001f,a.spec.duration):
+            (float)((now-a.fireStart)/Math.Max(.001d,a.fireEnd-a.fireStart));
+        return LaserAngleAtProgress(a.spec.angle,a.spec.sweep,progress);
+    }
+
+    private void LaserGeometry(SpecialAttack a,float angle,out Vector2 start,out Vector2 end,out float width)
     {
         Vector2 source=LaserSourceNormalized(a.spec.x);
         start=LocalPoint(source.x,source.y);
-        end=LaserEnd(start,a.spec.angle);
+        end=LaserEnd(start,angle);
         width=Mathf.Max(30f,a.spec.width*bulletLayer.rect.width*1.15f);
+    }
+
+    // Subdivide the moving player/beam interval together. A small angular
+    // displacement bound avoids tunnelling between samples without treating
+    // the entire pre-announced sector as a simultaneous hitbox.
+    public static bool SweptLaserContact(Rect viewport,Vector2 origin,
+        float fromAngle,float toAngle,Vector2 fromPino,Vector2 toPino,float radius)
+    {
+        float angular=Mathf.Abs(toAngle-fromAngle);
+        if(angular<.00001f)
+        {
+            float r=toAngle*Mathf.Deg2Rad;
+            Vector2 end=ProjectileRayExit(viewport,origin,new Vector2(Mathf.Sin(r),-Mathf.Cos(r)));
+            return DistanceBetweenSegments(fromPino,toPino,origin,end)<radius;
+        }
+        float maxDistance=Mathf.Max(Vector2.Distance(origin,fromPino),Vector2.Distance(origin,toPino))+radius;
+        float stepDegrees=Mathf.Min(.5f,Mathf.Rad2Deg*.5f/Mathf.Max(1f,maxDistance));
+        int steps=Mathf.Clamp(Mathf.CeilToInt(angular/stepDegrees),1,4096);
+        for(int i=0;i<steps;i++)
+        {
+            float lo=i/(float)steps,hi=(i+1)/(float)steps;
+            float angle=Mathf.Lerp(fromAngle,toAngle,(lo+hi)*.5f)*Mathf.Deg2Rad;
+            Vector2 end=ProjectileRayExit(viewport,origin,new Vector2(Mathf.Sin(angle),-Mathf.Cos(angle)));
+            float tolerance=maxDistance*Mathf.Sin(angular*Mathf.Deg2Rad/(2f*steps));
+            if(DistanceBetweenSegments(Vector2.Lerp(fromPino,toPino,lo),
+                Vector2.Lerp(fromPino,toPino,hi),origin,end)<radius+tolerance)return true;
+        }
+        return false;
     }
 
     private static bool LaserOptionalMotion()
@@ -2665,7 +2750,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         float active, double now, Vector2 pinoLocal,
         Vector2 previousPinoLocalFrame)
     {
-        LaserGeometry(a,out Vector2 start,out Vector2 end,out float width);
+        float angle=firing?LaserAngleAtTime(a,now):a.spec.angle;
+        LaserGeometry(a,angle,out Vector2 start,out Vector2 end,out float width);
         Vector2 direction=(end-start).normalized;
         Vector2 across=new Vector2(-direction.y,direction.x);
         float length=Vector2.Distance(start,end);
@@ -2684,19 +2770,38 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         a.muzzleCore.enabled=true;
         a.source.rectTransform.anchoredPosition=start;
         a.muzzleCore.rectTransform.anchoredPosition=start;
-        float muzzleSize=Mathf.Clamp(width*.84f,34f,100f);
-        float ringSize=firing?muzzleSize*(1f+onset*.20f):
-            muzzleSize*Mathf.Lerp(1.22f,.78f,prep);
+        // Keep the nozzle compact on the original enemy face, even for a
+        // very wide beam. Avoid the former two oversized concentric rings.
+        float muzzleSize=Mathf.Clamp(width*.44f,24f,64f);
+        float ringSize=firing?muzzleSize*(1f+onset*.16f):
+            muzzleSize*Mathf.Lerp(1.30f,.82f,prep);
         a.source.rectTransform.sizeDelta=Vector2.one*ringSize;
         a.source.rectTransform.localRotation=Quaternion.Euler(0f,0f,
             motion?(firing?elapsed*35f:prep*105f):0f);
         a.source.color=firing?new Color(1f,.83f,.86f,.98f):
             new Color(1f,.63f,.70f,Mathf.Lerp(.52f,.98f,prep));
         a.muzzleCore.rectTransform.sizeDelta=Vector2.one*muzzleSize*
-            (firing?.56f:Mathf.Lerp(.35f,.66f,prep));
+            (firing?.42f:Mathf.Lerp(.23f,.48f,prep));
         a.muzzleCore.rectTransform.localRotation=Quaternion.Euler(0f,0f,45f);
         a.muzzleCore.color=new Color(1f,.90f,.84f,firing?.94f:Mathf.Lerp(.24f,.85f,prep));
 
+        if(a.sweepWarning!=null)
+        {
+            a.sweepWarning.enabled=!firing;
+            a.sweepEndLeft.enabled=a.sweepEndRight.enabled=!firing;
+            if(!firing)
+            {
+                float last=a.spec.angle+a.spec.sweep;
+                a.sweepWarning.SetGeometry(projectileViewport,start,a.spec.angle,last,width,
+                    new Color(.87f,.35f,.47f,.12f+.09f*prep));
+                Vector2 lastEnd=LaserEnd(start,last);
+                Vector2 lastDir=(lastEnd-start).normalized;
+                Vector2 side=new Vector2(-lastDir.y,lastDir.x)*width*.5f;
+                SetLine(a.sweepEndLeft.rectTransform,start-side,lastEnd-side,2.5f);
+                SetLine(a.sweepEndRight.rectTransform,start+side,lastEnd+side,2.5f);
+                a.sweepEndLeft.color=a.sweepEndRight.color=new Color(1f,.60f,.47f,.86f);
+            }
+        }
         if(firing)
         {
             // Strong instant strike; a stable, fully visible collision band
@@ -2727,8 +2832,11 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             // remains authoritative for collision.
             Vector2 fromPino=a.wasFiring&&hasPreviousPinoLocal?previousPinoLocalFrame:pinoLocal;
             if(pino!=null&&now>=invulnerableUntil&&
-                DistanceBetweenSegments(fromPino,pinoLocal,start,end)<width*.50f+PinoRadiusInBulletLayer())
+                SweptLaserContact(projectileViewport,start,a.wasFiring?a.lastLaserAngle:angle,
+                    angle,fromPino,pinoLocal,width*.50f+PinoRadiusInBulletLayer()))
                 RegisterHit(now);
+            a.lastLaserAngle=angle;
+            a.lastLaserTime=now;
             a.wasFiring=true;
         }
         else
@@ -2752,7 +2860,12 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
 
     private void RenderLaserAfterglow(SpecialAttack a,double now)
     {
-        LaserGeometry(a,out Vector2 start,out Vector2 end,out float width);
+        LaserGeometry(a,a.spec.angle+a.spec.sweep,out Vector2 start,out Vector2 end,out float width);
+        if(a.sweepWarning!=null)
+        {
+            a.sweepWarning.enabled=false;
+            a.sweepEndLeft.enabled=a.sweepEndRight.enabled=false;
+        }
         float t=Mathf.Clamp01((float)((now-a.fireEnd)/LaserAfterglowSeconds));
         float opacity=LaserResidualAlpha(t);
         a.outer.enabled=false;
@@ -2861,21 +2974,23 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             target + new Vector2(0, targetWidth), 2.2f);
         if (!firing)
         {
-            Vector2 source = virusEmitter != null ?
-                (Vector2)bulletLayer.InverseTransformPoint(virusEmitter.position) :
-                LocalPoint(0.5f, 0f);
-            Vector2 orbPos = Vector2.Lerp(source, target, prep);
-            a.orb.rectTransform.anchoredPosition = orbPos;
-            a.orb.rectTransform.localRotation = Quaternion.Euler(0, 0, prep * 360f);
-            a.orb.color = new Color(1f, .76f, .38f, .80f + .20f * prep);
+            Vector2 source=LocalPoint(a.spec.sourceX,MouseModeBulletPatternLibrary.ChoreographySourceY);
+            float travel=Mathf.Clamp01(prep/Mathf.Max(.20f,a.spec.travel));
+            Vector2 orbPos=Vector2.Lerp(source,target,Mathf.SmoothStep(0f,1f,travel));
+            float armed=a.spec.travel<.999f?Mathf.InverseLerp(a.spec.travel,1f,prep):0f;
+            a.orb.rectTransform.anchoredPosition=orbPos;
+            a.orb.rectTransform.localRotation=Quaternion.Euler(0,0,travel*270f);
+            a.orb.rectTransform.sizeDelta=Vector2.one*VisibleBulletSize()*(1f+.28f*armed);
+            a.orb.color=Color.Lerp(new Color(1f,.78f,.48f,.92f),new Color(1f,.41f,.35f,1f),armed);
             SetLine(a.bombTrail.rectTransform, source, orbPos,
                 Mathf.Max(3f, VisibleBulletSize() * .12f));
+            a.bombTrail.enabled=travel<.999f;
             a.bombTrail.color = new Color(.99f, .68f, .31f, .20f + .26f * prep);
             // Compact warning ring; departing shrapnel travels beyond it.
             float ringSize = Mathf.Max(16f, cueRadius * 2f * (0.92f + prep * 0.08f));
             a.ring.rectTransform.anchoredPosition = target;
             a.ring.rectTransform.sizeDelta = Vector2.one * ringSize;
-            a.ring.color = new Color(0.99f, 0.70f, 0.34f, 0.25f + prep * 0.25f);
+            a.ring.color = Color.Lerp(new Color(.99f,.70f,.34f,.50f),new Color(1f,.42f,.38f,.96f),armed);
         }
         else
         {

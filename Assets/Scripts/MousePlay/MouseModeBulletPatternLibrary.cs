@@ -21,6 +21,7 @@ public static class MouseModeBulletPatternLibrary
         public bool aimAtPino;
         // Choreographed paths preserve normalized geometry on different aspect ratios.
         public bool referenceAspect;
+        public float boostBeat, boostSpeed, boostWarn;
     }
 
     public static readonly string[] Ids = {
@@ -33,7 +34,7 @@ public static class MouseModeBulletPatternLibrary
         "mix_arc", "mix_cross", "mix_gate", "mix_sweep",
         "mix_echo", "mix_comet", "mix_ribbon",
         "fh_beat", "fh_curtain", "fh_cross", "fh_gate",
-        "fh_sweep", "fh_orbit", "fh_comet", "fh_finale"
+        "fh_sweep", "fh_orbit", "fh_comet", "fh_finale", "adv_chargefan"
     };
     public static readonly string[] Labels = {
         "이중 나선", "꽃잎 방사", "회전 소용돌이", "가속탄 편대", "감속 후 재가속",
@@ -48,7 +49,7 @@ public static class MouseModeBulletPatternLibrary
         "Full-Band Hit: 양쪽 박동", "Full-Band Hit: 열린 커튼",
         "Full-Band Hit: 대각 응답", "Full-Band Hit: 완만한 회피문",
         "Full-Band Hit: 왕복 쓸기", "Full-Band Hit: 유선형 흐름",
-        "Full-Band Hit: 분열 신호", "Full-Band Hit: 피날레"
+        "Full-Band Hit: 분열 신호", "Full-Band Hit: 피날레", "충전 후 가속 부채꼴"
     };
 
     private static MouseCustomBulletPattern[] runtimePatterns;
@@ -194,6 +195,10 @@ public static class MouseModeBulletPatternLibrary
         float turnT = s.turnBeat > 0f ? Mathf.Min(movingT, s.turnBeat) : movingT;
         float afterTurn = s.turnBeat > 0f ? Mathf.Max(0f, movingT - s.turnBeat) : 0f;
         float distance1 = s.speed * turnT + 0.5f * s.acceleration * turnT * turnT;
+        // The new charge motif is straight and uses a continuous distance
+        // integral with a beat-locked change of velocity.
+        if(s.boostBeat>0f&&s.boostSpeed>0f)
+            distance1=s.speed*Mathf.Min(turnT,s.boostBeat)+s.boostSpeed*Mathf.Max(0f,turnT-s.boostBeat);
         float velocityAtTurn = Mathf.Max(.015f, s.speed + s.acceleration * turnT);
         float distance2 = velocityAtTurn * afterTurn + .5f * s.acceleration * afterTurn * afterTurn;
         distance1 = Mathf.Max(0f, distance1);
@@ -218,6 +223,13 @@ public static class MouseModeBulletPatternLibrary
             local.x=originX+(local.x-originX)*(width/(height*2f));
         }
         return local;
+    }
+
+    public static float ChargeWarningProgress(Pellet pellet,float elapsedBeats)
+    {
+        if(pellet.boostBeat<=0f||pellet.boostSpeed<=0f)return 0f;
+        return Mathf.Clamp01((elapsedBeats-pellet.boostBeat+Mathf.Max(.01f,pellet.boostWarn))/
+            Mathf.Max(.01f,pellet.boostWarn));
     }
 
     private static void Add(List<Pellet> list, float beat, float x, float y,
@@ -281,6 +293,32 @@ public static class MouseModeBulletPatternLibrary
         const float v = .112f;
         switch (id)
         {
+            case "adv_chargefan":
+            {
+                int count=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"count",13f)),5,39);
+                int waves=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"waves",2f)),1,6);
+                float source=Mathf.Clamp(GetParameter(encoded,"source",.5f),.12f,.88f);
+                float spacing=Mathf.Clamp(GetParameter(encoded,"spacing",1.5f),.5f,8f);
+                float delay=Mathf.Clamp(GetParameter(encoded,"boost",2.5f),1.5f,8f);
+                float warning=Mathf.Clamp(GetParameter(encoded,"warn",1.1f),1f,delay);
+                float slow=Mathf.Clamp(GetParameter(encoded,"slow",.055f),.025f,.10f);
+                float fast=Mathf.Clamp(GetParameter(encoded,"fast",.25f),slow*1.5f,.40f);
+                float spread=Mathf.Clamp(GetParameter(encoded,"spread",106f),40f,150f);
+                for(int waveIndex=0;waveIndex<waves;waveIndex++)
+                    for(int i=0;i<count;i++)
+                    {
+                        float angle=-90f+Mathf.Lerp(-spread*.5f,spread*.5f,i/(float)(count-1))+
+                            (waveIndex%2==0?-5f:5f);
+                        // Two deliberately offset openings rather than a
+                        // uniform wall. Actual route still requires playtest.
+                        if(i==count/3||i==count/3+1)continue;
+                        s.Add(new Pellet{atBeat=waveIndex*spacing,lifeBeats=24f,
+                            origin=new Vector2(source,ChoreographySourceY),angle=angle,
+                            speed=slow,boostBeat=delay,boostSpeed=fast,boostWarn=warning,
+                            color=0});
+                    }
+                break;
+            }
             // BOOTBEAT: musical waves that cannot be bypassed by
             // camping at the initial center position.
             // Outer exits remain visible; avoid unavoidable full-width walls.

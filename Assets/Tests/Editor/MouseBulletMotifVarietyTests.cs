@@ -30,6 +30,42 @@ public sealed class MouseBulletMotifVarietyTests
     }
 
     [Test]
+    public void SweepingLaserTracksBothDirectionAndMovingCollision()
+    {
+        var director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
+        var parse=director.GetMethod("ParseAttack");
+        var encode=director.GetMethod("EncodeAttack");
+        var spec=parse.Invoke(null,new object[]{"laser|angle=-50|sweep=100|width=0.30"});
+        Assert.AreEqual(.30f,(float)spec.GetType().GetField("width").GetValue(spec),.001f);
+        StringAssert.Contains("sweep=100",(string)encode.Invoke(null,new[]{spec}));
+        var angle=director.GetMethod("LaserAngleAtProgress");
+        Assert.AreEqual(0f,(float)angle.Invoke(null,new object[]{-50f,100f,.5f}),.001f);
+        var contact=director.GetMethod("SweptLaserContact");
+        Rect field=new Rect(-900f,-500f,1800f,1000f);
+        Vector2 origin=new Vector2(0f,300f),pino=new Vector2(0f,-200f);
+        Assert.AreEqual(true,contact.Invoke(null,new object[]{field,origin,-50f,50f,pino,pino,10f}));
+        Assert.AreEqual(false,contact.Invoke(null,new object[]{field,origin,-50f,-40f,pino,pino,10f}));
+        Assert.AreEqual(true,contact.Invoke(null,new object[]{field,origin,0f,0f,new Vector2(-100f,-200f),new Vector2(100f,-200f),10f}));
+    }
+
+    [Test]
+    public void ChargeFanHasContinuousDistanceAndAdvanceWarning()
+    {
+        var pellets=(IList)PatternType.GetMethod("Generate").Invoke(null,new object[]{"adv_chargefan|boost=2.5|warn=1.1|slow=0.05|fast=0.25"});
+        Assert.Greater(pellets.Count,0);
+        object pellet=pellets[0];
+        var pos=PatternType.GetMethod("Position");
+        var warn=PatternType.GetMethod("ChargeWarningProgress");
+        Vector2 At(float beat)=>(Vector2)pos.Invoke(null,new object[]{pellet,beat,1800f,900f});
+        Assert.AreEqual(0f,(float)warn.Invoke(null,new object[]{pellet,1f}),.001f);
+        Assert.Greater((float)warn.Invoke(null,new object[]{pellet,2f}),.3f);
+        Assert.AreEqual(1f,(float)warn.Invoke(null,new object[]{pellet,2.5f}),.001f);
+        Assert.AreEqual(45f,Vector2.Distance(At(1.5f),At(2.5f)),.01f);
+        Assert.AreEqual(225f,Vector2.Distance(At(2.5f),At(3.5f)),.01f);
+        Assert.Less(Vector2.Distance(At(2.499f),At(2.501f)),.3f);
+    }
+
+    [Test]
     public void LaserSourceMatchesEnemyChoreographyAndResidualFades()
     {
         var director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");

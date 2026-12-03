@@ -25,6 +25,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
     [SerializeField] private int firstPattern,secondPattern,thirdPattern;
     [SerializeField] private float patternBpm=132f,patternSpacing=0f;
     [SerializeField] private bool multiplePatterns,thirdEnabled;
+    [SerializeField] private string rawFirst="",rawSecond="",rawThird="";
 
     static RuruDeveloperQAWindow()
     {
@@ -113,7 +114,15 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             Add(id,"[기존] "+id);
         Add("laser|x=0.35|angle=15|width=0.055|warning=1.5|duration=1.5","[특수] 레이저 · 왼쪽");
         Add("laser|x=0.65|angle=-15|width=0.055|warning=1.5|duration=1.5","[특수] 레이저 · 오른쪽");
+        Add("laser|x=0.5|angle=0|width=0.30|warning=3|duration=1","[보스] 대형 와이드 레이저");
+        Add("laser|x=0.5|angle=-52|sweep=104|width=0.045|warning=3|duration=5","[보스] 좌→우 회전 레이저");
+        Add("laser|x=0.5|angle=52|sweep=-104|width=0.045|warning=3|duration=5","[보스] 우→좌 회전 레이저");
+        Add("laser|x=0.22|angle=26|width=0.048|warning=2|duration=0.65","[보스] 연속 레이저 · 좌");
+        Add("laser|x=0.50|angle=0|width=0.048|warning=2|duration=0.65","[보스] 연속 레이저 · 중");
+        Add("laser|x=0.78|angle=-26|width=0.048|warning=2|duration=0.65","[보스] 연속 레이저 · 우");
         Add("burst|x=0.55|y=0.60|radius=0.32|count=12|warning=1.5|duration=2","[특수] 폭발 방사");
+        Add("burst|source=0.28|x=0.64|y=0.53|travel=0.60|radius=0.38|count=30|rings=2|warning=4|duration=2","[보스] 지정 위치 폭탄 · 2중 방사");
+        Add("adv_chargefan|source=0.50|waves=2|spacing=1.5|count=15|boost=2.5|warn=1.1|slow=0.055|fast=0.25","[보스] 지연 가속 부채꼴");
         Add("rain|rows=7|gap=3|warning=1.5|duration=3","[특수] 비 탄막");
         patternIds=ids.ToArray();patternLabels=labels.ToArray();
         int last=Mathf.Max(0,patternIds.Length-1);
@@ -138,9 +147,9 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         if(mode=="patterns")
         {
             if(patternIds.Length==0)return;
-            var list=new List<string>{patternIds[firstPattern]};
-            if(multiplePatterns)list.Add(patternIds[secondPattern]);
-            if(multiplePatterns&&thirdEnabled)list.Add(patternIds[thirdPattern]);
+            var list=new List<string>{string.IsNullOrWhiteSpace(rawFirst)?patternIds[firstPattern]:rawFirst.Trim()};
+            if(multiplePatterns)list.Add(string.IsNullOrWhiteSpace(rawSecond)?patternIds[secondPattern]:rawSecond.Trim());
+            if(multiplePatterns&&thirdEnabled)list.Add(string.IsNullOrWhiteSpace(rawThird)?patternIds[thirdPattern]:rawThird.Trim());
             request.patterns=list.ToArray();
             request.patternBpm=patternBpm;
             request.patternSpacing=patternSpacing;
@@ -219,14 +228,21 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             if(patternIds.Length>0)
             {
                 PatternPicker("패턴 1",ref firstPattern);
+                rawFirst=EditorGUILayout.TextField("1번 설정 직접 입력 (선택)",rawFirst);
                 multiplePatterns=EditorGUILayout.Toggle("두 번째 패턴",multiplePatterns);
                 if(multiplePatterns)
                 {
                     PatternPicker("패턴 2",ref secondPattern);
+                    rawSecond=EditorGUILayout.TextField("2번 설정 직접 입력 (선택)",rawSecond);
                     thirdEnabled=EditorGUILayout.Toggle("세 번째 패턴",thirdEnabled);
-                    if(thirdEnabled)PatternPicker("패턴 3",ref thirdPattern);
+                    if(thirdEnabled)
+                    {
+                        PatternPicker("패턴 3",ref thirdPattern);
+                        rawThird=EditorGUILayout.TextField("3번 설정 직접 입력 (선택)",rawThird);
+                    }
                     patternSpacing=EditorGUILayout.Slider("공격 기준 간격 (초)",patternSpacing,0f,8f);
                 }
+                if(GUILayout.Button("직접 입력 초기화"))rawFirst=rawSecond=rawThird="";
                 patternBpm=EditorGUILayout.Slider("검수 BPM",patternBpm,60f,220f);
                 if(charts.Length>0&&GUILayout.Button("선택곡 BPM 사용"))
                     patternBpm=Mathf.Clamp(charts[selected].data.bpm,60f,220f);
