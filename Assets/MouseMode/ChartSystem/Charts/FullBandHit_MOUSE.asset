@@ -2395,6 +2395,10 @@ MonoBehaviour:
     attacks:
     - beat: 9.123195
       patternId: fh_beat|choreo=1|phrase=4|waves=4|spokes=15|cadence=1.282917|flight=3.720459|source=0.5|flip=0|mass=2.1
+    - beat: 24.799166
+      patternId: burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=24|rings=1|warning=2.796|duration=1.4
+    - beat: 28.848432
+      patternId: burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=22|rings=1|warning=2.796|duration=1.4
     - beat: 37.020225
       patternId: fh_beat|choreo=1|shape=0|waves=2|lanes=9|cadence=1.154625|flight=3.367657|source=0.36|flip=1|mass=2.1
     - beat: 53.511819
@@ -2419,11 +2423,21 @@ MonoBehaviour:
       patternId: fh_beat|choreo=1|phrase=4|waves=4|spokes=15|cadence=1.266667|flight=3.673333|source=0.64|flip=1|mass=2.1
     - beat: 279.015174
       patternId: fh_curtain|choreo=1|shape=1|waves=3|lanes=9|cadence=1.149097|flight=3.351533|source=0.5|flip=0|mass=2.1
+    - beat: 291.759301
+      patternId: burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=24|rings=1|warning=2.787|duration=1.4
+    - beat: 294.782411
+      patternId: burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=22|rings=2|warning=2.787|duration=1.4
     - beat: 304.901776
       patternId: laser|x=0.5|angle=-18|width=0.064|warning=2.649307|duration=2.393952
+    - beat: 327.205765
+      patternId: burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=24|rings=1|warning=2.813|duration=1.4
+    - beat: 331.165289
+      patternId: burst|x=0.29|y=0.48|source=0.22|travel=0.58|radius=0.48|count=22|rings=1|warning=2.787|duration=1.4
     - beat: 340.450684
       patternId: fh_orbit|choreo=1|shape=4|waves=2|lanes=9|cadence=1.141808|flight=3.330273|source=0.64|flip=0|mass=2.1
     - beat: 363.984441
       patternId: fh_orbit|choreo=1|phrase=5|waves=4|spokes=15|cadence=1.282917|flight=3.720459|source=0.5|flip=1|mass=2.1
+    - beat: 382.904421
+      patternId: burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=24|rings=2|warning=2.787|duration=1.4
     - beat: 393.434639
       patternId: fh_beat|choreo=1|shape=0|waves=2|lanes=9|cadence=1.14|flight=3.325|source=0.36|flip=0|mass=2.1

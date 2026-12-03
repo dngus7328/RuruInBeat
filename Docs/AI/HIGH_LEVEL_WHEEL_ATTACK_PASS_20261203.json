@@ -1,0 +1,1255 @@
+{
+  "status": "APPLIED_TARGETED_REVIEW_CANDIDATE_NOT_RELEASE_VERIFIED",
+  "baseCommit": "787694a0736c66ebbaa7cac7059ec5a4b06450b6",
+  "scope": "Targeted wheel sustain gaps. No note, judgement, song level, tempo, score or existing attack edits. Archived PCM-derived onsets, not new listening. Full combined old+new collision model and actual Unity play NOT_RUN.",
+  "songs": [
+    {
+      "title": "합주의 일격",
+      "id": "FullBandHit_MOUSE",
+      "level": 13,
+      "sourceChartBlob": "62e83c58f92342d61595fd2e493bc236730b683b",
+      "sourceAudioBlob": "4c229afbab0088284c54b65f26b0bcbf3e7ede0a",
+      "analysisPath": "Reports/AudioChartRebuild/03fbc1f66e3a46d19c0f2437f9347710.analysis.json",
+      "analysisBlob": "b6896b4a623a6cd9cf40bc8a370e6f4250167bde",
+      "notes": 367,
+      "oldAttacks": 17,
+      "wheels": [
+        {
+          "id": 26,
+          "start": 7.23,
+          "end": 10.44,
+          "innerTaps": 0,
+          "onsets": 28,
+          "relativeSectionRms": 0.92,
+          "nearbyMarkers": [],
+          "newBursts": [
+            {
+              "beat": 24.799166,
+              "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=24|rings=1|warning=2.796|duration=1.4",
+              "seconds": 7.808,
+              "wheelId": 26,
+              "onsetSeconds": 7.808000087738037,
+              "onsetEnergy": 0.10087862610816956,
+              "lowFlux": 0.1055917888879776,
+              "middleFlux": 0.49386730790138245,
+              "highFlux": 0.400540828704834,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.8811497510442932,
+              "x": 0.29,
+              "y": 0.43,
+              "count": 24,
+              "rings": 1,
+              "radius": 0.6,
+              "localBeatSeconds": 0.3147894703761598
+            },
+            {
+              "beat": 28.848432,
+              "patternId": "burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=22|rings=1|warning=2.796|duration=1.4",
+              "seconds": 9.082666,
+              "wheelId": 26,
+              "onsetSeconds": 9.082666397094727,
+              "onsetEnergy": 0.10797427594661713,
+              "lowFlux": 0.3333263397216797,
+              "middleFlux": 0.29893067479133606,
+              "highFlux": 0.36774295568466187,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.8801513591717427,
+              "x": 0.71,
+              "y": 0.48,
+              "count": 22,
+              "rings": 1,
+              "radius": 0.48,
+              "localBeatSeconds": 0.3147894703761598
+            }
+          ],
+          "decision": "Selected wheel without internal taps; actual onset anchors and spatially separated warned bursts.",
+          "newFragmentsOnlyModel": {
+            "geometry": [
+              1792,
+              860
+            ],
+            "stepSeconds": 0.04,
+            "gridStepPx": 35,
+            "clearancePx": 55,
+            "results": [
+              {
+                "initialZone": 0,
+                "minReachableGridPoints": 135,
+                "final": 396
+              },
+              {
+                "initialZone": 1,
+                "minReachableGridPoints": 153,
+                "final": 396
+              },
+              {
+                "initialZone": 2,
+                "minReachableGridPoints": 126,
+                "final": 396
+              }
+            ],
+            "limitation": "New fragments only; discrete endpoints, no old hazards, no actual player input or swept collision."
+          }
+        },
+        {
+          "id": 95,
+          "start": 23.4,
+          "end": 25.95,
+          "innerTaps": 1,
+          "onsets": 14,
+          "relativeSectionRms": 0.88,
+          "nearbyMarkers": [],
+          "newBursts": [],
+          "decision": "Keep existing internal tap workload; review separately."
+        },
+        {
+          "id": 113,
+          "start": 29.15,
+          "end": 32.99,
+          "innerTaps": 0,
+          "onsets": 30,
+          "relativeSectionRms": 0.97,
+          "nearbyMarkers": [
+            {
+              "seconds": 27.4,
+              "id": "fh_cross|choreo=1|shape=2|waves=3|lanes=9|cadence=1.125741|flight=3.28341|source=0.5|flip=1|mass=2.1"
+            },
+            {
+              "seconds": 33.94,
+              "id": "laser|x=0.5|angle=18|width=0.064|warning=2.595458|duration=2.345293"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing surrounding attacks; measure actual overlap before further additions."
+        },
+        {
+          "id": 166,
+          "start": 42.54,
+          "end": 46.37,
+          "innerTaps": 0,
+          "onsets": 28,
+          "relativeSectionRms": 0.93,
+          "nearbyMarkers": [
+            {
+              "seconds": 40.48,
+              "id": "fh_curtain|choreo=1|shape=1|waves=3|lanes=9|cadence=1.125741|flight=3.28341|source=0.64|flip=1|mass=2.1"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing surrounding attacks; measure actual overlap before further additions."
+        },
+        {
+          "id": 188,
+          "start": 50.18,
+          "end": 54,
+          "innerTaps": 2,
+          "onsets": 29,
+          "relativeSectionRms": 0.98,
+          "nearbyMarkers": [
+            {
+              "seconds": 48.43,
+              "id": "fh_beat|choreo=1|shape=0|waves=3|lanes=9|cadence=1.136401|flight=3.314504|source=0.5|flip=0|mass=2.1"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing internal tap workload; review separately."
+        },
+        {
+          "id": 234,
+          "start": 61.91,
+          "end": 65.06,
+          "innerTaps": 0,
+          "onsets": 21,
+          "relativeSectionRms": 0.99,
+          "nearbyMarkers": [
+            {
+              "seconds": 60.64,
+              "id": "laser|x=0.63|angle=18|width=0.064|warning=2.628333|duration=2.375"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing surrounding attacks; measure actual overlap before further additions."
+        },
+        {
+          "id": 274,
+          "start": 72.64,
+          "end": 75.17,
+          "innerTaps": 0,
+          "onsets": 19,
+          "relativeSectionRms": 1.13,
+          "nearbyMarkers": [
+            {
+              "seconds": 70.75,
+              "id": "fh_cross|choreo=1|shape=2|waves=2|lanes=9|cadence=1.14|flight=3.325|source=0.36|flip=0|mass=2.1"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing surrounding attacks; measure actual overlap before further additions."
+        },
+        {
+          "id": 320,
+          "start": 83.38,
+          "end": 87.15,
+          "innerTaps": 2,
+          "onsets": 25,
+          "relativeSectionRms": 1.01,
+          "nearbyMarkers": [],
+          "newBursts": [],
+          "decision": "Keep existing internal tap workload; review separately."
+        },
+        {
+          "id": 347,
+          "start": 91.87,
+          "end": 95.63,
+          "innerTaps": 0,
+          "onsets": 30,
+          "relativeSectionRms": 1.08,
+          "nearbyMarkers": [
+            {
+              "seconds": 96.58,
+              "id": "laser|x=0.5|angle=-18|width=0.064|warning=2.649307|duration=2.393952"
+            }
+          ],
+          "newBursts": [
+            {
+              "beat": 291.759301,
+              "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=24|rings=1|warning=2.787|duration=1.4",
+              "seconds": 92.431999,
+              "wheelId": 347,
+              "onsetSeconds": 92.43199920654297,
+              "onsetEnergy": 0.1068110242486,
+              "lowFlux": 0.30385032296180725,
+              "middleFlux": 0.44384950399398804,
+              "highFlux": 0.2523001432418823,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.880105263157887,
+              "x": 0.29,
+              "y": 0.43,
+              "count": 24,
+              "rings": 1,
+              "radius": 0.6,
+              "localBeatSeconds": 0.3157894736842105
+            },
+            {
+              "beat": 294.782411,
+              "patternId": "burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=22|rings=2|warning=2.787|duration=1.4",
+              "seconds": 93.386665,
+              "wheelId": 347,
+              "onsetSeconds": 93.38666534423828,
+              "onsetEnergy": 0.10988182574510574,
+              "lowFlux": 0.6592620611190796,
+              "middleFlux": 0.15278758108615875,
+              "highFlux": 0.18795034289360046,
+              "ring2OnsetErrorMs": 13.9,
+              "warningSeconds": 0.880105263157887,
+              "x": 0.71,
+              "y": 0.48,
+              "count": 22,
+              "rings": 2,
+              "radius": 0.48,
+              "localBeatSeconds": 0.3157894736842105
+            }
+          ],
+          "decision": "Selected wheel without internal taps; actual onset anchors and spatially separated warned bursts.",
+          "newFragmentsOnlyModel": {
+            "geometry": [
+              1792,
+              860
+            ],
+            "stepSeconds": 0.04,
+            "gridStepPx": 35,
+            "clearancePx": 55,
+            "results": [
+              {
+                "initialZone": 0,
+                "minReachableGridPoints": 135,
+                "final": 398
+              },
+              {
+                "initialZone": 1,
+                "minReachableGridPoints": 153,
+                "final": 398
+              },
+              {
+                "initialZone": 2,
+                "minReachableGridPoints": 126,
+                "final": 398
+              }
+            ],
+            "limitation": "New fragments only; discrete endpoints, no old hazards, no actual player input or swept collision."
+          }
+        },
+        {
+          "id": 386,
+          "start": 102.23,
+          "end": 105.99,
+          "innerTaps": 0,
+          "onsets": 24,
+          "relativeSectionRms": 1.06,
+          "nearbyMarkers": [],
+          "newBursts": [
+            {
+              "beat": 327.205765,
+              "patternId": "burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=24|rings=1|warning=2.813|duration=1.4",
+              "seconds": 103.552002,
+              "wheelId": 386,
+              "onsetSeconds": 103.552001953125,
+              "onsetEnergy": 0.10767638683319092,
+              "lowFlux": 0.4405498206615448,
+              "middleFlux": 0.2479061484336853,
+              "highFlux": 0.3115440011024475,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.8798767984808507,
+              "x": 0.71,
+              "y": 0.43,
+              "count": 24,
+              "rings": 1,
+              "radius": 0.6,
+              "localBeatSeconds": 0.312789476886187
+            },
+            {
+              "beat": 331.165289,
+              "patternId": "burst|x=0.29|y=0.48|source=0.22|travel=0.58|radius=0.48|count=22|rings=1|warning=2.787|duration=1.4",
+              "seconds": 104.799995,
+              "wheelId": 386,
+              "onsetSeconds": 104.79999542236328,
+              "onsetEnergy": 0.1091710701584816,
+              "lowFlux": 0.4653676450252533,
+              "middleFlux": 0.2685818374156952,
+              "highFlux": 0.2660504877567291,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.880105263157887,
+              "x": 0.29,
+              "y": 0.48,
+              "count": 22,
+              "rings": 1,
+              "radius": 0.48,
+              "localBeatSeconds": 0.3157894736842105
+            }
+          ],
+          "decision": "Selected wheel without internal taps; actual onset anchors and spatially separated warned bursts.",
+          "newFragmentsOnlyModel": {
+            "geometry": [
+              1792,
+              860
+            ],
+            "stepSeconds": 0.04,
+            "gridStepPx": 35,
+            "clearancePx": 55,
+            "results": [
+              {
+                "initialZone": 0,
+                "minReachableGridPoints": 135,
+                "final": 395
+              },
+              {
+                "initialZone": 1,
+                "minReachableGridPoints": 153,
+                "final": 395
+              },
+              {
+                "initialZone": 2,
+                "minReachableGridPoints": 126,
+                "final": 395
+              }
+            ],
+            "limitation": "New fragments only; discrete endpoints, no old hazards, no actual player input or swept collision."
+          }
+        },
+        {
+          "id": 404,
+          "start": 109.14,
+          "end": 112.25,
+          "innerTaps": 1,
+          "onsets": 19,
+          "relativeSectionRms": 1.07,
+          "nearbyMarkers": [
+            {
+              "seconds": 107.73,
+              "id": "fh_orbit|choreo=1|shape=4|waves=2|lanes=9|cadence=1.141808|flight=3.330273|source=0.64|flip=0|mass=2.1"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing internal tap workload; review separately."
+        },
+        {
+          "id": 456,
+          "start": 120.73,
+          "end": 123.24,
+          "innerTaps": 0,
+          "onsets": 14,
+          "relativeSectionRms": 1.09,
+          "nearbyMarkers": [],
+          "newBursts": [
+            {
+              "beat": 382.904421,
+              "patternId": "burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=24|rings=2|warning=2.787|duration=1.4",
+              "seconds": 121.034668,
+              "wheelId": 456,
+              "onsetSeconds": 121.03466796875,
+              "onsetEnergy": 0.1205102801322937,
+              "lowFlux": 0.17140132188796997,
+              "middleFlux": 0.4494822919368744,
+              "highFlux": 0.37911638617515564,
+              "ring2OnsetErrorMs": 18.1,
+              "warningSeconds": 0.880105263157887,
+              "x": 0.71,
+              "y": 0.43,
+              "count": 24,
+              "rings": 2,
+              "radius": 0.6,
+              "localBeatSeconds": 0.3157894736842105
+            }
+          ],
+          "decision": "Selected wheel without internal taps; actual onset anchors and spatially separated warned bursts.",
+          "newFragmentsOnlyModel": {
+            "geometry": [
+              1792,
+              860
+            ],
+            "stepSeconds": 0.04,
+            "gridStepPx": 35,
+            "clearancePx": 55,
+            "results": [
+              {
+                "initialZone": 0,
+                "minReachableGridPoints": 135,
+                "final": 393
+              },
+              {
+                "initialZone": 1,
+                "minReachableGridPoints": 153,
+                "final": 393
+              },
+              {
+                "initialZone": 2,
+                "minReachableGridPoints": 126,
+                "final": 393
+              }
+            ],
+            "limitation": "New fragments only; discrete endpoints, no old hazards, no actual player input or swept collision."
+          }
+        }
+      ],
+      "added": [
+        {
+          "beat": 24.799166,
+          "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=24|rings=1|warning=2.796|duration=1.4",
+          "seconds": 7.808,
+          "wheelId": 26,
+          "onsetSeconds": 7.808000087738037,
+          "onsetEnergy": 0.10087862610816956,
+          "lowFlux": 0.1055917888879776,
+          "middleFlux": 0.49386730790138245,
+          "highFlux": 0.400540828704834,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.8811497510442932,
+          "x": 0.29,
+          "y": 0.43,
+          "count": 24,
+          "rings": 1,
+          "radius": 0.6,
+          "localBeatSeconds": 0.3147894703761598
+        },
+        {
+          "beat": 28.848432,
+          "patternId": "burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=22|rings=1|warning=2.796|duration=1.4",
+          "seconds": 9.082666,
+          "wheelId": 26,
+          "onsetSeconds": 9.082666397094727,
+          "onsetEnergy": 0.10797427594661713,
+          "lowFlux": 0.3333263397216797,
+          "middleFlux": 0.29893067479133606,
+          "highFlux": 0.36774295568466187,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.8801513591717427,
+          "x": 0.71,
+          "y": 0.48,
+          "count": 22,
+          "rings": 1,
+          "radius": 0.48,
+          "localBeatSeconds": 0.3147894703761598
+        },
+        {
+          "beat": 291.759301,
+          "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=24|rings=1|warning=2.787|duration=1.4",
+          "seconds": 92.431999,
+          "wheelId": 347,
+          "onsetSeconds": 92.43199920654297,
+          "onsetEnergy": 0.1068110242486,
+          "lowFlux": 0.30385032296180725,
+          "middleFlux": 0.44384950399398804,
+          "highFlux": 0.2523001432418823,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.880105263157887,
+          "x": 0.29,
+          "y": 0.43,
+          "count": 24,
+          "rings": 1,
+          "radius": 0.6,
+          "localBeatSeconds": 0.3157894736842105
+        },
+        {
+          "beat": 294.782411,
+          "patternId": "burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=22|rings=2|warning=2.787|duration=1.4",
+          "seconds": 93.386665,
+          "wheelId": 347,
+          "onsetSeconds": 93.38666534423828,
+          "onsetEnergy": 0.10988182574510574,
+          "lowFlux": 0.6592620611190796,
+          "middleFlux": 0.15278758108615875,
+          "highFlux": 0.18795034289360046,
+          "ring2OnsetErrorMs": 13.9,
+          "warningSeconds": 0.880105263157887,
+          "x": 0.71,
+          "y": 0.48,
+          "count": 22,
+          "rings": 2,
+          "radius": 0.48,
+          "localBeatSeconds": 0.3157894736842105
+        },
+        {
+          "beat": 327.205765,
+          "patternId": "burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=24|rings=1|warning=2.813|duration=1.4",
+          "seconds": 103.552002,
+          "wheelId": 386,
+          "onsetSeconds": 103.552001953125,
+          "onsetEnergy": 0.10767638683319092,
+          "lowFlux": 0.4405498206615448,
+          "middleFlux": 0.2479061484336853,
+          "highFlux": 0.3115440011024475,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.8798767984808507,
+          "x": 0.71,
+          "y": 0.43,
+          "count": 24,
+          "rings": 1,
+          "radius": 0.6,
+          "localBeatSeconds": 0.312789476886187
+        },
+        {
+          "beat": 331.165289,
+          "patternId": "burst|x=0.29|y=0.48|source=0.22|travel=0.58|radius=0.48|count=22|rings=1|warning=2.787|duration=1.4",
+          "seconds": 104.799995,
+          "wheelId": 386,
+          "onsetSeconds": 104.79999542236328,
+          "onsetEnergy": 0.1091710701584816,
+          "lowFlux": 0.4653676450252533,
+          "middleFlux": 0.2685818374156952,
+          "highFlux": 0.2660504877567291,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.880105263157887,
+          "x": 0.29,
+          "y": 0.48,
+          "count": 22,
+          "rings": 1,
+          "radius": 0.48,
+          "localBeatSeconds": 0.3157894736842105
+        },
+        {
+          "beat": 382.904421,
+          "patternId": "burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=24|rings=2|warning=2.787|duration=1.4",
+          "seconds": 121.034668,
+          "wheelId": 456,
+          "onsetSeconds": 121.03466796875,
+          "onsetEnergy": 0.1205102801322937,
+          "lowFlux": 0.17140132188796997,
+          "middleFlux": 0.4494822919368744,
+          "highFlux": 0.37911638617515564,
+          "ring2OnsetErrorMs": 18.1,
+          "warningSeconds": 0.880105263157887,
+          "x": 0.71,
+          "y": 0.43,
+          "count": 24,
+          "rings": 2,
+          "radius": 0.6,
+          "localBeatSeconds": 0.3157894736842105
+        }
+      ],
+      "newAttacks": 24,
+      "newFragmentCount": 185
+    },
+    {
+      "title": "찰나의 연주",
+      "id": "MabatakiNoSenritsu_MOUSE",
+      "level": 14,
+      "sourceChartBlob": "a5b923554c1b8b825e1b71d39f81ac546a1282f1",
+      "sourceAudioBlob": "9d21122ae0e5795819fdbfc6aae668dae29794d4",
+      "analysisPath": "Reports/AudioChartRebuild/ff97f124a1e0446cbe7cfb18c62e381e.analysis.json",
+      "analysisBlob": "2848e453f55cb0188304e09db2b4d4cfcd4617aa",
+      "notes": 326,
+      "oldAttacks": 17,
+      "wheels": [
+        {
+          "id": 54,
+          "start": 13.91,
+          "end": 16.77,
+          "innerTaps": 0,
+          "onsets": 20,
+          "relativeSectionRms": 0.94,
+          "nearbyMarkers": [],
+          "newBursts": [
+            {
+              "beat": 61.276312,
+              "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=26|rings=2|warning=3.675|duration=1.4",
+              "seconds": 14.464,
+              "wheelId": 54,
+              "onsetSeconds": 14.46399974822998,
+              "onsetEnergy": 0.11617299914360046,
+              "lowFlux": 0.6622445583343506,
+              "middleFlux": 0.19565017521381378,
+              "highFlux": 0.14210529625415802,
+              "ring2OnsetErrorMs": 18.94,
+              "warningSeconds": 0.8800020433607525,
+              "x": 0.29,
+              "y": 0.43,
+              "count": 26,
+              "rings": 2,
+              "radius": 0.6,
+              "localBeatSeconds": 0.2394563383294568
+            }
+          ],
+          "decision": "Selected wheel without internal taps; actual onset anchors and spatially separated warned bursts.",
+          "newFragmentsOnlyModel": {
+            "geometry": [
+              1792,
+              860
+            ],
+            "stepSeconds": 0.04,
+            "gridStepPx": 35,
+            "clearancePx": 55,
+            "results": [
+              {
+                "initialZone": 0,
+                "minReachableGridPoints": 135,
+                "final": 414
+              },
+              {
+                "initialZone": 1,
+                "minReachableGridPoints": 153,
+                "final": 414
+              },
+              {
+                "initialZone": 2,
+                "minReachableGridPoints": 126,
+                "final": 414
+              }
+            ],
+            "limitation": "New fragments only; discrete endpoints, no old hazards, no actual player input or swept collision."
+          }
+        },
+        {
+          "id": 72,
+          "start": 20.19,
+          "end": 24.87,
+          "innerTaps": 2,
+          "onsets": 36,
+          "relativeSectionRms": 0.99,
+          "nearbyMarkers": [
+            {
+              "seconds": 18.05,
+              "id": "mix_sweep|choreo=1|shape=4|waves=3|lanes=9|cadence=1.545562|flight=4.507888|source=0.64|flip=0|mass=2.1"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing internal tap workload; review separately."
+        },
+        {
+          "id": 90,
+          "start": 28.04,
+          "end": 31.84,
+          "innerTaps": 0,
+          "onsets": 29,
+          "relativeSectionRms": 0.93,
+          "nearbyMarkers": [
+            {
+              "seconds": 26.3,
+              "id": "mix_arc|choreo=1|shape=0|waves=3|lanes=9|cadence=1.512586|flight=4.411708|source=0.5|flip=1|mass=2.1"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing surrounding attacks; measure actual overlap before further additions."
+        },
+        {
+          "id": 118,
+          "start": 37.36,
+          "end": 42.24,
+          "innerTaps": 0,
+          "onsets": 39,
+          "relativeSectionRms": 0.98,
+          "nearbyMarkers": [],
+          "newBursts": [
+            {
+              "beat": 165.164785,
+              "patternId": "burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=26|rings=1|warning=3.653|duration=1.4",
+              "seconds": 38.837334,
+              "wheelId": 118,
+              "onsetSeconds": 38.83733367919922,
+              "onsetEnergy": 0.12804380059242249,
+              "lowFlux": 0.12218483537435532,
+              "middleFlux": 0.5349686741828918,
+              "highFlux": 0.34284645318984985,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.8800303220594543,
+              "x": 0.71,
+              "y": 0.43,
+              "count": 26,
+              "rings": 1,
+              "radius": 0.6,
+              "localBeatSeconds": 0.24090619273459044
+            },
+            {
+              "beat": 169.481822,
+              "patternId": "burst|x=0.29|y=0.48|source=0.22|travel=0.58|radius=0.48|count=24|rings=1|warning=3.653|duration=1.4",
+              "seconds": 39.877335,
+              "wheelId": 118,
+              "onsetSeconds": 39.87733459472656,
+              "onsetEnergy": 0.10544706881046295,
+              "lowFlux": 0.4273591637611389,
+              "middleFlux": 0.291780024766922,
+              "highFlux": 0.2808608114719391,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.8800303220594614,
+              "x": 0.29,
+              "y": 0.48,
+              "count": 24,
+              "rings": 1,
+              "radius": 0.48,
+              "localBeatSeconds": 0.24090619273459044
+            }
+          ],
+          "decision": "Selected wheel without internal taps; actual onset anchors and spatially separated warned bursts.",
+          "newFragmentsOnlyModel": {
+            "geometry": [
+              1792,
+              860
+            ],
+            "stepSeconds": 0.04,
+            "gridStepPx": 35,
+            "clearancePx": 55,
+            "results": [
+              {
+                "initialZone": 0,
+                "minReachableGridPoints": 135,
+                "final": 414
+              },
+              {
+                "initialZone": 1,
+                "minReachableGridPoints": 153,
+                "final": 414
+              },
+              {
+                "initialZone": 2,
+                "minReachableGridPoints": 126,
+                "final": 414
+              }
+            ],
+            "limitation": "New fragments only; discrete endpoints, no old hazards, no actual player input or swept collision."
+          }
+        },
+        {
+          "id": 143,
+          "start": 47.19,
+          "end": 50.86,
+          "innerTaps": 2,
+          "onsets": 28,
+          "relativeSectionRms": 0.99,
+          "nearbyMarkers": [
+            {
+              "seconds": 51.66,
+              "id": "laser|x=0.37|angle=18|width=0.064|warning=3.402763|duration=3.19009"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing internal tap workload; review separately."
+        },
+        {
+          "id": 189,
+          "start": 58.05,
+          "end": 60.85,
+          "innerTaps": 0,
+          "onsets": 19,
+          "relativeSectionRms": 0.96,
+          "nearbyMarkers": [
+            {
+              "seconds": 56.65,
+              "id": "mix_cross|choreo=1|shape=1|waves=2|lanes=9|cadence=1.507972|flight=4.398251|source=0.36|flip=1|mass=2.1"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing surrounding attacks; measure actual overlap before further additions."
+        },
+        {
+          "id": 227,
+          "start": 67.55,
+          "end": 72.22,
+          "innerTaps": 0,
+          "onsets": 37,
+          "relativeSectionRms": 1.03,
+          "nearbyMarkers": [],
+          "newBursts": [
+            {
+              "beat": 289.28822,
+              "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=26|rings=1|warning=3.766|duration=1.4",
+              "seconds": 68.080002,
+              "wheelId": 227,
+              "onsetSeconds": 68.08000183105469,
+              "onsetEnergy": 0.11144072562456131,
+              "lowFlux": 0.3603929877281189,
+              "middleFlux": 0.34923553466796875,
+              "highFlux": 0.29037144780158997,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.8673397720437634,
+              "x": 0.29,
+              "y": 0.43,
+              "count": 26,
+              "rings": 1,
+              "radius": 0.6,
+              "localBeatSeconds": 0.23365304858815145
+            },
+            {
+              "beat": 300.26745,
+              "patternId": "burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=24|rings=1|warning=3.766|duration=1.4",
+              "seconds": 70.645332,
+              "wheelId": 227,
+              "onsetSeconds": 70.64533233642578,
+              "onsetEnergy": 0.1313174068927765,
+              "lowFlux": 0.4604913592338562,
+              "middleFlux": 0.25733983516693115,
+              "highFlux": 0.28216877579689026,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.8799373809829802,
+              "x": 0.71,
+              "y": 0.48,
+              "count": 24,
+              "rings": 1,
+              "radius": 0.48,
+              "localBeatSeconds": 0.23365304858815145
+            }
+          ],
+          "decision": "Selected wheel without internal taps; actual onset anchors and spatially separated warned bursts.",
+          "newFragmentsOnlyModel": {
+            "geometry": [
+              1792,
+              860
+            ],
+            "stepSeconds": 0.04,
+            "gridStepPx": 35,
+            "clearancePx": 55,
+            "results": [
+              {
+                "initialZone": 0,
+                "minReachableGridPoints": 135,
+                "final": 406
+              },
+              {
+                "initialZone": 1,
+                "minReachableGridPoints": 153,
+                "final": 406
+              },
+              {
+                "initialZone": 2,
+                "minReachableGridPoints": 126,
+                "final": 406
+              }
+            ],
+            "limitation": "New fragments only; discrete endpoints, no old hazards, no actual player input or swept collision."
+          }
+        },
+        {
+          "id": 260,
+          "start": 78.27,
+          "end": 81.98,
+          "innerTaps": 2,
+          "onsets": 25,
+          "relativeSectionRms": 1.06,
+          "nearbyMarkers": [
+            {
+              "seconds": 82.92,
+              "id": "laser|x=0.5|angle=18|width=0.064|warning=3.434581|duration=3.21992"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing internal tap workload; review separately."
+        },
+        {
+          "id": 301,
+          "start": 88.97,
+          "end": 93.62,
+          "innerTaps": 0,
+          "onsets": 31,
+          "relativeSectionRms": 0.94,
+          "nearbyMarkers": [
+            {
+              "seconds": 87.58,
+              "id": "mix_arc|choreo=1|shape=0|waves=2|lanes=9|cadence=1.545562|flight=4.507888|source=0.64|flip=1|mass=2.1"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing surrounding attacks; measure actual overlap before further additions."
+        },
+        {
+          "id": 326,
+          "start": 97.79,
+          "end": 101.49,
+          "innerTaps": 0,
+          "onsets": 24,
+          "relativeSectionRms": 1.09,
+          "nearbyMarkers": [
+            {
+              "seconds": 96.4,
+              "id": "mix_cross|choreo=1|shape=1|waves=2|lanes=9|cadence=1.550408|flight=4.522025|source=0.5|flip=0|mass=2.1"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing surrounding attacks; measure actual overlap before further additions."
+        },
+        {
+          "id": 384,
+          "start": 111.5,
+          "end": 114.27,
+          "innerTaps": 1,
+          "onsets": 23,
+          "relativeSectionRms": 1.06,
+          "nearbyMarkers": [
+            {
+              "seconds": 110.27,
+              "id": "laser|x=0.63|angle=18|width=0.064|warning=3.466955|duration=3.25027"
+            }
+          ],
+          "newBursts": [],
+          "decision": "Keep existing internal tap workload; review separately."
+        },
+        {
+          "id": 422,
+          "start": 120.67,
+          "end": 125.2,
+          "innerTaps": 0,
+          "onsets": 33,
+          "relativeSectionRms": 1.1,
+          "nearbyMarkers": [],
+          "newBursts": [
+            {
+              "beat": 518.281074,
+              "patternId": "burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=26|rings=2|warning=3.814|duration=1.4",
+              "seconds": 121.194664,
+              "wheelId": 422,
+              "onsetSeconds": 121.19466400146484,
+              "onsetEnergy": 0.1367001235485077,
+              "lowFlux": 0.7314466834068298,
+              "middleFlux": 0.10513878613710403,
+              "highFlux": 0.16341450810432434,
+              "ring2OnsetErrorMs": 23.29,
+              "warningSeconds": 0.8800807317545889,
+              "x": 0.71,
+              "y": 0.43,
+              "count": 26,
+              "rings": 2,
+              "radius": 0.6,
+              "localBeatSeconds": 0.2307500607641827
+            },
+            {
+              "beat": 524.244234,
+              "patternId": "burst|x=0.29|y=0.48|source=0.22|travel=0.58|radius=0.48|count=24|rings=1|warning=3.814|duration=1.4",
+              "seconds": 122.570664,
+              "wheelId": 422,
+              "onsetSeconds": 122.57066345214844,
+              "onsetEnergy": 0.13319070637226105,
+              "lowFlux": 0.5949849486351013,
+              "middleFlux": 0.20168322324752808,
+              "highFlux": 0.20333188772201538,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.8800807317545889,
+              "x": 0.29,
+              "y": 0.48,
+              "count": 24,
+              "rings": 1,
+              "radius": 0.48,
+              "localBeatSeconds": 0.2307500607641827
+            }
+          ],
+          "decision": "Selected wheel without internal taps; actual onset anchors and spatially separated warned bursts.",
+          "newFragmentsOnlyModel": {
+            "geometry": [
+              1792,
+              860
+            ],
+            "stepSeconds": 0.04,
+            "gridStepPx": 35,
+            "clearancePx": 55,
+            "results": [
+              {
+                "initialZone": 0,
+                "minReachableGridPoints": 135,
+                "final": 414
+              },
+              {
+                "initialZone": 1,
+                "minReachableGridPoints": 153,
+                "final": 414
+              },
+              {
+                "initialZone": 2,
+                "minReachableGridPoints": 126,
+                "final": 414
+              }
+            ],
+            "limitation": "New fragments only; discrete endpoints, no old hazards, no actual player input or swept collision."
+          }
+        },
+        {
+          "id": 457,
+          "start": 131.04,
+          "end": 134.72,
+          "innerTaps": 0,
+          "onsets": 29,
+          "relativeSectionRms": 1.17,
+          "nearbyMarkers": [],
+          "newBursts": [
+            {
+              "beat": 562.542818,
+              "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=26|rings=2|warning=3.814|duration=1.4",
+              "seconds": 131.408005,
+              "wheelId": 457,
+              "onsetSeconds": 131.4080047607422,
+              "onsetEnergy": 0.13540025055408478,
+              "lowFlux": 0.38609060645103455,
+              "middleFlux": 0.39683419466018677,
+              "highFlux": 0.21707524359226227,
+              "ring2OnsetErrorMs": 19.38,
+              "warningSeconds": 0.8800685472023417,
+              "x": 0.29,
+              "y": 0.43,
+              "count": 26,
+              "rings": 2,
+              "radius": 0.6,
+              "localBeatSeconds": 0.23074686607298064
+            },
+            {
+              "beat": 566.818775,
+              "patternId": "burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=24|rings=1|warning=3.814|duration=1.4",
+              "seconds": 132.394669,
+              "wheelId": 457,
+              "onsetSeconds": 132.39466857910156,
+              "onsetEnergy": 0.1182519942522049,
+              "lowFlux": 0.6080607771873474,
+              "middleFlux": 0.17712098360061646,
+              "highFlux": 0.21481820940971375,
+              "ring2OnsetErrorMs": null,
+              "warningSeconds": 0.8800685472023133,
+              "x": 0.71,
+              "y": 0.48,
+              "count": 24,
+              "rings": 1,
+              "radius": 0.48,
+              "localBeatSeconds": 0.23074686607298064
+            }
+          ],
+          "decision": "Selected wheel without internal taps; actual onset anchors and spatially separated warned bursts.",
+          "newFragmentsOnlyModel": {
+            "geometry": [
+              1792,
+              860
+            ],
+            "stepSeconds": 0.04,
+            "gridStepPx": 35,
+            "clearancePx": 55,
+            "results": [
+              {
+                "initialZone": 0,
+                "minReachableGridPoints": 135,
+                "final": 414
+              },
+              {
+                "initialZone": 1,
+                "minReachableGridPoints": 153,
+                "final": 414
+              },
+              {
+                "initialZone": 2,
+                "minReachableGridPoints": 126,
+                "final": 414
+              }
+            ],
+            "limitation": "New fragments only; discrete endpoints, no old hazards, no actual player input or swept collision."
+          }
+        }
+      ],
+      "added": [
+        {
+          "beat": 61.276312,
+          "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=26|rings=2|warning=3.675|duration=1.4",
+          "seconds": 14.464,
+          "wheelId": 54,
+          "onsetSeconds": 14.46399974822998,
+          "onsetEnergy": 0.11617299914360046,
+          "lowFlux": 0.6622445583343506,
+          "middleFlux": 0.19565017521381378,
+          "highFlux": 0.14210529625415802,
+          "ring2OnsetErrorMs": 18.94,
+          "warningSeconds": 0.8800020433607525,
+          "x": 0.29,
+          "y": 0.43,
+          "count": 26,
+          "rings": 2,
+          "radius": 0.6,
+          "localBeatSeconds": 0.2394563383294568
+        },
+        {
+          "beat": 165.164785,
+          "patternId": "burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=26|rings=1|warning=3.653|duration=1.4",
+          "seconds": 38.837334,
+          "wheelId": 118,
+          "onsetSeconds": 38.83733367919922,
+          "onsetEnergy": 0.12804380059242249,
+          "lowFlux": 0.12218483537435532,
+          "middleFlux": 0.5349686741828918,
+          "highFlux": 0.34284645318984985,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.8800303220594543,
+          "x": 0.71,
+          "y": 0.43,
+          "count": 26,
+          "rings": 1,
+          "radius": 0.6,
+          "localBeatSeconds": 0.24090619273459044
+        },
+        {
+          "beat": 169.481822,
+          "patternId": "burst|x=0.29|y=0.48|source=0.22|travel=0.58|radius=0.48|count=24|rings=1|warning=3.653|duration=1.4",
+          "seconds": 39.877335,
+          "wheelId": 118,
+          "onsetSeconds": 39.87733459472656,
+          "onsetEnergy": 0.10544706881046295,
+          "lowFlux": 0.4273591637611389,
+          "middleFlux": 0.291780024766922,
+          "highFlux": 0.2808608114719391,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.8800303220594614,
+          "x": 0.29,
+          "y": 0.48,
+          "count": 24,
+          "rings": 1,
+          "radius": 0.48,
+          "localBeatSeconds": 0.24090619273459044
+        },
+        {
+          "beat": 289.28822,
+          "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=26|rings=1|warning=3.766|duration=1.4",
+          "seconds": 68.080002,
+          "wheelId": 227,
+          "onsetSeconds": 68.08000183105469,
+          "onsetEnergy": 0.11144072562456131,
+          "lowFlux": 0.3603929877281189,
+          "middleFlux": 0.34923553466796875,
+          "highFlux": 0.29037144780158997,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.8673397720437634,
+          "x": 0.29,
+          "y": 0.43,
+          "count": 26,
+          "rings": 1,
+          "radius": 0.6,
+          "localBeatSeconds": 0.23365304858815145
+        },
+        {
+          "beat": 300.26745,
+          "patternId": "burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=24|rings=1|warning=3.766|duration=1.4",
+          "seconds": 70.645332,
+          "wheelId": 227,
+          "onsetSeconds": 70.64533233642578,
+          "onsetEnergy": 0.1313174068927765,
+          "lowFlux": 0.4604913592338562,
+          "middleFlux": 0.25733983516693115,
+          "highFlux": 0.28216877579689026,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.8799373809829802,
+          "x": 0.71,
+          "y": 0.48,
+          "count": 24,
+          "rings": 1,
+          "radius": 0.48,
+          "localBeatSeconds": 0.23365304858815145
+        },
+        {
+          "beat": 518.281074,
+          "patternId": "burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=26|rings=2|warning=3.814|duration=1.4",
+          "seconds": 121.194664,
+          "wheelId": 422,
+          "onsetSeconds": 121.19466400146484,
+          "onsetEnergy": 0.1367001235485077,
+          "lowFlux": 0.7314466834068298,
+          "middleFlux": 0.10513878613710403,
+          "highFlux": 0.16341450810432434,
+          "ring2OnsetErrorMs": 23.29,
+          "warningSeconds": 0.8800807317545889,
+          "x": 0.71,
+          "y": 0.43,
+          "count": 26,
+          "rings": 2,
+          "radius": 0.6,
+          "localBeatSeconds": 0.2307500607641827
+        },
+        {
+          "beat": 524.244234,
+          "patternId": "burst|x=0.29|y=0.48|source=0.22|travel=0.58|radius=0.48|count=24|rings=1|warning=3.814|duration=1.4",
+          "seconds": 122.570664,
+          "wheelId": 422,
+          "onsetSeconds": 122.57066345214844,
+          "onsetEnergy": 0.13319070637226105,
+          "lowFlux": 0.5949849486351013,
+          "middleFlux": 0.20168322324752808,
+          "highFlux": 0.20333188772201538,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.8800807317545889,
+          "x": 0.29,
+          "y": 0.48,
+          "count": 24,
+          "rings": 1,
+          "radius": 0.48,
+          "localBeatSeconds": 0.2307500607641827
+        },
+        {
+          "beat": 562.542818,
+          "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=26|rings=2|warning=3.814|duration=1.4",
+          "seconds": 131.408005,
+          "wheelId": 457,
+          "onsetSeconds": 131.4080047607422,
+          "onsetEnergy": 0.13540025055408478,
+          "lowFlux": 0.38609060645103455,
+          "middleFlux": 0.39683419466018677,
+          "highFlux": 0.21707524359226227,
+          "ring2OnsetErrorMs": 19.38,
+          "warningSeconds": 0.8800685472023417,
+          "x": 0.29,
+          "y": 0.43,
+          "count": 26,
+          "rings": 2,
+          "radius": 0.6,
+          "localBeatSeconds": 0.23074686607298064
+        },
+        {
+          "beat": 566.818775,
+          "patternId": "burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=24|rings=1|warning=3.814|duration=1.4",
+          "seconds": 132.394669,
+          "wheelId": 457,
+          "onsetSeconds": 132.39466857910156,
+          "onsetEnergy": 0.1182519942522049,
+          "lowFlux": 0.6080607771873474,
+          "middleFlux": 0.17712098360061646,
+          "highFlux": 0.21481820940971375,
+          "ring2OnsetErrorMs": null,
+          "warningSeconds": 0.8800685472023133,
+          "x": 0.71,
+          "y": 0.48,
+          "count": 24,
+          "rings": 1,
+          "radius": 0.48,
+          "localBeatSeconds": 0.23074686607298064
+        }
+      ],
+      "newAttacks": 26,
+      "newFragmentCount": 273
+    }
+  ]
+}
