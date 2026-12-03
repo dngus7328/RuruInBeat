@@ -28,7 +28,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     };
     // Short, action-first instructions. The current action always remains visible
     // beside the play field while the dialogue window is closed.
-    private static readonly string[] ChapterGuides = { "마우스로 이동", "원이 겹치면\n왼쪽 클릭", "원이 겹치면\n오른쪽 클릭", "W 노트를 따라\n끝까지 휠 돌리기", "마우스로\n붉은 탄막 회피", "노트를 맞히며\n탄막을 피해 줘." };
+    private static readonly string[] ChapterGuides = { "마우스로 이동", "원이 겹치면\n왼쪽 클릭", "원이 겹치면\n오른쪽 클릭", "시작과 끝에서\n휠 한 번씩", "마우스로\n붉은 탄막 회피", "노트를 맞히며\n탄막을 피해 줘." };
     private static readonly string[] ChapterSuccess =
     {
         "피노가 움직였어! 이제 손에 익었지?",
@@ -43,7 +43,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         "마우스를 움직이면 피노가 따라와. 먼저 가볍게 움직여 보자.",
         "이번에는 L 노트야. 원이 겹치는 순간 왼쪽 클릭!",
         "R 노트는 오른쪽 클릭이야. 앞에서 배운 박자를 기억해.",
-        "이번엔 W 노트. 휠을 돌려 시작하고 끝까지 돌려 줘.",
+        "W 노트는 시작과 끝에서 휠을 한 번씩 돌려. 이동 중에는 돌릴 필요 없어.",
         "빨간 건 노트가 아니야. 피노를 움직여 탄막을 피해!",
         "마지막이야. 노트 판정과 탄막 회피를 함께 해 보자."
     };
@@ -326,7 +326,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         {
             if (judgement != "MISS") startedWheels.Add(id);
             ShowLiveFeedback(judgement == "MISS" ? "괜찮아. 다음 W 노트의 시작을 맞춰 보자." :
-                "좋아! 이제 끝점까지 계속 휠을 돌려 줘.", 1.4f);
+                "좋아! 끝점에 도착하면 휠을 한 번 더 돌려 줘.", 1.4f);
             return;
         }
 
@@ -341,7 +341,8 @@ public sealed class MouseTutorialController : MonoBehaviour
         if (currentChapter == 5)
             mixedInputMask |= 1 << (int)kind;
 
-        // Only full wheel gestures count. The last chapter needs all three input families.
+        // Both wheel endpoints must be judged; intermediate scrolls are optional.
+        // The last chapter needs all three input families.
         if (currentChapter == 1 || currentChapter == 2 ||
             currentChapter == 3 || currentChapter == 5)
         {

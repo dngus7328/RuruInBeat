@@ -232,4 +232,30 @@ public sealed class LuluCoreScenesEditModeTests
                 SceneManager.SetActiveScene(previousActive);
         }
     }
+
+    [Test]
+    public void TutorialWheelGuideMatchesEndpointOnlyJudgement()
+    {
+        var asset=AssetDatabase.LoadMainAssetAtPath("Assets/Resources/TutorialStory.asset");
+        Assert.IsNotNull(asset);
+        var so=new SerializedObject(asset);
+        var type=Type.GetType("MouseTutorialController, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        const System.Reflection.BindingFlags flags=
+            System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
+        foreach(var pair in new[]{new[]{"chapterGuides","ChapterGuides"},new[]{"chapterLead","ChapterLead"}})
+        {
+            var property=so.FindProperty(pair[0]);
+            Assert.IsNotNull(property);
+            var field=type.GetField(pair[1],flags);
+            Assert.IsNotNull(field);
+            var fallback=(string[])field.GetValue(null);
+            Assert.AreEqual(fallback[3],property.GetArrayElementAtIndex(3).stringValue);
+            StringAssert.Contains("시작과 끝에서",fallback[3]);
+            StringAssert.Contains("한 번씩",fallback[3]);
+            StringAssert.DoesNotContain("끝까지",fallback[3]);
+        }
+        StringAssert.Contains("이동 중에는 돌릴 필요 없어",so.FindProperty("chapterLead")
+            .GetArrayElementAtIndex(3).stringValue);
+    }
 }
