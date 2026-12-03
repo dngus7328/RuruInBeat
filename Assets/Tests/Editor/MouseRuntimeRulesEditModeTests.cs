@@ -318,9 +318,9 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.AreEqual(1f,(float)Call(ribbon,"TrailVisibility",150f,100f,30f),.0001f);
     }
 
-    [TestCase("PERFECT", .105f, 1.43f, 1.43f)]
-    [TestCase("GREAT", .12f, 1.08f, .98f)]
-    [TestCase("GOOD", .145f, .78f, .62f)]
+    [TestCase("PERFECT", .075f, 1.43f, 1.43f)]
+    [TestCase("GREAT", .095f, 1.08f, .98f)]
+    [TestCase("GOOD", .12f, .78f, .62f)]
     [TestCase("MISS", .16f, .40f, .20f)]
     public void JudgedBodyHasDistinctVisualMotion(string grade, float duration, float x, float y)
     {
@@ -334,6 +334,35 @@ public sealed class MouseRuntimeRulesEditModeTests
         if (grade == "PERFECT" || grade == "GREAT") Assert.Greater(middle.x, start.x);
         else Assert.Less(middle.y, start.y);
         Assert.AreEqual(end, Call(player, "JudgedEchoScale", grade, 2f));
+    }
+
+    [Test]
+    public void ImpactAndCenterComboHaveFastBoundedFeedback()
+    {
+        var player=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        Assert.AreEqual(0f,(float)Call(player,"JudgementImpactProgress",0f),.0001f);
+        Assert.Greater((float)Call(player,"JudgementImpactProgress",.25f),.70f);
+        Assert.AreEqual(1f,(float)Call(player,"JudgementImpactProgress",1f),.0001f);
+        var hud=Resolve("MouseGameplayScoreComboHUD");
+        Assert.AreEqual(0f,(float)Call(hud,"ComboAlpha",0,.25f,true),.0001f);
+        Assert.AreEqual(.25f,(float)Call(hud,"ComboAlpha",1,.25f,true),.0001f);
+        Assert.AreEqual(0f,(float)Call(hud,"ComboAlpha",100,1f,false),.0001f);
+        Assert.AreEqual(0f,(float)Call(hud,"ComboAlpha",100,0f,true),.0001f);
+        Assert.AreEqual(1.05f,(float)Call(hud,"ComboPulseScale",.04f),.0001f);
+        Assert.AreEqual(1f,(float)Call(hud,"ComboPulseScale",.12f),.0001f);
+    }
+
+    [Test]
+    public void JudgementGainRespectsGradeAndSilence()
+    {
+        var manager=Resolve("NoteSoundManager");
+        var grade=manager.GetNestedType("NoteJudgement");
+        object perfect=Enum.Parse(grade,"Perfect"), great=Enum.Parse(grade,"Great"), good=Enum.Parse(grade,"Good");
+        float p=(float)Call(manager,"JudgementGain",.7f,perfect);
+        float g=(float)Call(manager,"JudgementGain",.7f,great);
+        Assert.Greater(p,g); Assert.Greater(g,(float)Call(manager,"JudgementGain",.7f,good));
+        Assert.AreEqual(0f,(float)Call(manager,"JudgementGain",0f,perfect),.0001f);
+        Assert.AreEqual(1f,(float)Call(manager,"JudgementGain",1f,perfect),.0001f);
     }
 
     [TestCase("TitleScene",false,false,false,true)]

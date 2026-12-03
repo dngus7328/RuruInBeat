@@ -33,6 +33,8 @@ public class SettingsCategoryController : MonoBehaviour
 
     private int selectedIndex;
     private int focusIndex;
+    private Slider comboOpacitySlider;
+    private TMP_Text comboOpacityNumber;
 
     private void Start()
     {
@@ -83,6 +85,7 @@ public class SettingsCategoryController : MonoBehaviour
             if(category.page.name=="ControlPage") BuildMouseControlGuide(category.page.transform);
             else
             {
+                if (category.page.name=="GamePage") BuildComboOpacity(category.page.transform);
                 StyleSliders(category.page.transform);
                 foreach (var label in category.page.GetComponentsInChildren<TMP_Text>(true))
                     if (label.text.Trim() == "레인 타격 표시")
@@ -150,6 +153,47 @@ public class SettingsCategoryController : MonoBehaviour
                 art.transform.SetAsFirstSibling();
             }
         }
+    }
+
+    private void BuildComboOpacity(Transform page)
+    {
+        if (comboOpacitySlider!=null) return;
+        var row=RuruConsoleUI.Region(page,"ComboOpacityRow",0f,0f,1f,1f);
+        RuruConsoleUI.Text(row,"Label","콤보 불투명도",.052f,.155f,.255f,.23f,30f,RuruConsoleUI.Paper,TextAlignmentOptions.MidlineLeft);
+        comboOpacityNumber=RuruConsoleUI.Text(row,"ValueText","25%",.79f,.155f,.93f,.23f,30f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
+        var sliderRect=RuruConsoleUI.Region(row,"Slider",.253f,.138f,.747f,.248f);
+        var clickArea=sliderRect.gameObject.AddComponent<Image>();
+        clickArea.color=Color.clear; clickArea.raycastTarget=true;
+        comboOpacitySlider=sliderRect.gameObject.AddComponent<Slider>();
+        var bg=RuruConsoleUI.Strip(sliderRect,"Background",0f,.42f,1f,.58f,RuruConsoleUI.Muted);
+        var fillArea=RuruConsoleUI.Region(sliderRect,"Fill Area",0f,.42f,1f,.58f);
+        var fill=RuruConsoleUI.Strip(fillArea,"Fill",0f,0f,1f,1f,RuruConsoleUI.Paper);
+        var handleArea=RuruConsoleUI.Region(sliderRect,"Handle Slide Area",.025f,0f,.975f,1f);
+        var knob=RuruConsoleUI.Strip(handleArea,"Handle",.5f,.5f,.5f,.5f,RuruConsoleUI.Paper);
+        knob.rectTransform.sizeDelta=new Vector2(36f,36f);
+        knob.raycastTarget=true;
+        comboOpacitySlider.fillRect=fill.rectTransform; comboOpacitySlider.handleRect=knob.rectTransform;
+        comboOpacitySlider.targetGraphic=knob; comboOpacitySlider.minValue=0f; comboOpacitySlider.maxValue=100f;
+        comboOpacitySlider.wholeNumbers=true;
+        comboOpacitySlider.navigation=new Navigation{mode=Navigation.Mode.None};
+        RefreshComboOpacity();
+        comboOpacitySlider.onValueChanged.AddListener(raw=>{
+            float value=Mathf.Clamp(Mathf.Round(raw/5f)*5f,0f,100f);
+            comboOpacitySlider.SetValueWithoutNotify(value);
+            comboOpacityNumber.text=Mathf.RoundToInt(value)+"%";
+            var save=SaveManager.Instance;
+            if(save!=null&&save.Data!=null){save.Data.comboOpacity=value/100f;save.SaveNow();}
+        });
+    }
+
+    public void RefreshComboOpacity()
+    {
+        if(comboOpacitySlider==null||comboOpacityNumber==null)return;
+        var save=SaveManager.Instance;
+        float opacity=save!=null&&save.Data!=null?save.Data.comboOpacity:.25f;
+        float value=Mathf.Clamp(Mathf.Round(opacity*20f)*5f,0f,100f);
+        comboOpacitySlider.SetValueWithoutNotify(value);
+        comboOpacityNumber.text=Mathf.RoundToInt(value)+"%";
     }
 
     private static void StyleSliders(Transform page)

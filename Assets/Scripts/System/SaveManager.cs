@@ -37,6 +37,7 @@ public class SaveManager : MonoBehaviour
         public float noteSpeed = 5f;
         public float brightness = 100f;
         public bool effectDisplay = true;
+        public float comboOpacity = .25f;
 
         // =====================================================
         // AUDIO
@@ -215,6 +216,9 @@ public class SaveManager : MonoBehaviour
                 Data =
                     new SaveData();
             }
+
+            if (!json.Contains("\"comboOpacity\"")) Data.comboOpacity=.25f;
+            Data.comboOpacity=float.IsNaN(Data.comboOpacity) ? .25f : Mathf.Clamp01(Data.comboOpacity);
 
             if (Data.songBestRecords == null)
                 Data.songBestRecords = new List<SongBestRecord>();

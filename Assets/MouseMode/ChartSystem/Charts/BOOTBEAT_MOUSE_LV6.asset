@@ -335,13 +335,13 @@ MonoBehaviour:
       endBeat: 76.963178
       path: []
     - id: 48
-      kind: 1
+      kind: 0
       beat: 76.962593
       position: {x: 0.347, y: 0.24}
       endBeat: 77.962593
       path: []
     - id: 49
-      kind: 0
+      kind: 1
       beat: 77.962007
       position: {x: 0.449, y: 0.24}
       endBeat: 78.962007
@@ -353,7 +353,7 @@ MonoBehaviour:
       endBeat: 79.939213
       path: []
     - id: 51
-      kind: 1
+      kind: 0
       beat: 79.960837
       position: {x: 0.653, y: 0.24}
       endBeat: 80.960837
@@ -371,13 +371,13 @@ MonoBehaviour:
       endBeat: 83.961879
       path: []
     - id: 54
-      kind: 0
+      kind: 1
       beat: 83.962239
       position: {x: 0.653, y: 0.45}
       endBeat: 84.962239
       path: []
     - id: 55
-      kind: 1
+      kind: 0
       beat: 84.940368
       position: {x: 0.551, y: 0.45}
       endBeat: 85.940368
@@ -395,7 +395,7 @@ MonoBehaviour:
       endBeat: 87.918857
       path: []
     - id: 58
-      kind: 0
+      kind: 1
       beat: 87.941447
       position: {x: 0.245, y: 0.45}
       endBeat: 88.941447
@@ -424,13 +424,13 @@ MonoBehaviour:
       endBeat: 101.963014
       path: []
     - id: 63
-      kind: 0
+      kind: 1
       beat: 101.965262
       position: {x: 0.551, y: 0.45}
       endBeat: 102.965262
       path: []
     - id: 64
-      kind: 1
+      kind: 0
       beat: 102.945237
       position: {x: 0.449, y: 0.45}
       endBeat: 103.945237
@@ -442,7 +442,7 @@ MonoBehaviour:
       endBeat: 104.969756
       path: []
     - id: 66
-      kind: 0
+      kind: 1
       beat: 104.950624
       position: {x: 0.245, y: 0.45}
       endBeat: 105.950624
@@ -454,13 +454,13 @@ MonoBehaviour:
       endBeat: 107.957004
       path: []
     - id: 68
-      kind: 1
+      kind: 0
       beat: 107.960193
       position: {x: 0.347, y: 0.24}
       endBeat: 108.960193
       path: []
     - id: 69
-      kind: 0
+      kind: 1
       beat: 108.94109
       position: {x: 0.449, y: 0.24}
       endBeat: 109.94109
@@ -610,7 +610,7 @@ MonoBehaviour:
       endBeat: 146.964727
       path: []
     - id: 103
-      kind: 1
+      kind: 0
       beat: 146.950219
       position: {x: 0.653, y: 0.45}
       endBeat: 147.950219
@@ -622,7 +622,7 @@ MonoBehaviour:
       endBeat: 148.958107
       path: []
     - id: 105
-      kind: 0
+      kind: 1
       beat: 148.921201
       position: {x: 0.449, y: 0.45}
       endBeat: 149.921201
@@ -634,7 +634,7 @@ MonoBehaviour:
       endBeat: 151.959376
       path: []
     - id: 107
-      kind: 1
+      kind: 0
       beat: 152.953641
       position: {x: 0.245, y: 0.45}
       endBeat: 153.953641
@@ -646,7 +646,7 @@ MonoBehaviour:
       endBeat: 154.91763
       path: []
     - id: 109
-      kind: 0
+      kind: 1
       beat: 154.948875
       position: {x: 0.347, y: 0.66}
       endBeat: 155.948875
@@ -794,7 +794,7 @@ MonoBehaviour:
       endBeat: 208.966221
       path: []
     - id: 146
-      kind: 1
+      kind: 0
       beat: 208.936425
       position: {x: 0.551, y: 0.24}
       endBeat: 209.936425
@@ -812,13 +812,13 @@ MonoBehaviour:
       endBeat: 211.944585
       path: []
     - id: 149
-      kind: 0
+      kind: 1
       beat: 211.959947
       position: {x: 0.755, y: 0.45}
       endBeat: 212.959947
       path: []
     - id: 150
-      kind: 1
+      kind: 0
       beat: 212.952745
       position: {x: 0.653, y: 0.45}
       endBeat: 213.952745
@@ -901,7 +901,7 @@ MonoBehaviour:
       endBeat: 234.986843
       path: []
     - id: 165
-      kind: 1
+      kind: 0
       beat: 235.977891
       position: {x: 0.551, y: 0.24}
       endBeat: 236.977891
@@ -913,7 +913,7 @@ MonoBehaviour:
       endBeat: 237.973416
       path: []
     - id: 167
-      kind: 0
+      kind: 1
       beat: 237.96894
       position: {x: 0.755, y: 0.24}
       endBeat: 238.96894
@@ -925,7 +925,7 @@ MonoBehaviour:
       endBeat: 239.964465
       path: []
     - id: 169
-      kind: 1
+      kind: 0
       beat: 239.982615
       position: {x: 0.653, y: 0.45}
       endBeat: 240.982615

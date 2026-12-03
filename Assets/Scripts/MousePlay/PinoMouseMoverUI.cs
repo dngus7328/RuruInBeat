@@ -8,17 +8,17 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Image))]
 public class PinoMouseMoverUI : MonoBehaviour
 {
-    [Header("±âÁ¸ ÇÇ³ë ¾Ö´Ï¸ŞÀÌ¼Ç")]
+    [Header("ê¸°ì¡´ í”¼ë…¸ ì• ë‹ˆë©”ì´ì…˜")]
     [SerializeField] private SpriteRenderer sourceRenderer;
 
-    [Header("ÇÇ³ë ÀÌµ¿ ¿µ¿ª")]
+    [Header("í”¼ë…¸ ì´ë™ ì˜ì—­")]
     [SerializeField] private RectTransform movementArea;
 
-    [Header("¸¶¿ì½º ÀÌµ¿")]
+    [Header("ë§ˆìš°ìŠ¤ ì´ë™")]
     [SerializeField] private float mouseSensitivity = 18f;
-    [SerializeField] private float maxMoveSpeed = 900f;
+    [SerializeField] private float maxMoveSpeed = 1350f;
 
-    [Header("ÀÏ½ÃÁ¤Áö")]
+    [Header("ì¼ì‹œì •ì§€")]
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private bool handleEscapeKey = true;
     [SerializeField] private bool pauseOnFocusLost = true;
@@ -51,7 +51,7 @@ public class PinoMouseMoverUI : MonoBehaviour
             transform.parent != movementArea)
         {
             Debug.LogError(
-                "PinoÀÇ Movement Area¸¦ ¿¬°áÇÏ¼¼¿ä.",
+                "Pinoì˜ Movement Areaë¥¼ ì—°ê²°í•˜ì„¸ìš”.",
                 this
             );
 
@@ -66,8 +66,8 @@ public class PinoMouseMoverUI : MonoBehaviour
         pinoImage.raycastTarget = false;
         pinoImage.preserveAspect = true;
 
-        // ±âÁ¸ PinoSpriteAnimator´Â °è¼Ó ÀÛµ¿ÇÑ´Ù.
-        // È­¸é¿¡´Â UI Image·Î¸¸ Ç¥½ÃÇÏ¿© Áßº¹ Ãâ·ÂÀ» ¸·´Â´Ù.
+        // ê¸°ì¡´ PinoSpriteAnimatorëŠ” ê³„ì† ì‘ë™í•œë‹¤.
+        // í™”ë©´ì—ëŠ” UI Imageë¡œë§Œ í‘œì‹œí•˜ì—¬ ì¤‘ë³µ ì¶œë ¥ì„ ë§‰ëŠ”ë‹¤.
         if (sourceRenderer != null)
             sourceRenderer.enabled = false;
     }
@@ -83,8 +83,8 @@ public class PinoMouseMoverUI : MonoBehaviour
 
     private void Update()
     {
-        // ´Ù¸¥ Ã¢À¸·Î ³ª°¬´Âµ¥ Æ÷Ä¿½º Äİ¹éÀÌ
-        // ´©¶ôµÈ °æ¿ì±îÁö È®ÀÎÇÑ´Ù.
+        // ë‹¤ë¥¸ ì°½ìœ¼ë¡œ ë‚˜ê°”ëŠ”ë° í¬ì»¤ìŠ¤ ì½œë°±ì´
+        // ëˆ„ë½ëœ ê²½ìš°ê¹Œì§€ í™•ì¸í•œë‹¤.
         if (pauseOnFocusLost &&
             gameplayActive &&
             !isPaused &&
@@ -116,7 +116,7 @@ public class PinoMouseMoverUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        // ±âÁ¸ ÇÇ³ë ¾Ö´Ï¸ŞÀÌ¼Ç¿¡¼­ ÇöÀç ½ºÇÁ¶óÀÌÆ® º¹»ç
+        // ê¸°ì¡´ í”¼ë…¸ ì• ë‹ˆë©”ì´ì…˜ì—ì„œ í˜„ì¬ ìŠ¤í”„ë¼ì´íŠ¸ ë³µì‚¬
         if (sourceRenderer != null &&
             pinoImage != null &&
             pinoImage.sprite != sourceRenderer.sprite)
@@ -124,7 +124,7 @@ public class PinoMouseMoverUI : MonoBehaviour
             pinoImage.sprite = sourceRenderer.sprite;
         }
 
-        // Ã¢ ÀüÈ¯ ÈÄ Ä¿¼­ »óÅÂ°¡ Ç®·Áµµ ´Ù½Ã Àû¿ë
+        // ì°½ ì „í™˜ í›„ ì»¤ì„œ ìƒíƒœê°€ í’€ë ¤ë„ ë‹¤ì‹œ ì ìš©
         UpdateCursor();
     }
 
@@ -155,8 +155,8 @@ public class PinoMouseMoverUI : MonoBehaviour
         if (movementArea == null)
             return;
 
-        // ºÎ¸ğ Pivot À§Ä¡¿¡ ¿µÇâÀ» ¹ŞÁö ¾Êµµ·Ï
-        // Áß¾Ó Anchor ±âÁØÀ¸·Î ÀÌµ¿ ¹üÀ§¸¦ °è»êÇÑ´Ù.
+        // ë¶€ëª¨ Pivot ìœ„ì¹˜ì— ì˜í–¥ì„ ë°›ì§€ ì•Šë„ë¡
+        // ì¤‘ì•™ Anchor ê¸°ì¤€ìœ¼ë¡œ ì´ë™ ë²”ìœ„ë¥¼ ê³„ì‚°í•œë‹¤.
         Rect area = movementArea.rect;
 
         float halfAreaWidth = area.width * 0.5f;
@@ -287,8 +287,8 @@ public class PinoMouseMoverUI : MonoBehaviour
             PauseGame();
         }
 
-        // Æ÷Ä¿½º°¡ µ¹¾Æ¿Íµµ ÀÏ½ÃÁ¤Áö´Â À¯Áö.
-        // ESC ¶Ç´Â Resume ¹öÆ°À¸·Î ÇØÁ¦ÇÑ´Ù.
+        // í¬ì»¤ìŠ¤ê°€ ëŒì•„ì™€ë„ ì¼ì‹œì •ì§€ëŠ” ìœ ì§€.
+        // ESC ë˜ëŠ” Resume ë²„íŠ¼ìœ¼ë¡œ í•´ì œí•œë‹¤.
         UpdateCursor();
     }
 

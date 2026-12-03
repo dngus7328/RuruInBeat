@@ -197,7 +197,16 @@ public class NoteSoundManager : MonoBehaviour
         if (clips == null) return;
         bool rightVoice = GetPlaybackPitch(noteType, judgement) != 1f && rightTapSource != null;
         if (rightVoice) SyncRightTapSource();
-        Play(clips.Get(judgement), noteVolume, false, rightVoice ? rightTapSource : source);
+        Play(clips.Get(judgement), JudgementGain(noteVolume, judgement), false, rightVoice ? rightTapSource : source);
+    }
+
+    // Preserve original clips and the user volume controls. Only the per-hit gain changes.
+    public static float JudgementGain(float baseVolume, NoteJudgement judgement)
+    {
+        float gain = judgement == NoteJudgement.Perfect ? 1.16f :
+            judgement == NoteJudgement.Great ? 1.07f :
+            judgement == NoteJudgement.Good ? .95f : 1f;
+        return Mathf.Clamp01(baseVolume * gain);
     }
 
     /// <summary>롱노트 유지 틱이 발생했을 때만 호출.</summary>

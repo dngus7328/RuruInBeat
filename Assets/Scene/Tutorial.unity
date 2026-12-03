@@ -221,7 +221,7 @@ MonoBehaviour:
   showCountdown: 1
   readySeconds: 1.4
   uiFont: {fileID: 12800000, guid: e8e9ce1c73a4e9b468d1fb389a7c2adb, type: 3}
-  feedbackDuration: 0.73
+  feedbackDuration: 0.28
   feedbackFontSize: 26
   feedbackBelowNoteGap: 15
   showHitPop: 1
@@ -1024,7 +1024,7 @@ MonoBehaviour:
   sourceRenderer: {fileID: 1487150423}
   movementArea: {fileID: 1337886664}
   mouseSensitivity: 18
-  maxMoveSpeed: 900
+  maxMoveSpeed: 1350
   pausePanel: {fileID: 2129040399}
   chartPlayer: {fileID: 363907690}
   handleEscape: 1

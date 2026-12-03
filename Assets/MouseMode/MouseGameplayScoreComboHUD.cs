@@ -17,8 +17,9 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
     [SerializeField] private Image songCover;
     private MouseModeChartAsset displayedChart;
     private int displayedScore = -1, displayedCombo = -1;
-    private float comboPop = 1f;
-    private Vector3 comboBaseScale = Vector3.one;
+    private float comboPulseElapsed = .12f;
+    private RectTransform centerCombo;
+    private CanvasGroup centerComboVisibility;
     private MouseBootSequenceUI bootSequence;
     private CanvasGroup readoutVisibility;
 
@@ -35,7 +36,7 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         readoutVisibility.alpha = bootSequence == null || bootSequence.IsHudRevealed ? 1f : 0f;
 
         // Never rebuild an authored object or overwrite its Inspector layout.
-        GetText(root, "Combo_Label", "COMBO", .69f,.60f,.80f,.92f,17,TextAlignmentOptions.Center);
+        var comboLabel = GetText(root, "Combo_Label", "COMBO", .69f,.60f,.80f,.92f,17,TextAlignmentOptions.Center);
         GetText(root, "Score_Label", "SCORE", .815f,.60f,.987f,.92f,17,TextAlignmentOptions.MidlineRight);
         if (comboValue == null) comboValue = GetText(root,"Combo_Value","0",.69f,.08f,.80f,.65f,40,TextAlignmentOptions.Center);
         if (scoreValue == null) scoreValue = GetText(root,"Score_Value","0000000",.815f,.08f,.987f,.65f,42,TextAlignmentOptions.MidlineRight);
@@ -48,9 +49,56 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         }
         songCover.raycastTarget = false;
         songCover.preserveAspect = true;
-        if (comboValue != null) comboBaseScale = comboValue.rectTransform.localScale;
+        MoveComboToCenter(comboLabel);
         RefreshValues(true);
         RefreshSongReadout();
+    }
+
+    private void MoveComboToCenter(TMP_Text label)
+    {
+        var stage = transform.parent != null ? transform.parent.Find("PlayArea") as RectTransform : null;
+        if (stage == null || label == null || comboValue == null) return;
+        var holder = new GameObject("CenterCombo", typeof(RectTransform), typeof(CanvasGroup));
+        holder.layer = stage.gameObject.layer;
+        centerCombo = holder.GetComponent<RectTransform>();
+        centerCombo.SetParent(stage, false);
+        var background = stage.Find("Background");
+        centerCombo.SetSiblingIndex(background != null ? background.GetSiblingIndex()+1 : 0);
+        centerCombo.anchorMin = centerCombo.anchorMax = centerCombo.pivot = new Vector2(.5f,.5f);
+        centerCombo.anchoredPosition = Vector2.zero;
+        centerCombo.sizeDelta = new Vector2(520f,252f);
+        centerComboVisibility = holder.GetComponent<CanvasGroup>();
+        centerComboVisibility.alpha = 0f;
+        centerComboVisibility.interactable = false;
+        centerComboVisibility.blocksRaycasts = false;
+        PlaceCenterText(comboValue, .20f, 1f, 176f);
+        PlaceCenterText(label, 0f, .23f, 36f);
+    }
+
+    private void PlaceCenterText(TMP_Text text, float bottom, float top, float size)
+    {
+        var rt=text.rectTransform;
+        rt.SetParent(centerCombo,false);
+        rt.anchorMin=new Vector2(0f,bottom); rt.anchorMax=new Vector2(1f,top);
+        rt.pivot=new Vector2(.5f,.5f); rt.offsetMin=rt.offsetMax=Vector2.zero;
+        rt.localScale=Vector3.one;
+        text.alignment=TextAlignmentOptions.Center;
+        text.enableWordWrapping=false; text.enableAutoSizing=true;
+        text.fontSize=size; text.fontSizeMin=size*.60f; text.fontSizeMax=size;
+        text.margin=Vector4.zero; text.color=RuruConsoleUI.Paper;
+        text.raycastTarget=false;
+    }
+
+    public static float ComboAlpha(int combo, float opacity, bool hudRevealed)
+    {
+        return combo>0 && hudRevealed ? Mathf.Clamp01(opacity) : 0f;
+    }
+
+    public static float ComboPulseScale(float seconds)
+    {
+        float t=Mathf.Clamp(seconds,0f,.12f);
+        return t<.04f ? Mathf.Lerp(1f,1.05f,t/.04f) :
+            Mathf.Lerp(1.05f,1f,Mathf.SmoothStep(0f,1f,(t-.04f)/.08f));
     }
 
     private TMP_Text GetText(RectTransform root,string name,string value,float l,float b,float r,float t,float size,TextAlignmentOptions align)
@@ -86,10 +134,13 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
             readoutVisibility.alpha = bootSequence == null || bootSequence.IsHudRevealed ? 1f : 0f;
         RefreshValues(false);
         RefreshSongReadout();
-        if (Mathf.Abs(comboPop - 1f) > .001f)
+        if (centerComboVisibility != null)
         {
-            comboPop = Mathf.MoveTowards(comboPop,1f,Time.unscaledDeltaTime*1.8f);
-            comboValue.rectTransform.localScale = comboBaseScale * comboPop;
+            var save=SaveManager.Instance;
+            float opacity=save!=null && save.Data!=null ? save.Data.comboOpacity : .25f;
+            centerComboVisibility.alpha=ComboAlpha(displayedCombo,opacity,bootSequence==null||bootSequence.IsHudRevealed);
+            comboPulseElapsed=displayedCombo>0 ? Mathf.Min(.12f,comboPulseElapsed+Time.unscaledDeltaTime) : .12f;
+            centerCombo.localScale=Vector3.one*ComboPulseScale(comboPulseElapsed);
         }
     }
 
@@ -126,14 +177,11 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         }
         if (force || combo != displayedCombo)
         {
-            if (displayedCombo >= 0 && combo > displayedCombo)
-            {
-                comboBaseScale = comboValue.rectTransform.localScale / Mathf.Max(.001f,comboPop);
-                comboPop = 1.055f;
-                comboValue.rectTransform.localScale = comboBaseScale * comboPop;
-            }
+            if (displayedCombo >= 0 && combo > displayedCombo) comboPulseElapsed=0f;
+            if (combo <= 0) comboPulseElapsed=.12f;
             displayedCombo = combo;
             comboValue.text = Mathf.Max(0,combo).ToString();
+            if (combo <= 0 && centerComboVisibility != null) centerComboVisibility.alpha=0f;
         }
     }
 }

@@ -49,6 +49,17 @@ public sealed class MouseApproachRingTimingEditModeTests
     }
 
     [Test]
+    public void FasterDefaultRetainsSlowAndFastSettingsAndExactHitTime()
+    {
+        var type=Type.GetType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer, Assembly-CSharp");
+        var method=type.GetMethod("ApproachTravelForSpeed");
+        Assert.AreEqual(1.75f,(float)method.Invoke(null,new object[]{1.75f,5f}),.0001f);
+        Assert.AreEqual(2.8f,(float)method.Invoke(null,new object[]{1.75f,1f}),.0001f);
+        Assert.AreEqual(.7f,(float)method.Invoke(null,new object[]{1.75f,10f}),.0001f);
+        Assert.AreEqual(1f,Scale(10d,10d,1.75f,3.3f),.0001f);
+    }
+
+    [Test]
     public void GuideStartsAtConfiguredSize()
     {
         Assert.AreEqual(1.8f, Scale(10d, 8.25d, 1.75f, 1.8f), .0001f);

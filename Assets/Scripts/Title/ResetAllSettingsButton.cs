@@ -79,8 +79,8 @@ public class ResetAllSettingsButton : MonoBehaviour
         if (messageText != null)
         {
             messageText.text =
-                "¸ğµç ¼³Á¤À» ±âº»°ªÀ¸·Î ÃÊ±âÈ­ÇÕ´Ï´Ù. " +
-                "ÇÏ½Ã°Ú½À´Ï±î?";
+                "ëª¨ë“  ì„¤ì •ì„ ê¸°ë³¸ê°’ìœ¼ë¡œ ì´ˆê¸°í™”í•©ë‹ˆë‹¤. " +
+                "í•˜ì‹œê² ìŠµë‹ˆê¹Œ?";
         }
 
         if (confirmPanel != null)
@@ -109,31 +109,31 @@ public class ResetAllSettingsButton : MonoBehaviour
         )
         {
             Debug.LogError(
-                "ResetAllSettingsButton: SaveManager°¡ ¾ø½À´Ï´Ù."
+                "ResetAllSettingsButton: SaveManagerê°€ ì—†ìŠµë‹ˆë‹¤."
             );
 
             return;
         }
 
-        // ÀúÀå°ª ±âº»°ªÀ¸·Î º¯°æ
+        // ì €ì¥ê°’ ê¸°ë³¸ê°’ìœ¼ë¡œ ë³€ê²½
         ResetSaveData();
 
-        // °ÔÀÓ ¼³Á¤
+        // ê²Œì„ ì„¤ì •
         ResetGameSettings();
 
-        // »ç¿îµå ¼³Á¤
+        // ì‚¬ìš´ë“œ ì„¤ì •
         ResetAudioSettings();
 
-        // È­¸é ¼³Á¤
+        // í™”ë©´ ì„¤ì •
         ResetDisplaySettings();
 
-        // Å° ¼³Á¤
+        // í‚¤ ì„¤ì •
         ResetKeySettings();
 
-        // ÃÖÁ¾ ÀúÀå
+        // ìµœì¢… ì €ì¥
         SaveManager.Instance.SaveNow();
 
-        // È®ÀÎÃ¢¸¸ ´İÀ½
+        // í™•ì¸ì°½ë§Œ ë‹«ìŒ
         if (confirmPanel != null)
         {
             confirmPanel.SetActive(false);
@@ -159,6 +159,7 @@ public class ResetAllSettingsButton : MonoBehaviour
         data.noteSpeed = 5f;
         data.brightness = 100f;
         data.effectDisplay = true;
+        data.comboOpacity = .25f;
 
         // =========================
         // AUDIO
@@ -195,11 +196,14 @@ public class ResetAllSettingsButton : MonoBehaviour
         if (settingsRoot == null)
         {
             Debug.LogError(
-                "ResetAllSettingsButton: Settings Root°¡ ¿¬°áµÇÁö ¾Ê¾Ò½À´Ï´Ù."
+                "ResetAllSettingsButton: Settings Rootê°€ ì—°ê²°ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤."
             );
 
             return;
         }
+
+        foreach(var category in settingsRoot.GetComponentsInChildren<SettingsCategoryController>(true))
+            category.RefreshComboOpacity();
 
         // -------------------------
         // Timing
@@ -429,7 +433,7 @@ public class ResetAllSettingsButton : MonoBehaviour
         }
         else
         {
-            // UI°¡ ¾ø´õ¶óµµ ½ÇÁ¦ °ªÀº ÃÊ±âÈ­
+            // UIê°€ ì—†ë”ë¼ë„ ì‹¤ì œ ê°’ì€ ì´ˆê¸°í™”
             SaveManager.Instance.Data.vSync =
                 false;
 
@@ -468,7 +472,7 @@ public class ResetAllSettingsButton : MonoBehaviour
             target.GetType();
 
         // -------------------------
-        // private Slider slider Ã£±â
+        // private Slider slider ì°¾ê¸°
         // -------------------------
 
         FieldInfo sliderField =
@@ -482,7 +486,7 @@ public class ResetAllSettingsButton : MonoBehaviour
         {
             Debug.LogWarning(
                 targetType.Name +
-                ": slider ÇÊµå¸¦ Ã£Áö ¸øÇß½À´Ï´Ù."
+                ": slider í•„ë“œë¥¼ ì°¾ì§€ ëª»í–ˆìŠµë‹ˆë‹¤."
             );
 
             return;
@@ -496,19 +500,19 @@ public class ResetAllSettingsButton : MonoBehaviour
         {
             Debug.LogWarning(
                 targetType.Name +
-                ": Slider°¡ ¿¬°áµÇ¾î ÀÖÁö ¾Ê½À´Ï´Ù."
+                ": Sliderê°€ ì—°ê²°ë˜ì–´ ìˆì§€ ì•ŠìŠµë‹ˆë‹¤."
             );
 
             return;
         }
 
-        // ½ÇÁ¦ Slider À§Ä¡ º¯°æ
+        // ì‹¤ì œ Slider ìœ„ì¹˜ ë³€ê²½
         slider.SetValueWithoutNotify(
             value
         );
 
         // -------------------------
-        // ±âÁ¸ ¼³Á¤ Àû¿ë ÇÔ¼ö Ã£±â
+        // ê¸°ì¡´ ì„¤ì • ì ìš© í•¨ìˆ˜ ì°¾ê¸°
         // -------------------------
 
         MethodInfo method =
@@ -524,14 +528,14 @@ public class ResetAllSettingsButton : MonoBehaviour
                 targetType.Name +
                 ": " +
                 methodName +
-                " ÇÔ¼ö¸¦ Ã£Áö ¸øÇß½À´Ï´Ù."
+                " í•¨ìˆ˜ë¥¼ ì°¾ì§€ ëª»í–ˆìŠµë‹ˆë‹¤."
             );
 
             return;
         }
 
-        // ±âÁ¸ ÇÔ¼ö ½ÇÇà
-        // UI ¼ıÀÚ + ÀúÀå + ½ÇÁ¦ Àû¿ë
+        // ê¸°ì¡´ í•¨ìˆ˜ ì‹¤í–‰
+        // UI ìˆ«ì + ì €ì¥ + ì‹¤ì œ ì ìš©
         method.Invoke(
             target,
             new object[]
