@@ -238,4 +238,26 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.Less(diameter,height);
     }
 
+    [TestCase("저 움직임… 입력 신호랑 내 움직임이 연결된 건가?", "저 움직임… 입력\n신호랑 내 움직임이\n연결된 건가?")]
+    [TestCase("잘됐어! 이 신호를 이용하면 이상 데이터를 처리할 수 있겠는데?", "잘됐어! 이 신호를\n이용하면 이상 데이터를\n처리할 수 있겠는데?")]
+    public void MovementDialogueWrapsAtWordBoundaries(string source,string expected)
+    {
+        var method=RuntimeType("MouseTutorialController").GetMethod("WrapMovementProfileWords");
+        Assert.IsNotNull(method);
+        var measured=(Func<string,float>)(value=>value.Length);
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{source,12f,measured}));
+    }
+
+    [TestCase(0,false,false,0f,"클릭 / Space 다음 · A 자동")]
+    [TestCase(0,true,false,0f,"마우스를 움직여 보세요")]
+    [TestCase(1,false,false,110f,"")]
+    [TestCase(1,true,false,110f,"다음 ›")]
+    [TestCase(1,false,true,110f,"자동 진행 · A 해제")]
+    public void MovementDialogueShowsOnlyRelevantInputHint(int line,bool finished,bool auto,float distance,string expected)
+    {
+        var method=RuntimeType("MouseTutorialController").GetMethod("MovementProfileHint");
+        Assert.IsNotNull(method);
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{line,finished,auto,distance}));
+    }
+
 }

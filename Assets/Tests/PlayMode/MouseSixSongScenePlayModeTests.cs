@@ -148,6 +148,25 @@ public sealed class MouseSixSongScenePlayModeTests
         Assert.IsNotNull(mask.GetComponent<UnityEngine.UI.Mask>());
         var portrait=mask.Find("OriginalPinoExpression").GetComponent<UnityEngine.UI.Image>();
         Assert.IsNotNull(portrait.sprite,"Use a real existing Pino portrait.");
+        var shade=profile.transform.Find("ProfileShade");
+        Assert.IsNotNull(shade);
+        Assert.AreSame(Resources.Load<Sprite>("RuruArt/UI/TutorialGuideShade"),shade.GetComponent<UnityEngine.UI.Image>().sprite);
+        Assert.Less(shade.localScale.x,0f,"The shared shade must fade toward the center.");
+        var speech=Field(tutorial.GetType(),"profileText").GetValue(tutorial);
+        Assert.IsFalse((bool)speech.GetType().GetProperty("enableWordWrapping").GetValue(speech));
+        var lineType=RuntimeType("StoryLine");
+        var show=tutorial.GetType().GetMethod("ShowProfileLine",BindingFlags.Instance|BindingFlags.NonPublic);
+        foreach(string source in new[]{
+            "저 움직임… 입력 신호랑 내 움직임이 연결된 건가?",
+            "잘됐어! 이 신호를 이용하면 이상 데이터를 처리할 수 있겠는데?"})
+        {
+            object line=Activator.CreateInstance(lineType);
+            Field(lineType,"text").SetValue(line,source);
+            Field(lineType,"expression").SetValue(line,2);
+            show.Invoke(tutorial,new[]{line});
+            string wrapped=(string)speech.GetType().GetProperty("text").GetValue(speech);
+            Assert.AreEqual(source,wrapped.Replace('\n',' '),"Only whitespace between words may become a newline.");
+        }
         Assert.IsFalse(chart.enabled);
         Assert.IsFalse((bool)chart.GetType().GetProperty("IsChartPlaying").GetValue(chart));
         Assert.IsFalse((bool)boot.GetType().GetProperty("IsGameplayStarted").GetValue(boot));

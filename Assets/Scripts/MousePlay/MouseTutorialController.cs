@@ -637,9 +637,8 @@ public sealed class MouseTutorialController : MonoBehaviour
                         }
                     }
                 }
-                profileHint.text = lineIndex == 0 && lineFinished && distanceMoved[0] < 8f
-                    ? "마우스를 움직여 보세요"
-                    : auto ? "자동 진행 · A 해제" : "클릭 / Space 다음 · A 자동";
+                string hint = MovementProfileHint(lineIndex, lineFinished, auto, distanceMoved[0]);
+                if (profileHint.text != hint) profileHint.text = hint;
             }
             bool neutral = !Input.GetMouseButton(0) && !Input.GetMouseButton(1) &&
                 Mathf.Abs(Input.mouseScrollDelta.y) <= .01f;
@@ -671,8 +670,15 @@ public sealed class MouseTutorialController : MonoBehaviour
         profileWindow = RuruConsoleUI.Region(stage, "PinoMovementProfile",
             64f/1920f, 64f/1080f, (64f+MovementProfileWidth)/1920f,
             (64f+MovementProfileHeight)/1080f);
-        AddImage(profileWindow, new Color(.09f,.075f,.135f,.94f), false);
-        RuruConsoleUI.Strip(profileWindow, "Accent", 0f, 0f, 3f/MovementProfileWidth, 1f, RuruConsoleUI.Lilac);
+        // Use the same authored shade as the opposite guide, mirrored so
+        // the soft edge faces the playfield. Only the background is flipped.
+        var shade=RuruConsoleUI.Region(profileWindow,"ProfileShade",
+            -64f/MovementProfileWidth,-.10f,1f+144f/MovementProfileWidth,1.10f);
+        var backing=AddImage(shade,Color.white,false);
+        backing.sprite=Resources.Load<Sprite>("RuruArt/UI/TutorialGuideShade");
+        backing.type=Image.Type.Simple;
+        if(backing.sprite!=null) shade.localScale=new Vector3(-1f,1f,1f);
+        else backing.color=new Color(.10f,.08f,.15f,.80f);
         const int size = 256;
         profileDiscTexture = new Texture2D(size,size,TextureFormat.RGBA32,false);
         profileDiscTexture.name = "PinoProfileCircle_Runtime";
@@ -697,13 +703,18 @@ public sealed class MouseTutorialController : MonoBehaviour
         var portrait = AddRect("OriginalPinoExpression",crop,new Vector2(.5f,.5f),new Vector2(.5f,.5f));
         profilePortrait = AddImage(portrait,Color.white,false);
         profilePortrait.preserveAspect = true;
-        var speaker=RuruConsoleUI.Text(profileWindow,"Speaker","피노",150f/w,116f/h,620f/w,146f/h,24f,RuruConsoleUI.Mint);
+        var speaker=RuruConsoleUI.Text(profileWindow,"Speaker","피노",150f/w,116f/h,226f/w,146f/h,24f,RuruConsoleUI.Mint);
         speaker.enableAutoSizing=false;
-        profileText=RuruConsoleUI.Text(profileWindow,"Speech","",150f/w,32f/h,620f/w,116f/h,MovementProfileBodySize,RuruConsoleUI.Paper,TextAlignmentOptions.TopLeft);
-        profileText.enableWordWrapping=true; profileText.fontSizeMin=26f;
+        // Keep the portrait and text columns intact; use the former footer
+        // as breathing room for the longest existing Korean sentence.
+        profileText=RuruConsoleUI.Text(profileWindow,"Speech","",150f/w,12f/h,620f/w,111f/h,MovementProfileBodySize,RuruConsoleUI.Paper,TextAlignmentOptions.TopLeft);
+        profileText.enableAutoSizing=false;
+        profileText.enableWordWrapping=false;
+        profileText.richText=false;
         profileText.overflowMode=TextOverflowModes.Overflow;
-        profileHint=RuruConsoleUI.Text(profileWindow,"ContinueHint","",150f/w,6f/h,620f/w,30f/h,20f,RuruConsoleUI.Muted);
-        profileHint.fontSizeMin=18f;
+        profileHint=RuruConsoleUI.Text(profileWindow,"ContinueHint","",240f/w,116f/h,620f/w,146f/h,20f,RuruConsoleUI.Muted,TextAlignmentOptions.MidlineRight);
+        profileHint.enableAutoSizing=false;
+        profileHint.richText=false;
         profileWindow.gameObject.SetActive(false);
     }
 
@@ -720,10 +731,67 @@ public sealed class MouseTutorialController : MonoBehaviour
             profilePortrait.rectTransform.sizeDelta=new Vector2(placement.x,placement.y);
             profilePortrait.rectTransform.anchoredPosition=new Vector2(placement.z,placement.w);
         }
-        profileText.text=line.text??"";
-        RuruConsoleUI.EnsureGlyphs(profileText.font,profileText.text);
+        SetMovementProfileSpeech(line.text??"");
+    }
+
+    // Korean syllables may wrap individually in TMP. Lay out whole authored
+    // words using the current font's actual preferred widths, then disable
+    // TMP's automatic wrapping so a word can never split mid-syllable.
+    public static string WrapMovementProfileWords(string source,float width,Func<string,float> measure)
+    {
+        if(string.IsNullOrEmpty(source)||measure==null)return source??"";
+        var result=new System.Text.StringBuilder();
+        string[] paragraphs=source.Replace("\r\n","\n").Replace('\r','\n').Split('\n');
+        for(int p=0;p<paragraphs.Length;p++)
+        {
+            if(p>0)result.Append('\n');
+            string current="";
+            foreach(string word in paragraphs[p].Split(new[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries))
+            {
+                string candidate=current.Length==0?word:current+" "+word;
+                if(current.Length>0&&measure(candidate)>width)
+                {
+                    result.Append(current).Append('\n');
+                    current=word;
+                }
+                else current=candidate;
+            }
+            result.Append(current);
+        }
+        return result.ToString();
+    }
+
+    private void SetMovementProfileSpeech(string speech)
+    {
+        RuruConsoleUI.EnsureGlyphs(profileText.font,speech);
+        Canvas.ForceUpdateCanvases();
+        var rect=profileText.rectTransform.rect;
+        float width=rect.width>30f?rect.width-2f:468f;
+        float height=rect.height>30f?rect.height-2f:97f;
+        string wrapped=speech;
+        // Prefer the existing 30pt body. Reduce only when actual measured
+        // line count/height requires it, never truncate a story line.
+        for(float size=MovementProfileBodySize;size>=20f;size-=1f)
+        {
+            profileText.fontSize=size;
+            Func<string,float> measure=value=>profileText.GetPreferredValues(value,32767f,32767f).x;
+            wrapped=WrapMovementProfileWords(speech,width,measure);
+            bool fits=true;
+            foreach(string row in wrapped.Split('\n'))
+                if(measure(row)>width){fits=false;break;}
+            if(fits&&profileText.GetPreferredValues(wrapped,width,32767f).y<=height)break;
+        }
+        profileText.text=wrapped;
         profileText.maxVisibleCharacters=0;
         profileText.ForceMeshUpdate();
+    }
+
+    public static string MovementProfileHint(int lineIndex,bool lineFinished,bool auto,float distance)
+    {
+        if(lineIndex==0&&lineFinished&&distance<8f)return "마우스를 움직여 보세요";
+        if(auto)return "자동 진행 · A 해제";
+        if(lineIndex==0)return "클릭 / Space 다음 · A 자동";
+        return lineFinished?"다음 ›":"";
     }
 
     private void ShowCheckpoint(int chapter)
