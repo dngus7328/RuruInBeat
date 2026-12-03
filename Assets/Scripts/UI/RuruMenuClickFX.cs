@@ -201,7 +201,18 @@ public sealed class RuruMenuClickFX : MonoBehaviour
         foreach(var p in pulses)
             if(p!=null&&p.root!=null&&p.root.gameObject.activeSelf){active=true;break;}
         if(!click&&!active)return;
-        if(!CanShow()){if(active)Clear();return;}
+        // A click that launched a transition finishes underneath the
+        // incoming cover. New clicks cannot leak into the next scene.
+        if(SceneLoadingTransition.IsLoading)
+        {
+            if(!SceneLoadingTransition.IsCovering||!Application.isFocused)
+            {
+                if(active)Clear();
+                return;
+            }
+            click=false;
+        }
+        else if(!CanShow()){if(active)Clear();return;}
         if(click)ShowAtScreenPoint(screen,FullEffects());
         for(int i=0;i<Capacity;i++)
         {

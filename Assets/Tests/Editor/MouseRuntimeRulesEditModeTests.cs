@@ -767,4 +767,41 @@ public sealed class MouseRuntimeRulesEditModeTests
         }
         finally { UnityEngine.Object.DestroyImmediate(host); }
     }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void NewTransitionCoverAndRealLayerMotionHaveExactEndpoints(bool effects)
+    {
+        var type=Resolve("SceneLoadingTransition");
+        Assert.AreEqual(0f,(float)Call(type,"CoverOpacity",0f,false,effects),.0001f);
+        Assert.AreEqual(1f,(float)Call(type,"CoverOpacity",1f,false,effects),.0001f);
+        Assert.AreEqual(1f,(float)Call(type,"CoverOpacity",0f,true,effects),.0001f);
+        Assert.AreEqual(0f,(float)Call(type,"CoverOpacity",1f,true,effects),.0001f);
+        float previous=0f;
+        for(int j=0;j<=20;j++)
+        {
+            float t=j/20f;
+            float next=(float)Call(type,"CoverOpacity",t,false,effects);
+            Assert.GreaterOrEqual(next,previous);
+            previous=next;
+        }
+        foreach(float delay in new[]{0f,.13f,.20f,.25f})
+        {
+            Assert.AreEqual(0f,(float)Call(type,"LayerProgress",0f,delay),.0001f);
+            Assert.AreEqual(1f,(float)Call(type,"LayerProgress",1f,delay),.0001f);
+        }
+        float near=(float)Call(type,"LayerDelay",new UnityEngine.Vector2(.8f,.25f),new UnityEngine.Vector2(.8f,.25f));
+        float far=(float)Call(type,"LayerDelay",new UnityEngine.Vector2(.1f,.75f),new UnityEngine.Vector2(.8f,.25f));
+        Assert.Less(near,far);
+    }
+
+    [TestCase("TransitionPrint_Main")]
+    [TestCase("TransitionPrint_Accent")]
+    public void DedicatedTransitionGraphicImportsAtAuthoredResolution(string name)
+    {
+        var texture=UnityEngine.Resources.Load<UnityEngine.Texture2D>("RuruArt/UI/"+name);
+        Assert.IsNotNull(texture);
+        Assert.AreEqual(2560,texture.width);
+        Assert.AreEqual(1440,texture.height);
+    }
 }

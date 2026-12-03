@@ -95,8 +95,16 @@ public class TitleIntroAnimation : MonoBehaviour
 
     private IEnumerator PlayIntro()
     {
-        // A returning title must not spend its authored intro behind the wipe.
-        while (SceneLoadingTransition.IsLoading) yield return null;
+        bool returning=SceneLoadingTransition.IsLoading;
+        while(SceneLoadingTransition.IsLoading&&!SceneLoadingTransition.IsRevealing)
+            yield return null;
+        if(returning)
+        {
+            // On a scene return the real logo/menu arrive with the reveal,
+            // rather than appearing one at a time after it is already open.
+            yield return ReturningIntro();
+            yield break;
+        }
         yield return AnimateElement(
             logoGroup,
             logoRect,
@@ -130,6 +138,43 @@ public class TitleIntroAnimation : MonoBehaviour
         );
 
         if (menuController != null)
+        {
+            menuController.SetInputEnabled(true);
+            menuController.SelectStartButton();
+        }
+    }
+
+    private IEnumerator ReturningIntro()
+    {
+        var groups=new[]{logoGroup,startGroup,settingsGroup,exitGroup};
+        var rects=new[]{logoRect,startRect,settingsRect,exitRect};
+        var ends=new[]{logoTargetPosition,startTargetPosition,settingsTargetPosition,exitTargetPosition};
+        var starts=new Vector2[rects.Length];
+        for(int i=0;i<rects.Length;i++)starts[i]=rects[i].anchoredPosition;
+        var save=SaveManager.Instance;
+        bool effects=save==null||save.Data==null||save.Data.effectDisplay;
+        float duration=effects?.32f:.12f;
+        float elapsed=0f;
+        while(elapsed<duration)
+        {
+            for(int i=0;i<groups.Length;i++)
+            {
+                float t=SceneLoadingTransition.LayerProgress(elapsed/duration,effects?i*.065f:0f);
+                groups[i].alpha=t;
+                rects[i].anchoredPosition=Vector2.LerpUnclamped(starts[i],ends[i],t);
+            }
+            yield return null;
+            elapsed+=Time.unscaledDeltaTime;
+        }
+        for(int i=0;i<groups.Length;i++)
+        {
+            rects[i].anchoredPosition=ends[i];
+            groups[i].alpha=1f;
+            groups[i].interactable=true;
+            groups[i].blocksRaycasts=true;
+        }
+        while(SceneLoadingTransition.IsLoading)yield return null;
+        if(menuController!=null)
         {
             menuController.SetInputEnabled(true);
             menuController.SelectStartButton();
