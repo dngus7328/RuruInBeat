@@ -30,6 +30,23 @@ public sealed class MouseBulletMotifVarietyTests
     }
 
     [Test]
+    public void WideLaserFlareMatchesCollisionInsteadOfInvisibleRectangle()
+    {
+        var director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
+        var contact=director.GetMethod("TaperedBeamContact");
+        Assert.IsNotNull(contact);
+        var origin=Vector2.zero;
+        var end=new Vector2(0f,-900f);
+        bool Hits(Vector2 point)=>(bool)contact.Invoke(null,new object[]{origin,end,400f,point,point,5f});
+        Assert.IsFalse(Hits(new Vector2(120f,-5f)));
+        Assert.IsTrue(Hits(new Vector2(0f,-5f)));
+        Assert.IsTrue(Hits(new Vector2(120f,-400f)));
+        Assert.IsFalse(Hits(new Vector2(220f,-400f)));
+        Assert.IsTrue((bool)contact.Invoke(null,new object[]{origin,end,400f,
+            new Vector2(-250f,-500f),new Vector2(250f,-500f),5f}));
+    }
+
+    [Test]
     public void SweepingLaserTracksBothDirectionAndMovingCollision()
     {
         var director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");

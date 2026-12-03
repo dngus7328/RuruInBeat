@@ -252,7 +252,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public Image[] laserStreaks;
         public Image muzzleCore;
         public Image sweepEndLeft,sweepEndRight;
-        public RuruLaserSweepWarning sweepWarning;
+        public RuruLaserSweepWarning sweepWarning,beamShape,sweepEndShape;
         public float lastLaserAngle, attackBeat;
         public double lastLaserTime;
         public MouseModeChartData musicalChart;
@@ -2277,6 +2277,13 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 attack.sweepEndLeft=MakeImage("SweepEndLeft",attack.root,null,Color.clear).GetComponent<Image>();
                 attack.sweepEndRight=MakeImage("SweepEndRight",attack.root,null,Color.clear).GetComponent<Image>();
             }
+            attack.beamShape=MakeRect("TaperedBeam",attack.root).gameObject.AddComponent<RuruLaserSweepWarning>();
+            attack.beamShape.raycastTarget=false;
+            if(Mathf.Abs(attack.spec.sweep)>.001f)
+            {
+                attack.sweepEndShape=MakeRect("FutureBeamOutline",attack.root).gameObject.AddComponent<RuruLaserSweepWarning>();
+                attack.sweepEndShape.raycastTarget=false;
+            }
             attack.chargeBand=MakeImage("FullDangerWidthPreview",attack.root,null,Color.clear).GetComponent<Image>();
             attack.outer=MakeImage("BeamOutline",attack.root,null,Color.clear).GetComponent<Image>();
             attack.face=MakeImage("BeamBody",attack.root,laserBodySprite,Color.white).GetComponent<Image>();
@@ -2718,12 +2725,55 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     public static bool SweptLaserContact(Rect viewport,Vector2 origin,
         float fromAngle,float toAngle,Vector2 fromPino,Vector2 toPino,float radius)
     {
+        return SweptLaserContactInternal(viewport,origin,fromAngle,toAngle,fromPino,toPino,radius,0f);
+    }
+
+    private static bool SweptLaserContact(Rect viewport,Vector2 origin,
+        float fromAngle,float toAngle,Vector2 fromPino,Vector2 toPino,float radius,float fullWidth)
+    {
+        return SweptLaserContactInternal(viewport,origin,fromAngle,toAngle,fromPino,toPino,
+            Mathf.Max(0f,radius-fullWidth*.5f),fullWidth);
+    }
+
+    // Test the exact tapered polygon against a player segment expanded
+    // by the player radius. No full-width invisible hitbox at the mouth.
+    public static bool TaperedBeamContact(Vector2 origin,Vector2 end,float fullWidth,
+        Vector2 fromPino,Vector2 toPino,float radius)
+    {
+        float length=Vector2.Distance(origin,end);
+        if(length<.001f)return Vector2.Distance(origin,toPino)<radius;
+        Vector2 dir=(end-origin)/length,side=new Vector2(-dir.y,dir.x);
+        float flare=RuruLaserSweepWarning.FlareLength(fullWidth,length);
+        float h0=RuruLaserSweepWarning.MouthHalfWidth(fullWidth),h1=fullWidth*.5f;
+        Vector2 mid=origin+dir*flare;
+        bool Inside(Vector2 point)
+        {
+            Vector2 v=point-origin;
+            float along=Vector2.Dot(v,dir);
+            return along>=0f&&along<=length&&Mathf.Abs(Vector2.Dot(v,side))<=
+                RuruLaserSweepWarning.HalfWidthAt(fullWidth,length,along);
+        }
+        if(Inside(fromPino)||Inside(toPino))return true;
+        Vector2 a=origin-side*h0,b=origin+side*h0,c=mid+side*h1,
+            e=end+side*h1,g=end-side*h1,h=mid-side*h1;
+        return DistanceBetweenSegments(fromPino,toPino,a,b)<=radius||
+            DistanceBetweenSegments(fromPino,toPino,b,c)<=radius||
+            DistanceBetweenSegments(fromPino,toPino,c,e)<=radius||
+            DistanceBetweenSegments(fromPino,toPino,e,g)<=radius||
+            DistanceBetweenSegments(fromPino,toPino,g,h)<=radius||
+            DistanceBetweenSegments(fromPino,toPino,h,a)<=radius;
+    }
+
+    private static bool SweptLaserContactInternal(Rect viewport,Vector2 origin,
+        float fromAngle,float toAngle,Vector2 fromPino,Vector2 toPino,float radius,float fullWidth)
+    {
         float angular=Mathf.Abs(toAngle-fromAngle);
         if(angular<.00001f)
         {
             float r=toAngle*Mathf.Deg2Rad;
             Vector2 end=ProjectileRayExit(viewport,origin,new Vector2(Mathf.Sin(r),-Mathf.Cos(r)));
-            return DistanceBetweenSegments(fromPino,toPino,origin,end)<radius;
+            return fullWidth>0f?TaperedBeamContact(origin,end,fullWidth,fromPino,toPino,radius):
+                DistanceBetweenSegments(fromPino,toPino,origin,end)<radius;
         }
         float maxDistance=Mathf.Max(Vector2.Distance(origin,fromPino),Vector2.Distance(origin,toPino))+radius;
         float stepDegrees=Mathf.Min(.5f,Mathf.Rad2Deg*.5f/Mathf.Max(1f,maxDistance));
@@ -2734,8 +2784,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             float angle=Mathf.Lerp(fromAngle,toAngle,(lo+hi)*.5f)*Mathf.Deg2Rad;
             Vector2 end=ProjectileRayExit(viewport,origin,new Vector2(Mathf.Sin(angle),-Mathf.Cos(angle)));
             float tolerance=maxDistance*Mathf.Sin(angular*Mathf.Deg2Rad/(2f*steps));
-            if(DistanceBetweenSegments(Vector2.Lerp(fromPino,toPino,lo),
-                Vector2.Lerp(fromPino,toPino,hi),origin,end)<radius+tolerance)return true;
+            Vector2 loPino=Vector2.Lerp(fromPino,toPino,lo),hiPino=Vector2.Lerp(fromPino,toPino,hi);
+            if(fullWidth>0f?TaperedBeamContact(origin,end,fullWidth,loPino,hiPino,radius+tolerance):
+                DistanceBetweenSegments(loPino,hiPino,origin,end)<radius+tolerance)return true;
         }
         return false;
     }
@@ -2759,20 +2810,22 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         float elapsed=(float)Math.Max(0d,now-a.fireStart);
         float onset=1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(elapsed/.09f));
 
-        a.chargeBand.enabled=!firing;
-        a.warning.enabled=!firing;
-        a.tickA.enabled=!firing;
-        a.tickB.enabled=!firing;
-        a.outer.enabled=firing;
-        a.face.enabled=firing;
-        a.core.enabled=firing;
-        a.source.enabled=true;
-        a.muzzleCore.enabled=true;
+        a.chargeBand.enabled=false;
+        a.warning.enabled=false;
+        a.tickA.enabled=false;
+        a.tickB.enabled=false;
+        a.outer.enabled=false;
+        a.face.enabled=false;
+        a.core.enabled=false;
+        a.beamShape.enabled=true;
+        a.beamShape.SetBeam(start,end,width,firing?2:1,firing?onset:prep);
+        a.source.enabled=!firing||onset>.15f;
+        a.muzzleCore.enabled=!firing||onset>.15f;
         a.source.rectTransform.anchoredPosition=start;
         a.muzzleCore.rectTransform.anchoredPosition=start;
         // Keep the nozzle compact on the original enemy face, even for a
         // very wide beam. Avoid the former two oversized concentric rings.
-        float muzzleSize=Mathf.Clamp(width*.44f,24f,64f);
+        float muzzleSize=Mathf.Clamp(width*.26f,20f,37f);
         float ringSize=firing?muzzleSize*(1f+onset*.16f):
             muzzleSize*Mathf.Lerp(1.30f,.82f,prep);
         a.source.rectTransform.sizeDelta=Vector2.one*ringSize;
@@ -2788,30 +2841,20 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         if(a.sweepWarning!=null)
         {
             a.sweepWarning.enabled=!firing;
-            a.sweepEndLeft.enabled=a.sweepEndRight.enabled=!firing;
+            a.sweepEndLeft.enabled=a.sweepEndRight.enabled=false;
+            a.sweepEndShape.enabled=!firing;
             if(!firing)
             {
                 float last=a.spec.angle+a.spec.sweep;
                 a.sweepWarning.SetGeometry(projectileViewport,start,a.spec.angle,last,width,
-                    new Color(.87f,.35f,.47f,.12f+.09f*prep));
-                Vector2 lastEnd=LaserEnd(start,last);
-                Vector2 lastDir=(lastEnd-start).normalized;
-                Vector2 side=new Vector2(-lastDir.y,lastDir.x)*width*.5f;
-                SetLine(a.sweepEndLeft.rectTransform,start-side,lastEnd-side,2.5f);
-                SetLine(a.sweepEndRight.rectTransform,start+side,lastEnd+side,2.5f);
-                a.sweepEndLeft.color=a.sweepEndRight.color=new Color(1f,.60f,.47f,.86f);
+                    new Color(1f,.73f,.46f,.78f));
+                a.sweepEndShape.SetBeam(start,LaserEnd(start,last),width,3,prep);
             }
         }
         if(firing)
         {
-            // Strong instant strike; a stable, fully visible collision band
-            // persists until the authored fireEnd. Detail flows inside it.
-            SetLine(a.outer.rectTransform,start,end,width);
-            SetLine(a.face.rectTransform,start,end,width);
-            SetLine(a.core.rectTransform,start,end,width*(.115f+.10f*onset));
-            a.outer.color=new Color(.16f,.075f,.17f,1f);
-            a.face.color=Color.Lerp(Color.white,new Color(1f,.86f,.78f,1f),onset*.45f);
-            a.core.color=new Color(1f,.94f,.86f,.66f+onset*.32f);
+            // Interior accents start after the flare and remain inside
+            // the actual hazard. The bright core belongs to the mesh.
             for(int i=0;i<a.laserStreaks.Length;i++)
             {
                 Image streak=a.laserStreaks[i];
@@ -2819,7 +2862,10 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 if(!streak.enabled)continue;
                 float phase=Mathf.Repeat(elapsed*(1.30f+(i%3)*.13f)+i*.173f,1f);
                 float span=Mathf.Min(length*.13f,width*(1.05f+(i%3)*.32f));
-                float along=Mathf.Lerp(span*.5f,Mathf.Max(span*.5f,length-span*.5f),phase);
+                float flare=RuruLaserSweepWarning.FlareLength(width,length);
+                float first=flare+span*.5f;
+                if(first>length-span*.5f){streak.enabled=false;continue;}
+                float along=Mathf.Lerp(first,length-span*.5f,phase);
                 float lane=(i%2==0?-1f:1f)*width*(.20f+(i%3)*.042f);
                 Vector2 center=start+direction*along+across*lane;
                 SetLine(streak.rectTransform,center-direction*span*.5f,
@@ -2833,7 +2879,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             Vector2 fromPino=a.wasFiring&&hasPreviousPinoLocal?previousPinoLocalFrame:pinoLocal;
             if(pino!=null&&now>=invulnerableUntil&&
                 SweptLaserContact(projectileViewport,start,a.wasFiring?a.lastLaserAngle:angle,
-                    angle,fromPino,pinoLocal,width*.50f+PinoRadiusInBulletLayer()))
+                    angle,fromPino,pinoLocal,width*.50f+PinoRadiusInBulletLayer(),width))
                 RegisterHit(now);
             a.lastLaserAngle=angle;
             a.lastLaserTime=now;
@@ -2843,24 +2889,14 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         {
             a.wasFiring=false;
             foreach(Image streak in a.laserStreaks)streak.enabled=false;
-            // Entire eventual danger footprint stays legible from the first
-            // warning frame. Both rails mark the exact collision-band edges.
-            SetLine(a.chargeBand.rectTransform,start,end,width);
-            SetLine(a.warning.rectTransform,start,end,Mathf.Max(2f,width*.055f));
-            Vector2 side=across*(width*.5f);
-            SetLine(a.tickA.rectTransform,start-side,end-side,Mathf.Clamp(width*.035f,1.5f,3f));
-            SetLine(a.tickB.rectTransform,start+side,end+side,Mathf.Clamp(width*.035f,1.5f,3f));
-            a.chargeBand.color=new Color(.80f,.29f,.42f,Mathf.Lerp(.12f,.27f,prep));
-            a.warning.color=new Color(1f,.73f,.74f,Mathf.Lerp(.30f,.80f,prep));
-            Color rail=new Color(1f,.53f,.62f,Mathf.Lerp(.62f,.98f,prep));
-            a.tickA.color=rail;
-            a.tickB.color=rail;
         }
     }
 
     private void RenderLaserAfterglow(SpecialAttack a,double now)
     {
         LaserGeometry(a,a.spec.angle+a.spec.sweep,out Vector2 start,out Vector2 end,out float width);
+        a.beamShape.enabled=false;
+        if(a.sweepEndShape!=null)a.sweepEndShape.enabled=false;
         if(a.sweepWarning!=null)
         {
             a.sweepWarning.enabled=false;
