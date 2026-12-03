@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using LuluInBeat.MouseMode.ChartSystem;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,6 +24,11 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
     [SerializeField, Min(0.01f)] private float centerLineSeconds = 0.17f;
     [SerializeField, Min(0.05f)] private float screenExpandSeconds = 0.58f;
     [SerializeField, Min(0f)] private float settleSeconds = 0.35f;
+
+    [Header("Pre-song introduction")]
+    [SerializeField, Min(0f)] private float songIntroEnterSeconds = .18f;
+    [SerializeField, Min(0f)] private float songIntroHoldSeconds = 1.10f;
+    [SerializeField, Min(0f)] private float songIntroExitSeconds = .22f;
 
     [Header("Display alignment")]
     [Tooltip("Horizontal inset from GameDeviceFrame, as a fraction of its width.")]
@@ -53,6 +59,7 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
     private RectTransform deviceFrame;
     private RectTransform noteLayer;
     private RectTransform overlayRoot;
+    private RectTransform songIntroRoot;
     private RectTransform blackTop;
     private RectTransform blackBottom;
     private RectTransform centerLine;
@@ -151,10 +158,16 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         SetLineAlpha(topEdgeImage, 0f);
         SetLineAlpha(bottomEdgeImage, 0f);
 
-        // Prepare the HUD while the screen is still completely black.
-        // The moving black halves, not a separate HUD fade, reveal its content.
+        // Introduce the actual selected track on the closed display.
+        // This is a short authored scene AFTER loading, not fake loading time.
+        MouseModeChartAsset introChart = chartPlayer.ActiveChartAsset;
+        if (introChart != null && introChart.data != null)
+            yield return StartCoroutine(ShowSongIntroduction(introChart));
+        else
+            yield return WaitUnscaled(offHoldSeconds);
+
+        // Preserve the genuine power-on -> READY -> DSP song-start sequence.
         hudRevealStarted = true;
-        yield return WaitUnscaled(offHoldSeconds);
 
         // A short, horizontal power line appears in the screen center.
         float elapsed = 0f;
@@ -207,6 +220,110 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
 
         // Intentionally no pinoController.EnterGameplay() here.
         // ESC pause only becomes available at GO!.
+    }
+
+    // Fades only the introduction, never the gameplay countdown or music.
+    public static float SongIntroOpacity(float elapsed, float enter, float hold, float exit)
+    {
+        enter = Mathf.Max(0f, enter);
+        hold = Mathf.Max(0f, hold);
+        exit = Mathf.Max(0f, exit);
+        if (elapsed < 0f || elapsed >= enter + hold + exit) return 0f;
+        if (elapsed < enter)
+            return Mathf.SmoothStep(0f, 1f, elapsed / Mathf.Max(.001f, enter));
+        if (elapsed < enter + hold) return 1f;
+        return 1f - Mathf.SmoothStep(0f, 1f,
+            (elapsed - enter - hold) / Mathf.Max(.001f, exit));
+    }
+
+    private IEnumerator ShowSongIntroduction(MouseModeChartAsset chart)
+    {
+        Canvas parentCanvas = GetComponentInParent<Canvas>();
+        if (parentCanvas == null) yield break;
+
+        RemoveSongIntroduction();
+        songIntroRoot = RuruConsoleUI.Region(parentCanvas.rootCanvas.transform,
+            "PreSongIntroduction_Runtime", 0f, 0f, 1f, 1f);
+        songIntroRoot.anchorMin = Vector2.zero;
+        songIntroRoot.anchorMax = Vector2.one;
+        songIntroRoot.offsetMin = songIntroRoot.offsetMax = Vector2.zero;
+        songIntroRoot.SetAsLastSibling();
+        var canvas = songIntroRoot.gameObject.AddComponent<Canvas>();
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = 20; // Above the authored HUD, below the loading cover.
+        songIntroRoot.gameObject.AddComponent<GraphicRaycaster>();
+
+        var matte = songIntroRoot.gameObject.AddComponent<Image>();
+        matte.color = Color.black;
+        matte.raycastTarget = true; // Do not pass clicks into the waiting board.
+        var stage = RuruConsoleUI.Stage(songIntroRoot, "TrackIntroductionStage");
+        var group = stage.gameObject.AddComponent<CanvasGroup>();
+        group.interactable = false;
+        group.blocksRaycasts = false;
+        group.alpha = 0f;
+
+        bool hasJacket = chart.songSelectJacket != null;
+        if (hasJacket)
+        {
+            // 480 x 480 within the 1920 x 1080 fitted stage.
+            // Preserve the existing sprite rather than stretching its art.
+            var jacket = RuruConsoleUI.Region(stage, "TrackIntroductionJacket",
+                .18f, .278f, .43f, .7224444f).gameObject.AddComponent<Image>();
+            jacket.sprite = chart.songSelectJacket;
+            jacket.preserveAspect = true;
+            jacket.raycastTarget = false;
+        }
+
+        string title = MouseModeSongSelection.DisplayTitle(chart);
+        if (string.IsNullOrWhiteSpace(title)) title = chart.name;
+        float left = hasJacket ? .477f : .12f;
+        float right = hasJacket ? .86f : .88f;
+        var align = hasJacket ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center;
+        var titleLabel = RuruConsoleUI.Text(stage, "TrackIntroductionTitle",
+            title, left, .48f, right, .65f, 76f, RuruConsoleUI.Paper, align);
+        titleLabel.enableWordWrapping = true;
+        titleLabel.fontSizeMin = 34f;
+
+        // A jacketless chart uses a deliberate centered typography-only
+        // composition. No unrelated song art, fake frame, or missing-image box.
+        RuruConsoleUI.Text(stage, "TrackIntroductionLevel",
+            "Lv. " + chart.data.level, left, .375f, right, .46f,
+            44f, RuruConsoleUI.Lilac, align);
+        if (!string.IsNullOrWhiteSpace(chart.artist))
+            RuruConsoleUI.Text(stage, "TrackIntroductionArtist",
+                chart.artist.Trim(), left, .315f, right, .37f,
+                26f, RuruConsoleUI.Muted, align);
+
+        float enter = Mathf.Max(0f, songIntroEnterSeconds);
+        float hold = Mathf.Max(0f, songIntroHoldSeconds);
+        float exit = Mathf.Max(0f, songIntroExitSeconds);
+        float total = enter + hold + exit;
+        float elapsed = 0f;
+        while (elapsed < total && songIntroRoot != null)
+        {
+            // Give the player the actual viewing time even after alt-tab.
+            if (!Application.isFocused)
+            {
+                yield return null;
+                continue;
+            }
+            float alpha = SongIntroOpacity(elapsed, enter, hold, exit);
+            group.alpha = alpha;
+            matte.color = Color.Lerp(Color.black, RuruConsoleUI.Ink, alpha);
+            yield return null;
+            if (Application.isFocused) elapsed += Time.unscaledDeltaTime;
+        }
+        // Return to the already closed black display before its opening.
+        RemoveSongIntroduction();
+        while (!Application.isFocused) yield return null;
+    }
+
+    private void RemoveSongIntroduction()
+    {
+        if (songIntroRoot == null) return;
+        songIntroRoot.gameObject.SetActive(false);
+        Destroy(songIntroRoot.gameObject);
+        songIntroRoot = null;
     }
 
 #if UNITY_EDITOR
@@ -526,6 +643,7 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
 
     private void RemoveOverlay()
     {
+        RemoveSongIntroduction();
         if (overlayRoot == null)
             return;
 
@@ -733,6 +851,7 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        RemoveSongIntroduction();
         if (overlayRoot != null)
             Destroy(overlayRoot.gameObject);
     }
