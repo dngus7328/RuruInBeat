@@ -272,8 +272,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private readonly List<RainCue> rainCues = new List<RainCue>();
     // Keep only the small SAFE CORRIDOR brackets. The temporary red launchers
     // have been replaced by the animated Enemy01 sprites.
-    private RectTransform safeGateLeft;
-    private RectTransform safeGateRight;
+    private RuruBarrageLaunchGraphic launchGraphic;
     private Texture2D attackRingTexture;
     private Sprite attackRingSprite;
     private Texture2D laserBodyTexture, laserStreakTexture, laserMuzzleTexture;
@@ -310,10 +309,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public RectTransform body;
         public RectTransform trail;
         public bool rain;
-        public RectTransform warningLine;
-        public RectTransform warningMark;
-        public Image warningLineImage;
-        public Image warningMarkImage;
+        public bool remoteSource,hasEnteredViewport;
         public double warningStart;
         public double launchTime;
         public double impactTime;
@@ -697,7 +693,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         for(int i=0;i<4;i++)DangerPelletSprite(i);
         DangerCueSprite();
         // No placeholder emitter: the existing Virus art is the attack source.
-        CreateRainGateMarkers();
         SetupEnemy01();
         // Remove a leftover placeholder from an earlier Play session, if present.
         if (bulletLayer != null)
@@ -950,8 +945,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             // Derive the appearance from the same scheduled actual shots.
             // This covers rain, advanced patterns, lasers and explosions without
             // having to guess timing from the visible beat alone.
-            QueueEnemy01Cue(enemyCues, spec, shotStart, advancedStart,
-                specialStart, rainStart);
+            bool fixedEmitter=ResolveAttackEmitter(spec,shotStart,advancedStart,out Vector2 source);
+            QueueEnemy01Cue(enemyCues,spec,shotStart,advancedStart,specialStart,rainStart,fixedEmitter,source);
         }
         if (enemy01 != null)
             enemy01.SetCues(enemyCues);
@@ -1179,7 +1174,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public MouseModeChartData musicalChart;
         public float musicalLaunchBeat;
         public bool hitPino;
-        public bool burstFragment;
+        public bool burstFragment,remoteSource;
     }
 
     public static readonly string[] AdvancedPatternIds =
@@ -1558,7 +1553,12 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             AdvancedShot shot = advancedShots[i];
             // Lifetime is only a fallback for a shot that never enters
             // the visible viewport. Evaluate its actual position first.
-            if (now < shot.launch) continue;
+            if(now<shot.launch)
+            {
+                if(shot.remoteSource&&!shot.burstFragment&&now>=shot.launch-.28d)
+                    LocalLaunchCue(shot.start,shot.direction,RuruBarrageLaunchGraphic.PreviewAmount(now,shot.launch-.28d,shot.launch),true);
+                continue;
+            }
             if (!shot.initialized)
             {
                 shot.initialized = true;
@@ -1637,7 +1637,12 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             // screen boundary. A rotated square fits inside its half diagonal.
             bool inside = ProjectileIntersectsViewport(projectileViewport,
                 current, size * .707107f);
-            if (inside) shot.hasEnteredStage = true;
+            if(inside&&!shot.hasEnteredStage)
+            {
+                shot.hasEnteredStage=true;
+                if(shot.remoteSource&&!shot.burstFragment)
+                    LocalLaunchCue(current,shot.direction,.8f,true);
+            }
             if (!inside && (shot.hasEnteredStage || now >= shot.end))
             {
                 RecycleAdvancedBulletVisual(shot);
@@ -1906,7 +1911,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             aimAtWarning = aimed,
             telegraph = telegraph || aimed,
             curve = curve,
-            rain = rain
+            rain = rain,remoteSource=rain
         });
     }
 
@@ -1928,25 +1933,64 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         // 공격 예고와 보스 발사부는 계속 유지한다.
         shot.trail = null;
 
-        if (!shot.telegraph) return;
+        // Shared local cue only. No full-length trajectory or target circle.
+    }
 
-        RectTransform line = MakeRect("AttackWarningLine", bulletLayer);
-        Image lineImage = line.gameObject.AddComponent<Image>();
-        lineImage.color = new Color(warningColor.r, warningColor.g, warningColor.b, 0.18f);
-        lineImage.raycastTarget = false;
-        line.gameObject.SetActive(false);
-        shot.warningLine = line;
-        shot.warningLineImage = lineImage;
+    public static bool IsVisibleSingleEmitter(Vector2 first,Vector2 other,float width,float height)
+    {
+        return Mathf.Abs(first.x-other.x)<=Mathf.Max(1f,width)*.025f&&
+            Mathf.Abs(first.y-other.y)<=Mathf.Max(1f,height)*.025f;
+    }
 
-        RectTransform mark = MakeRect("AttackWarningMark", bulletLayer);
-        mark.sizeDelta = Vector2.one * (VisibleBulletSize() * 0.80f);
-        Image markImage = mark.gameObject.AddComponent<Image>();
-        markImage.sprite = DangerCueSprite();
-        markImage.color = new Color(1f,.50f,.58f,.70f);
-        markImage.raycastTarget = false;
-        mark.gameObject.SetActive(false);
-        shot.warningMark = mark;
-        shot.warningMarkImage = markImage;
+    private bool ResolveAttackEmitter(AttackSpec spec,int shotStart,int advancedStart,out Vector2 normalized)
+    {
+        normalized=new Vector2(.5f,MouseModeBulletPatternLibrary.ChoreographySourceY);
+        if(spec.kind!=AttackKind.Legacy||bulletLayer==null)return false;
+        float w=Mathf.Max(1f,bulletLayer.rect.width),h=Mathf.Max(1f,bulletLayer.rect.height);
+        int count=shots.Count-shotStart,advancedCount=advancedShots.Count-advancedStart;
+        if(count>0&&advancedCount==0)
+        {
+            float x=shots[shotStart].fromX;bool common=true;
+            for(int i=shotStart;i<shots.Count;i++)
+                if(Mathf.Abs(shots[i].fromX-x)>.025f||shots[i].rain)common=false;
+            if(common)
+            {
+                normalized=new Vector2(Mathf.Clamp(x,.12f,.88f),MouseModeBulletPatternLibrary.ChoreographySourceY);
+                Vector2 source=LocalPoint(normalized.x,normalized.y);
+                for(int i=shotStart;i<shots.Count;i++)
+                {shots[i].fromX=normalized.x;shots[i].originY=source.y;}
+                return true;
+            }
+        }
+        if(count==0&&advancedCount>0)
+        {
+            Vector2 origin=advancedShots[advancedStart].start;
+            Vector2 n=new Vector2(origin.x/w+.5f,.5f-origin.y/h);
+            bool common=n.x>=.08f&&n.x<=.92f&&n.y>=.10f&&n.y<=.45f;
+            for(int i=advancedStart;i<advancedShots.Count;i++)
+                if(!IsVisibleSingleEmitter(origin,advancedShots[i].start,w,h))common=false;
+            if(common){normalized=n;return true;}
+        }
+        // A formation summoned at multiple locations keeps those actual
+        // origins. Do not pretend that all pellets came from one sprite.
+        for(int i=shotStart;i<shots.Count;i++)shots[i].remoteSource=true;
+        for(int i=advancedStart;i<advancedShots.Count;i++)advancedShots[i].remoteSource=true;
+        return false;
+    }
+
+    private void BeginLaunchVisuals()
+    {
+        if(launchGraphic==null)
+        {
+            launchGraphic=MakeRect("LocalBarrageLaunchFeedback",bulletLayer).gameObject.AddComponent<RuruBarrageLaunchGraphic>();
+            launchGraphic.raycastTarget=false;
+        }
+        launchGraphic.BeginFrame();
+    }
+    private void LocalLaunchCue(Vector2 source,Vector2 direction,float amount,bool remote)
+    {
+        if(launchGraphic!=null&&projectileViewport.Contains(source))
+            launchGraphic.AddCue(source,direction,amount,remote);
     }
 
     private void Update()
@@ -1995,6 +2039,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         if (Time.timeScale <= 0f || AudioListener.pause) return;
         if (bulletLayer == null) return;
         projectileViewport = ResolveProjectileViewport();
+        BeginLaunchVisuals();
         if (enemy01 != null) enemy01.Tick(now);
 
         Vector2 pinoLocal = PinoLocalCenter();
@@ -2026,35 +2071,15 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             float fromX = XLocal(shot.fromX);
             float toX = XLocal(shot.toX);
 
-            if (now < shot.launchTime)
+            if(now<shot.launchTime)
             {
-                if (shot.telegraph && shot.warningLine != null)
+                if(shot.telegraph)
                 {
-                    shot.warningLine.gameObject.SetActive(true);
-                    shot.warningMark.gameObject.SetActive(true);
-                    Vector2 pathStart = new Vector2(fromX, shot.originY);
-                    Vector2 pathEnd = new Vector2(toX, impactY);
-                    Vector2 diff = pathEnd - pathStart;
-                    // Existing warning window and actual impact point are
-                    // preserved. Only visual anticipation strengthens.
-                    float anticipation=Mathf.Clamp01((float)((now-shot.warningStart)/Math.Max(.001d,shot.launchTime-shot.warningStart)));
-                    shot.warningLine.sizeDelta = new Vector2(Mathf.Lerp(1.5f,3f,anticipation), diff.magnitude);
-                    shot.warningLineImage.color=new Color(1f,.48f,.55f,Mathf.Lerp(.13f,.36f,anticipation));
-                    shot.warningMarkImage.color=new Color(1f,.60f,.66f,Mathf.Lerp(.45f,.95f,anticipation));
-                    shot.warningMark.sizeDelta=Vector2.one*VisibleBulletSize()*Mathf.Lerp(1.28f,.84f,anticipation);
-                    shot.warningLine.anchoredPosition = (pathStart + pathEnd) * .5f;
-                    shot.warningLine.localRotation = Quaternion.Euler(0f, 0f,
-                        Mathf.Atan2(diff.y, diff.x) * Mathf.Rad2Deg - 90f);
-                    shot.warningMark.anchoredPosition = pathEnd;
+                    Vector2 origin=new Vector2(fromX,shot.originY);
+                    Vector2 tangent=new Vector2((toX-fromX+Mathf.PI*shot.curve*bulletLayer.rect.width)/.64f,impactY-shot.originY);
+                    LocalLaunchCue(origin,tangent,RuruBarrageLaunchGraphic.PreviewAmount(now,shot.warningStart,shot.launchTime),shot.remoteSource);
                 }
                 continue;
-            }
-
-            if (shot.telegraph && shot.warningLine != null &&
-                shot.warningLine.gameObject.activeSelf)
-            {
-                shot.warningLine.gameObject.SetActive(false);
-                shot.warningMark.gameObject.SetActive(false);
             }
             if (!shot.body.gameObject.activeSelf) shot.body.gameObject.SetActive(true);
 
@@ -2083,6 +2108,12 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 ? shot.lastPosition : bulletPosition;
             SetProjectileVisualLayer(shot.body, bulletPosition);
             shot.body.anchoredPosition = bulletPosition;
+            if(!shot.hasEnteredViewport&&projectileViewport.Contains(bulletPosition))
+            {
+                shot.hasEnteredViewport=true;
+                if(shot.remoteSource||shot.rain)
+                    LocalLaunchCue(bulletPosition,bulletPosition-new Vector2(fromX,shot.originY),.8f,true);
+            }
             shot.lastPosition = bulletPosition;
             shot.hasLastPosition = true;
             // Short diagonal shots point along their own flight trajectory.
@@ -2117,7 +2148,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         }
         if (!failed) UpdateAdvancedShots(now, pinoLocal, pinoPrevious);
         if (!failed) UpdateSpecialAttacks(now, pinoLocal, pinoPrevious);
-        UpdateRainGateMarkers(now);
+        if(launchGraphic!=null)launchGraphic.EndFrame();
         // Enemy01 has replaced the old red launcher/placeholder indicator.
     }
 
@@ -2339,7 +2370,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private void QueueEnemy01Cue(
         List<MouseEnemy01TelegraphUI.Cue> output,
         AttackSpec spec, int shotStart, int advancedStart,
-        int specialStart, int rainStart)
+        int specialStart,int rainStart,bool fixedEmitter,Vector2 sourceNormalized)
     {
         if (!showAnimatedEnemyBeforeAttacks) return;
 
@@ -2410,242 +2441,15 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             fireAt = firstFire,
             lastShotAt = lastFire,
             disappearAt = Math.Max(0.01d, lastFire + enemyLeaveAfterAttack),
-            fixedSource = spec.kind == AttackKind.Laser || spec.kind==AttackKind.Burst ||
-                (spec.kind == AttackKind.Legacy &&
-                (MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId)||
-                 (spec.legacyId??"").Split('|')[0]=="adv_chargefan")),
-            sourceY = MouseModeBulletPatternLibrary.ChoreographySourceY,
-            sourceX = spec.kind == AttackKind.Laser ? LaserSourceNormalized(spec.x).x :
-                spec.kind == AttackKind.Burst ? spec.sourceX :
-                spec.kind == AttackKind.Legacy
-                ? ((spec.legacyId??"").Split('|')[0]=="adv_chargefan" ?
-                    Mathf.Clamp(MouseModeBulletPatternLibrary.GetParameter(spec.legacyId,"source",.5f),.12f,.88f):
-                    MouseModeBulletPatternLibrary.UsesChoreography(spec.legacyId)
-                    ? MouseModeBulletPatternLibrary.ChoreographySourceX(spec.legacyId) : .5f)
-                : Mathf.Clamp(spec.x, .14f, .86f)
+            fixedSource=spec.kind==AttackKind.Laser||spec.kind==AttackKind.Burst||fixedEmitter,
+            sourceY=fixedEmitter?sourceNormalized.y:MouseModeBulletPatternLibrary.ChoreographySourceY,
+            sourceX=spec.kind==AttackKind.Laser?LaserSourceNormalized(spec.x).x:
+                spec.kind==AttackKind.Burst?spec.sourceX:
+                fixedEmitter?sourceNormalized.x:spec.kind==AttackKind.Legacy?.5f:Mathf.Clamp(spec.x,.14f,.86f)
         });
     }
 
-    private void CreateRainGateMarkers()
-    {
-        if (safeGateLeft != null || bulletLayer == null)
-            return;
-
-        // The old WaveEmitter_A / WaveEmitter_B red source bars are removed.
-        // Preserve only small brackets showing the safe rain exit corridor.
-        safeGateLeft = MakeImage("OpenCorridor_Left", bulletLayer, null,
-            new Color(.97f, .76f, .72f, .66f));
-        safeGateLeft.sizeDelta = new Vector2(5f, 24f);
-        safeGateRight = MakeImage("OpenCorridor_Right", bulletLayer, null,
-            new Color(.97f, .76f, .72f, .66f));
-        safeGateRight.sizeDelta = safeGateLeft.sizeDelta;
-        safeGateLeft.gameObject.SetActive(false);
-        safeGateRight.gameObject.SetActive(false);
-    }
-
-    private void UpdateRainGateMarkers(double now)
-    {
-        if (safeGateLeft == null || safeGateRight == null)
-            CreateRainGateMarkers();
-        if (safeGateLeft == null || safeGateRight == null) return;
-
-        // Gates with an imminent crossing take precedence over distant rain
-        // markers. Otherwise an unrelated long rain preview could hide the
-        // much more urgent passage hint during a mixed barrage.
-        if (UpdateFullBandHitGateCue(now) || UpdateSharedGateCue(now))
-            return;
-
-        RainCue cue = null;
-        foreach (RainCue candidate in rainCues)
-        {
-            if (now < candidate.visibleStart ||
-                now > candidate.visibleEnd)
-                continue;
-            if (cue == null || candidate.firstImpact > cue.firstImpact)
-                cue = candidate;
-        }
-
-        if (cue == null)
-        {
-            safeGateLeft.gameObject.SetActive(false);
-            safeGateRight.gameObject.SetActive(false);
-            return;
-        }
-
-        float activeT = Mathf.Clamp01((float)
-            ((now - cue.firstImpact) /
-            Math.Max(.05d,
-                (cue.spec.duration - .55f) * cue.secondsPerBeat)));
-        float center = Mathf.Clamp(
-            cue.spec.x + cue.spec.drift * activeT, .22f, .78f);
-        float half = cue.spec.gap >= 7 ? .20f :
-            cue.spec.gap >= 5 ? .15f : .125f;
-
-        float y = -bulletLayer.rect.height * .22f;
-        safeGateLeft.anchoredPosition =
-            new Vector2(XLocal(center - half), y);
-        safeGateRight.anchoredPosition =
-            new Vector2(XLocal(center + half), y);
-        bool show = now < cue.firstImpact + cue.secondsPerBeat * .5f;
-        safeGateLeft.gameObject.SetActive(show);
-        safeGateRight.gameObject.SetActive(show);
-    }
-
-    private bool UpdateFullBandHitGateCue(double now)
-    {
-        MouseModeChartData chart = scheduledChart != null
-            ? scheduledChart.data : null;
-        if (chart == null || chart.songId != "FullBandHit_MOUSE" ||
-            chart.attacks == null || bulletLayer == null)
-            return false;
-
-        // Gate brackets use the same exact first-risk lead as the shots.
-        // The straight gate rows cross the lower y=0.72 line after
-        // 0.775 stage heights of travel; avoid a fixed 4.6-beat guess.
-        const double warningLeadSeconds = 0.68d;
-        const double hideAfterImpactSeconds = 0.10d;
-        double upcomingImpact = double.PositiveInfinity;
-        float upcomingLeft = 0f;
-        float upcomingRight = 0f;
-
-        foreach (MouseModeChartAttack attack in chart.attacks)
-        {
-            if (attack == null || string.IsNullOrEmpty(attack.patternId) ||
-                !attack.patternId.StartsWith("fh_gate",
-                    StringComparison.Ordinal))
-                continue;
-
-            string encoded = attack.patternId;
-            float spacing = Mathf.Clamp(
-                MouseModeBulletPatternLibrary.GetParameter(
-                    encoded, "spacing", 1f), .55f, 1.8f);
-            bool mirrored =
-                MouseModeBulletPatternLibrary.GetParameter(
-                    encoded, "mirror", 0f) > .5f;
-            int openLanes =
-                MouseModeBulletPatternLibrary.FullBandHitGateOpenLanes(encoded);
-
-            float speed = Mathf.Clamp(
-                MouseModeBulletPatternLibrary.GetParameter(
-                    encoded, "speed", 1f), .40f, 1.6f);
-            float flight = .775f / (.171f * speed);
-            float attackLead = Mathf.Min(
-                MouseModeBulletPatternLibrary.FirstRiskCrossingBeat(encoded),
-                Mathf.Max(0f, attack.beat));
-            for (int row = 0; row < 3; row++)
-            {
-                float impactBeat = attack.beat +
-                    row * 2.50f * spacing + flight - attackLead;
-                double impact = MouseModeChartTiming.BeatToSeconds(
-                    chart, impactBeat);
-                if (now < impact - warningLeadSeconds ||
-                    now > impact + hideAfterImpactSeconds ||
-                    impact >= upcomingImpact)
-                    continue;
-
-                int safeStart =
-                    MouseModeBulletPatternLibrary.FullBandHitGateSafeStart(
-                        row, mirrored, openLanes);
-                // Inner boundaries of the two/three safe lanes. These are
-                // orientation hints, not a promise of an exact hitbox edge.
-                upcomingLeft = .11f + (safeStart - .24f) * .13f;
-                upcomingRight = .11f +
-                    (safeStart + openLanes - .76f) * .13f;
-                upcomingImpact = impact;
-            }
-        }
-
-        if (double.IsInfinity(upcomingImpact)) return false;
-        float y = -bulletLayer.rect.height * .22f;
-        safeGateLeft.anchoredPosition =
-            new Vector2(XLocal(upcomingLeft), y);
-        safeGateRight.anchoredPosition =
-            new Vector2(XLocal(upcomingRight), y);
-        safeGateLeft.gameObject.SetActive(true);
-        safeGateRight.gameObject.SetActive(true);
-        return true;
-    }
-
-    // The other songs' gate patterns also need their NEXT opening announced.
-    // Both layout and preview use SharedGateSafeStart, avoiding hints that
-    // disagree with the actual projectile positions.
-    private bool UpdateSharedGateCue(double now)
-    {
-        MouseModeChartData chart = scheduledChart != null
-            ? scheduledChart.data : null;
-        if (chart == null || chart.attacks == null || bulletLayer == null)
-            return false;
-
-        double nextImpact = double.PositiveInfinity;
-        float left = 0f;
-        float right = 0f;
-        foreach (MouseModeChartAttack attack in chart.attacks)
-        {
-            if (attack == null || string.IsNullOrEmpty(attack.patternId))
-                continue;
-            string pattern = attack.patternId.Split('|')[0];
-            if (pattern != "mix_gate" && pattern != "boot_gate")
-                continue;
-
-            float spacing = Mathf.Clamp(
-                MouseModeBulletPatternLibrary.GetParameter(
-                    attack.patternId, "spacing", 1f), .55f, 1.8f);
-            float speed = Mathf.Clamp(
-                MouseModeBulletPatternLibrary.GetParameter(
-                    attack.patternId, "speed", 1f), .40f, 1.6f);
-            float firstFlight = pattern == "boot_gate"
-                ? .675f / (.112f * 1.12f * speed)
-                : .675f / (.112f * 1.06f * speed);
-            float attackLead = Mathf.Min(
-                MouseModeBulletPatternLibrary.FirstRiskCrossingBeat(
-                    attack.patternId), Mathf.Max(0f, attack.beat));
-            float rowBeatStep = 1.75f;
-            float firstX = pattern == "boot_gate" ? .10f : .11f;
-            float laneStep = pattern == "boot_gate" ? .114f : .13f;
-            float spread = Mathf.Clamp(
-                MouseModeBulletPatternLibrary.GetParameter(
-                    attack.patternId, "spread", 1f), .7f, 1.7f);
-            float center = Mathf.Clamp(
-                MouseModeBulletPatternLibrary.GetParameter(
-                    attack.patternId, "x", .5f), .2f, .8f);
-
-            for (int row = 0; row < 3; row++)
-            {
-                float impactBeat = attack.beat +
-                    row * rowBeatStep * spacing + firstFlight - attackLead;
-                double impact = MouseModeChartTiming.BeatToSeconds(
-                    chart, impactBeat);
-                if (impact < now - .10d || impact > now + .75d ||
-                    impact >= nextImpact)
-                    continue;
-
-                int startLane =
-                    MouseModeBulletPatternLibrary.SharedGateSafeStart(
-                        pattern, row);
-                if (startLane < 0) continue;
-
-                // The markers indicate the authored lane opening, not
-                // guaranteed immunity from unrelated overlapping bullets.
-                float innerLeft = firstX +
-                    (startLane - .25f) * laneStep;
-                float innerRight = firstX +
-                    (startLane + 1.25f) * laneStep;
-                left = Mathf.Clamp(center + (innerLeft - .5f) * spread,
-                    .035f, .965f);
-                right = Mathf.Clamp(center + (innerRight - .5f) * spread,
-                    .035f, .965f);
-                nextImpact = impact;
-            }
-        }
-
-        if (double.IsInfinity(nextImpact)) return false;
-        float y = -bulletLayer.rect.height * .22f;
-        safeGateLeft.anchoredPosition = new Vector2(XLocal(left), y);
-        safeGateRight.anchoredPosition = new Vector2(XLocal(right), y);
-        safeGateLeft.gameObject.SetActive(true);
-        safeGateRight.gameObject.SetActive(true);
-        return true;
-    }
+    // Safe openings are authored in the formation, not rendered as answers.
 
     private void UpdateSpecialAttacks(double now, Vector2 pinoLocal,
         Vector2 previousPinoFrame)
@@ -3193,8 +2997,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     {
         if (shot.body != null) Destroy(shot.body.gameObject);
         if (shot.trail != null) Destroy(shot.trail.gameObject);
-        if (shot.warningLine != null) Destroy(shot.warningLine.gameObject);
-        if (shot.warningMark != null) Destroy(shot.warningMark.gameObject);
+        // Local cue mesh is cleared centrally.
     }
 
     private void ClearShots()
@@ -3233,8 +3036,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             if (a.root != null) Destroy(a.root.gameObject);
         specialAttacks.Clear();
         rainCues.Clear();
-        if (safeGateLeft != null) safeGateLeft.gameObject.SetActive(false);
-        if (safeGateRight != null) safeGateRight.gameObject.SetActive(false);
+        if(launchGraphic!=null){launchGraphic.BeginFrame();launchGraphic.EndFrame();}
         if (enemy01 != null) enemy01.SetCues(null);
     }
 

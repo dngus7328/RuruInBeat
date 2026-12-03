@@ -30,6 +30,38 @@ public sealed class MouseBulletMotifVarietyTests
     }
 
     [Test]
+    public void DenseMusicalCurtainKeepsReleaseTimesAndOpensActualGap()
+    {
+        var generate=PatternType.GetMethod("Generate");
+        string id="mix_cross|choreo=1|shape=0|waves=4|lanes=9|flight=4|cadence=1.5|source=0.5";
+        var before=(IList)generate.Invoke(null,new object[]{id});
+        var after=(IList)generate.Invoke(null,new object[]{id+"|mass=2.1"});
+        Assert.Greater(after.Count,before.Count*1.5f);
+        var type=after[0].GetType();
+        var pos=PatternType.GetMethod("Position");
+        var beats=new HashSet<float>();
+        foreach(object item in before)beats.Add((float)type.GetField("atBeat").GetValue(item));
+        float lo=1f,hi=0f;
+        foreach(object item in after)
+        {
+            float beat=(float)type.GetField("atBeat").GetValue(item);
+            Assert.IsTrue(beats.Contains(beat));
+            if(beat!=0f)continue;
+            var v=(Vector2)pos.Invoke(null,new object[]{item,4f,1800f,900f});
+            float x=v.x/1800f+.5f;
+            lo=Mathf.Min(lo,x);hi=Mathf.Max(hi,x);
+            Assert.IsFalse(x>.18f&&x<.43f,"Authored three-lane opening must not be filled.");
+        }
+        Assert.Less(lo,.05f);Assert.Greater(hi,.95f);
+        var graphic=Type.GetType("RuruBarrageLaunchGraphic, Assembly-CSharp");
+        Assert.IsNotNull(graphic);
+        var cue=graphic.GetMethod("CueCenter");
+        var origin=new Vector2(50f,200f);
+        Assert.AreEqual(origin,(Vector2)cue.Invoke(null,new object[]{origin,Vector2.down,true}));
+        Assert.Less(Vector2.Distance(origin,(Vector2)cue.Invoke(null,new object[]{origin,Vector2.down,false})),44f);
+    }
+
+    [Test]
     public void BombArrivalHasArmingTimeAndNoCoinSizedBody()
     {
         var graphic=Type.GetType("RuruBombTelegraphGraphic, Assembly-CSharp");

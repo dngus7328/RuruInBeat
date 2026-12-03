@@ -169,6 +169,9 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         Add("burst|x=0.55|y=0.60|radius=0.32|count=12|warning=1.5|duration=2","[특수] 폭발 방사");
         Add("burst|source=0.28|x=0.64|y=0.53|travel=0.60|radius=0.38|count=30|rings=2|warning=4|duration=2","[보스] 지정 위치 폭탄 · 2중 방사");
         Add("adv_chargefan|source=0.50|waves=2|spacing=1.5|count=15|boost=2.5|warn=1.1|slow=0.055|fast=0.25","[보스] 지연 가속 부채꼴");
+        Add("mix_arc|choreo=1|phrase=1|waves=5|spokes=13|cadence=1.5|flight=4|source=0.5|mass=2","[보스] 전폭 다중 파동");
+        Add("mix_cross|choreo=1|shape=0|waves=4|lanes=9|cadence=1.5|flight=4|source=0.5|mass=2.1","[보스] 고밀도 열린 커튼");
+        Add("mix_echo|choreo=1|phrase=4|waves=5|spokes=15|cadence=1.5|flight=4|source=0.5|mass=2","[보스] 다층 응답 부채꼴");
         Add("rain|rows=7|gap=3|warning=1.5|duration=3","[특수] 비 탄막");
         for(int i=0;i<MouseModeBulletPatternLibrary.Ids.Length;i++)
             Add(MouseModeBulletPatternLibrary.Ids[i],"[공통] "+MouseModeBulletPatternLibrary.Labels[i]);

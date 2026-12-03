@@ -902,6 +902,7 @@ public static class MouseModeBulletPatternLibrary
         int gesture=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"gesture",0f)),0,7);
         if(gesture!=0)
             return GenerateFlowGesture(gesture,waves,lanes,cadence,flight,sourceX,mirror);
+        float mass=Mathf.Clamp(GetParameter(encoded,"mass",1f),1f,2.5f);
         int last = lanes-1;
         for (int wave=0;wave<waves;wave++)
         {
@@ -935,6 +936,7 @@ public static class MouseModeBulletPatternLibrary
                     break;
             }
 
+            var activeLanes=new List<int>(lanes);
             for(int lane=0;lane<lanes;lane++)
             {
                 bool fire;
@@ -949,18 +951,36 @@ public static class MouseModeBulletPatternLibrary
                 else
                     fire = lane<gapStart || lane>=gapStart+3;
 
-                if(!fire)continue;
-                int targetLane=mirror ? last-lane : lane;
-                float targetX=.09f+.82f*targetLane/last;
-                // Reference aspect ratio 2:1. Every pellet in a volley
-                // reaches the lower-field line together; the gaps are
-                // deliberate rather than produced by overlapping speeds.
-                float dx=(targetX-sourceX)*2f;
-                float dy=-(.72f-ChoreographySourceY);
+                if(fire)activeLanes.Add(lane);
+            }
+            // Densify between occupied neighbors, never across the intended
+            // open lanes. Widen coverage while retaining equal arrival beat.
+            float edge=mass>1.01f?.035f:.09f;
+            void Emit(float lane)
+            {
+                float targetLane=mirror?last-lane:lane;
+                float targetX=edge+(1f-2f*edge)*targetLane/last;
+                float dx=(targetX-sourceX)*2f,dy=-(.72f-ChoreographySourceY);
                 float speed=Mathf.Sqrt(dx*dx+dy*dy)/flight;
-                float angle=Mathf.Atan2(dy,dx)*Mathf.Rad2Deg;
-                Add(result,beat,sourceX,ChoreographySourceY,angle,speed,
-                    shape==2?2:shape==4?1:0,flight*2.2f);
+                Add(result,beat,sourceX,ChoreographySourceY,Mathf.Atan2(dy,dx)*Mathf.Rad2Deg,
+                    speed,shape==2?2:shape==4?1:0,flight*2.2f);
+            }
+            for(int i=0;i<activeLanes.Count;i++)
+            {
+                int lane=activeLanes[i];
+                Emit(lane);
+                if(mass>1.01f&&i+1<activeLanes.Count&&activeLanes[i+1]==lane+1)
+                {
+                    Emit(lane+.5f);
+                    if(mass>=2.1f){Emit(lane+.25f);Emit(lane+.75f);}
+                }
+                // A small isolated cluster has no neighboring lane to fill.
+                // Extend within its own lane, never into a removed lane.
+                if(mass>1.01f&&(i==0||activeLanes[i-1]!=lane-1)&&(i+1==activeLanes.Count||activeLanes[i+1]!=lane+1))
+                {
+                    if(lane>0)Emit(lane-.20f);
+                    if(lane<last)Emit(lane+.20f);
+                }
             }
         }
         return NormalizeChoreography(result);
@@ -1064,6 +1084,9 @@ public static class MouseModeBulletPatternLibrary
         int phrase=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"phrase",1f)),1,6);
         int waves=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"waves",5f)),2,12);
         int spokes=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"spokes",11f)),7,17);
+        float mass=Mathf.Clamp(GetParameter(encoded,"mass",1f),1f,2.5f);
+        // Preserve authored escape wedge size; sample denser occupied arcs.
+        int arcSpokes=Mathf.Clamp(Mathf.RoundToInt(spokes*mass),spokes,41);
         float cadence=Mathf.Clamp(GetParameter(encoded,"cadence",1.5f),.75f,4f);
         float flight=Mathf.Clamp(GetParameter(encoded,"flight",4f),3f,9f);
         float x=ChoreographySourceX(encoded), y=ChoreographySourceY;
@@ -1079,7 +1102,7 @@ public static class MouseModeBulletPatternLibrary
             switch(phrase)
             {
                 case 1: // Rotating open arc: read the opening and follow it.
-                    PhraseArc(result,time,x,y,left,right,spokes,gap,opening,
+                    PhraseArc(result,time,x,y,left,right,arcSpokes,gap,opening,
                         v*(row%2==0?1f:1.06f),row%2,life);
                     break;
                 case 2: // Petal pairs: outside wings close, then an inside answer.
@@ -1087,13 +1110,13 @@ public static class MouseModeBulletPatternLibrary
                     {
                         float center=.23f+flip*.08f*Mathf.Sin(row*.8f);
                         PhraseCluster(result,time,x,y,left,right,center,
-                            spokes>=13?5:3,11f,v*.94f,0,life,.035f*flip,.6f/flight);
+                            spokes>=13?5:3,11f,v*.94f,0,life,.035f*flip,.6f/flight,mass);
                         PhraseCluster(result,time,x,y,left,right,1f-center,
-                            spokes>=13?5:3,11f,v*1.04f,1,life,-.035f*flip,.6f/flight);
+                            spokes>=13?5:3,11f,v*1.04f,1,life,-.035f*flip,.6f/flight,mass);
                     }
                     else
                         PhraseCluster(result,time,x,y,left,right,.5f+flip*.10f,
-                            spokes>=13?5:3,13f,v*1.10f,2,life,0f,0f);
+                            spokes>=13?5:3,13f,v*1.10f,2,life,0f,0f,mass);
                     break;
                 case 3: // Braid: alternating narrow streams traverse the field.
                     for(int tick=0;tick<3;tick++)
@@ -1101,22 +1124,22 @@ public static class MouseModeBulletPatternLibrary
                         float at=time+Mathf.Round(cadence*tick/3f*4f)*.25f;
                         float u=.5f+flip*.37f*Mathf.Sin((row*3+tick)*.47f-.8f);
                         PhraseCluster(result,at,x,y,left,right,u,spokes>=13?3:2,
-                            9f,v*1.02f,0,life,.038f*flip,.65f/flight);
+                            9f,v*1.02f,0,life,.038f*flip,.65f/flight,mass);
                         if(spokes>=13 && tick%2==0)
                             PhraseCluster(result,at,x,y,left,right,1f-u,2,
-                                11f,v*.89f,1,life,-.038f*flip,.65f/flight);
+                                11f,v*.89f,1,life,-.038f*flip,.65f/flight,mass);
                     }
                     break;
                 case 4: // Call / answer: slow arc followed by a faster accent.
-                    PhraseArc(result,time,x,y,left,right,spokes,gap,opening+.03f,
+                    PhraseArc(result,time,x,y,left,right,arcSpokes,gap,opening+.03f,
                         v*.93f,0,life);
                     if(row%2==0)
                         PhraseCluster(result,time+Mathf.Round(cadence*.5f*4f)*.25f,
-                            x,y,left,right,1f-gap,spokes>=13?4:3,12f,v*1.19f,2,life,0f,0f);
+                            x,y,left,right,1f-gap,spokes>=13?4:3,12f,v*1.19f,2,life,0f,0f,mass);
                     break;
                 case 5: // Cascade: staggered speed layers, with a consistent escape side.
                     if(row%2==0)
-                        PhraseArc(result,time,x,y,left,right,spokes,gap,opening+.025f,
+                        PhraseArc(result,time,x,y,left,right,arcSpokes,gap,opening+.025f,
                             v*.94f,1,life);
                     else
                         for(int tick=0;tick<3;tick++)
@@ -1124,12 +1147,12 @@ public static class MouseModeBulletPatternLibrary
                             float at=time+Mathf.Round(cadence*tick/3f*4f)*.25f;
                             float u=Mathf.Clamp01(1f-gap+flip*(tick-1)*.14f);
                             PhraseCluster(result,at,x,y,left,right,u,spokes>=13?3:2,
-                                12f,v*1.13f,2,life,.027f*flip,.5f/flight);
+                                12f,v*1.13f,2,life,.027f*flip,.5f/flight,mass);
                         }
                     break;
                 default: // Finale: a wide opening changes into a fast crossing braid.
                     if(row<waves/2)
-                        PhraseArc(result,time,x,y,left,right,spokes,gap,opening,
+                        PhraseArc(result,time,x,y,left,right,arcSpokes,gap,opening,
                             v*(row%2==0?.96f:1.08f),row%2,life);
                     else
                     {
@@ -1138,10 +1161,10 @@ public static class MouseModeBulletPatternLibrary
                             float at=time+Mathf.Round(cadence*tick/3f*4f)*.25f;
                             float u=.5f+flip*.36f*Mathf.Sin((row*3+tick)*.52f);
                             PhraseCluster(result,at,x,y,left,right,u,3,
-                                10f,v*1.07f,2,life,.025f*flip,.58f/flight);
+                                10f,v*1.07f,2,life,.025f*flip,.58f/flight,mass);
                             if(tick==1)
                                 PhraseCluster(result,at,x,y,left,right,1f-u,2,
-                                    12f,v*.91f,1,life,-.025f*flip,.58f/flight);
+                                    12f,v*.91f,1,life,-.025f*flip,.58f/flight,mass);
                         }
                     }
                     break;
@@ -1164,14 +1187,23 @@ public static class MouseModeBulletPatternLibrary
 
     private static void PhraseCluster(List<Pellet> result,float at,float x,float y,
         float left,float right,float center,int count,float step,float speed,
-        int color,float life,float curve,float cycles)
+        int color,float life,float curve,float cycles,float mass=1f)
     {
         float axis=Mathf.Lerp(left,right,Mathf.Clamp01(center));
-        for(int i=0;i<count;i++)
+        if(mass<=1.01f)
         {
-            float angle=Mathf.Clamp(axis+(i-(count-1)*.5f)*step,left-6f,right+6f);
-            Add(result,at,x,y,angle,speed,color,life,0f,curve,cycles,0f);
+            for(int i=0;i<count;i++)
+                Add(result,at,x,y,Mathf.Clamp(axis+(i-(count-1)*.5f)*step,left-6f,right+6f),
+                    speed,color,life,0f,curve,cycles,0f);
+            return;
         }
+        // Widen a narrow stream into a readable fan; keep exact release
+        // times and avoid clamped duplicate bullets on the angular edges.
+        int samples=Mathf.Clamp(Mathf.RoundToInt(count*mass),count+1,15);
+        float span=Mathf.Max((count-1)*step*1.35f,step*2.6f);
+        float lo=Mathf.Max(left-6f,axis-span*.5f),hi=Mathf.Min(right+6f,axis+span*.5f);
+        for(int i=0;i<samples;i++)
+            Add(result,at,x,y,Mathf.Lerp(lo,hi,i/(float)(samples-1)),speed,color,life,0f,curve,cycles,0f);
     }
 
     // Explicitly marked Pop'n Dash accents extend the outer wings of an
