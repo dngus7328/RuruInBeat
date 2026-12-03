@@ -147,11 +147,11 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
             float accent=displayedCombo>0?1f-Mathf.SmoothStep(0f,1f,perfectTintElapsed/.22f):0f;
             comboValue.color=Color.white;
             comboValue.enableVertexGradient=accent>0f;
-            comboValue.colorGradient=new VertexGradient(
-                Color.Lerp(RuruConsoleUI.Paper,new Color32(255,249,231,255),accent),
-                Color.Lerp(RuruConsoleUI.Paper,new Color32(255,249,231,255),accent),
-                Color.Lerp(RuruConsoleUI.Paper,new Color32(243,209,140,255),accent),
-                Color.Lerp(RuruConsoleUI.Paper,new Color32(192,172,229,255),accent));
+            // One clean vertical gradient: both sides of each digit share
+            // the same color, avoiding the previous muddy diagonal gold tint.
+            Color top=Color.Lerp(RuruConsoleUI.Paper,new Color32(255,253,255,255),accent);
+            Color bottom=Color.Lerp(RuruConsoleUI.Paper,new Color32(196,172,244,255),accent);
+            comboValue.colorGradient=new VertexGradient(top,top,bottom,bottom);
             if(accent<=0f)comboValue.color=RuruConsoleUI.Paper;
         }
     }
