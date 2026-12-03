@@ -158,6 +158,28 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         SetLineAlpha(topEdgeImage, 0f);
         SetLineAlpha(bottomEdgeImage, 0f);
 
+        // Tutorial-only silent movement and dialogue before the real DSP startup.
+        var tutorial = GetComponentInParent<MouseTutorialController>();
+        if (gameObject.scene.name == "Tutorial" && tutorial != null)
+        {
+#if UNITY_EDITOR
+            if (!RuruEditorQARunner.Active)
+#endif
+            {
+                SetOpening(1f);
+                yield return tutorial.RunMovementPrelude();
+                if (tutorial.IsLeavingPractice) yield break;
+                float closeElapsed = 0f;
+                while (closeElapsed < .18f)
+                {
+                    if (Application.isFocused) closeElapsed += Time.unscaledDeltaTime;
+                    SetOpening(1f - Mathf.Clamp01(closeElapsed / .18f));
+                    yield return null;
+                }
+                SetOpening(0f);
+            }
+        }
+
         // Introduce the actual selected track on the closed display.
         // This is a short authored scene AFTER loading, not fake loading time.
         MouseModeChartAsset introChart = chartPlayer.ActiveChartAsset;

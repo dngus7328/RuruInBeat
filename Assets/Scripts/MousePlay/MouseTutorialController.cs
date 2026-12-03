@@ -85,7 +85,34 @@ public sealed class MouseTutorialController : MonoBehaviour
             DefaultLines(Speaker, Opening, OpeningPortraits));
         closingLines = ValidLines(storyData != null ? storyData.closing : null,
             DefaultLines(new[] { "루루", "피노" }, Closing));
+        string[] moved =
+        {
+            "엇? 연결이 들어왔다!", "화면 밖에서 누군가 게임을 시작했구나.",
+            "저 움직임… 입력 신호랑 내 움직임이 연결된 건가?",
+            "잘됐어! 이 신호를 이용하면 이상 데이터를 처리할 수 있겠는데?",
+            "잠깐, 이렇게 빠르게 움직인다고?!", "아직 아무것도 준비 안 됐는데…",
+            "으음, 침착하자. 입력에 맞춰 움직이면 돼."
+        };
+        var remaining = new List<StoryLine>();
+        foreach (var line in openingLines)
+        {
+            if (line.speaker == "피노" && Array.IndexOf(moved, line.text) >= 0) movementDialogue.Add(line);
+            else remaining.Add(line);
+        }
+        openingLines = remaining.ToArray();
     }
+
+    private readonly List<StoryLine> movementDialogue = new List<StoryLine>();
+    private bool movementPreludeActive, movementPreludeDone;
+    private RectTransform profileWindow;
+    private Image profilePortrait;
+    private TMP_Text profileText, profileHint;
+    private Sprite profileDisc;
+    private Texture2D profileDiscTexture;
+    public bool IsLeavingPractice => changingScene;
+
+    public static bool MovementPreludeCanStartSong(float distance, bool dialogueDone, bool neutral, bool focused)
+        => distance >= 110f && dialogueDone && neutral && focused;
 
     private MouseBootSequenceUI boot;
     private MouseModeChartPlayer chartPlayer;
@@ -227,6 +254,8 @@ public sealed class MouseTutorialController : MonoBehaviour
     {
         if (checkpointOpen)
             RestoreGameplayClock();
+        if (profileDisc != null) Destroy(profileDisc);
+        if (profileDiscTexture != null) Destroy(profileDiscTexture);
         if (bullets != null)
             bullets.PinoHit -= OnPinoHit;
         if (chartPlayer != null)
@@ -252,6 +281,7 @@ public sealed class MouseTutorialController : MonoBehaviour
             return;
         }
         if(playStarted&&!completed&&Application.isFocused&&Input.GetKeyDown(KeyCode.Tab)){RequestPracticeSkip();return;}
+        if (movementPreludeActive) return;
         if(dialogueOverlay!=null&&dialogueOverlay.activeInHierarchy&&completed&&nextButton!=null&&!nextButton.gameObject.activeSelf)
         {
             if(!dialogueTools.Busy&&RuruDialogueTools.SubmitPressed()){if(dialogueTools.TryAcceptAction(.25f)){if(CanExitPractice)GoToSongSelect();else RepeatTutorial();}return;}
@@ -271,7 +301,7 @@ public sealed class MouseTutorialController : MonoBehaviour
 
         float songTime = chartPlayer.SongElapsedSeconds;
         MouseModeChartData chart = chartPlayer.ActiveChartAsset.data;
-        int chapter = 0;
+        int chapter = movementPreludeDone ? 1 : 0;
         while (chapter < 5 &&
             songTime >= MouseModeChartTiming.BeatToSeconds(chart,
                 ChapterBeats[chapter + 1]))
@@ -526,6 +556,162 @@ public sealed class MouseTutorialController : MonoBehaviour
         if(openingBackdrop!=null) openingBackdrop.enabled=false;
         boot.enabled = true;
         UpdateGuide();
+    }
+
+    // Silent prelude: only real Pino movement and dialogue are enabled.
+    public IEnumerator RunMovementPrelude()
+    {
+        while (enteringPractice || SceneLoadingTransition.IsLoading) yield return null;
+        if (changingScene || completed || movementPreludeDone) yield break;
+        movementPreludeActive = true;
+        currentChapter = 0;
+        distanceMoved[0] = 0f;
+        hasPreviousPosition = false;
+        guideRoot.SetActive(true);
+        UpdateGuide();
+        BuildMovementProfile();
+        profileWindow.gameObject.SetActive(true);
+        pinoController.SetTutorialFreeMovement(true);
+
+        var lines = new List<StoryLine>();
+        lines.Add(new StoryLine { speaker = "피노", expression = 3, text = "저기, 화면 밖에 있는 사람! 마우스를 움직여 줄래?" });
+        lines.AddRange(movementDialogue);
+        lines.Add(new StoryLine { speaker = "피노", expression = 4, text = "어라… 내 말은 안 들리는 건가?" });
+        lines.Add(new StoryLine { speaker = "피노", expression = 0, text = "움직임은 연결되어 있는데, 목소리는 닿지 않네." });
+        lines.Add(new StoryLine { speaker = "피노", expression = 2, text = "좋아! 이 신호만으로도 어떻게든 해 보자!" });
+        int lineIndex = 0;
+        float visible = 0f, autoWait = 0f;
+        bool auto = false, lineFinished = false, dialogueDone = false;
+        ShowProfileLine(lines[0]);
+        bool previousFrameValid = false;
+        while (!changingScene && !completed)
+        {
+            bool allowed = Application.isFocused && !SceneLoadingTransition.IsLoading &&
+                (practiceSkipConfirm == null || !practiceSkipConfirm.activeSelf) &&
+                !practiceSkipGate.Locked && skipInputFrame != Time.frameCount;
+            if (!allowed)
+            {
+                previousFrameValid = false;
+                yield return null;
+                continue;
+            }
+            if (pinoRect != null)
+            {
+                Vector2 now = pinoRect.anchoredPosition;
+                if (previousFrameValid) distanceMoved[0] += Vector2.Distance(now, previousPinoPosition);
+                previousPinoPosition = now;
+                previousFrameValid = true;
+            }
+            if (!passed[0] && distanceMoved[0] >= 110f) { passed[0] = true; UpdateGuide(); }
+            if (!dialogueDone)
+            {
+                if (Input.GetKeyDown(KeyCode.A)) auto = !auto;
+                bool advance = Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space) ||
+                    Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
+                int count = profileText.textInfo.characterCount;
+                if (!lineFinished)
+                {
+                    visible += Time.unscaledDeltaTime * 20f;
+                    if (advance) visible = count;
+                    profileText.maxVisibleCharacters = Mathf.Min(count, Mathf.FloorToInt(visible));
+                    lineFinished = visible >= count;
+                    autoWait = 0f;
+                }
+                else
+                {
+                    autoWait += Time.unscaledDeltaTime;
+                    bool canAdvance = lineIndex != 0 || distanceMoved[0] >= 8f;
+                    if (canAdvance && (advance || (auto && autoWait >= 1.8f)))
+                    {
+                        lineIndex++;
+                        if (lineIndex >= lines.Count)
+                        {
+                            dialogueDone = true;
+                            profileWindow.gameObject.SetActive(false);
+                        }
+                        else
+                        {
+                            ShowProfileLine(lines[lineIndex]);
+                            visible = autoWait = 0f;
+                            lineFinished = false;
+                        }
+                    }
+                }
+                profileHint.text = lineIndex == 0 && lineFinished && distanceMoved[0] < 8f
+                    ? "마우스를 움직여 보세요"
+                    : auto ? "자동 진행 · A 해제" : "클릭 / Space 다음 · A 자동";
+            }
+            bool neutral = !Input.GetMouseButton(0) && !Input.GetMouseButton(1) &&
+                Mathf.Abs(Input.mouseScrollDelta.y) <= .01f;
+            if (MovementPreludeCanStartSong(distanceMoved[0], dialogueDone, neutral, Application.isFocused)) break;
+            yield return null;
+        }
+        pinoController.SetTutorialFreeMovement(false);
+        profileWindow.gameObject.SetActive(false);
+        movementPreludeActive = false;
+        if (changingScene || completed) yield break;
+        movementPreludeDone = true;
+        passed[0] = true;
+        currentChapter = 1;
+        hasPreviousPosition = false;
+        guideIconChapter = -1;
+        UpdateGuide();
+        yield return null;
+    }
+
+    private void BuildMovementProfile()
+    {
+        if (profileWindow != null) return;
+        var stage = RuruConsoleUI.Stage(transform, "MovementProfileStage");
+        profileWindow = RuruConsoleUI.Region(stage, "PinoMovementProfile",
+            64f/1920f, 64f/1080f, 480f/1920f, 168f/1080f);
+        AddImage(profileWindow, new Color(.09f,.075f,.135f,.94f), false);
+        RuruConsoleUI.Strip(profileWindow, "Accent", 0f, 0f, 3f/416f, 1f, RuruConsoleUI.Lilac);
+        const int size = 128;
+        profileDiscTexture = new Texture2D(size,size,TextureFormat.RGBA32,false);
+        profileDiscTexture.name = "PinoProfileCircle_Runtime";
+        var pixels = new Color32[size*size];
+        for(int y=0;y<size;y++)
+        for(int x=0;x<size;x++)
+        {
+            float d = Vector2.Distance(new Vector2(x+.5f,y+.5f),new Vector2(64f,64f));
+            pixels[y*size+x] = new Color32(255,255,255,(byte)Mathf.RoundToInt(255f*Mathf.Clamp01(64f-d)));
+        }
+        profileDiscTexture.SetPixels32(pixels);
+        profileDiscTexture.Apply(false,true);
+        profileDisc = Sprite.Create(profileDiscTexture,new Rect(0,0,size,size),new Vector2(.5f,.5f));
+        var rim = RuruConsoleUI.Region(profileWindow,"ProfileRim",12f/416f,16f/104f,84f/416f,88f/104f);
+        var rimImage = AddImage(rim,RuruConsoleUI.Lilac,false); rimImage.sprite = profileDisc;
+        var crop = RuruConsoleUI.Region(profileWindow,"CircularMask",14f/416f,18f/104f,82f/416f,86f/104f);
+        var disc = AddImage(crop,RuruDialogueLayout.Cream,false); disc.sprite=profileDisc;
+        crop.gameObject.AddComponent<Mask>().showMaskGraphic=true;
+        var portrait = AddRect("OriginalPinoExpression",crop,new Vector2(.5f,.5f),new Vector2(.5f,.5f));
+        profilePortrait = AddImage(portrait,Color.white,false);
+        profilePortrait.preserveAspect = true;
+        RuruConsoleUI.Text(profileWindow,"Speaker","피노",96f/416f,.77f,.96f,.97f,17f,RuruConsoleUI.Mint);
+        profileText=RuruConsoleUI.Text(profileWindow,"Speech","",96f/416f,.25f,.96f,.77f,20f,RuruConsoleUI.Paper,TextAlignmentOptions.TopLeft);
+        profileText.enableWordWrapping=true; profileText.fontSizeMin=17f;
+        profileHint=RuruConsoleUI.Text(profileWindow,"ContinueHint","",96f/416f,.035f,.96f,.24f,15f,RuruConsoleUI.Muted);
+        profileWindow.gameObject.SetActive(false);
+    }
+
+    private void ShowProfileLine(StoryLine line)
+    {
+        var sprites = conversationTheme != null ? conversationTheme.pinoDialoguePortraits : null;
+        int expression = Mathf.Clamp(line.expression,0,4);
+        var sprite = StorySceneController.Portrait(line.rightPortrait,sprites,expression);
+        profilePortrait.sprite=sprite;
+        profilePortrait.enabled=sprite!=null;
+        if(sprite!=null)
+        {
+            Vector4 placement=RuruDialogueLayout.PinoProfilePlacement(expression,sprite.rect.size);
+            profilePortrait.rectTransform.sizeDelta=new Vector2(placement.x,placement.y);
+            profilePortrait.rectTransform.anchoredPosition=new Vector2(placement.z,placement.w);
+        }
+        profileText.text=line.text??"";
+        RuruConsoleUI.EnsureGlyphs(profileText.font,profileText.text);
+        profileText.maxVisibleCharacters=0;
+        profileText.ForceMeshUpdate();
     }
 
     private void ShowCheckpoint(int chapter)
@@ -815,8 +1001,13 @@ public sealed class MouseTutorialController : MonoBehaviour
     {
         if(changingScene||completed||!playStarted||enteringPractice||pinoController==null||pinoController.IsResumeCountingDown||
             (practiceSkipConfirm!=null&&practiceSkipConfirm.activeSelf)||practiceSkipGate.Locked)return;
-        if(!pinoController.IsPaused)pinoController.PauseGame();
-        if(!pinoController.IsPaused||!practiceSkipGate.TryAccept(.25f))return;
+        if(!movementPreludeActive)
+        {
+            if(!pinoController.IsPaused)pinoController.PauseGame();
+            if(!pinoController.IsPaused)return;
+        }
+        if(!practiceSkipGate.TryAccept(.25f))return;
+        if(movementPreludeActive) pinoController.SetTutorialFreeMovement(false);
         if(practiceSkipConfirm==null)
         {
             var stage=RuruConsoleUI.Stage(transform,"PracticeSkipStage");
@@ -846,6 +1037,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         practiceSkipConfirm.SetActive(false);
         if(pinoController!=null)pinoController.SetPauseCoveredByConfirmation(false);
         if(guideRoot!=null)guideRoot.SetActive(guideWasVisibleBeforeSkip);
+        if(movementPreludeActive) pinoController.SetTutorialFreeMovement(true);
         skipInputFrame=Time.frameCount;
     }
 

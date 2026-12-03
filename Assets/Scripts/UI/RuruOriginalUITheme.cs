@@ -699,6 +699,18 @@ public static class RuruDialogueLayout
         new Vector3(548f,454f,388f)  // 의문
     };
 
+    // Equal face size and eye anchor within the 68px profile mask.
+    public static Vector4 PinoProfilePlacement(int expression,Vector2 art)
+    {
+        var point=PinoFaceLandmarks[Mathf.Clamp(expression,0,PinoFaceLandmarks.Length-1)];
+        if(art.x<=0f||art.y<=0f)return Vector4.zero;
+        float scale=51f/point.z;
+        Vector2 size=art*(1448f/art.y)*scale;
+        return new Vector4(size.x,size.y,
+            -((point.x/1086f)-.5f)*size.x,
+            ((point.y/1448f)-.5f)*size.y-4f);
+    }
+
     private static Vector2 FitPortrait(Vector2 slot,Vector2 art)
     {
         if(slot.x<=0f||slot.y<=0f||art.x<=0f||art.y<=0f)return Vector2.zero;

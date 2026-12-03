@@ -385,6 +385,24 @@ namespace LuluInBeat.MouseMode.ChartSystem
         [SerializeField] private NoteSoundManager noteSoundManager;
 
         private AudioSource songAudio;
+        private bool tutorialTailFading;
+        private float tutorialTailBaseVolume;
+
+        public static float TutorialTailGain(double seconds, double duration)
+            => Mathf.Clamp01((float)((duration-seconds)/1.0d));
+
+        private void ApplyTutorialTailFade(double seconds)
+        {
+            if(gameObject.scene.name!="Tutorial" || songAudio==null || chartAsset.song==null)return;
+            float gain=TutorialTailGain(seconds,chartAsset.song.length);
+            if(gain>=1f&&!tutorialTailFading)return;
+            if(!tutorialTailFading){tutorialTailBaseVolume=songAudio.volume;tutorialTailFading=true;}
+            var save=SaveManager.Instance;
+            float normal=save!=null&&save.Data!=null
+                ? Mathf.Clamp01(save.Data.masterVolume)*Mathf.Clamp01(save.Data.musicVolume)
+                : tutorialTailBaseVolume;
+            songAudio.volume=normal*gain;
+        }
         private Text countdownText;
         private Font runtimeFont;
 
@@ -1004,7 +1022,17 @@ namespace LuluInBeat.MouseMode.ChartSystem
             visualOrderDirty = true;
 
             if (songAudio != null)
+            {
                 songAudio.Stop();
+                if(tutorialTailFading)
+                {
+                    var save=SaveManager.Instance;
+                    songAudio.volume=save!=null&&save.Data!=null
+                        ? Mathf.Clamp01(save.Data.masterVolume)*Mathf.Clamp01(save.Data.musicVolume)
+                        : tutorialTailBaseVolume;
+                    tutorialTailFading=false;
+                }
+            }
 
             foreach (ActiveNote note in notes)
                 DestroyVisual(note);
@@ -1128,6 +1156,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
             double songSeconds =
                 AudioSettings.dspTime - startDsp;
+
+            ApplyTutorialTailFade(songSeconds);
 
             double inputSeconds =
                 songSeconds + EffectiveJudgeOffsetSeconds();

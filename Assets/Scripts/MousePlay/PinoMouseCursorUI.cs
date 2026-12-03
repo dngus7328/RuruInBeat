@@ -66,6 +66,14 @@ public class PinoMouseCursorUI : MonoBehaviour
     private RectTransform pinoRect;
     private Image pinoImage;
     private bool gameplayActive = true;
+    private bool tutorialFreeMovement;
+
+    public void SetTutorialFreeMovement(bool active)
+    {
+        tutorialFreeMovement = active && gameObject.scene.name == "Tutorial";
+        ignoreMouseFrames = 2;
+        ApplyCursorState();
+    }
     private bool hasFocus;
     private PauseState pauseState = PauseState.None;
     private bool pauseBeganDuringGameplay;
@@ -237,7 +245,7 @@ public class PinoMouseCursorUI : MonoBehaviour
             HandlePauseKeyboard();
             return;
         }
-        if (!CanControlGameplay() || IsPaused || !hasFocus)
+        if ((!CanControlGameplay() && !tutorialFreeMovement) || IsPaused || !hasFocus)
             return;
 
         if (ignoreMouseFrames > 0)
@@ -594,6 +602,7 @@ public class PinoMouseCursorUI : MonoBehaviour
             FinishPauseImmediately();
 
         gameplayActive = false;
+        tutorialFreeMovement = false;
         RefreshPausePanel();
         ApplyCursorState();
     }
@@ -943,7 +952,7 @@ public class PinoMouseCursorUI : MonoBehaviour
 
     private void ApplyCursorState()
     {
-        bool playing = isActiveAndEnabled && CanControlGameplay() &&
+        bool playing = isActiveAndEnabled && (CanControlGameplay() || tutorialFreeMovement) &&
             pauseState == PauseState.None && hasFocus &&
             !SceneLoadingTransition.IsLoading;
 

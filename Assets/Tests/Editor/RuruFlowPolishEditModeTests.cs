@@ -181,4 +181,45 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(.5f, (slots[first].yMax + slots[last].yMin) * .5f, .035f);
     }
 
+    [TestCase(0f,true,true,true,false)]
+    [TestCase(110f,false,true,true,false)]
+    [TestCase(110f,true,false,true,false)]
+    [TestCase(110f,true,true,false,false)]
+    [TestCase(109.99f,true,true,true,false)]
+    [TestCase(110f,true,true,true,true)]
+    [TestCase(300f,true,true,true,true)]
+    public void TutorialMovementAndDialogueMustBothFinishBeforeSong(float distance,bool dialogue,bool neutral,bool focused,bool expected)
+    {
+        var method=RuntimeType("MouseTutorialController").GetMethod("MovementPreludeCanStartSong");
+        Assert.IsNotNull(method);
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{distance,dialogue,neutral,focused}));
+    }
+
+    [TestCase(88d,90d,1f)]
+    [TestCase(89d,90d,1f)]
+    [TestCase(89.5d,90d,.5f)]
+    [TestCase(90d,90d,0f)]
+    [TestCase(91d,90d,0f)]
+    public void TutorialTailFadeOnlyChangesGainDuringFinalSecond(double seconds,double duration,float expected)
+    {
+        var method=RuntimeType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer").GetMethod("TutorialTailGain");
+        Assert.IsNotNull(method);
+        Assert.AreEqual(expected,(float)method.Invoke(null,new object[]{seconds,duration}),.0001f);
+    }
+
+    [Test]
+    public void PinoProfileUsesEqualFaceSizeAndEyeAnchor()
+    {
+        var method=RuntimeType("RuruDialogueLayout").GetMethod("PinoProfilePlacement");
+        Assert.IsNotNull(method);
+        float[] eyeX={551,560,557,551,548},eyeY={477,444,475,447,454},head={411,377,405,381,388};
+        for(int i=0;i<5;i++)
+        {
+            var rect=(Vector4)method.Invoke(null,new object[]{i,new Vector2(1086f,1448f)});
+            Assert.AreEqual(51f,rect.y*head[i]/1448f,.001f);
+            Assert.AreEqual(0f,rect.z+(eyeX[i]/1086f-.5f)*rect.x,.001f);
+            Assert.AreEqual(-4f,rect.w-(eyeY[i]/1448f-.5f)*rect.y,.001f);
+        }
+    }
+
 }
