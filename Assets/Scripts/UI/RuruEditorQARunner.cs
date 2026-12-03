@@ -14,6 +14,8 @@ public sealed class RuruEditorQARunner : MonoBehaviour
     public const string PendingKey="Ruru.QA.Pending";
     public const string StatusKey="Ruru.QA.Status";
     public const string SongRankPreviewKey="Ruru.QA.SongRankPreview";
+    public const string StoryUnlockAllKey="Ruru.QA.StoryUnlockAll";
+    public static bool StoryUnlockAll=>Application.isPlaying&&Active&&SessionState.GetBool(StoryUnlockAllKey,false);
     public static bool Active=>SessionState.GetBool(ActiveKey,false);
     public static string Status=>SessionState.GetString(StatusKey,"대기 중");
     public static bool Busy=>instance!=null&&instance.busy;
@@ -28,7 +30,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
         public string mode,chartPath,rank="B";
         public float seconds;
         public int chapter,sampleAchievement,songRankPreview,storyClears=-1;
-        public bool autoJudge,invincible,newRecord;
+        public bool autoJudge,invincible,newRecord,unlockAllStories;
         public string[] patterns;
         public float patternBpm=132f,patternSpacing;
     }
@@ -100,6 +102,27 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             TrySampleSongRankScore(SessionState.GetInt(SongRankPreviewKey,0),ordinal,out score);
     }
 
+    // Both the library and its song-select notification use the same isolated
+    // preview data. All-unlocked mode keeps the actual viewed-state labels.
+    public static SaveManager.SaveData BuildStorySampleData(StoryFlowSettings settings,int sample)
+    {
+        var fake=new SaveManager.SaveData{tutorialCompleted=true};
+        if(settings!=null&&settings.episodes!=null)
+            foreach(var e in settings.episodes)
+                if(e!=null&&e.story!=null&&(e.prologue||e.requiredClears<sample))
+                    fake.completedStoryIds.Add(e.story.Id);
+        return fake;
+    }
+
+    public static void ApplyStoryPreview(StoryFlowSettings settings,ref SaveManager.SaveData data,ref int clears)
+    {
+        if(!Application.isPlaying||!Active||StoryUnlockAll)return;
+        int sample=SessionState.GetInt("Ruru.QA.StoryClears",-1);
+        if(sample<0)return;
+        clears=sample;
+        data=BuildStorySampleData(settings,sample);
+    }
+
     public static void FocusGame()
     {
         var type=typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
@@ -155,7 +178,9 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             int previewMode=scene=="SongSelectScene"?Mathf.Clamp(r.songRankPreview,0,7):0;
             // Set before any scene Awake; no dependency on a runner instance.
             SessionState.SetInt(SongRankPreviewKey,previewMode);
-            UnityEditor.SessionState.SetInt("Ruru.QA.StoryClears",r.mode=="storyLibrary"?r.storyClears:-1);
+            bool storyPreview=r.mode=="storyLibrary"||r.mode=="songs";
+            SessionState.SetBool(StoryUnlockAllKey,storyPreview&&r.unlockAllStories);
+            SessionState.SetInt("Ruru.QA.StoryClears",r.mode=="storyLibrary"&&!r.unlockAllStories?r.storyClears:-1);
             if(r.mode=="storyLibrary")StoryFlow.PrepareLibraryPreview();
             else StoryFlow.PrepareDirectPreview();
             var previousPreview=patternPreview;

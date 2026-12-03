@@ -1377,6 +1377,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(!RuruEditorQARunner.Active||!Application.isPlaying)return "QA 세션이 아닙니다.";
         if(rankTheme==null)rankTheme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
         SortSongs(true);
+        RefreshStoryUnread();
         int first=pageIndex*PageSize,expected=0,visible=0,missingSlots=0,missingSprites=0;
         for(int slot=0;slot<trackButtons.Length;slot++)
         {
@@ -1641,6 +1642,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         var settings=Resources.Load<StoryFlowSettings>("StoryFlowSettings");
         var source=catalog!=null?catalog:Resources.Load<SongSelectChartCatalog>("SongSelectChartCatalog");
         int clears=StoryFlow.CountClears(data,source);
+#if UNITY_EDITOR
+        RuruEditorQARunner.ApplyStoryPreview(settings,ref data,ref clears);
+#endif
         storyUnreadDot.SetActive(StoryFlow.HasUnread(settings,data,clears));
     }
 

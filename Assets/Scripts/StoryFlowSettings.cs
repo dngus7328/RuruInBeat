@@ -86,6 +86,9 @@ public static class StoryFlow
     public static bool IsUnlocked(StoryEpisode episode, SaveManager.SaveData data, int clears)
     {
         if(episode==null || episode.story==null || !episode.story.HasLines) return false;
+#if UNITY_EDITOR
+        if(RuruEditorQARunner.StoryUnlockAll) return true;
+#endif
         if(data!=null && data.completedStoryIds!=null && data.completedStoryIds.Contains(episode.story.Id)) return true;
         if(episode.prologue) return true;
         if(data==null || (!data.tutorialCompleted && !data.tutorialSkipped)) return false;

@@ -75,6 +75,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             SessionState.EraseBool(RuruEditorQARunner.ActiveKey);
             SessionState.EraseInt(RuruEditorQARunner.SongRankPreviewKey);
             SessionState.EraseInt("Ruru.QA.StoryClears");
+            SessionState.EraseBool(RuruEditorQARunner.StoryUnlockAllKey);
             SessionState.EraseString(RuruEditorQARunner.PendingKey);
             SessionState.SetString(RuruEditorQARunner.StatusKey,"검수 종료 · 일반 저장 복원");
         }
@@ -363,12 +364,12 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
         }
     }
 
-    private void Launch(string mode)
+    private void Launch(string mode, bool unlockAllStories=false)
     {
         var request=new RuruEditorQARunner.Request{
             mode=mode,chartPath=charts.Length>0?AssetDatabase.GetAssetPath(charts[selected]):"",
             seconds=seconds,chapter=chapter,rank=Ranks[rank],
-            invincible=invincible,autoJudge=autoJudge,newRecord=newRecord,sampleAchievement=sampleAchievement,songRankPreview=songRankPreview,storyClears=storyClears};
+            invincible=invincible,autoJudge=autoJudge,newRecord=newRecord,sampleAchievement=sampleAchievement,songRankPreview=songRankPreview,storyClears=storyClears,unlockAllStories=unlockAllStories};
         if(mode=="patterns")
         {
             if(patternEntries.Count==0)return;
@@ -420,6 +421,12 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
             storyClears=EditorGUILayout.IntSlider("스토리 샘플 클리어 수",storyClears,-1,6);
             EditorGUILayout.LabelField(storyClears<0?"실제 기록":"샘플 "+storyClears+"곡 (이전 조건의 화 감상 처리)");
             if(GUILayout.Button("스토리 목록 확인",GUILayout.Height(28)))Launch("storyLibrary");
+            using(new EditorGUILayout.HorizontalScope())
+            {
+                if(GUILayout.Button("전체 스토리 임시 해금",GUILayout.Height(30)))Launch("storyLibrary",true);
+                if(GUILayout.Button("해금 상태로 곡 선택",GUILayout.Height(30)))Launch("songs",true);
+            }
+            EditorGUILayout.HelpBox("전체 해금은 튜토리얼·클리어 수·이전 화 감상 조건을 QA에서만 건너뜁니다. 실제 기록은 변경하지 않습니다. 다른 개발자 화면을 열거나 Play Mode를 종료하면 해제됩니다.",MessageType.None);
             EditorGUILayout.LabelField("곡 선택 · 랭크 확인",EditorStyles.boldLabel);
             songRankPreview=EditorGUILayout.Popup("기록 상태",songRankPreview,SongRankPreviews);
             using(new EditorGUILayout.HorizontalScope())

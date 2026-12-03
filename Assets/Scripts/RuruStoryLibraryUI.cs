@@ -89,22 +89,7 @@ public sealed class RuruStoryLibraryUI
         data=save!=null?save.Data:null;
         clears=StoryFlow.CountClears(data,Resources.Load<SongSelectChartCatalog>("SongSelectChartCatalog"));
 #if UNITY_EDITOR
-        if(RuruEditorQARunner.Active)
-        {
-            int sample=UnityEditor.SessionState.GetInt("Ruru.QA.StoryClears",-1);
-            if(sample>=0)
-            {
-                clears=sample;
-                // Copy, never mutate the real SaveData. Mark prior sample chapters as seen.
-                var fake=new SaveManager.SaveData{tutorialCompleted=true};
-                var settings=Resources.Load<StoryFlowSettings>("StoryFlowSettings");
-                if(settings!=null&&settings.episodes!=null)
-                    foreach(var e in settings.episodes)
-                        if(e!=null&&e.story!=null&&(e.prologue||e.requiredClears<sample))
-                            fake.completedStoryIds.Add(e.story.Id);
-                data=fake;
-            }
-        }
+        RuruEditorQARunner.ApplyStoryPreview(Resources.Load<StoryFlowSettings>("StoryFlowSettings"),ref data,ref clears);
 #endif
         episodes.Clear();
         var asset=Resources.Load<StoryFlowSettings>("StoryFlowSettings");
@@ -152,6 +137,9 @@ public sealed class RuruStoryLibraryUI
         detailTitle.text=available?current.story.title:"???";
         detailCondition.text=current.prologue?"프롤로그":current.requiredClears==0?"튜토리얼 이후":"서로 다른 일반곡 "+Mathf.Min(clears,current.requiredClears)+" / "+current.requiredClears+"곡 클리어";
         if(!available&&!string.IsNullOrEmpty(current.prerequisiteId))detailCondition.text+=" · 이전 이야기";
+#if UNITY_EDITOR
+        if(RuruEditorQARunner.StoryUnlockAll)detailCondition.text="QA · 전체 임시 해금";
+#endif
         synopsis.text=available?current.synopsis:"조건을 충족하면 이야기를 감상할 수 있습니다.";
         duration.text=available?(string.IsNullOrEmpty(current.category)?"본편":current.category):"미해금";
         readButton.interactable=available;

@@ -133,6 +133,25 @@ public sealed class RuruStoryEditModeTests
     }
 
     [Test]
+    public void StorySampleProgressCreatesIndependentDataAndLeavesOriginalUntouched()
+    {
+        var settings=AssetDatabase.LoadMainAssetAtPath("Assets/Resources/StoryFlowSettings.asset");
+        var actual=Activator.CreateInstance(GameType("SaveManager+SaveData"));
+        var type=actual.GetType();
+        var original=(List<string>)type.GetField("completedStoryIds").GetValue(actual);
+        original.Add("real-progress");
+        var build=GameType("RuruEditorQARunner").GetMethod("BuildStorySampleData");
+        var sample=build.Invoke(null,new object[]{settings,6});
+        Assert.AreNotSame(actual,sample);
+        Assert.IsTrue((bool)type.GetField("tutorialCompleted").GetValue(sample));
+        var sampleIds=(List<string>)type.GetField("completedStoryIds").GetValue(sample);
+        Assert.IsNotEmpty(sampleIds);
+        Assert.IsFalse(sampleIds.Contains("real-progress"));
+        Assert.AreEqual(1,original.Count);
+        Assert.AreEqual("real-progress",original[0]);
+    }
+
+    [Test]
     public void ClearCountIgnoresDuplicatesFailuresAndUnknownSongs()
     {
         var catalog=AssetDatabase.LoadMainAssetAtPath("Assets/Resources/SongSelectChartCatalog.asset");
