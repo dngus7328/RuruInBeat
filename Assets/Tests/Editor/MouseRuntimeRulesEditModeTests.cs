@@ -404,7 +404,7 @@ public sealed class MouseRuntimeRulesEditModeTests
     }
 
     [Test]
-    public void SceneWipeFullyCoversBeforeActivationAndReversesReturnDirection()
+    public void SceneTransitionsSelectContextAndCoverBeforeActivation()
     {
         var type=Resolve("SceneLoadingTransition");
         Assert.AreEqual(1,(int)Call(type,"WipeDirection","TitleScene","SongSelectScene"));
@@ -412,18 +412,76 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.IsTrue((bool)Call(type,"IsGameplayDestination","Mouse"));
         Assert.IsTrue((bool)Call(type,"IsGameplayDestination","Tutorial"));
         Assert.IsFalse((bool)Call(type,"IsGameplayDestination","SongSelectScene"));
-        foreach(int direction in new[]{-1,1})
+        Assert.AreEqual(0,Call(type,"TransitionProfile","TitleScene","SongSelectScene"));
+        Assert.AreEqual(0,Call(type,"TransitionProfile","SongSelectScene","TitleScene"));
+        Assert.AreEqual(1,Call(type,"TransitionProfile","SongSelectScene","Mouse"));
+        Assert.AreEqual(2,Call(type,"TransitionProfile","Mouse","Mouse"));
+        Assert.AreEqual(3,Call(type,"TransitionProfile","SongSelectScene","StoryScene"));
+        Assert.AreEqual(3,Call(type,"TransitionProfile","StoryScene","SongSelectScene"));
+        Assert.AreEqual(4,Call(type,"TransitionProfile","Mouse","SongSelectScene"));
+        Assert.Less((float)Call(type,"TransitionSeconds",2,false),
+            (float)Call(type,"TransitionSeconds",1,false));
+        Assert.AreEqual(0f,(float)Call(type,"MatteCoverage",0f,false),.0001f);
+        Assert.AreEqual(1f,(float)Call(type,"MatteCoverage",1f,false),.0001f);
+        Assert.AreEqual(1f,(float)Call(type,"MatteCoverage",0f,true),.0001f);
+        Assert.AreEqual(0f,(float)Call(type,"MatteCoverage",1f,true),.0001f);
+        float prev=0f;
+        for(int i=0;i<=20;i++)
         {
-            Assert.AreEqual(-direction,(float)Call(type,"WipeOffset",0f,false,direction),.0001f);
-            Assert.AreEqual(0f,(float)Call(type,"WipeOffset",1f,false,direction),.0001f);
-            Assert.AreEqual(0f,(float)Call(type,"WipeOffset",0f,true,direction),.0001f);
-            Assert.AreEqual(direction,(float)Call(type,"WipeOffset",1f,true,direction),.0001f);
-            float prev=-1f;
-            for(int i=0;i<=20;i++)
+            float v=(float)Call(type,"MatteCoverage",i/20f,false);
+            Assert.GreaterOrEqual(v,prev);
+            Assert.AreEqual(1f-v,(float)Call(type,"MatteCoverage",i/20f,true),.0001f);
+            prev=v;
+        }
+    }
+
+    [TestCase(1.333333f)]
+    [TestCase(1.777778f)]
+    [TestCase(2.333333f)]
+    public void TransitionMatteMeshHasExactEndpointsAndMonotonicCoverage(float aspect)
+    {
+        var matte=Resolve("RuruTransitionMatte");
+        var vertices=new System.Collections.Generic.List<UnityEngine.Vector2>();
+        var colors=new System.Collections.Generic.List<int>();
+        float Cross(UnityEngine.Vector2 a,UnityEngine.Vector2 b)
+            => a.x*b.y-a.y*b.x;
+        bool Contains(UnityEngine.Vector2 p)
+        {
+            for(int i=0;i<vertices.Count;i+=3)
             {
-                float pos=(float)Call(type,"WipeOffset",i/20f,false,direction)*direction;
-                Assert.GreaterOrEqual(pos,prev-.0001f);prev=pos;
+                var a=vertices[i];var b=vertices[i+1];var c=vertices[i+2];
+                if(UnityEngine.Mathf.Abs(Cross(b-a,c-a))<1e-8f)continue;
+                float x=Cross(b-a,p-a),y=Cross(c-b,p-b),z=Cross(a-c,p-c);
+                if((x>=-1e-7f&&y>=-1e-7f&&z>=-1e-7f)||
+                    (x<=1e-7f&&y<=1e-7f&&z<=1e-7f))return true;
             }
+            return false;
+        }
+        for(int style=0;style<5;style++)
+        foreach(int dir in new[]{-1,1})
+        foreach(bool opening in new[]{false,true})
+        foreach(bool accent in new[]{false,true})
+        {
+            Call(matte,"BuildGeometry",style,0f,aspect,dir,opening,accent,vertices,colors);
+            Assert.AreEqual(0,vertices.Count);
+            var seen=new bool[81];
+            for(int step=1;step<=10;step++)
+            {
+                Call(matte,"BuildGeometry",style,step/10f,aspect,dir,opening,accent,vertices,colors);
+                Assert.AreEqual(vertices.Count,colors.Count);
+                Assert.AreEqual(0,vertices.Count%3);
+                foreach(int palette in colors)Assert.That(palette,Is.InRange(0,accent?1:0));
+                for(int i=0;i<81;i++)
+                {
+                    var point=new UnityEngine.Vector2((i%9)/8f,(i/9)/8f);
+                    bool covered=Contains(point);
+                    if(seen[i])Assert.IsTrue(covered,"Coverage reopened during closure: "+style);
+                    if(step==10)Assert.IsTrue(covered,"Uncovered viewport at activation: "+style);
+                    seen[i]=covered;
+                }
+            }
+            Assert.AreEqual(6,vertices.Count,"Full coverage must be one solid quad.");
+            foreach(int palette in colors)Assert.AreEqual(0,palette);
         }
     }
 

@@ -4,9 +4,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Shared scene handoff. Menu scene changes use a directional
-/// opaque color-plane wipe. Gameplay destinations hand off to the existing
-/// power-on overlay; no extra opening animation is played over it.</summary>
+/// <summary>Context-specific opaque transition mattes. Gameplay destinations
+/// hand off to the existing power-on overlay without a second opening.</summary>
 [DisallowMultipleComponent]
 public sealed class SceneLoadingTransition : MonoBehaviour
 {
@@ -14,13 +13,12 @@ public sealed class SceneLoadingTransition : MonoBehaviour
     private Canvas loadingCanvas;
     private CanvasGroup overlayGroup;
     private RectTransform cover;
-    private RectTransform edge;
+    private RuruTransitionMatte matte;
     private CanvasGroup loadingTextGroup;
+    private TMP_Text loadingLabel;
     private TMP_Text songTitle;
     private Coroutine running;
 
-    private const float CoverSeconds = .16f;
-    private const float RevealSeconds = .18f;
     private const float GameplayHandoffSeconds = .20f;
     private const float LoadingTextDelaySeconds = .12f;
     private const float LoadingTextFadeSeconds = .10f;
@@ -97,10 +95,9 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         var barrier = RuruConsoleUI.Strip(transform,"TransitionInputBarrier",0f,0f,1f,1f,Color.clear);
         barrier.raycastTarget = true;
         cover = AddRect("MatteBackground", transform, Vector2.zero, Vector2.one);
-        var bg = cover.gameObject.AddComponent<Image>();
-        bg.color = RuruConsoleUI.Ink;
-        bg.raycastTarget = false;
-        edge = RuruConsoleUI.Strip(cover,"TransitionEdge",.982f,0f,1f,1f,RuruConsoleUI.Lilac).rectTransform;
+        matte = cover.gameObject.AddComponent<RuruTransitionMatte>();
+        matte.color = RuruConsoleUI.Ink;
+        matte.raycastTarget = false;
 
         // An editorial text-only loading layout; no panel, progress graphic,
         // fake percentage, jacket or metadata beyond the actual selected song.
@@ -108,15 +105,21 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         loadingTextGroup = stage.gameObject.AddComponent<CanvasGroup>();
         loadingTextGroup.interactable = false;
         loadingTextGroup.blocksRaycasts = false;
-        var label = RuruConsoleUI.Text(stage,"LoadingTitle","LOADING",.30f,.445f,.70f,.555f,
-            48f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
-        label.characterSpacing = 8f;
+        loadingLabel = RuruConsoleUI.Text(stage,"LoadingTitle","LOADING",.28f,.425f,.72f,.575f,
+            60f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
+        loadingLabel.characterSpacing = 6f;
         songTitle = RuruConsoleUI.Text(stage,"LoadingSongTitle","",.034f,.046f,.67f,.101f,
             30f,RuruConsoleUI.Paper,TextAlignmentOptions.MidlineLeft);
         loadingTextGroup.alpha = 0f;
 
         foreach (var rt in GetComponentsInChildren<RectTransform>(true))
             RuruEditableUILayout.Apply(rt);
+        // The full-screen matte must not inherit obsolete wipe offsets.
+        cover.anchorMin = Vector2.zero;
+        cover.anchorMax = Vector2.one;
+        cover.offsetMin = cover.offsetMax = Vector2.zero;
+        cover.localScale = Vector3.one;
+        cover.localRotation = Quaternion.identity;
         loadingCanvas.enabled = false;
     }
 
@@ -142,26 +145,48 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         return to == "TitleScene" || (to == "SongSelectScene" && from != "TitleScene") ? -1 : 1;
     }
 
-    public static float WipeOffset(float progress,bool revealing,int direction)
+    public static int TransitionProfile(string from,string to)
     {
-        float t = Mathf.Clamp01(progress);
-        float eased = t*t*(3f-2f*t);
-        return (revealing ? eased : eased-1f)*(direction<0?-1f:1f);
+        if (IsGameplayDestination(to))
+            return from == to ? RuruTransitionMatte.Retry : RuruTransitionMatte.EnterPlay;
+        if (from == "StoryScene" || to == "StoryScene") return RuruTransitionMatte.Story;
+        if (from == "TitleScene" || to == "TitleScene") return RuruTransitionMatte.Record;
+        return RuruTransitionMatte.ReturnSongs;
     }
 
-    private void SetCoverOffset(float offset)
+    public static float TransitionSeconds(int profile,bool opening)
     {
-        cover.anchorMin=new Vector2(offset,0f);
-        cover.anchorMax=new Vector2(1f+offset,1f);
-        cover.offsetMin=cover.offsetMax=Vector2.zero;
+        switch(profile)
+        {
+            case RuruTransitionMatte.Record: return opening?.24f:.22f;
+            case RuruTransitionMatte.Story: return opening?.23f:.19f;
+            case RuruTransitionMatte.Retry: return opening?.13f:.10f;
+            case RuruTransitionMatte.EnterPlay: return opening?.18f:.16f;
+            default: return opening?.18f:.15f;
+        }
     }
 
-    private void SetEdge(int direction,bool revealing)
+    public static float MatteCoverage(float progress,bool opening)
     {
-        bool right = (direction>0) != revealing;
-        edge.anchorMin=new Vector2(right?.982f:0f,0f);
-        edge.anchorMax=new Vector2(right?1f:.018f,1f);
-        edge.offsetMin=edge.offsetMax=Vector2.zero;
+        float t=Mathf.Clamp01(progress);
+        float eased=t*t*(3f-2f*t);
+        return opening?1f-eased:eased;
+    }
+
+    private void SetMatte(int profile,float coverage,int direction,bool opening)
+    {
+        var save=SaveManager.Instance;
+        bool effects=save==null || save.Data==null || save.Data.effectDisplay;
+        Color accent=Color.Lerp(RuruConsoleUI.Ink,RuruConsoleUI.Lilac,.62f);
+        matte.SetState(profile,coverage,direction,opening,effects,(Color32)accent);
+    }
+
+    private void UpdateLoadingText(float elapsed)
+    {
+        float t=Mathf.Clamp01((elapsed-LoadingTextDelaySeconds)/LoadingTextFadeSeconds);
+        loadingTextGroup.alpha=Mathf.SmoothStep(0f,1f,t);
+        // Only real waits reveal the text. No fake percentage or extra hold.
+        if(loadingLabel!=null) loadingLabel.characterSpacing=Mathf.Lerp(10f,6f,t);
     }
 
     private void SetLoadingTitle(string destination)
@@ -174,41 +199,42 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         songTitle.gameObject.SetActive(!string.IsNullOrWhiteSpace(value));
     }
 
-    private IEnumerator Wipe(bool revealing,int direction,float seconds)
+    private IEnumerator Wipe(bool revealing,int direction,int profile)
     {
+        float seconds=TransitionSeconds(profile,revealing);
         float elapsed=0f;
         float initialTextAlpha=loadingTextGroup.alpha;
-        SetEdge(direction,revealing);
-        edge.gameObject.SetActive(true);
-        SetCoverOffset(WipeOffset(0f,revealing,direction));
+        SetMatte(profile,MatteCoverage(0f,revealing),direction,revealing);
         while(elapsed<seconds)
         {
             elapsed+=Time.unscaledDeltaTime;
             float t=Mathf.Clamp01(elapsed/seconds);
-            SetCoverOffset(WipeOffset(t,revealing,direction));
+            SetMatte(profile,MatteCoverage(t,revealing),direction,revealing);
             if(revealing)loadingTextGroup.alpha=initialTextAlpha*(1f-Mathf.Clamp01(t*3f));
             yield return null;
         }
-        SetCoverOffset(WipeOffset(1f,revealing,direction));
+        SetMatte(profile,MatteCoverage(1f,revealing),direction,revealing);
     }
 
     private IEnumerator ChangeScene(string sceneName)
     {
-        int direction=WipeDirection(SceneManager.GetActiveScene().name,sceneName);
+        string from=SceneManager.GetActiveScene().name;
+        int direction=WipeDirection(from,sceneName);
+        int profile=TransitionProfile(from,sceneName);
         bool gameplay=IsGameplayDestination(sceneName);
         overlayGroup.alpha=1f;
         loadingTextGroup.alpha=0f;
         SetLoadingTitle(sceneName);
-        SetCoverOffset(WipeOffset(0f,false,direction));
+        SetMatte(profile,0f,direction,false);
         loadingCanvas.enabled=true;
-        yield return Wipe(false,direction,CoverSeconds);
+        yield return Wipe(false,direction,profile);
         // The new scene is never activated before the viewport is opaque.
-        edge.gameObject.SetActive(false);
+        // At this exact endpoint the mesh is a full, unbroken rectangle.
         AsyncOperation operation=SceneManager.LoadSceneAsync(sceneName);
         if(operation==null)
         {
             Debug.LogError("[SceneLoading] Could not begin loading: "+sceneName);
-            yield return Wipe(true,direction,RevealSeconds);
+            yield return Wipe(true,direction,profile);
             loadingCanvas.enabled=false;
             running=null;
             yield break;
@@ -219,7 +245,7 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         while(operation.progress<.9f)
         {
             float elapsed=Time.realtimeSinceStartup-waitStart;
-            loadingTextGroup.alpha=Mathf.Clamp01((elapsed-LoadingTextDelaySeconds)/LoadingTextFadeSeconds);
+            UpdateLoadingText(elapsed);
             yield return null;
         }
         // No artificial minimum hold or fake 100% screen.
@@ -227,7 +253,7 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         while(!operation.isDone)
         {
             float elapsed=Time.realtimeSinceStartup-waitStart;
-            loadingTextGroup.alpha=Mathf.Clamp01((elapsed-LoadingTextDelaySeconds)/LoadingTextFadeSeconds);
+            UpdateLoadingText(elapsed);
             yield return null;
         }
 
@@ -251,7 +277,7 @@ public sealed class SceneLoadingTransition : MonoBehaviour
             overlayGroup.alpha=0f;
         }
         else
-            yield return Wipe(true,direction,RevealSeconds);
+            yield return Wipe(true,direction,profile);
 
         loadingCanvas.enabled=false;
         loadingTextGroup.alpha=0f;
