@@ -1,1 +1,142 @@
 # Korean source	English	Japanese
+오늘은 세 곡만 하고 자야지.	Three songs, then bed. That's the plan.	今日は3曲だけやって寝よう。
+어제도 그렇게 말했던 것 같은데…	I think I said that yesterday, too…	昨日もそう言った気がするけど…。
+뭐, 오늘은 진짜니까.	Well, today I mean it.	まあ、今日は本当だから。
+새로운 곡이 있으면 그건 별개고.	New songs don't count, obviously.	新曲があったら、それは別だけど。
+좋아, 오늘도 점검 시작!	All right! Time for today's inspection!	よーし、今日も点検開始！
+음악 데이터 정상. 연결 상태도 정상.	Music data normal. Connection normal, too.	音楽データ正常。接続状態も正常。
+오늘은 별일 없겠는데?	Looks like it'll be quiet today!	今日は何もなさそうだね！
+…응? 잠깐.	…Huh? Wait a second.	…ん？ ちょっと待って。
+여기 있어야 할 신호가 왜 두 개지?	Why are there two signals where there should be one?	ここにあるはずの信号が、どうして2つも？
+이상하다. 조금 전까지만 해도 멀쩡했는데.	That's odd. It was fine a moment ago.	おかしいな。さっきまで正常だったのに。
+이건… 바이러스 반응?!	Is that… a virus signature?!	これは…ウイルス反応！？
+큰일 나기 전에 처리해야겠어!	I'd better take care of it before things get worse!	大変なことになる前に処理しなくちゃ！
+어디 보자… 오늘은 뭘 해 볼까.	Let's see… what should I play today?	さてと…今日は何をやろうかな。
+어라. 화면이 조금 달라졌네.	Huh. The screen looks a little different.	あれ。画面がちょっと変わってる。
+조작 방식도 바뀐 건가?	Did the controls change, too?	操作方法も変わったのかな？
+이런 업데이트는 공지라도 좀 해 주지.	They could at least announce updates like this.	こういうアプデは告知くらいしてほしいな。
+뭐, 해 보면 알겠지.	Well, I'll figure it out as I go.	まあ、やってみれば分かるか。
+이상 신호가 계속 늘고 있어.	The unusual signals are multiplying.	異常な信号がどんどん増えてる。
+하나씩 확인해 보자. 아직 손쓸 수 있을 거야.	Let's check them one by one. I can still do something about this.	ひとつずつ確認しよう。まだ間に合うはず！
+엇? 연결이 들어왔다!	Whoa! A connection just came in!	わっ！ 接続が入った！
+화면 밖에서 누군가 게임을 시작했구나.	Someone outside the screen started the game.	画面の外で誰かがゲームを始めたんだ。
+저 움직임… 입력 신호랑 내 움직임이 연결된 건가?	That movement… is my movement linked to the input signal?	あの動き…入力信号と私の動きがつながってるの？
+잘됐어! 이 신호를 이용하면 이상 데이터를 처리할 수 있겠는데?	Great! I can use this signal to deal with the corrupted data!	やった！ この信号なら異常データを処理できそう！
+마우스로 움직이는 방식인가 봐.	Looks like you move with the mouse.	マウスで動かす方式みたい。
+키보드에 손 올려 놨는데.	I already had my hands on the keyboard.	キーボードに手を置いてたのに。
+이것도 나름 재미있겠네.	This could be pretty fun, though.	これはこれで面白そう。
+잠깐, 이렇게 빠르게 움직인다고?!	Wait, we're moving that fast?!	待って、そんなに速く動くの！？
+아직 아무것도 준비 안 됐는데…	I'm not ready for anything yet…	まだ何の準備もできてないよ…。
+으음, 침착하자. 입력에 맞춰 움직이면 돼.	Okay, stay calm. Just follow the input.	うーん、落ち着こう。入力に合わせて動けばいいんだ。
+처음 보는 방식이니까 연습부터 해야겠다.	It's a new control scheme, so I'll practice first.	初めての操作だし、まず練習しよう。
+처음부터 어려운 곡에 들어가는 건 좀 그렇고.	Jumping straight into a hard song isn't a great idea.	いきなり難しい曲に行くのもね。
+…아니, 사실 조금 해 보고 싶긴 한데.	…Actually, I'm a little tempted.	…いや、ちょっとやってみたいけど。
+일단 연습 모드부터.	Practice mode first.	とりあえず練習モードから。
+이상 신호가 있는 구역부터 살펴볼까.	Let's start with the area where I found the unusual signals.	異常な信号があるエリアから見てみようかな。
+좋아! 움직임을 익히고, 박자에 맞춰 데이터를 처리하자.	All right! Learn to move and process the data in time with the beat.	よし！ 動きを覚えて、リズムに合わせてデータを処理しよう。
+이번에는 내가 먼저 지켜내 보겠어!	This time, I'll protect this place myself!	今回は私が先に守ってみせる！
+그럼 시작해 볼까.	All right, let's get started.	じゃあ、始めようかな。
+됐다! 이 구역의 이상 반응이 잠잠해졌어.	We did it! The unusual activity in this area has settled down.	やった！ このエリアの異常反応が収まったよ。
+화면 밖의 입력이 있어서 훨씬 수월했네.	The input from outside the screen made that much easier.	画面の外からの入力があって助かったね。
+다른 구역도 확인해야겠지만… 일단 한숨 돌리자.	I still need to check the other areas… but first, a breather.	ほかのエリアも確認しなきゃ…でも、ひと休み。
+오. 생각했던 것보다 재미있네.	Oh. That was more fun than I expected.	おっ。思ったより面白い。
+노트를 맞히면서 피하는 게 은근히 바쁘구나.	Hitting notes and dodging keeps you pretty busy.	ノーツを叩きながら避けるの、意外と忙しいな。
+연습도 끝났으니까 이제 진짜 곡을 골라 볼까.	Practice is done, so let's pick a real song.	練習も終わったし、本番の曲を選ぼうかな。
+…어? 벌써 다음 연결 신호가 들어오는데?	…Huh? Another connection already?	…あれ？ もう次の接続信号が来てる？
+좋아, 다음 구역으로!	All right, on to the next area!	よし、次のエリアへ！
+세 곡만 하고 자야지.	Three songs, then bed.	3曲だけやって寝よう。
+…아직 손에 익지 않았네. 연습을 한 번 더 해 볼까.	…Still getting used to it. Maybe one more practice run.	…まだ手になじまないな。もう一度練習しようかな。
+피노가 움직였어! 이제 손에 익었지?	Pino's moving! Getting the hang of it?	ピノが動いたよ！ もう慣れたかな？
+좋아! 왼쪽 클릭 타이밍을 잡았어.	Nice! You've got the left-click timing.	いいね！ 左クリックのタイミングがつかめたよ。
+맞았어! 오른쪽 클릭도 잘했어.	That's it! Great right-click timing, too.	その調子！ 右クリックもばっちり。
+휠 노트도 해냈어!	You got the wheel note, too!	ホイールノーツもできたね！
+무사히 피해냈어. 계속 가 보자!	You dodged them safely. Let's keep going!	無事に避けられたね。どんどん行こう！
+연주와 회피를 함께 해냈어!	You played the rhythm and dodged at the same time!	演奏と回避を同時にできたね！
+마우스를 움직이면 피노가 따라와. 먼저 가볍게 움직여 보자.	Move the mouse and Pino will follow. Try moving around a little.	マウスを動かすとピノがついてくるよ。まずは軽く動かしてみよう。
+이번에는 L 노트야. 원이 겹치는 순간 왼쪽 클릭!	Here comes an L note. Left-click as the rings meet!	今度はLノーツ。円が重なった瞬間に左クリック！
+R 노트는 오른쪽 클릭이야. 앞에서 배운 박자를 기억해.	R notes use the right button. Remember that timing.	Rノーツは右クリック。さっきのタイミングを思い出して。
+W 노트는 시작과 끝에서 휠을 한 번씩 돌려. 이동 중에는 돌릴 필요 없어.	For W notes, scroll once at the start and once at the end. No need to scroll in between.	Wノーツは始点と終点でホイールを1回ずつ。途中で回す必要はないよ。
+빨간 건 노트가 아니야. 피노를 움직여 탄막을 피해!	Red objects aren't notes. Move Pino to dodge the bullets!	赤いのはノーツじゃないよ。ピノを動かして弾幕を避けよう！
+마지막이야. 노트 판정과 탄막 회피를 함께 해 보자.	Last step! Try hitting notes while dodging bullets.	最後だよ。ノーツを叩きながら弾幕を避けてみよう。
+놓친 조작을 확인하고 다시 연습해 보세요.	Check what you missed and try again.	できなかった操作を確認して、もう一度練習しましょう。
+…이제 조작법은 알겠어.	…I've got the controls now.	…操作方法はもう分かった。
+이 구역의 이상 반응이 잠잠해졌어!	The unusual activity here has settled down!	このエリアの異常反応が収まったよ！
+저기, 화면 밖에 있는 사람! 마우스를 움직여 줄래?	Hey, you outside the screen! Could you move the mouse?	ねえ、画面の外の人！ マウスを動かしてくれる？
+어라… 내 말은 안 들리는 건가?	Huh… can you not hear me?	あれ…私の声は聞こえないのかな？
+움직임은 연결되어 있는데, 목소리는 닿지 않네.	Our movements are linked, but my voice doesn't reach you.	動きはつながってるのに、声は届かないんだね。
+좋아! 이 신호만으로도 어떻게든 해 보자!	All right! I'll make it work with just this signal!	よし！ この信号だけでもなんとかしてみよう！
+괜찮아. 다음 W 노트의 시작을 맞춰 보자.	It's okay. Try hitting the start of the next W note.	大丈夫。次のWノーツの始点を合わせてみよう。
+좋아! 끝점에 도착하면 휠을 한 번 더 돌려 줘.	Great! Scroll once more when you reach the end.	いいね！ 終点に着いたらもう1回ホイールを回してね。
+괜찮아. 원이 만나는 순간에 맞춰 봐.	It's okay. Try timing it when the rings meet.	大丈夫。円が重なる瞬間に合わせてみよう。
+딱 맞았어! 좋은 타이밍이야.	Spot on! Great timing.	ぴったり！ いいタイミングだね。
+좋아, 타이밍을 잡았어!	Nice, you've got the timing!	いいね、タイミングがつかめたよ！
+앗, 탄막이야! 빨간 공격에서 멀어져 봐.	Watch out, bullets! Move away from the red attacks.	あっ、弾幕だ！ 赤い攻撃から離れてみよう。
+조금 놓쳐도 괜찮아. 다음 곡에서 다시 시도할 수 있어.	It's okay to miss a few. You can try again on the next song.	少しくらいミスしても大丈夫。次の曲でまた挑戦できるよ。
+…완벽하진 않았지만, 여기까지 해냈어. 다시 연습할 수도 있겠지.	…It wasn't perfect, but I made it this far. I can always practice again.	…完璧じゃないけど、ここまでできた。もう一度練習してもいいね。
+…연습을 한 번 더 해 볼까.	…Maybe one more practice run.	…もう一度練習しようかな。
+게임을 켜기 전, 각자의 자리에서 하루를 시작하는 루루와 피노.	Before the game starts, Ruru and Pino begin their day in their own worlds.	ゲームを起動する前、それぞれの場所で一日を始めるルルとピノ。
+세 곡만 하고 자기로 한 루루와 점검을 시작한 피노.	Ruru promises herself just three songs, while Pino starts her inspection.	3曲だけ遊んで寝ると決めたルルと、点検を始めたピノ。
+책상 정리에 나선 루루와 남겨진 신호를 살피는 피노.	Ruru clears her desk while Pino looks into a lingering signal.	机を片付け始めたルルと、残された信号を調べるピノ。
+잊지 않기 위해 남긴 작은 메모. 각자의 기록이 쌓인다.	Little notes to remember things by. Their records start to grow.	忘れないように残した小さなメモ。それぞれの記録が積み重なる。
+한 번만 더 하고 싶은 밤, 그리고 새로 발견된 반응.	A night of wanting just one more try, and a newly detected signal.	あと1回だけやりたい夜。そして新たに見つかった反応。
+오늘의 일을 마치고 다음 날을 준비하는 두 사람.	The two finish today's work and get ready for tomorrow.	今日のことを終えて、明日に備える二人。
+완벽한 연주였어! 빈틈이 하나도 없었네.	A perfect performance! Not a single opening.	完璧な演奏！ 隙がひとつもなかったね。
+우와, 박자도 회피도 정말 정확했어!	Wow, your rhythm and dodging were both spot on!	わあ、リズムも回避も本当に正確だったね！
+이 구역은 깔끔하게 정리됐어!	This area's all cleaned up!	このエリアはきれいに片付いたよ！
+와아! 이 정도면 축하 파티를 열어야겠는데?	Wow! We should throw a party for that!	わあ！ これはお祝いのパーティーを開かなくちゃ！
+헤헤, 오늘은 날개 좀 펴고 다녀도 되겠어!	Hehe, I can spread my wings with pride today!	えへへ、今日は胸を張って飛べそう！
+이렇게 신나는 정리는 처음인걸!	Cleaning up has never been this fun!	こんなに楽しいお片付けは初めて！
+짜잔! 오늘은 만점까지 도착했어!	Ta-da! We reached a perfect score today!	じゃーん！ 今日は満点に届いたよ！
+한 곡 더? 지금이라면 뭐든 해낼 것 같아!	One more song? I feel like we could do anything now!	もう1曲？ 今なら何でもできそう！
+기분 좋아! 날개가 저절로 움직이네!	I feel great! My wings are moving on their own!	気分いい！ 羽が勝手に動いちゃう！
+이 정도면 박자의 요정이라 불러도 되겠지?	Can I call myself the rhythm fairy now?	これならリズムの妖精って名乗ってもいいかな？
+좋았어! 거의 모든 박자를 잡았네.	Nice! You caught almost every beat.	いいね！ ほとんどのリズムをつかんだね。
+이 정도면 정말 멋진 연주야!	That was a really great performance!	本当にすてきな演奏だったよ！
+안정적이었어. 조금만 더 하면 완벽하겠는데?	So steady! A little more and it'll be perfect.	安定してたね。あと少しで完璧だよ！
+만점이 코앞이네! 조금만 더!	A perfect score is so close! Just a little more!	満点まであと少し！ もうちょっと！
+헤헤, 제법 멋지게 날아다녔지?	Hehe, I flew pretty well, didn't I?	えへへ、なかなか上手に飛べたでしょ？
+이 기세라면 다음 곡도 기대되는걸?	At this rate, I can't wait for the next song!	この調子なら次の曲も楽しみ！
+우와, 방금 꽤 근사했어!	Wow, that was pretty impressive!	わあ、今のすごくよかったね！
+조금 아쉽지만 이 정도면 대성공이야!	A little short of perfect, but still a huge success!	ちょっと惜しいけど、大成功だよ！
+좋아! 오늘은 날개가 가벼운걸!	Great! My wings feel light today!	いいね！ 今日は羽が軽いな！
+다음에는 더 멋진 기록을 노려 보자!	Let's aim for an even better score next time!	次はもっとすごい記録を目指そう！
+잘했어! 리듬이 꽤 안정적이었어.	Well done! Your rhythm was pretty steady.	よくできたね！ リズムがかなり安定してたよ。
+좋은 흐름이었어. 다음에도 이대로!	Nice flow. Keep it up next time!	いい流れだったよ。次もこの調子！
+어려운 구간도 잘 넘겼네!	You got through the tricky parts, too!	難しいところも上手に切り抜けたね！
+박자에 맞춰 날아가는 건 역시 즐거워!	Flying to the beat really is fun!	リズムに合わせて飛ぶのはやっぱり楽しい！
+좋아! 이제 제법 감이 잡혔어.	Great! You're getting the hang of it.	いいね！ だいぶコツをつかんできたよ。
+조금만 더 다듬으면 S도 가능하겠는데?	A little more polish and S rank is within reach!	もう少し練習すればSランクも狙えそう！
+한숨 돌리고 다음 곡도 가 볼까?	Shall we take a breather and try another song?	ひと息ついて、次の曲も行ってみる？
+오늘의 정리는 이 정도면 훌륭해!	That's plenty of good work for today!	今日のお片付けは上出来だよ！
+헤헤, 연습한 보람이 있네!	Hehe, all that practice paid off!	えへへ、練習したかいがあったね！
+이 느낌을 기억해 두면 좋겠어.	Remember how that felt!	今の感覚、覚えておくといいよ！
+끝까지 잘 버텼어! 조금 더 익혀 볼까?	You hung in there to the end! Want to practice a bit more?	最後までよく頑張ったね！ もう少し慣れてみる？
+좋아, 이번 구역도 정리했어!	Great, this area is cleaned up too!	よし、このエリアも片付いたよ！
+다음에는 박자를 조금 더 정확하게 맞춰 보자.	Next time, let's hit the beats a little more precisely.	次はもう少し正確にリズムを合わせてみよう。
+후우, 이제 날개 좀 쉬어도 되겠지?	Phew, can I give my wings a little rest now?	ふう、そろそろ羽を休めてもいいかな？
+조금 정신없었지만 해냈어!	It got a bit hectic, but we did it!	ちょっと慌ただしかったけど、できたね！
+다음에는 한 박자씩 여유를 가져 보자.	Next time, let's take it one beat at a time.	次は1拍ずつ落ち着いていこう。
+휴! 끝까지 왔으니 일단 성공이야.	Phew! We made it to the end, so that's a success.	ふう！ 最後まで来たんだから、ひとまず成功！
+박자랑 회피를 함께하는 건 쉽지 않네.	Playing and dodging together isn't easy, huh?	リズムと回避を同時にやるのは難しいね。
+한 번 더 하면 좀 더 익숙해질 거야!	One more try and you'll feel more at home!	もう1回やれば、もっと慣れるよ！
+좋아, 조금씩 나아가고 있어!	Great, we're getting there little by little!	いいね、少しずつ上達してるよ！
+해냈어! 한 번 더 하면 더 좋아질 거야.	We did it! One more try will be even better.	やった！ もう1回やればもっとよくなるよ。
+아슬아슬했지만 끝까지 도착했네.	That was close, but we made it to the end.	ぎりぎりだったけど、最後まで来られたね。
+좋아. 천천히 흐름을 익혀 보자.	Good. Let's get used to the flow at our own pace.	いいね。ゆっくり流れを覚えていこう。
+으앗, 날개가 아직도 떨리는 것 같아.	Eek, I think my wings are still shaking.	うわっ、まだ羽が震えてる気がする。
+헤헤... 그래도 클리어는 클리어니까!	Hehe… a clear is a clear!	えへへ…クリアはクリアだもんね！
+다음엔 조금 더 여유 있게 날아 보자.	Let's fly a little more calmly next time.	次はもう少し余裕を持って飛んでみよう。
+후우, 잠깐만 쉬었다 갈까?	Phew, shall we take a short break?	ふう、少し休憩しない？
+박자에 몸을 맡기는 연습부터 해 보자!	Let's start by getting a feel for the beat!	まずはリズムに身を任せる練習から！
+조금 힘들었지만 끝까지 왔네!	It was a little tough, but we reached the end!	ちょっと大変だったけど、最後まで来られたね！
+이번엔 이걸로 만족! 다음엔 더 잘할 거야.	That's good enough for now! Next time will be better.	今回はこれで満足！ 次はもっと上手くやるよ。
+아쉽네. 다시 한 번 해 볼까?	So close. Want to give it another try?	惜しかったね。もう一度やってみる？
+괜찮아, 다음에는 더 잘할 수 있어.	It's okay. You can do better next time.	大丈夫。次はもっと上手くできるよ。
+조금씩 익히면 돼. 다시 도전하자!	Take it little by little. Let's try again!	少しずつ覚えればいいんだよ。もう一度挑戦しよう！
+으으... 날개에 힘이 다 빠졌어.	Ugh… all the strength's gone out of my wings.	うう…羽に力が入らなくなっちゃった。
+잠깐 쉬고 다시 날아 볼까?	Want to rest a little, then fly again?	少し休んでから、また飛んでみる？
+처음부터 완벽할 필요는 없잖아!	You don't have to be perfect from the start!	最初から完璧じゃなくていいんだよ！
+이번엔 놓쳤지만 다음 기회가 있어.	We missed this one, but there's always another chance.	今回は逃しちゃったけど、次のチャンスがあるよ。
+휴... 이 구역은 조금 더 연습해야겠어.	Phew… we'll need a bit more practice in this area.	ふう…このエリアはもう少し練習が必要だね。
+천천히 박자부터 다시 익혀 보자.	Let's slowly get back to feeling the beat.	ゆっくりリズムを覚え直してみよう。
+오늘은 여기까지? 다음에 다시 만나자!	Done for today? See you next time!	今日はここまで？ また次に会おうね！
