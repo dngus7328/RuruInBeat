@@ -99,7 +99,7 @@ public sealed class RuruStoryLibraryUI
                 if(e!=null&&e.story!=null&&e.story.HasLines&&seen.Add(e.story.Id))episodes.Add(e);
         selected=Mathf.Clamp(selected,0,Mathf.Max(0,episodes.Count-1));
         page=selected/PageSize;
-        root.transform.SetAsLastSibling();root.SetActive(true);
+        root.transform.SetAsLastSibling();RuruMenuFade.Open(root);
         if(EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(null);
         Refresh();
     }
@@ -153,13 +153,21 @@ public sealed class RuruStoryLibraryUI
     private void SelectSlot(int slot)
     {
         int id=page*PageSize+slot;if(id<0||id>=episodes.Count||!gate.TryAccept(.08f))return;
+        bool changed=selected!=id;
         selected=id;Refresh();
+        if(changed)AnimateDetail();
     }
     private void ChangePage(int delta)
     {
         int target=Mathf.Clamp(page+delta,0,Mathf.Max(0,(episodes.Count-1)/PageSize));
         if(target==page||!gate.TryAccept(.08f))return;
-        page=target;selected=page*PageSize;Refresh();
+        page=target;selected=page*PageSize;Refresh();AnimateDetail();
+    }
+    private void AnimateDetail()
+    {
+        RuruMenuFade.Refresh(cover,.45f);
+        foreach(var label in new[]{detailTitle,detailCondition,synopsis,duration})
+            RuruMenuFade.Refresh(label,.58f);
     }
     private void Read()
     {
@@ -175,6 +183,11 @@ public sealed class RuruStoryLibraryUI
         int d=Input.GetKeyDown(KeyCode.UpArrow)?-1:Input.GetKeyDown(KeyCode.DownArrow)?1:0;
         if(d==0&&Input.mouseScrollDelta.y!=0)d=Input.mouseScrollDelta.y>0?-1:1;
         if(d!=0&&episodes.Count>0&&gate.TryAccept(.08f))
-        {selected=Mathf.Clamp(selected+d,0,episodes.Count-1);page=selected/PageSize;Refresh();}
+        {
+            int old=selected;
+            selected=Mathf.Clamp(selected+d,0,episodes.Count-1);
+            page=selected/PageSize;Refresh();
+            if(old!=selected)AnimateDetail();
+        }
     }
 }

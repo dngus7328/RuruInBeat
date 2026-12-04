@@ -166,7 +166,7 @@ public class ExitConfirmController : MonoBehaviour
 
         if (confirmPanel != null)
         {
-            confirmPanel.SetActive(true);
+            RuruMenuFade.Open(confirmPanel);
         }
 
         // 기본 선택 = 아니오
@@ -187,18 +187,11 @@ public class ExitConfirmController : MonoBehaviour
 
     private void CloseConfirm()
     {
-        if (confirmPanel != null)
-        {
-            confirmPanel.SetActive(false);
-        }
-
-        if (titleMenuController != null)
-        {
-            titleMenuController
-                .RestoreAfterExitCancel();
-        }
-
-        titleMenuController = null;
+        if(RuruMenuFade.IsClosing(confirmPanel))return;
+        RuruMenuFade.Close(confirmPanel,()=>{
+            if(titleMenuController!=null)titleMenuController.RestoreAfterExitCancel();
+            titleMenuController=null;
+        });
     }
 
     // =========================================================
@@ -207,6 +200,7 @@ public class ExitConfirmController : MonoBehaviour
 
     private void ConfirmExit()
     {
+        if(RuruMenuFade.IsClosing(confirmPanel))return;
         if (SaveManager.Instance != null)
         {
             SaveManager.Instance.SaveNow();

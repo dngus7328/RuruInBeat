@@ -92,6 +92,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     [SerializeField] private Image[] selectedRowMarks;
     [SerializeField] private Sprite cartridgeEmpty;
     private Sprite cartridgeNormal, cartridgeActive;
+    private MouseModeChartAsset motionChart;
+    private bool motionChartKnown;
     [SerializeField] private TMP_Text bestRecord;
     [SerializeField] private Image[] rowRankBadges;
     [SerializeField] private Image bestRankBadge;
@@ -406,6 +408,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         BuildCatalog();
         SortSongs(false);
         BindStoryLibraryButton();
+        RuruMenuMotion.AttachTree(transform);
         // Prepare actual authored TMP faces including the search field,
         // without translating arbitrary song titles or player-entered text.
         foreach(var label in GetComponentsInChildren<TMP_Text>(true)) RuruLocale.PrepareFont(label.font,label.text);
@@ -1273,6 +1276,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         SongEntry song = CurrentSong;
         MouseModeChartAsset chart = CurrentChart;
         bool valid = chart != null && chart.data != null;
+        bool changed=motionChartKnown && motionChart!=chart;
+        motionChart=chart;motionChartKnown=true;
         if (valid) MouseModeSongSelection.RememberBrowse(chart);
 
         if (selectedTitle != null)
@@ -1346,8 +1351,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
         if(selectedSongBackdrop!=null)
         {
-            selectedSongBackdrop.sprite = song != null && song.illustration != null
-                ? song.illustration : (chart != null ? chart.backgroundImage : null);
+            RuruMenuArtBlend.Set(selectedSongBackdrop,
+                song != null && song.illustration != null
+                    ? song.illustration : (chart != null ? chart.backgroundImage : null),changed);
             selectedSongBackdrop.enabled=selectedSongBackdrop.sprite!=null;
         }
         if(selectedSongOriginalName!=null)
@@ -1358,7 +1364,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             Sprite art = song != null && song.jacket != null
                 ? song.jacket : fallbackJacket;
             bool hasArt = art != null;
-            jacketImage.sprite = art;
+            RuruMenuArtBlend.Set(jacketImage,art,changed);
             if (!sceneLayoutBaked)
                 jacketImage.color = hasArt ? Color.white : new Color(.19f, .175f, .26f, 1f);
             if (!sceneLayoutBaked) jacketImage.preserveAspect = hasArt;
@@ -1367,6 +1373,17 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         }
 
         RefreshBestRecord(valid?chart:null);
+        if(changed)
+        {
+            foreach(var label in new[]{selectedTitle,artistLabel,selectedLevel,selectedBpm,
+                selectedDuration,selectedSongOriginalName,bestRecord})
+                RuruMenuFade.Refresh(label,.58f);
+            if(valid&&trackButtons!=null&&trackButtons.Length>0)
+            {
+                int slot=selectedIndex%PageSize;
+                if(slot>=0&&slot<trackButtons.Length)RuruMenuMotion.Pulse(trackButtons[slot]);
+            }
+        }
         StartPreview();
     }
 
@@ -1618,6 +1635,13 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             gameLaunchInProgress = false;
             StartPreview(true);
         }
+        else
+        {
+            RuruMenuMotion.Accept(playButton);
+            int slot=selectedIndex%PageSize;
+            if(trackButtons!=null&&slot>=0&&slot<trackButtons.Length)
+                RuruMenuMotion.Accept(trackButtons[slot]);
+        }
     }
 
     private void BindStoryLibraryButton()
@@ -1661,6 +1685,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(gameLaunchInProgress||SceneLoadingTransition.IsLoading)return;
         if(browseUI!=null&&browseUI.TryCloseFilterPanel())return;
         if(!StoryFlow.OpenLibrary())return;
+        RuruMenuMotion.Accept(storyLibraryButton);
         gameLaunchInProgress=true;
         if(previewSource!=null)previewSource.Stop();
         MouseModeSongSelection.Choose(null);
@@ -1670,6 +1695,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if (gameLaunchInProgress) return;
         if (!SceneLoadingTransition.Load("TitleScene")) return;
+        RuruMenuMotion.Accept(backButton);
         gameLaunchInProgress = true;
         if (previewSource != null)
             previewSource.Stop();

@@ -420,9 +420,7 @@ public class TitleMenuController : MonoBehaviour
         settingsOpened = true;
         RefreshMenuInteractability();
 
-        settingsPanel.SetActive(
-            true
-        );
+        RuruMenuFade.Open(settingsPanel);
 
         if (EventSystem.current != null)
         {
@@ -433,21 +431,14 @@ public class TitleMenuController : MonoBehaviour
 
     public void CloseSettings()
     {
-        if (settingsPanel == null)
-        {
+        if (settingsPanel == null || !settingsOpened || RuruMenuFade.IsClosing(settingsPanel))
             return;
-        }
-
-        settingsOpened = false;
-        RefreshMenuInteractability();
-
-        settingsPanel.SetActive(
-            false
-        );
-
-        currentIndex = 1;
-
-        SelectCurrentButton();
+        RuruMenuFade.Close(settingsPanel,()=>{
+            settingsOpened = false;
+            RefreshMenuInteractability();
+            currentIndex = 1;
+            SelectCurrentButton();
+        });
     }
 
     // =========================================================

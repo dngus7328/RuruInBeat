@@ -82,15 +82,12 @@ public class CreditsPanelController : MonoBehaviour
         if (creditsPanel != null)
         {
             BindCredits();
-            creditsPanel.SetActive(true);
+            RuruMenuFade.Open(creditsPanel);
         }
     }
 
     private void CloseCredits()
     {
-        if (creditsPanel != null)
-        {
-            creditsPanel.SetActive(false);
-        }
+        RuruMenuFade.Close(creditsPanel);
     }
 }

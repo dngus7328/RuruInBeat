@@ -247,6 +247,7 @@ public static class RuruConsoleUI
         Text(image.transform,"Caption",title,.06f,.12f,.94f,.88f,30,primary ? Ink : Paper,TextAlignmentOptions.Center);
         button.onClick.AddListener(action);
         RuruEditableUILayout.Apply(image.rectTransform);
+        RuruMenuMotion.Attach(button);
         return button;
     }
 }
@@ -539,6 +540,7 @@ public static class RuruDialogueLayout
             name == "NextDialogue" || name == "LeaveTutorial" ? "ENTER" :
             name == "RetryTutorial" ? "R" : name == "PracticeSkip" ? "TAB" : null;
         if (shortcut != null) AddShortcutHint(button, label, shortcut);
+        RuruMenuMotion.Attach(button);
         return button;
     }
 
@@ -910,15 +912,15 @@ public sealed class RuruDialogueTools
         if(Busy||!skipButton.gameObject.activeInHierarchy||!skipButton.interactable||!TryAcceptAction(.25f))return;
         readyTime=0;
         HideDialogueForModal();
-        skipConfirm.SetActive(true);
+        RuruMenuFade.Open(skipConfirm);
         skipConfirm.transform.SetAsLastSibling();
         confirmIndex=confirmButtons.Length-1;
         ShowKeyboardChoice(confirmButtons,confirmIndex);
     }
     private void CloseSkipConfirm()
     {
-        if (!skipConfirm.activeSelf || !TryAcceptAction(.25f)) return;
-        HideSkipConfirm();
+        if (!skipConfirm.activeSelf || RuruMenuFade.IsClosing(skipConfirm) || !TryAcceptAction(.25f)) return;
+        RuruMenuFade.Close(skipConfirm,()=>{RestoreDialogueAfterModal();readyTime=0f;});
     }
     private void HideSkipConfirm()
     {
@@ -928,7 +930,7 @@ public sealed class RuruDialogueTools
     }
     private void ConfirmSkip(bool all)
     {
-        if(!skipConfirm.activeSelf||!TryAcceptAction(.25f))return;
+        if(!skipConfirm.activeSelf||RuruMenuFade.IsClosing(skipConfirm)||!TryAcceptAction(.25f))return;
         HideSkipConfirm();
         StopAuto();
         if(all)skipTutorial?.Invoke();else skip?.Invoke();
@@ -940,6 +942,7 @@ public sealed class RuruDialogueTools
         {
             var label=buttons[i]!=null?buttons[i].GetComponentInChildren<TMP_Text>(true):null;
             if(label==null)continue;
+            RuruMenuMotion.KeyboardChoice(buttons[i],i==selected);
             if(i==selected)label.fontStyle|=FontStyles.Underline;
             else label.fontStyle&=~FontStyles.Underline;
         }
@@ -985,17 +988,15 @@ public sealed class RuruDialogueTools
 
     private void CloseLog()
     {
-        if(!log.activeSelf||!TryAcceptAction(.25f))return;
-        log.SetActive(false);
-        RestoreDialogueAfterModal();
-        readyTime=0;
+        if(!log.activeSelf||RuruMenuFade.IsClosing(log)||!TryAcceptAction(.25f))return;
+        RuruMenuFade.Close(log,()=>{RestoreDialogueAfterModal();readyTime=0f;});
     }
     private void OpenLog()
     {
         if(Busy||!TryAcceptAction(.25f))return;
         logText.text=string.Join("\n\n",history);
         HideDialogueForModal();
-        log.SetActive(true);log.transform.SetAsLastSibling();
+        RuruMenuFade.Open(log);log.transform.SetAsLastSibling();
         Canvas.ForceUpdateCanvases();
         var rect=logText.rectTransform.parent as RectTransform;
         rect.sizeDelta=new Vector2(0,Mathf.Max(1,logText.GetPreferredValues(logText.text,Mathf.Max(1,rect.rect.width),0).y+20));
