@@ -1282,7 +1282,7 @@ public sealed class MouseBulletMotifVarietyTests
         Assert.AreEqual(51,so.FindProperty("data.notes").arraySize);
         var attacks=so.FindProperty("data.attacks");
         Assert.AreEqual(4,attacks.arraySize);
-        var expectedBeats=new[]{90f,100f,120f,136.5f};
+        var expectedBeats=new[]{90f,100f,120f,136f};
         var expectedCounts=new[]{11,18,6,12};
         var expectedWaves=new[]{3,3,2,3};
         var generate=PatternType.GetMethod("Generate",new[]{typeof(string)});
@@ -1337,7 +1337,7 @@ public sealed class MouseBulletMotifVarietyTests
         Assert.AreEqual("Assets/Song/Lemon Soda.mp3",AssetDatabase.GetAssetPath(clip));
         Assert.That(clip.length,Is.InRange(90.5f,91f));
         Assert.AreEqual(100f,so.FindProperty("data.bpm").floatValue,.001f);
-        Assert.AreEqual(.02f,so.FindProperty("data.beatZeroSeconds").floatValue,.0001f);
+        Assert.AreEqual(.073f,so.FindProperty("data.beatZeroSeconds").floatValue,.0001f);
         Assert.AreEqual(0,so.FindProperty("data.tempoChanges").arraySize);
         var controller=Type.GetType("MouseTutorialController, Assembly-CSharp");
         Assert.IsNotNull(controller);
@@ -1362,7 +1362,8 @@ public sealed class MouseBulletMotifVarietyTests
             if(chapter>=1&&chapter<=3)Assert.AreEqual(chapter-1,kind);
             if(chapter==5)combinedMask|=1<<kind;
             if(chapter<5)Assert.Less(end,starts[chapter+1]);
-            Assert.Less(.02f+.6f*end,clip.length-.13f);
+            Assert.Less(.073f+.6f*end,clip.length-.13f);
+            if(chapter>=2&&counts[chapter]==1)Assert.GreaterOrEqual((beat-starts[chapter])*.6f,2f,"Practice cue must precede first input.");
             judgements+=kind==2?2:1;
         }
         CollectionAssert.AreEqual(new[]{0,20,15,4,0,12},counts);
@@ -1382,8 +1383,7 @@ public sealed class MouseBulletMotifVarietyTests
             Assert.GreaterOrEqual((eventBeats[i]-eventBeats[i-1])*.6f,.4999f);
         for(int i=2;i<eventBeats.Count;i++)
             Assert.GreaterOrEqual((eventBeats[i]-eventBeats[i-2])*.6f,.9999f);
-        Assert.IsTrue(eventBeats.Exists(x=>Mathf.Abs(x-18.333333f)<.0001f));
-        Assert.IsTrue(eventBeats.Exists(x=>Mathf.Abs(x-42.333333f)<.0001f));
+        foreach(float beat in eventBeats)Assert.AreEqual(.5f,beat-Mathf.Floor(beat),.0001f,"Lemon Soda repeated half-beat phase.");
         Assert.IsNotNull(Type.GetType("MouseBootSequenceUI, Assembly-CSharp")
             .GetMethod("TryCloseForTutorial"));
     }

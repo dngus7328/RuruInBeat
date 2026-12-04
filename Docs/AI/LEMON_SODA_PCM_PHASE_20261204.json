@@ -1,0 +1,421 @@
+{
+  "schema": "ruru.chart-candidate.pcm-phase.v1",
+  "songId": "TUTORIAL_MOUSE",
+  "baseCommit": "fe2b449f4b7929577a9b1b8254ba161de77a17bf",
+  "originalChartGitBlob": "bbf09d4e1dd341d24b0ccd7fd56bc853f761707a",
+  "originalChartSha256": "9438813d4824698292f20750a8f8111622cd6a8101d50fea2e6cdde57b161f16",
+  "audioAudit": {
+    "run": 47149257913,
+    "artifact": 15746664804,
+    "commit": "0d4fe6c898386324da3c91cb0397ce186982ec5e",
+    "independentBpm": 100.075096,
+    "phaseCorrectionSeconds": 0.052001953125,
+    "hopSeconds": 0.005333333333333333
+  },
+  "bpm": 100,
+  "beatZeroSeconds": {
+    "before": 0.02,
+    "after": 0.073
+  },
+  "notes": 51,
+  "judgements": 56,
+  "chapters": [
+    0,
+    20,
+    15,
+    4,
+    0,
+    12
+  ],
+  "guideLeadSeconds": {
+    "right": 2.1,
+    "wheel": 2.1,
+    "combined": 2.1
+  },
+  "eventEvidence": [
+    {
+      "beat": 4.5,
+      "seconds": 2.773,
+      "deltaMs": -5.67
+    },
+    {
+      "beat": 5.5,
+      "seconds": 3.373,
+      "deltaMs": -3
+    },
+    {
+      "beat": 8.5,
+      "seconds": 5.173,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 9.5,
+      "seconds": 5.773,
+      "deltaMs": -3
+    },
+    {
+      "beat": 10.5,
+      "seconds": 6.373,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 12.5,
+      "seconds": 7.573,
+      "deltaMs": -5.67
+    },
+    {
+      "beat": 13.5,
+      "seconds": 8.173,
+      "deltaMs": -3
+    },
+    {
+      "beat": 16.5,
+      "seconds": 9.973,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 17.5,
+      "seconds": 10.573,
+      "deltaMs": -3
+    },
+    {
+      "beat": 19.5,
+      "seconds": 11.773,
+      "deltaMs": -3
+    },
+    {
+      "beat": 20.5,
+      "seconds": 12.373,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 21.5,
+      "seconds": 12.973,
+      "deltaMs": -3
+    },
+    {
+      "beat": 23.5,
+      "seconds": 14.173,
+      "deltaMs": -3
+    },
+    {
+      "beat": 24.5,
+      "seconds": 14.773,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 25.5,
+      "seconds": 15.373,
+      "deltaMs": -3
+    },
+    {
+      "beat": 28.5,
+      "seconds": 17.173,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 29.5,
+      "seconds": 17.773,
+      "deltaMs": -3
+    },
+    {
+      "beat": 31.5,
+      "seconds": 18.973,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 32.5,
+      "seconds": 19.573,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 33.5,
+      "seconds": 20.173,
+      "deltaMs": -3
+    },
+    {
+      "beat": 39.5,
+      "seconds": 23.773,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 40.5,
+      "seconds": 24.373,
+      "deltaMs": -5.67
+    },
+    {
+      "beat": 41.5,
+      "seconds": 24.973,
+      "deltaMs": -3
+    },
+    {
+      "beat": 43.5,
+      "seconds": 26.173,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 45.5,
+      "seconds": 27.373,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 46.5,
+      "seconds": 27.973,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 47.5,
+      "seconds": 28.573,
+      "deltaMs": -3
+    },
+    {
+      "beat": 48.5,
+      "seconds": 29.173,
+      "deltaMs": -5.67
+    },
+    {
+      "beat": 49.5,
+      "seconds": 29.773,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 51.5,
+      "seconds": 30.973,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 52.5,
+      "seconds": 31.573,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 53.5,
+      "seconds": 32.173,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 55.5,
+      "seconds": 33.373,
+      "deltaMs": -3
+    },
+    {
+      "beat": 56.5,
+      "seconds": 33.973,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 57.5,
+      "seconds": 34.573,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 63.5,
+      "seconds": 38.173,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 65.5,
+      "seconds": 39.373,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 68.5,
+      "seconds": 41.173,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 71.5,
+      "seconds": 42.973,
+      "deltaMs": -3
+    },
+    {
+      "beat": 73.5,
+      "seconds": 44.173,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 75.5,
+      "seconds": 45.373,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 79.5,
+      "seconds": 47.773,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 81.5,
+      "seconds": 48.973,
+      "deltaMs": -3
+    },
+    {
+      "beat": 111.5,
+      "seconds": 66.973,
+      "deltaMs": 2.34
+    },
+    {
+      "beat": 112.5,
+      "seconds": 67.573,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 114.5,
+      "seconds": 68.773,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 116.5,
+      "seconds": 69.973,
+      "deltaMs": -0.34
+    },
+    {
+      "beat": 123.5,
+      "seconds": 74.173,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 126.5,
+      "seconds": 75.973,
+      "deltaMs": -0.34
+    },
+    {
+      "beat": 129.5,
+      "seconds": 77.773,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 131.5,
+      "seconds": 78.973,
+      "deltaMs": 2.34
+    },
+    {
+      "beat": 133.5,
+      "seconds": 80.173,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 143.5,
+      "seconds": 86.173,
+      "deltaMs": -3
+    },
+    {
+      "beat": 144.5,
+      "seconds": 86.773,
+      "deltaMs": -0.33
+    },
+    {
+      "beat": 145.5,
+      "seconds": 87.373,
+      "deltaMs": -3
+    },
+    {
+      "beat": 147.5,
+      "seconds": 88.573,
+      "deltaMs": 2.34
+    }
+  ],
+  "releaseEvidence": [
+    {
+      "beat": 85.5,
+      "seconds": 51.373,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 87.5,
+      "seconds": 52.573,
+      "deltaMs": -3
+    },
+    {
+      "beat": 89.5,
+      "seconds": 53.773,
+      "deltaMs": -3
+    },
+    {
+      "beat": 95.5,
+      "seconds": 57.373,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 97.5,
+      "seconds": 58.573,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 99.5,
+      "seconds": 59.773,
+      "deltaMs": 2.34
+    },
+    {
+      "beat": 115.5,
+      "seconds": 69.373,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 117.5,
+      "seconds": 70.573,
+      "deltaMs": 2.34
+    },
+    {
+      "beat": 131.5,
+      "seconds": 78.973,
+      "deltaMs": 2.34
+    },
+    {
+      "beat": 133.5,
+      "seconds": 80.173,
+      "deltaMs": 2.33
+    },
+    {
+      "beat": 135.5,
+      "seconds": 81.373,
+      "deltaMs": 2.33
+    }
+  ],
+  "comparison": {
+    "before25msFraction": 0,
+    "beforeP95Ms": 57.3,
+    "after25msFraction": 1,
+    "afterP95Ms": 5.67,
+    "afterMaxAbsMs": 5.67,
+    "afterMinOnsetStrength": 0.8,
+    "afterReleaseMaxAbsMs": 3
+  },
+  "staticVisibility": {
+    "method": "105.8px body, two-pass Chaikin path, 101 uniform samples per common visibility interval, +130ms lifetime, no overlap observed",
+    "results": [
+      {
+        "width": 1500,
+        "height": 720,
+        "lead": 1.75,
+        "pairs": 0
+      },
+      {
+        "width": 1500,
+        "height": 720,
+        "lead": 2.8,
+        "pairs": 0
+      },
+      {
+        "width": 1792,
+        "height": 859,
+        "lead": 1.75,
+        "pairs": 0
+      },
+      {
+        "width": 1792,
+        "height": 859,
+        "lead": 2.8,
+        "pairs": 0
+      }
+    ]
+  },
+  "status": {
+    "historicalPcmEvidence": "PASS",
+    "candidateIndependentApproximation": "PASS",
+    "newUnityPcm": "NOT_RUN",
+    "sweptCollision": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "humanPlay": "NOT_RUN"
+  },
+  "scope": "Tutorial only; general songs unchanged. Candidate replaces previous PR65 proposal for evaluation but does not close or merge it."
+}

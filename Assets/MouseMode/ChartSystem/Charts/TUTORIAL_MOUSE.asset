@@ -24,345 +24,342 @@ MonoBehaviour:
     level: 1
     difficulty: TUTORIAL
     bpm: 100
-    beatZeroSeconds: 0.02
+    beatZeroSeconds: 0.073
     tempoChanges: []
     approachSeconds: 1.75
     notes:
     - id: 1
       kind: 0
       beat: 4.5
-      position: {x: 0.32, y: 0.42}
+      position: {x: 0.25, y: 0.3}
       endBeat: 5.5
       path: []
     - id: 2
       kind: 0
-      beat: 6
-      position: {x: 0.44, y: 0.32}
-      endBeat: 7
+      beat: 5.5
+      position: {x: 0.43, y: 0.27}
+      endBeat: 6.5
       path: []
     - id: 3
       kind: 0
-      beat: 7
-      position: {x: 0.56, y: 0.32}
-      endBeat: 8
+      beat: 8.5
+      position: {x: 0.61, y: 0.27}
+      endBeat: 9.5
       path: []
     - id: 4
       kind: 0
-      beat: 8.5
-      position: {x: 0.68, y: 0.42}
-      endBeat: 9.5
+      beat: 9.5
+      position: {x: 0.75, y: 0.42}
+      endBeat: 10.5
       path: []
     - id: 5
       kind: 0
-      beat: 11
-      position: {x: 0.68, y: 0.62}
-      endBeat: 12
+      beat: 10.5
+      position: {x: 0.75, y: 0.67}
+      endBeat: 11.5
       path: []
     - id: 6
       kind: 0
-      beat: 12
-      position: {x: 0.56, y: 0.72}
-      endBeat: 13
+      beat: 12.5
+      position: {x: 0.57, y: 0.73}
+      endBeat: 13.5
       path: []
     - id: 7
       kind: 0
       beat: 13.5
-      position: {x: 0.44, y: 0.72}
+      position: {x: 0.39, y: 0.73}
       endBeat: 14.5
       path: []
     - id: 8
       kind: 0
-      beat: 15
-      position: {x: 0.32, y: 0.62}
-      endBeat: 16
+      beat: 16.5
+      position: {x: 0.25, y: 0.58}
+      endBeat: 17.5
       path: []
     - id: 9
       kind: 0
-      beat: 16.5
-      position: {x: 0.32, y: 0.42}
-      endBeat: 17.5
+      beat: 17.5
+      position: {x: 0.25, y: 0.3}
+      endBeat: 18.5
       path: []
     - id: 10
       kind: 0
-      beat: 18.333333
-      position: {x: 0.44, y: 0.32}
-      endBeat: 19.333333
+      beat: 19.5
+      position: {x: 0.43, y: 0.27}
+      endBeat: 20.5
       path: []
     - id: 11
       kind: 0
       beat: 20.5
-      position: {x: 0.56, y: 0.32}
+      position: {x: 0.61, y: 0.27}
       endBeat: 21.5
       path: []
     - id: 12
       kind: 0
       beat: 21.5
-      position: {x: 0.68, y: 0.42}
+      position: {x: 0.75, y: 0.42}
       endBeat: 22.5
       path: []
     - id: 13
       kind: 0
       beat: 23.5
-      position: {x: 0.68, y: 0.62}
+      position: {x: 0.75, y: 0.67}
       endBeat: 24.5
       path: []
     - id: 14
       kind: 0
       beat: 24.5
-      position: {x: 0.56, y: 0.72}
+      position: {x: 0.57, y: 0.73}
       endBeat: 25.5
       path: []
     - id: 15
       kind: 0
-      beat: 26.5
-      position: {x: 0.44, y: 0.72}
-      endBeat: 27.5
+      beat: 25.5
+      position: {x: 0.39, y: 0.73}
+      endBeat: 26.5
       path: []
     - id: 16
       kind: 0
-      beat: 27.5
-      position: {x: 0.32, y: 0.62}
-      endBeat: 28.5
+      beat: 28.5
+      position: {x: 0.25, y: 0.58}
+      endBeat: 29.5
       path: []
     - id: 17
       kind: 0
-      beat: 29
-      position: {x: 0.32, y: 0.42}
-      endBeat: 30
+      beat: 29.5
+      position: {x: 0.25, y: 0.3}
+      endBeat: 30.5
       path: []
     - id: 18
       kind: 0
-      beat: 31
-      position: {x: 0.44, y: 0.32}
-      endBeat: 32
+      beat: 31.5
+      position: {x: 0.43, y: 0.27}
+      endBeat: 32.5
       path: []
     - id: 19
       kind: 0
       beat: 32.5
-      position: {x: 0.56, y: 0.32}
+      position: {x: 0.61, y: 0.27}
       endBeat: 33.5
       path: []
     - id: 20
       kind: 0
-      beat: 35
-      position: {x: 0.68, y: 0.42}
-      endBeat: 36
+      beat: 33.5
+      position: {x: 0.75, y: 0.42}
+      endBeat: 34.5
       path: []
     - id: 21
       kind: 1
-      beat: 38
-      position: {x: 0.68, y: 0.62}
-      endBeat: 39
+      beat: 39.5
+      position: {x: 0.75, y: 0.3}
+      endBeat: 40.5
       path: []
     - id: 22
       kind: 1
-      beat: 39.5
-      position: {x: 0.56, y: 0.72}
-      endBeat: 40.5
+      beat: 40.5
+      position: {x: 0.57, y: 0.27}
+      endBeat: 41.5
       path: []
     - id: 23
       kind: 1
       beat: 41.5
-      position: {x: 0.44, y: 0.72}
+      position: {x: 0.39, y: 0.27}
       endBeat: 42.5
       path: []
     - id: 24
       kind: 1
-      beat: 42.333333
-      position: {x: 0.32, y: 0.62}
-      endBeat: 43.333333
+      beat: 43.5
+      position: {x: 0.25, y: 0.42}
+      endBeat: 44.5
       path: []
     - id: 25
       kind: 1
-      beat: 44
-      position: {x: 0.32, y: 0.42}
-      endBeat: 45
+      beat: 45.5
+      position: {x: 0.25, y: 0.67}
+      endBeat: 46.5
       path: []
     - id: 26
       kind: 1
       beat: 46.5
-      position: {x: 0.44, y: 0.32}
+      position: {x: 0.43, y: 0.73}
       endBeat: 47.5
       path: []
     - id: 27
       kind: 1
       beat: 47.5
-      position: {x: 0.56, y: 0.32}
+      position: {x: 0.61, y: 0.73}
       endBeat: 48.5
       path: []
     - id: 28
       kind: 1
-      beat: 49.5
-      position: {x: 0.68, y: 0.42}
-      endBeat: 50.5
+      beat: 48.5
+      position: {x: 0.75, y: 0.58}
+      endBeat: 49.5
       path: []
     - id: 29
       kind: 1
-      beat: 51
-      position: {x: 0.68, y: 0.62}
-      endBeat: 52
+      beat: 49.5
+      position: {x: 0.75, y: 0.3}
+      endBeat: 50.5
       path: []
     - id: 30
       kind: 1
-      beat: 52.5
-      position: {x: 0.56, y: 0.72}
-      endBeat: 53.5
+      beat: 51.5
+      position: {x: 0.57, y: 0.27}
+      endBeat: 52.5
       path: []
     - id: 31
       kind: 1
-      beat: 53.5
-      position: {x: 0.44, y: 0.72}
-      endBeat: 54.5
+      beat: 52.5
+      position: {x: 0.39, y: 0.27}
+      endBeat: 53.5
       path: []
     - id: 32
       kind: 1
-      beat: 55
-      position: {x: 0.32, y: 0.62}
-      endBeat: 56
+      beat: 53.5
+      position: {x: 0.25, y: 0.42}
+      endBeat: 54.5
       path: []
     - id: 33
       kind: 1
-      beat: 56.5
-      position: {x: 0.32, y: 0.42}
-      endBeat: 57.5
+      beat: 55.5
+      position: {x: 0.25, y: 0.67}
+      endBeat: 56.5
       path: []
     - id: 34
       kind: 1
-      beat: 58
-      position: {x: 0.44, y: 0.32}
-      endBeat: 59
+      beat: 56.5
+      position: {x: 0.43, y: 0.73}
+      endBeat: 57.5
       path: []
     - id: 35
       kind: 1
-      beat: 59.5
-      position: {x: 0.56, y: 0.32}
-      endBeat: 60.5
+      beat: 57.5
+      position: {x: 0.61, y: 0.73}
+      endBeat: 58.5
       path: []
     - id: 36
       kind: 2
-      beat: 64.5
-      position: {x: 0.32, y: 0.35}
-      endBeat: 67
+      beat: 63.5
+      position: {x: 0.27, y: 0.3}
+      endBeat: 65.5
       path:
-      - {x: 0.32, y: 0.35}
-      - {x: 0.41, y: 0.31}
-      - {x: 0.5, y: 0.3}
-      - {x: 0.59, y: 0.31}
-      - {x: 0.68, y: 0.35}
+      - {x: 0.27, y: 0.3}
+      - {x: 0.4, y: 0.26}
+      - {x: 0.55, y: 0.26}
+      - {x: 0.73, y: 0.3}
     - id: 37
       kind: 2
-      beat: 70
-      position: {x: 0.68, y: 0.5}
-      endBeat: 72.5
+      beat: 68.5
+      position: {x: 0.73, y: 0.7}
+      endBeat: 71.5
       path:
-      - {x: 0.68, y: 0.5}
-      - {x: 0.59, y: 0.55}
-      - {x: 0.5, y: 0.57}
-      - {x: 0.41, y: 0.55}
-      - {x: 0.32, y: 0.5}
+      - {x: 0.73, y: 0.7}
+      - {x: 0.58, y: 0.74}
+      - {x: 0.42, y: 0.74}
+      - {x: 0.27, y: 0.7}
     - id: 38
       kind: 2
-      beat: 76.5
-      position: {x: 0.4, y: 0.36}
-      endBeat: 78.5
+      beat: 73.5
+      position: {x: 0.27, y: 0.3}
+      endBeat: 75.5
       path:
-      - {x: 0.4, y: 0.36}
-      - {x: 0.47, y: 0.3}
-      - {x: 0.55, y: 0.3}
-      - {x: 0.62, y: 0.36}
+      - {x: 0.27, y: 0.3}
+      - {x: 0.4, y: 0.26}
+      - {x: 0.55, y: 0.26}
+      - {x: 0.73, y: 0.3}
     - id: 39
       kind: 2
-      beat: 80.5
-      position: {x: 0.62, y: 0.62}
-      endBeat: 82.5
+      beat: 79.5
+      position: {x: 0.73, y: 0.7}
+      endBeat: 81.5
       path:
-      - {x: 0.62, y: 0.62}
-      - {x: 0.55, y: 0.68}
-      - {x: 0.47, y: 0.68}
-      - {x: 0.4, y: 0.62}
+      - {x: 0.73, y: 0.7}
+      - {x: 0.58, y: 0.74}
+      - {x: 0.42, y: 0.74}
+      - {x: 0.27, y: 0.7}
     - id: 40
       kind: 0
-      beat: 112.5
-      position: {x: 0.32, y: 0.45}
-      endBeat: 113.5
+      beat: 111.5
+      position: {x: 0.25, y: 0.3}
+      endBeat: 112.5
       path: []
     - id: 41
       kind: 1
-      beat: 114
-      position: {x: 0.44, y: 0.35}
-      endBeat: 115
+      beat: 112.5
+      position: {x: 0.43, y: 0.27}
+      endBeat: 113.5
       path: []
     - id: 42
       kind: 0
-      beat: 116.5
-      position: {x: 0.56, y: 0.35}
-      endBeat: 117.5
+      beat: 114.5
+      position: {x: 0.61, y: 0.27}
+      endBeat: 115.5
       path: []
     - id: 43
       kind: 1
-      beat: 118
-      position: {x: 0.68, y: 0.45}
-      endBeat: 119
+      beat: 116.5
+      position: {x: 0.75, y: 0.42}
+      endBeat: 117.5
       path: []
     - id: 44
       kind: 2
-      beat: 124
-      position: {x: 0.32, y: 0.3}
+      beat: 123.5
+      position: {x: 0.27, y: 0.3}
       endBeat: 126.5
       path:
-      - {x: 0.32, y: 0.3}
-      - {x: 0.41, y: 0.26}
-      - {x: 0.5, y: 0.25}
-      - {x: 0.59, y: 0.26}
-      - {x: 0.68, y: 0.3}
+      - {x: 0.27, y: 0.3}
+      - {x: 0.4, y: 0.26}
+      - {x: 0.55, y: 0.26}
+      - {x: 0.73, y: 0.3}
     - id: 45
       kind: 0
       beat: 129.5
-      position: {x: 0.65, y: 0.5}
+      position: {x: 0.75, y: 0.67}
       endBeat: 130.5
       path: []
     - id: 46
       kind: 1
-      beat: 132
-      position: {x: 0.55, y: 0.55}
-      endBeat: 133
+      beat: 131.5
+      position: {x: 0.57, y: 0.73}
+      endBeat: 132.5
       path: []
     - id: 47
       kind: 0
       beat: 133.5
-      position: {x: 0.45, y: 0.55}
+      position: {x: 0.39, y: 0.73}
       endBeat: 134.5
       path: []
     - id: 48
       kind: 1
-      beat: 143
-      position: {x: 0.35, y: 0.45}
-      endBeat: 144
+      beat: 143.5
+      position: {x: 0.25, y: 0.3}
+      endBeat: 144.5
       path: []
     - id: 49
       kind: 0
       beat: 144.5
-      position: {x: 0.45, y: 0.35}
+      position: {x: 0.43, y: 0.27}
       endBeat: 145.5
       path: []
     - id: 50
       kind: 1
       beat: 145.5
-      position: {x: 0.55, y: 0.35}
+      position: {x: 0.61, y: 0.27}
       endBeat: 146.5
       path: []
     - id: 51
       kind: 0
-      beat: 147
-      position: {x: 0.65, y: 0.45}
-      endBeat: 148
+      beat: 147.5
+      position: {x: 0.75, y: 0.42}
+      endBeat: 148.5
       path: []
     attacks:
     - beat: 90
-      patternId: mix_arc|choreo=1|shape=2|waves=3|lanes=7|cadence=1.5|flight=4.5|source=0.5
+      patternId: mix_arc|choreo=1|shape=2|waves=3|lanes=7|cadence=2|flight=4.5|source=0.5
     - beat: 100
-      patternId: mix_arc|choreo=1|shape=4|waves=3|lanes=9|cadence=1.5|flight=4.5|source=0.5|flip=1
+      patternId: mix_arc|choreo=1|shape=4|waves=3|lanes=9|cadence=2|flight=4.5|source=0.5|flip=1
     - beat: 120
-      patternId: mix_arc|choreo=1|shape=3|waves=2|lanes=7|cadence=1.5|flight=4.5|source=0.38
-    - beat: 136.5
-      patternId: mix_arc|choreo=1|shape=0|waves=3|lanes=7|cadence=1.5|flight=4.5|source=0.62
+      patternId: mix_arc|choreo=1|shape=3|waves=2|lanes=7|cadence=2|flight=4.5|source=0.38
+    - beat: 136
+      patternId: mix_arc|choreo=1|shape=0|waves=3|lanes=7|cadence=2|flight=4.5|source=0.62
