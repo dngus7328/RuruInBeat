@@ -248,3 +248,154 @@ W 노트는 시작과 끝에서 휠을 한 번씩 돌려. 이동 중에는 돌�
 새 신호랑 비교하기 전까지 그대로 둔다.	Leave it as it is until I can compare it with a new signal.	新しい信号と比べるまでは、そのままにしておく。
 …이렇게 하니까 정리 안 된 부분이 더 잘 보이네.	…Now the things I haven't sorted stand out even more.	…こうすると片付いてないところが余計によく見えるね。
 그래도 어디부터 볼지 알겠다!	But now I know where to start!	でも、どこから見ればいいか分かった！
+루루가 지난번 플레이에서 놓친 구간을 떠올리려 했다. 곡의 앞부분만 머릿속에 맴돌았다.	Ruru tried to recall where she had missed on her last run. Only the start of the song kept playing in her head.	ルルは前回ミスした箇所を思い出そうとした。曲の序盤ばかりが頭の中を巡っていた。
+저번에 어디서 자꾸 틀렸더라.	Where did I keep messing up last time?	前回どこでミスりまくったんだっけ。
+분명 ‘다음에 하면 알겠지’ 하고 넘겼는데.	I definitely brushed it off, thinking I'd remember next time.	確か「次やれば分かるでしょ」って流したんだけど。
+당연히 기억이 안 나지.	Of course I don't remember.	そりゃ覚えてないよな。
+막판이었나? 중간에 휠 들어가는 데였나?	Was it the ending? Or that wheel section in the middle?	終盤だっけ？ 中盤のホイールのところ？
+아, 그냥 그때 적어 둘걸.	Ah, I should've written it down then.	あー、あのときメモしとけばよかった。
+루루는 잠깐 게임 화면을 내려 두고 메모장을 열었다.	Ruru minimized the game for a moment and opened a notepad.	ルルはゲーム画面をいったん最小化して、メモ帳を開いた。
+게임 하다가 메모장까지 켜는 것도 좀 웃기긴 하네.	It's kind of funny opening a notepad just to play a game.	ゲーム中にメモ帳まで開くの、ちょっと笑えるな。
+뭐… 진지하게 적을 건 아니고.	Well… it's not like I'm writing anything serious.	まあ…そんな真面目に書くわけでもないし。
+첫 줄에는 ‘급하게 움직이다가 다음 입력 놓치지 말기’라고 적었다.	On the first line, she wrote, 'Don't rush your movement and miss the next input.'	最初の行に「焦って動いて次の入力を逃さない」と書いた。
+이건 매일 쓸 수 있겠는데.	I could use this every day.	これ毎日使えそう。
+매일 같은 실수 한다는 얘기잖아.	Which means I make the same mistake every day.	毎日同じミスしてるってことじゃん。
+그래도 예전에는 그게 왜 틀리는지도 몰랐으니까.	Still, I didn't even know why I was missing before.	でも前は、なんでミスってるのかすら分かってなかったし。
+하나는 발전했네.	That's one bit of progress.	ひとつは進歩したな。
+오늘 잘한 건 뭐 있었지?	What did I do well today?	今日うまくできたことは何だっけ。
+잘한 것도 적어 놓으면 좋겠다.	I should write the good things down, too.	うまくいったことも書いとくといいかも。
+안 된 것만 기억하니까 맨날 못하는 기분이 드는 거고.	I only remember the misses, so I always feel like I'm bad at this.	ダメだったことばっか覚えてるから、いつも下手な気がするんだよね。
+그럼 잘한 거 하나, 다음에 볼 거 하나.	One thing I did well, one thing to check next time.	じゃあ、よかったことひとつ、次見るところひとつ。
+내일의 내가 이걸 봐 주기만 하면 되는데.	All I need now is for tomorrow's me to actually read this.	明日の私がこれを読んでくれればいいんだけど。
+읽어라, 내일의 나.	Read it, tomorrow's me.	読めよ、明日の私。
+평소 계속 움직이던 입력 신호가 잠시 끊겼다. 피노가 움직임을 멈췄다.	The usually constant input signal stopped for a while. Pino stopped moving.	いつも動き続けていた入力信号が一時途切れた。ピノは動きを止めた。
+응? 갑자기 조용해졌네.	Huh? It suddenly got quiet.	ん？ 急に静かになったね。
+어디 문제가 생긴 건가?	Is something wrong somewhere?	どこかに問題が起きたのかな？
+점검해 보니 음원과 연결 상태에는 문제가 없었다.	Her inspection revealed no problems with the music data or the connection.	点検してみると、音源にも接続状態にも問題はなかった。
+아, 입력이 없다는 게 항상 문제는 아니구나.	Oh, no input doesn't always mean something is wrong.	あ、入力がないからっていつも問題があるわけじゃないんだ。
+화면 밖에서도 다음 행동을 준비할 시간이 필요하겠지.	The person outside the screen needs time to prepare their next move, too.	画面の外でも、次の行動を準備する時間が必要だよね。
+그럼 나도 지금 할 수 있는 걸 하자.	Then I'll do whatever I can right now.	じゃあ、私も今できることをしよう。
+예전에는 연결이 멈추면 바로 상태 확인부터 했는데…	I used to start checking everything as soon as the connection went quiet…	前は接続が止まると、すぐ状態確認から始めてたけど…。
+매번 처음부터 다시 점검할 필요는 없을지도 몰라.	Maybe I don't need to start the inspection from scratch every time.	毎回最初から点検し直す必要はないのかも。
+기록이 남아 있으니까 아까 어디까지 했는지 알 수 있네.	The records tell me exactly how far I'd got.	記録が残ってるから、さっきどこまでやったか分かるね。
+좋아. 이번엔 확인한 결과도 같이 적자.	All right. This time I'll write down the results of the check, too.	よし。今回は確認結果も一緒に書こう。
+‘새 반응 없음. 보류 항목 변화 없음.’	'No new reactions. No change to pending items.'	「新しい反応なし。保留項目に変化なし」。
+이게 정말 아무것도 안 한 시간은 아니지?	This doesn't really count as doing nothing, does it?	これって本当に何もしてない時間じゃないよね？
+적어도 변화가 없다는 걸 확인했잖아.	At least I confirmed that nothing changed.	変化がないって確認できたんだもん。
+그러면 오늘 점검도 조금은 진행된 거야.	Then today's inspection has made a little progress, too.	それなら今日の点検も少しは進んだってことだね。
+루루가 메모를 저장하고 다시 게임 화면으로 돌아왔다.	Ruru saved her notes and returned to the game.	ルルはメモを保存してゲーム画面に戻った。
+메모 완료.	Notes done.	メモ完了。
+뭔가 이러니까 게임 숙제 하는 사람 같네.	Now I feel like I'm doing gaming homework.	なんかゲームの宿題やってる人みたいだな。
+아니, 숙제는 아니지. 내가 하고 싶어서 하는 거니까.	No, it's not homework. I'm doing it because I want to.	いや、宿題じゃないか。自分がやりたくてやってるんだし。
+근데 이렇게 적어 놓고 내일 딴 게임 하면 웃기겠다.	It'd be pretty funny if I wrote all this and played a different game tomorrow.	でもここまで書いて明日別ゲーやってたら笑えるな。
+…그럴 수도 있지.	…That could happen.	…あり得るな。
+뭐든 재밌는 거 하면 되는 거고.	I can just play whatever's fun.	何でも楽しいのやればいいし。
+그래도 여기까지 해 놓은 건 아깝지 않다.	Still, I don't regret doing this much.	でも、ここまでやったことは無駄じゃない。
+확인한 것까지 적어 두니까 처음부터 볼 필요가 없네.	Writing down what I've checked means I don't have to start all over.	確認したことまで書いておけば最初から見る必要がないね。
+그런데 신호가 없을 때와 새 반응이 들어올 때…	But when there's no signal versus when a new reaction comes in…	でも、信号がないときと新しい反応が来たとき…。
+보류한 흔적이 어떻게 다른지 확인하면 좋겠어.	I'd like to check how the pending trace behaves differently.	保留してる痕跡にどんな違いがあるか確認できるといいな。
+비교할 기회가 오면 놓치지 말자!	When I get a chance to compare, I won't miss it!	比べるチャンスが来たら見逃さないようにしよう！
+다음 점검 때 볼 것 하나 추가.	One more thing for the next inspection.	次の点検で見ることをひとつ追加。
+…하나만 추가하는 거야. 하나만.	…Just one more. Only one.	…ひとつだけ追加するんだよ。ひとつだけ。
+마우스 위에서 루루의 손이 멈췄다. 손가락을 몇 번 펴 보았다.	Ruru's hand stopped on the mouse. She stretched her fingers a few times.	マウスの上でルルの手が止まった。指を何度か伸ばしてみた。
+손이 좀 무거운데.	My hand feels a bit heavy.	手がちょっと重いな。
+잠깐 쉴까.	Maybe a short break.	少し休むか。
+…근데 아까 그 구간은 한 번만 더 보면 될 것 같았는데.	…But I felt like I only needed one more look at that section.	…でもさっきのところ、あと1回見ればいけそうだったのに。
+아니, 그 ‘한 번만’ 때문에 한 시간 날린 적이 몇 번이야.	No, how many hours have I lost to 'just one more'?	いや、その「あと1回」で何度1時間溶かしたんだよ。
+잘 풀리다가 막판에 놓치면 진짜 애매해.	When a run's going well and you miss at the very end, it's the worst.	うまくいってたのに最後でミスると本当に微妙なんだよな。
+초반부터 말렸으면 그냥 다음에 할 텐데.	If I'd messed up at the start, I'd just leave it for next time.	序盤から崩れてたら次にするんだけど。
+풀콤 각이었는데 한 번 놓치는 게 더 열받아.	Being on a full-combo run and dropping one note is even more infuriating.	フルコン狙えたのに1ミスするほうが腹立つ。
+그러고 리트하면 이번엔 거기 잘 넘기고 앞에서 틀리고.	Then I retry, clear that part, and miss something earlier instead.	それでリトライすると今度はそこ通って前でミスるし。
+어디까지 가나 보자 싶다가 뇌절하는 거지.	I start thinking 'how far can I go?' and end up overdoing it.	どこまでいけるか試してるうちに、やりすぎるんだよな。
+재시도 버튼 위에 있던 마우스가 멈췄다. 루루는 아까 적어 둔 메모를 다시 열었다.	Her mouse stopped over the retry button. Ruru reopened the note she'd made earlier.	リトライボタンの上でマウスが止まった。ルルはさっきのメモをもう一度開いた。
+‘급하게 움직이다가 다음 입력 놓치지 말기.’	'Don't rush your movement and miss the next input.'	「焦って動いて次の入力を逃さない」。
+와, 나 자신을 너무 잘 아는데.	Wow. I really know myself too well.	わあ、自分のこと分かりすぎてるな。
+급하게 리트하지 말기도 추가해야겠어.	I should add 'don't rush into a retry,' too.	焦ってリトライしない、も追加しとこう。
+안 풀릴 때는 이상하게 마우스를 더 꽉 잡게 되더라.	When I'm not playing well, I somehow grip the mouse even tighter.	調子悪いと、不思議とマウスを強く握っちゃうんだよね。
+물컵을 든 루루는 잠시 화면에서 눈을 떼었다.	Ruru picked up her glass and looked away from the screen for a moment.	ルルはコップを手に取り、しばらく画面から目を離した。
+지금 다시 해 봐야 내일 후회할 것 같고…	If I try again now, I'll probably regret it tomorrow…	今もう一度やっても、明日後悔しそうだし…。
+그러면 잠깐 다른 거 하자. 진짜 잠깐.	Then I'll do something else for a bit. A really short bit.	じゃあ、ちょっと別のことしよう。本当にちょっと。
+점검 중인 피노의 옆에서 새로운 이상 신호가 튀어나왔다.	A new unusual signal appeared beside Pino as she ran her inspection.	点検中のピノのそばに、新しい異常信号が飛び出した。
+어? 또 나왔네!	Huh? There's another one!	あれ？ また出た！
+좋아, 확인할 기회야!	Great, a chance to check!	よし、確認するチャンスだ！
+새 신호는 위치를 바꾸었지만, 보류한 흔적은 움직이지 않았다.	The new signal shifted position, but the pending trace remained still.	新しい信号は位置を変えたが、保留していた痕跡は動かなかった。
+저건 아까부터 똑같은 시간만 가리키잖아?	That one's been pointing to the exact same time all along!	あれはさっきからずっと同じ時刻を指してる！
+그럼 적어도 지금 움직이는 반응하고는 다르다!	So at least it's different from the active reaction!	じゃあ、少なくとも今動いてる反応とは違うね！
+처음 발견했을 때는 둘 다 이상 반응이라고 생각했었는데.	When I first found them, I thought both were unusual reactions.	最初に見つけたときは、両方とも異常反応だと思ってたけど。
+새로 들어온 반응을 먼저 살피고…	Let's look at the new reaction first…	新しく入った反応を先に調べて…。
+잠깐, 이걸 보면서 다른 구역까지 확인하긴 어렵겠어.	Wait, it'd be hard to check other areas while watching this.	待って、これを見ながらほかのエリアまで確認するのは難しそう。
+먼저 필요한 것부터!	First things first!	まずは必要なところから！
+지금 반응이 있는 부분부터 점검.	Inspect the areas that are reacting now.	今反応があるところから点検。
+보류한 기록은 움직임 없음. 시간도 변화 없음.	Pending record: no movement. No change in time, either.	保留記録は動きなし。時刻も変化なし。
+아, 그럼 그때의 기록이 남아 있던 걸 수도 있겠구나.	Oh, then it might just be a leftover record from that moment.	あ、じゃあ、そのときの記録が残ってたのかもしれないんだね。
+아직 한 번 본 걸로 확정하면 안 되겠지.	I shouldn't decide based on just one observation.	まだ一度見ただけで確定しちゃダメだよね。
+그래도 어디를 다시 확인해야 하는지는 알겠어.	But now I know what I need to check again.	でも、どこを確認し直せばいいか分かったよ。
+얼마 후, 피노는 두 종류의 신호를 다시 대조했다.	A little later, Pino compared the two types of signal again.	しばらくして、ピノは2種類の信号をもう一度照合した。
+비교 완료.	Comparison complete.	比較完了。
+입력이 들어왔다가 멈춘 뒤에도 보류 기록은 똑같아.	Even after the input came in and stopped, the pending record stayed the same.	入力が入って止まったあとも、保留記録は変わらない。
+과거 흔적이랑 새 반응을 나눌 수 있을 것 같아!	I think I can tell old traces from new reactions now!	過去の痕跡と新しい反応を分けられそう！
+…그런데 다른 항목도 다 확인하고 싶은데.	…But I want to check all the other items, too.	…でも、ほかの項目も全部確認したいな。
+이미 점검 끝낸 것까지 또 볼 필요가 있나?	Do I really need to check the things I've already finished?	もう点検済みのものまで見る必要あるかな？
+오늘은 달라진 항목부터 보는 걸로 하자.	Let's focus on what changed today.	今日は変化のあった項目から見ることにしよう。
+잠시 쉬고 돌아온 루루가 이어폰을 고쳐 썼다.	After a short break, Ruru came back and adjusted her earphones.	少し休んで戻ってきたルルがイヤホンをつけ直した。
+좀 낫네.	Feels better.	ちょっとマシだな。
+아까는 그 구간만 계속 생각났는데.	Before, I couldn't stop thinking about that one section.	さっきはあの部分のことばっかり考えてたけど。
+이제 음악 자체가 좀 듣고 싶어진다.	Now I kind of want to listen to the music itself.	今は曲そのものを聴きたくなってきた。
+기록 갱신 안 해도 재밌게 하면 그만이지.	Even if I don't beat my record, enjoying it is enough.	記録更新できなくても楽しめればいいんだよ。
+…그래도 갱신하면 더 좋긴 하지.	…Though it'd be even better if I did.	…まあ、更新できたらもっといいけど。
+그건 뭐 어쩔 수 없고.	Can't help that.	そこは仕方ない。
+오늘 안 되면 내일 하면 돼.	If it doesn't happen today, there's always tomorrow.	今日ダメなら明日やればいい。
+오늘의 나한테만 모든 걸 시키지 말자고.	Don't leave absolutely everything to today's me.	今日の私に全部やらせようとしないでおこう。
+피노의 점검표에는 여러 차례 비교한 결과가 남아 있었다.	Pino's checklist held the results of several comparisons.	ピノのチェックリストには、何度も比較した結果が残っていた。
+자, 마지막으로 이것만.	Okay, just this last thing.	さて、最後にこれだけ。
+처음 발견한 중복 신호.	The duplicate signal I found at the start.	最初に見つけた重複信号。
+처음 발견한 시각과 처리 시각을 대조하자 남겨 둔 흔적이 어느 기록에 해당하는지 드러났다.	Comparing the first detection time with the processing time revealed which record the trace belonged to.	最初の発見時刻と処理時刻を照合すると、残していた痕跡がどの記録に当たるのか判明した。
+맞네! 그때 처리한 거였어.	That's it! I processed it back then.	やっぱり！ あのとき処理したものだったんだ。
+좋아. 이건 현재 반응이 아니라 예전 흔적으로 분류!	Okay! Classify it as an old trace, not an active reaction.	よし！ これは現在の反応じゃなくて、過去の痕跡に分類！
+그렇다고 다른 이상 반응까지 없어진 건 아니야.	That doesn't mean the other unusual reactions are gone, though.	だからって、ほかの異常反応までなくなったわけじゃないよ。
+앞으로도 새 반응은 확인해야지.	I'll still have to check new ones in the future.	これからも新しい反応は確認しなくちゃ。
+그래도 이 항목 때문에 매번 처음부터 볼 필요는 없겠다.	But I won't have to start from scratch every time because of this one.	でも、この項目のために毎回最初から調べなくてもいいね。
+보류 목록에서 한 항목이 빠졌다. 피노는 기록을 삭제하는 대신 처리 목록으로 옮겼다.	One item left the pending list. Instead of deleting the record, Pino moved it to the processed list.	保留リストからひとつ項目が消えた。ピノは記録を削除せず、処理済みリストへ移した。
+완료!	Done!	完了！
+이제 남은 게 없… 음, 있긴 있네.	Now there's nothing le—well, actually, there is.	これで残りはな…うん、まだあるね。
+아직 확인 안 한 항목이 좀 있어.	There are a few items I haven't checked yet.	まだ確認してない項目がいくつかある。
+근데 지금 당장 확인해야 할 건 아니야.	But none need checking right this moment.	でも今すぐ確認しないといけないものじゃない。
+그럼 다음 점검할 때 이어서 하면 되지!	Then I can pick up where I left off at the next inspection!	じゃあ、次の点検で続きからやればいいね！
+…이렇게 말하고 또 돌아와서 확인하면 안 되는데.	…I shouldn't say that and then come back to check again.	…こう言ってまた戻って確認しちゃダメなんだけど。
+새 반응이 오면 대응하고, 없으면 정리.	If a new reaction appears, respond. Otherwise, tidy up.	新しい反応が来たら対応。なければ整理。
+이번에는 정말 끝!	This time I'm really done!	今度こそ本当に終わり！
+시계를 확인한 루루가 마우스에서 손을 뗐다.	Ruru checked the clock and took her hand off the mouse.	時計を確認したルルがマウスから手を離した。
+오늘은 여기까지만 할까.	Maybe I'll stop here for today.	今日はここまでにしようかな。
+…나 지금 꽤 괜찮은 선택을 한 것 같은데.	…I think I'm making a pretty good choice right now.	…私、今けっこういい選択してる気がする。
+어제의 나는 이러고 다시 한 판 했었지.	Yesterday's me said that, then played another round.	昨日の私はそう言ってもう1回やったんだよな。
+아니야. 오늘의 나는 좀 달라.	No. Today's me is a little different.	いや。今日の私はちょっと違う。
+딱히 엄청 잘한 날이 아니어도, 할 만큼 했으면 됐지 뭐.	Even if it's not an amazing day, doing enough is enough.	別にすごく調子いい日じゃなくても、やるだけやったならいいでしょ。
+고점 나오면 좋고. 안 나오면 다음에 보고.	A high score would be nice. If not, I'll try next time.	高スコア出たらうれしいし、出なかったら次に見る。
+기록에 집착하는 것도 나름 게임의 재미긴 한데…	Chasing records is part of the fun, in its own way…	記録にこだわるのもゲームの楽しさではあるんだけど…。
+계속 짜증만 나면 그건 좀 아니잖아.	But if all I feel is frustration, that's not really it.	ずっとイライラしてるだけなら違うよね。
+처음 좋아했던 이유가 뭐였더라.	Why did I like this in the first place?	最初に好きになった理由って何だっけ。
+그냥 노래 좋고 손 움직이는 게 재밌어서였지.	The music sounded good, and moving my hands was fun. That's all.	曲がよくて手を動かすのが楽しかった。それだけ。
+음. 지금도 그건 똑같네.	Yeah. That's still true now.	うん。今もそこは変わってないな。
+메모 하나만 더.	One more note.	メモをもうひとつだけ。
+메모장 맨 아래에 ‘손에 힘 빼기. 잘 안 풀리면 쉬기.’라는 문장이 추가되었다.	She added a line to the bottom of the notepad: 'Relax your hand. Take a break when things aren't going well.'	メモ帳の一番下に「手の力を抜く。うまくいかなかったら休む」と書き足した。
+그 밑에는 조금 더 큰 글씨로 ‘재밌는 거 하기’라고 적었다.	Under it, in slightly larger letters, she wrote, 'Play what you enjoy.'	その下には少し大きな文字で「楽しいことをする」と書いた。
+너무 당연한데 왜 적었냐.	Why write something so obvious?	当たり前すぎるのになんで書いたんだよ。
+내일 또 잊어버릴 것 같아서.	Because I'll probably forget again tomorrow.	明日また忘れそうだから。
+피노도 다음 점검에 사용할 메모를 한 줄 남겼다.	Pino also left a note for her next inspection.	ピノも次の点検に使うメモを一行残した。
+‘이미 확인한 기록은 다시 조사하기 전에 결과부터 읽기.’	'Before investigating a checked record again, read the result first.'	「確認済みの記録は、調べ直す前にまず結果を読む」。
+처음부터 다시 하는 게 더 확실하다고 생각했는데.	I used to think starting all over was more reliable.	最初からやり直すほうが確実だと思ってたけど。
+그러다 보면 새 반응을 놓칠 수도 있겠어.	If I do that, I might miss a new reaction.	そうしてたら新しい反応を見逃すかもしれないね。
+기록이 나 대신 기억해 주는 거니까 잘 써야지.	The records remember things for me, so I should make good use of them.	記録が私の代わりに覚えててくれるんだから、上手に使わなくちゃ。
+좋았어! 다음에 할 일도 적어 뒀고.	Great! I've written down what to do next time, too.	よし！ 次にやることも書いておいたし。
+화면 밖 연결은 지금 조용하네.	The connection from outside the screen is quiet now.	画面の外からの接続は今静かだね。
+그럼 나도 잠깐 쉬어 갈까.	Maybe I'll take a short break, too.	じゃあ、私もちょっと休もうかな。
+다음에 또 급하게 연결 들어올지도 모르는데…	Another connection might come rushing in next time…	次も急に接続が入ってくるかもしれないけど…。
+그때 가서 움직이면 되지!	I'll move when that happens!	そのとき動けばいいよね！
+루루가 종료 버튼 쪽으로 마우스를 움직였다.	Ruru moved the mouse toward the quit button.	ルルは終了ボタンのほうへマウスを動かした。
+진짜 끈다.	I'm really quitting.	本当に切るよ。
+내일은 세 곡만.	Tomorrow, just three songs.	明日は3曲だけ。
+…다섯 곡까지는 괜찮지 않나?	…Up to five would be fine, wouldn't it?	…5曲まではいいんじゃない？
+아니. 내일의 나한테 맡겨.	No. Leave it to tomorrow's me.	いや。明日の私に任せよう。
+잘 자라, 게임아.	Good night, game.	おやすみ、ゲーム。
+점검 종료.	Inspection complete.	点検終了。
+다음 연결 때 보자!	See you at the next connection!	次の接続でまた会おうね！
