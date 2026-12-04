@@ -974,6 +974,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         var retry=RuruConsoleUI.Key(stage,"ResultRetry","다시 도전",.585f,.08f,.755f,.138f,true,ReloadSong);
         var songs=RuruConsoleUI.Key(stage,"ResultSongSelect","곡 선택",.775f,.08f,.945f,.138f,false,ReturnToSongs);
+        RuruConsoleUI.ApplyPrintAction(retry,true);
+        RuruConsoleUI.ApplyPrintAction(songs,false);
         resultKeyboardButtons=new[]{retry,songs};
         SetResultActionsEnabled(false);
         resultPanel.SetActive(false);

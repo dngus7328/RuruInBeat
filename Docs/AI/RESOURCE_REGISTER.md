@@ -53,3 +53,12 @@
 | GD18-P1 | Assets/Resources/RuruArt/UI/TransitionPrint_Main.png | 2560×1440 RGBA, 중심 .5/.5, trim 없음, 9-slice 없음, SHA 55c69ff90d031f806fb418a83eb0799f2c92ddda | SceneLoadingTransition의 주 색면 인쇄 레이어, 독립 이동 | 생성 및 정적 합성, Unity NOT_RUN |
 | GD18-P2 | Assets/Resources/RuruArt/UI/TransitionPrint_Accent.png | 2560×1440 RGBA, 중심 .5/.5, trim 없음, 9-slice 없음, SHA fdc66e5fb5fc45c82422a56f617e94f4d20c9968 | SceneLoadingTransition의 독립 보조 인쇄 레이어, 주면과 차등 이동 | 생성 및 정적 합성, Unity NOT_RUN |
 편집 원본: Docs/AI/TransitionPrint_Main.svg, TransitionPrint_Accent.svg. 프로젝트용 직접 벡터 제작(제3자 이미지 미사용). 최신 문서의 현행 타이틀 디자인 설명 및 실제 씬 UI 경로 참조. 바이너리 원본/사용자 제공 캡처 실물은 이번 연결 환경에서 확보 불가; 타이틀과 정확한 색·선·각도 일치 및 전체 화면 합성은 BLOCKED, 실제 Unity 상태·영상·화면비 검수 NOT_RUN. 최종 디자인 합격 아님.
+
+### UI-RESOURCE-02 — 타이틀 연계 국소 부품 (2026-12-04)
+독립 PNG, 직접 기하 제작(제3자 에셋 없음). 기존 원본은 보존. 중앙 pivot, 100 PPU, border 20/20/20/20, RGBA, uncompressed, 실제 동적 TMP와 기존 버튼 상태 tint 유지. 1080p 실캡처 기반 정적 재합성 확인, 실제 Unity 캡처/입력 NOT_RUN. 전체 디자인 최종 승인 전.
+
+| 부품 | 규격 | 사용처 | Git blob |
+|---|---|---|---|
+| PrintActionPrimary.png | 256×64 | 선곡 시작 / 결과 재도전 | e9f6634887cbe70302674e0b1920d9dfda83c238 |
+| PrintActionSecondary.png | 256×64 | 결과 곡 선택 | e43b9e2b7b83c3f3d67ab075b2c3a0bad5e68adc |
+| PrintSongSelection.png | 384×80 | 선곡의 현재 선택 행 | 2ea6ababc14ffd13e43e390d8c1c1a84c2ff82a4 |

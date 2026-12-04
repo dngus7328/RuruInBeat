@@ -83,6 +83,25 @@ public static class RuruConsoleUI
     public static readonly Color Mint = new Color32(157, 222, 201, 255);
     public static readonly Color Rose = new Color32(247, 166, 183, 255);
     private static Sprite shell, inset, mainKey, altKey;
+    private static Sprite printPrimary, printSecondary, printSongSelection;
+    public static Sprite PrintPrimary => printPrimary != null ? printPrimary :
+        (printPrimary = Resources.Load<Sprite>("RuruArt/UI/PrintActionPrimary"));
+    public static Sprite PrintSecondary => printSecondary != null ? printSecondary :
+        (printSecondary = Resources.Load<Sprite>("RuruArt/UI/PrintActionSecondary"));
+    public static Sprite PrintSongSelection => printSongSelection != null ? printSongSelection :
+        (printSongSelection = Resources.Load<Sprite>("RuruArt/UI/PrintSongSelection"));
+
+    // Visual-only substitution: the existing graphic, hit area, callbacks,
+    // text and Selectable color transitions are deliberately preserved.
+    public static void ApplyPrintAction(Button button,bool primary)
+    {
+        var image=button!=null ? button.targetGraphic as Image : null;
+        var sprite=primary ? PrintPrimary : PrintSecondary;
+        if(image==null||sprite==null)return;
+        image.sprite=sprite;
+        image.type=Image.Type.Sliced;
+        image.color=Color.white;
+    }
     public static Sprite Shell => shell != null ? shell : (shell = Draw("StudioPanel", new Color32(48,39,66,255),new Color32(133,112,170,255),new Color32(69,56,91,255)));
     public static Sprite Inset => inset != null ? inset : (inset = Draw("StudioInset",new Color32(35,29,49,255),new Color32(91,77,116,255),new Color32(44,36,62,255)));
     public static Sprite MainKey => mainKey != null ? mainKey : (mainKey = Draw("StudioPrimary",new Color32(193,174,228,255),new Color32(227,215,247,255),new Color32(165,143,207,255)));

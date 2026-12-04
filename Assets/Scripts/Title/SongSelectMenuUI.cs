@@ -383,6 +383,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         // Once baked, never run the layout constructor in Play Mode again.
         if (!sceneLayoutBaked) BuildBeatDeckLayout();
         else if (arcadeMotion != null) arcadeMotion.enabled = false;
+        RuruConsoleUI.ApplyPrintAction(playButton,true);
         if (useArcadeLocalization)
             ApplyArcadeLabels();
         else
@@ -1230,11 +1231,15 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             if(cartridgeFaces!=null && slot<cartridgeFaces.Length && cartridgeFaces[slot]!=null)
             {
                 bool current=valid && index==selectedIndex;
-                // A quiet flat selection surface rather than repeated faux cartridges.
-                // Keep the Inspector-assigned row artwork. Only state tint changes.
-                cartridgeFaces[slot].color=current?deckSelectedColor:deckNormalColor;
+                // Only the current song receives the printed selection face.
+                // Normal rows retain their quiet background and original hit areas.
+                var face=cartridgeFaces[slot];
+                var print=current?RuruConsoleUI.PrintSongSelection:null;
+                face.sprite=print;
+                face.type=print!=null?Image.Type.Sliced:Image.Type.Simple;
+                face.color=print!=null?Color.white:(current?deckSelectedColor:deckNormalColor);
                 if(selectedRowMarks!=null && slot<selectedRowMarks.Length && selectedRowMarks[slot]!=null)
-                    selectedRowMarks[slot].enabled=current;
+                    selectedRowMarks[slot].enabled=current&&print==null;
                 Color ink=current?deckSelectedText:deckNormalText;
                 if(slot<trackRowLabels.Length && trackRowLabels[slot]!=null) trackRowLabels[slot].color=ink;
                 if(rowNumbers[slot]!=null) rowNumbers[slot].color=RuruConsoleUI.Muted;
