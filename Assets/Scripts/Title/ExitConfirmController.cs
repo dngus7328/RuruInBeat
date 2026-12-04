@@ -118,8 +118,7 @@ public class ExitConfirmController : MonoBehaviour
 
         if (messageText != null)
         {
-            messageText.text =
-                "정말 게임을 종료하시겠습니까?";
+            RuruLocale.Bind(messageText,"정말 게임을 종료하시겠습니까?");
         }
 
         if (confirmPanel != null)

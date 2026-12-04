@@ -184,6 +184,7 @@ public static class RuruConsoleUI
     {
         if(font==null||string.IsNullOrEmpty(value))return font!=null;
         PrepareFont(font);
+        if(Application.isPlaying) RuruLocale.PrepareFont(font,value);
         // Asking TMP to add missing characters uses the existing embedded TTF.
         // Do not replace Korean characters with similar words or square marks.
         uint[] missing;
@@ -196,7 +197,7 @@ public static class RuruConsoleUI
         if(theme!=null)
         {
             var f=theme.interfaceFont; // All visible text uses the approved Paperlogy-7Bold asset.
-            if(f!=null) return PrepareFont(f);
+            if(f!=null) { if(Application.isPlaying) RuruLocale.PrepareFont(f,null); return PrepareFont(f); }
         }
         return PrepareFont(TMP_Settings.defaultFontAsset);
     }
@@ -205,7 +206,8 @@ public static class RuruConsoleUI
         var label=Region(parent,name,l,b,r,t).gameObject.AddComponent<TextMeshProUGUI>();
         label.font=Font(display);
         EnsureGlyphs(label.font,value);
-        label.text=value; label.color=color; label.alignment=alignment;
+        if(Application.isPlaying) RuruLocale.Bind(label,value); else label.text=value;
+        label.color=color; label.alignment=alignment;
         label.enableWordWrapping=false; label.enableAutoSizing=true;
         label.fontSize=size; label.fontSizeMin=size*.50f; label.fontSizeMax=size;
         label.overflowMode=TextOverflowModes.Ellipsis; label.raycastTarget=false;
@@ -298,7 +300,7 @@ public static class RuruPauseMenuVisual
             row.gameObject.SetActive(true);
             label.gameObject.SetActive(true);
             label.enabled=true;
-            label.text=tutorial?(i==1?"다시 연습":i==2?"튜토리얼 스킵":Labels[i]):Labels[i];
+            RuruLocale.Bind(label,tutorial?(i==1?"다시 연습":i==2?"튜토리얼 스킵":Labels[i]):Labels[i]);
             label.color=Cream;
             RuruDialogueLayout.Space(label);
             label.alignment=tutorial?TextAlignmentOptions.Center:TextAlignmentOptions.MidlineLeft;
@@ -344,7 +346,7 @@ public static class RuruPauseMenuVisual
             heading.anchorMin=new Vector2(0,.77f);heading.anchorMax=new Vector2(1,1);
             heading.offsetMin=heading.offsetMax=Vector2.zero;
             var label=heading.GetComponent<TMP_Text>();
-            if(label!=null){label.text="일시정지";label.alignment=TextAlignmentOptions.Center;label.fontSize=34;label.fontSizeMax=34;}
+            if(label!=null){RuruLocale.Bind(label,"일시정지");label.alignment=TextAlignmentOptions.Center;label.fontSize=34;label.fontSizeMax=34;}
         }
         for(int i=0;i<3;i++)
         {
@@ -842,7 +844,7 @@ public sealed class RuruDialogueTools
         mask=RuruConsoleUI.Strip(stage,"StoryCutMask",0,0,1,1,Color.clear);
         mask.raycastTarget=false;mask.gameObject.SetActive(false);
     }
-    private void UpdateAuto(){autoLabel.text=automatic?"자동 ON":"자동";}
+    private void UpdateAuto(){RuruLocale.Bind(autoLabel,automatic?"자동 ON":"자동");}
     private void ToggleAuto(){if(Busy||!TryAcceptAction(.22f))return;automatic=!automatic;readyTime=0;UpdateAuto();}
     public void SetSkipAllowed(bool allowed){skipButton.gameObject.SetActive(allowed);}
     public void BeginHistorySection()

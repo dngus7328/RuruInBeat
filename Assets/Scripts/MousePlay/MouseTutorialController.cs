@@ -449,10 +449,9 @@ public sealed class MouseTutorialController : MonoBehaviour
     {
         StoryLine line = openingLines[introIndex];
         speakerText.text = line.speaker ?? "";
-        dialogueText.text = line.text ?? "";
+        RuruLocale.Render(dialogueText,line.text ?? "");
         dialogueTools.Record(speakerText.text,dialogueText.text);
-        dialogueButtonLabel.text =
-            introIndex == openingLines.Length - 1 ? "연습 시작" : "다음";
+        RuruLocale.Bind(dialogueButtonLabel,introIndex == openingLines.Length - 1 ? "연습 시작" : "다음");
         ApplyStoryBackground(line, true);
         UpdatePortrait(line);
         StartDialogueReveal();
@@ -638,7 +637,7 @@ public sealed class MouseTutorialController : MonoBehaviour
                         }
                     }
                 }
-                string hint = MovementProfileHint(lineIndex, lineFinished, auto, distanceMoved[0]);
+                string hint = RuruLocale.Translate(MovementProfileHint(lineIndex, lineFinished, auto, distanceMoved[0]));
                 if (profileHint.text != hint) profileHint.text = hint;
             }
             bool neutral = !Input.GetMouseButton(0) && !Input.GetMouseButton(1) &&
@@ -732,7 +731,7 @@ public sealed class MouseTutorialController : MonoBehaviour
             profilePortrait.rectTransform.sizeDelta=new Vector2(placement.x,placement.y);
             profilePortrait.rectTransform.anchoredPosition=new Vector2(placement.z,placement.w);
         }
-        SetMovementProfileSpeech(line.text??"");
+        SetMovementProfileSpeech(RuruLocale.Translate(line.text??""));
     }
 
     // Korean syllables may wrap individually in TMP. Lay out whole authored
@@ -815,8 +814,9 @@ public sealed class MouseTutorialController : MonoBehaviour
         speakerText.text = previousDone && chapter % 2 == 0 ? "루루" : "피노";
         string reaction = previousDone ? ChapterText(storyData != null ? storyData.chapterSuccess : null, ChapterSuccess, chapter - 1) :
             (storyData != null ? storyData.checkpointFailure : "조금 놓쳐도 괜찮아. 다음 곡에서 다시 시도할 수 있어.");
-        dialogueText.text = reaction + "\n" + ChapterText(storyData != null ? storyData.chapterLead : null, ChapterLead, chapter);
-        dialogueButtonLabel.text = "계속";
+        dialogueText.text = RuruLocale.Translate(reaction) + "\n" + RuruLocale.Translate(ChapterText(storyData != null ? storyData.chapterLead : null, ChapterLead, chapter));
+        RuruLocale.PrepareFont(dialogueText.font,dialogueText.text);
+        RuruLocale.Bind(dialogueButtonLabel,"계속");
         UpdatePortrait();
         StartDialogueReveal();
     }
@@ -889,9 +889,9 @@ public sealed class MouseTutorialController : MonoBehaviour
         bool allPassed = Array.TrueForAll(passed, value => value);
         string incomplete = storyData != null ? storyData.incompleteClosing :
             "…완벽하진 않았지만, 여기까지 해냈어. 다시 연습할 수도 있겠지.";
-        dialogueText.text = outroIndex == 0 && !allPassed && !string.IsNullOrEmpty(incomplete)
-            ? incomplete : line.text ?? "";
-        dialogueButtonLabel.text = outroIndex == closingLines.Length - 1 ? "마무리" : "다음";
+        RuruLocale.Render(dialogueText,outroIndex == 0 && !allPassed && !string.IsNullOrEmpty(incomplete)
+            ? incomplete : line.text ?? "");
+        RuruLocale.Bind(dialogueButtonLabel,outroIndex == closingLines.Length - 1 ? "마무리" : "다음");
         dialogueTools.Record(speakerText.text,dialogueText.text);
         ApplyStoryBackground(line, false);
         UpdatePortrait(line);
@@ -1051,7 +1051,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         nextButton.gameObject.SetActive(true);
         replayButton.gameObject.SetActive(false);
         songSelectButton.gameObject.SetActive(false);
-        dialogueButtonLabel.text = "다음";
+        RuruLocale.Bind(dialogueButtonLabel,"다음");
         outroIndex = 0;
         // Practice separates the opening and closing story episodes.
         dialogueTools.BeginHistorySection();
@@ -1059,13 +1059,13 @@ public sealed class MouseTutorialController : MonoBehaviour
         if(!allStepsPassed)
         {
             speakerText.text="루루";
-            dialogueText.text=storyData!=null&&!string.IsNullOrWhiteSpace(storyData.incompleteClosing)?storyData.incompleteClosing:"…연습을 한 번 더 해 볼까.";
+            RuruLocale.Render(dialogueText,storyData!=null&&!string.IsNullOrWhiteSpace(storyData.incompleteClosing)?storyData.incompleteClosing:"…연습을 한 번 더 해 볼까.");
             var failureLine=new StoryLine{speaker="루루",expression=0,hideRight=true};
             ApplyStoryBackground(failureLine,false);
             UpdatePortrait(failureLine);
             dialogueTools.Record(speakerText.text,dialogueText.text);
             outroIndex=closingLines.Length;
-            dialogueButtonLabel.text="다음";
+            RuruLocale.Bind(dialogueButtonLabel,"다음");
             StartDialogueReveal();
         }
         else if (closingLines.Length > 0) ShowClosingLine();
@@ -1158,7 +1158,7 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void ShowLiveFeedback(string message, float duration)
     {
-        feedbackMessage = message;
+        feedbackMessage = RuruLocale.Translate(message);
         feedbackExpires = Time.unscaledTime + duration;
         UpdateGuide();
     }
@@ -1171,10 +1171,10 @@ public sealed class MouseTutorialController : MonoBehaviour
         FitGuide();
         int chapter=Mathf.Clamp(currentChapter,0,5);
         bool good=currentChapter>=0&&(passed[chapter]||IsSuccessful(chapter));
-        guideTitle.text=ChapterText(storyData!=null?storyData.chapterNames:null,ChapterNames,chapter);
+        RuruLocale.Render(guideTitle,ChapterText(storyData!=null?storyData.chapterNames:null,ChapterNames,chapter));
         guideTitle.color=good?RuruConsoleUI.Mint:RuruDialogueLayout.Cream;
         // Remain action-first even after the criterion has been reached.
-        guideBody.text=ChapterText(storyData!=null?storyData.chapterGuides:null,ChapterGuides,chapter);
+        RuruLocale.Render(guideBody,ChapterText(storyData!=null?storyData.chapterGuides:null,ChapterGuides,chapter));
         if(guideIcon!=null&&guideIconChapter!=chapter)
         {
             string[] icons={"Guide_MouseMove","Guide_LeftClick","Guide_RightClick","Guide_Wheel","Guide_MouseMove",null};
@@ -1353,7 +1353,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         captionLabel = AddLabel(textRect, 22f,
             primary?RuruConsoleUI.Ink:RuruConsoleUI.Paper,
             TextAlignmentOptions.Center);
-        captionLabel.text = caption;
+        RuruLocale.Bind(captionLabel,caption);
         return button;
     }
 }

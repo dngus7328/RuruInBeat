@@ -113,7 +113,7 @@ public sealed class RuruStoryLibraryUI
     private void Refresh()
     {
         int watched=0;foreach(var e in episodes)if(Complete(e))watched++;
-        count.text="클리어 "+clears+"곡    감상 "+watched+" / "+episodes.Count;
+        count.text=RuruLocale.Format("클리어 {0}곡    감상 {1} / {2}",clears,watched,episodes.Count);
         int pages=Mathf.Max(1,(episodes.Count+PageSize-1)/PageSize);
         pageText.text=(page+1)+" / "+pages;
         previous.interactable=page>0;next.interactable=page+1<pages;
@@ -127,23 +127,23 @@ public sealed class RuruStoryLibraryUI
             image.color=active?new Color32(82,65,110,255):Row;
             accents[i].enabled=active;
             numbers[i].text=e.prologue?"00":id.ToString("00");
-            titles[i].text=open?e.story.title:"???";
+            RuruLocale.Render(titles[i],open?e.story.title:"???");
             titles[i].color=open?RuruConsoleUI.Paper:Locked;
-            states[i].text=!open?"잠김":Complete(e)?"감상 완료":"미감상";
+            RuruLocale.Render(states[i],!open?"잠김":Complete(e)?"감상 완료":"미감상");
             states[i].color=!open?Locked:Complete(e)?RuruConsoleUI.Mint:RuruConsoleUI.Rose;
         }
         if(episodes.Count==0){detailTitle.text="등록된 이야기 없음";detailCondition.text="";synopsis.text="스토리 편집기에서 에피소드를 추가할 수 있습니다.";duration.text="";cover.enabled=false;readButton.interactable=false;return;}
         var current=episodes[selected];bool available=Unlocked(current);
-        detailTitle.text=available?current.story.title:"???";
-        detailCondition.text=current.prologue?"프롤로그":current.requiredClears==0?"튜토리얼 이후":"서로 다른 일반곡 "+Mathf.Min(clears,current.requiredClears)+" / "+current.requiredClears+"곡 클리어";
-        if(!available&&!string.IsNullOrEmpty(current.prerequisiteId))detailCondition.text+=" · 이전 이야기";
+        RuruLocale.Render(detailTitle,available?current.story.title:"???");
+        detailCondition.text=current.prologue?RuruLocale.Translate("프롤로그"):current.requiredClears==0?RuruLocale.Translate("튜토리얼 이후"):RuruLocale.Format("서로 다른 일반곡 {0} / {1}곡 클리어",Mathf.Min(clears,current.requiredClears),current.requiredClears);
+        if(!available&&!string.IsNullOrEmpty(current.prerequisiteId))detailCondition.text+=RuruLocale.Translate(" · 이전 이야기");
 #if UNITY_EDITOR
         if(RuruEditorQARunner.StoryUnlockAll)detailCondition.text="QA · 전체 임시 해금";
 #endif
-        synopsis.text=available?current.synopsis:"조건을 충족하면 이야기를 감상할 수 있습니다.";
-        duration.text=available?(string.IsNullOrEmpty(current.category)?"본편":current.category):"미해금";
+        RuruLocale.Render(synopsis,available?current.synopsis:"조건을 충족하면 이야기를 감상할 수 있습니다.");
+        RuruLocale.Render(duration,available?(string.IsNullOrEmpty(current.category)?"본편":current.category):"미해금");
         readButton.interactable=available;
-        readCaption.text=Complete(current)?"다시 보기":"감상하기";
+        RuruLocale.Render(readCaption,Complete(current)?"다시 보기":"감상하기");
         Sprite art=null;
         if(available)
             foreach(var line in current.story.lines)

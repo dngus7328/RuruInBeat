@@ -38,6 +38,8 @@ public class SaveManager : MonoBehaviour
         public float brightness = 100f;
         public bool effectDisplay = true;
         public float comboOpacity = .25f;
+        // 0 Korean, 1 English, 2 Japanese. Old JSON defaults to Korean.
+        public int interfaceLanguage = 0;
 
         // =====================================================
         // AUDIO
@@ -219,6 +221,7 @@ public class SaveManager : MonoBehaviour
 
             if (!json.Contains("\"comboOpacity\"")) Data.comboOpacity=.25f;
             Data.comboOpacity=float.IsNaN(Data.comboOpacity) ? .25f : Mathf.Clamp01(Data.comboOpacity);
+            if (Data.interfaceLanguage < 0 || Data.interfaceLanguage > 2) Data.interfaceLanguage = 0;
 
             if (Data.songBestRecords == null)
                 Data.songBestRecords = new List<SongBestRecord>();

@@ -45,3 +45,7 @@
 
 ## 2026-12-04 / JUDGE-LABEL-TUTORIAL-13
 - 요청: 판정 글자 확대 후 축소, 튜토리얼 도중 강제 콤보 끊김 확인. 기준/원복 0ece905cd7456dff3dc9db0d25b32226800163ee. TutorialController 단계 전환은 콤보 초기화 없음; ChartPlayer.RegisterEmptyClick은 scene penalizeEmptyClicks=1이면 실제 노트 없는 클릭에도 콤보0 및 감점. 사용자 보고의 개별 입력 로그는 없어 원인 단정 불가. 튜토리얼만 Inspector penalizeEmptyClicks=0, 실제 노트 MISS/오입력/조기 소비 및 일반곡 헛클릭 규칙 유지. 모든 판정 label은 기존 수명/위 이동/알파/위치 및 timing line 유지, 기존 즉시 확대 후 85ms 복귀를 0~14% 수명 확대→22%까지 peak→78% 크기로 축소하는 연속 모션으로 변경. peak P134/G125/GOOD116/MISS110%, 시작 P/G/GOOD102 MISS94%, 가로 경계 여유 peak 반영. 기존 판정/채보/점수 공식 불변. 신규 회귀 테스트 추가, Unity 실행 및 사용자 재현 검증 NOT_RUN.
+
+
+## 2026-12-04 / LOCALE-14 (review branch)
+- 사용자 요청: 곡별 기획/채보 수정 보류, 글자/다국어 패치. 시작 5e11f63586ce6c5d974f183b69dad477c08164db. 기존 게임 규칙·음원·채보·탄막·기록 ID 불변. 전역 한국어/영어/일본어 저장, 설정 GamePage 선택 행, 선곡 기존 enum 및 제목 resolver 재사용, 정확한 원문 키와 번역 테이블, 제목·안내·대사·결과의 표시 경로 연결. 기존 Paperlogy 유지, 일본어 전용 배포용 폰트는 아직 미등록; 설치된 일본어 OS 폰트만 검수용 fallback. 번역 미등록 문구는 원문 유지. Unity 실행/화면/언어별 글리프/일본어 IME NOT_RUN. 별도 검수 브랜치에서 완성·검증 후 main 반영 여부 결정.
