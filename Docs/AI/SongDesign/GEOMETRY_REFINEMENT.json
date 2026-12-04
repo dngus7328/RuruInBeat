@@ -1,0 +1,61 @@
+{
+  "base": "9a059a0999bee7de5d139c389f64b6d17b668ee8",
+  "results": [
+    {
+      "id": "BOOTBEAT_MOUSE_LV6",
+      "before": {
+        "tapOverlapPairs": 0,
+        "wheelOverlapPairs": 0,
+        "fastAdjacentJumps": 1,
+        "minCenterPx": 135.978,
+        "uniqueTapPositions": 48
+      },
+      "after": {
+        "tapOverlapPairs": 0,
+        "wheelOverlapPairs": 0,
+        "fastAdjacentJumps": 0,
+        "minCenterPx": 136.537,
+        "uniqueTapPositions": 21
+      },
+      "changed": 75
+    },
+    {
+      "id": "FullBandHit_MOUSE",
+      "before": {
+        "tapOverlapPairs": 1,
+        "wheelOverlapPairs": 0,
+        "fastAdjacentJumps": 51,
+        "minCenterPx": 119.042,
+        "uniqueTapPositions": 107
+      },
+      "after": {
+        "tapOverlapPairs": 1,
+        "wheelOverlapPairs": 0,
+        "fastAdjacentJumps": 51,
+        "minCenterPx": 119.042,
+        "uniqueTapPositions": 107
+      },
+      "changed": 0
+    },
+    {
+      "id": "MabatakiNoSenritsu_MOUSE",
+      "before": {
+        "tapOverlapPairs": 0,
+        "wheelOverlapPairs": 0,
+        "fastAdjacentJumps": 42,
+        "minCenterPx": 135.045,
+        "uniqueTapPositions": 94
+      },
+      "after": {
+        "tapOverlapPairs": 0,
+        "wheelOverlapPairs": 0,
+        "fastAdjacentJumps": 42,
+        "minCenterPx": 135.045,
+        "uniqueTapPositions": 94
+      },
+      "changed": 0
+    }
+  ],
+  "status": "PARTIAL_RUNTIME_CANDIDATE",
+  "limits": "sampled geometry only; Unity/actual play pending; no timing or attacks changed"
+}

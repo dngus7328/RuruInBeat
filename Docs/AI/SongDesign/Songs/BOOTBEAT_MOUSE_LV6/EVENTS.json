@@ -386,8 +386,8 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.62,
-        "y": 0.23
+        "x": 0.63,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -584,8 +584,8 @@
         "y": 0.46
       },
       "implementationPosition": {
-        "x": 0.37,
-        "y": 0.435
+        "x": 0.38,
+        "y": 0.46
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -628,8 +628,8 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.38,
-        "y": 0.23
+        "x": 0.37,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -650,8 +650,8 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.62,
-        "y": 0.23
+        "x": 0.63,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -870,8 +870,8 @@
         "y": 0.32
       },
       "implementationPosition": {
-        "x": 0.37,
-        "y": 0.2
+        "x": 0.26,
+        "y": 0.32
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -892,7 +892,7 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.5,
+        "x": 0.37,
         "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
@@ -1090,8 +1090,8 @@
         "y": 0.24
       },
       "implementationPosition": {
-        "x": 0.37,
-        "y": 0.67
+        "x": 0.5,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1112,8 +1112,8 @@
         "y": 0.3
       },
       "implementationPosition": {
-        "x": 0.64,
-        "y": 0.3
+        "x": 0.63,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1134,8 +1134,8 @@
         "y": 0.44
       },
       "implementationPosition": {
-        "x": 0.73,
-        "y": 0.44
+        "x": 0.76,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1178,8 +1178,8 @@
         "y": 0.75
       },
       "implementationPosition": {
-        "x": 0.5,
-        "y": 0.435
+        "x": 0.62,
+        "y": 0.46
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1245,7 +1245,7 @@
       },
       "implementationPosition": {
         "x": 0.24,
-        "y": 0.5
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1288,8 +1288,8 @@
         "y": 0.24
       },
       "implementationPosition": {
-        "x": 0.4,
-        "y": 0.24
+        "x": 0.37,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1310,8 +1310,8 @@
         "y": 0.24
       },
       "implementationPosition": {
-        "x": 0.52,
-        "y": 0.24
+        "x": 0.5,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1332,8 +1332,8 @@
         "y": 0.3
       },
       "implementationPosition": {
-        "x": 0.64,
-        "y": 0.3
+        "x": 0.63,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1354,8 +1354,8 @@
         "y": 0.44
       },
       "implementationPosition": {
-        "x": 0.73,
-        "y": 0.44
+        "x": 0.76,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1376,8 +1376,8 @@
         "y": 0.61
       },
       "implementationPosition": {
-        "x": 0.69,
-        "y": 0.61
+        "x": 0.74,
+        "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1442,8 +1442,8 @@
         "y": 0.26
       },
       "implementationPosition": {
-        "x": 0.42,
-        "y": 0.26
+        "x": 0.37,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1464,8 +1464,8 @@
         "y": 0.32
       },
       "implementationPosition": {
-        "x": 0.53,
-        "y": 0.32
+        "x": 0.5,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1486,8 +1486,8 @@
         "y": 0.4
       },
       "implementationPosition": {
-        "x": 0.63,
-        "y": 0.67
+        "x": 0.5,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1552,8 +1552,8 @@
         "y": 0.56
       },
       "implementationPosition": {
-        "x": 0.4,
-        "y": 0.56
+        "x": 0.38,
+        "y": 0.46
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1596,8 +1596,8 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.38,
-        "y": 0.23
+        "x": 0.37,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1618,8 +1618,8 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.62,
-        "y": 0.23
+        "x": 0.5,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1728,8 +1728,8 @@
         "y": 0.62
       },
       "implementationPosition": {
-        "x": 0.5,
-        "y": 0.2
+        "x": 0.37,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1751,7 +1751,7 @@
       },
       "implementationPosition": {
         "x": 0.5,
-        "y": 0.435
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1816,8 +1816,8 @@
         "y": 0.46
       },
       "implementationPosition": {
-        "x": 0.38,
-        "y": 0.46
+        "x": 0.5,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1860,8 +1860,8 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.38,
-        "y": 0.23
+        "x": 0.37,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1882,7 +1882,7 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.5,
+        "x": 0.63,
         "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
@@ -1904,8 +1904,8 @@
         "y": 0.32
       },
       "implementationPosition": {
-        "x": 0.63,
-        "y": 0.435
+        "x": 0.74,
+        "y": 0.32
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1948,8 +1948,8 @@
         "y": 0.34
       },
       "implementationPosition": {
-        "x": 0.3,
-        "y": 0.34
+        "x": 0.26,
+        "y": 0.32
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1970,8 +1970,8 @@
         "y": 0.45
       },
       "implementationPosition": {
-        "x": 0.42,
-        "y": 0.45
+        "x": 0.38,
+        "y": 0.46
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -1992,8 +1992,8 @@
         "y": 0.56
       },
       "implementationPosition": {
-        "x": 0.54,
-        "y": 0.56
+        "x": 0.5,
+        "y": 0.64
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2058,7 +2058,7 @@
         "y": 0.62
       },
       "implementationPosition": {
-        "x": 0.72,
+        "x": 0.74,
         "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
@@ -2102,7 +2102,7 @@
         "y": 0.64
       },
       "implementationPosition": {
-        "x": 0.48,
+        "x": 0.5,
         "y": 0.64
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
@@ -2146,8 +2146,8 @@
         "y": 0.6
       },
       "implementationPosition": {
-        "x": 0.24,
-        "y": 0.6
+        "x": 0.26,
+        "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2168,8 +2168,8 @@
         "y": 0.34
       },
       "implementationPosition": {
-        "x": 0.3,
-        "y": 0.34
+        "x": 0.26,
+        "y": 0.32
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2190,8 +2190,8 @@
         "y": 0.45
       },
       "implementationPosition": {
-        "x": 0.42,
-        "y": 0.45
+        "x": 0.38,
+        "y": 0.46
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2212,8 +2212,8 @@
         "y": 0.56
       },
       "implementationPosition": {
-        "x": 0.54,
-        "y": 0.56
+        "x": 0.5,
+        "y": 0.64
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2234,8 +2234,8 @@
         "y": 0.45
       },
       "implementationPosition": {
-        "x": 0.66,
-        "y": 0.45
+        "x": 0.63,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2278,7 +2278,7 @@
         "y": 0.62
       },
       "implementationPosition": {
-        "x": 0.72,
+        "x": 0.74,
         "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
@@ -2322,8 +2322,8 @@
         "y": 0.64
       },
       "implementationPosition": {
-        "x": 0.37,
-        "y": 0.435
+        "x": 0.38,
+        "y": 0.46
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2366,8 +2366,8 @@
         "y": 0.6
       },
       "implementationPosition": {
-        "x": 0.24,
-        "y": 0.6
+        "x": 0.26,
+        "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2388,8 +2388,8 @@
         "y": 0.45
       },
       "implementationPosition": {
-        "x": 0.37,
-        "y": 0.435
+        "x": 0.26,
+        "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2432,8 +2432,8 @@
         "y": 0.26
       },
       "implementationPosition": {
-        "x": 0.42,
-        "y": 0.26
+        "x": 0.37,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2454,7 +2454,7 @@
         "y": 0.32
       },
       "implementationPosition": {
-        "x": 0.53,
+        "x": 0.5,
         "y": 0.32
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
@@ -2498,8 +2498,8 @@
         "y": 0.56
       },
       "implementationPosition": {
-        "x": 0.75,
-        "y": 0.56
+        "x": 0.76,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2520,8 +2520,8 @@
         "y": 0.68
       },
       "implementationPosition": {
-        "x": 0.63,
-        "y": 0.435
+        "x": 0.74,
+        "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2542,7 +2542,7 @@
         "y": 0.76
       },
       "implementationPosition": {
-        "x": 0.37,
+        "x": 0.5,
         "y": 0.67
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
@@ -2586,8 +2586,8 @@
         "y": 0.56
       },
       "implementationPosition": {
-        "x": 0.48,
-        "y": 0.56
+        "x": 0.5,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2652,8 +2652,8 @@
         "y": 0.45
       },
       "implementationPosition": {
-        "x": 0.24,
-        "y": 0.2
+        "x": 0.26,
+        "y": 0.32
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2674,8 +2674,8 @@
         "y": 0.32
       },
       "implementationPosition": {
-        "x": 0.31,
-        "y": 0.32
+        "x": 0.37,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2697,7 +2697,7 @@
       },
       "implementationPosition": {
         "x": 0.5,
-        "y": 0.67
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2718,8 +2718,8 @@
         "y": 0.32
       },
       "implementationPosition": {
-        "x": 0.53,
-        "y": 0.32
+        "x": 0.5,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2740,8 +2740,8 @@
         "y": 0.4
       },
       "implementationPosition": {
-        "x": 0.4,
-        "y": 0.4
+        "x": 0.37,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2762,8 +2762,8 @@
         "y": 0.36
       },
       "implementationPosition": {
-        "x": 0.37,
-        "y": 0.67
+        "x": 0.26,
+        "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2806,8 +2806,8 @@
         "y": 0.3
       },
       "implementationPosition": {
-        "x": 0.64,
-        "y": 0.3
+        "x": 0.63,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2828,8 +2828,8 @@
         "y": 0.44
       },
       "implementationPosition": {
-        "x": 0.73,
-        "y": 0.44
+        "x": 0.76,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2916,8 +2916,8 @@
         "y": 0.64
       },
       "implementationPosition": {
-        "x": 0.33,
-        "y": 0.64
+        "x": 0.37,
+        "y": 0.67
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2938,8 +2938,8 @@
         "y": 0.5
       },
       "implementationPosition": {
-        "x": 0.24,
-        "y": 0.5
+        "x": 0.26,
+        "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -2960,7 +2960,7 @@
         "y": 0.36
       },
       "implementationPosition": {
-        "x": 0.37,
+        "x": 0.24,
         "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
@@ -2982,7 +2982,7 @@
         "y": 0.24
       },
       "implementationPosition": {
-        "x": 0.5,
+        "x": 0.37,
         "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
@@ -3005,7 +3005,7 @@
       },
       "implementationPosition": {
         "x": 0.5,
-        "y": 0.67
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3026,8 +3026,8 @@
         "y": 0.3
       },
       "implementationPosition": {
-        "x": 0.64,
-        "y": 0.3
+        "x": 0.63,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3048,8 +3048,8 @@
         "y": 0.44
       },
       "implementationPosition": {
-        "x": 0.73,
-        "y": 0.44
+        "x": 0.76,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3070,8 +3070,8 @@
         "y": 0.61
       },
       "implementationPosition": {
-        "x": 0.76,
-        "y": 0.67
+        "x": 0.74,
+        "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3115,7 +3115,7 @@
       },
       "implementationPosition": {
         "x": 0.5,
-        "y": 0.435
+        "y": 0.32
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3224,8 +3224,8 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.38,
-        "y": 0.23
+        "x": 0.37,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3246,8 +3246,8 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.62,
-        "y": 0.23
+        "x": 0.63,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3268,8 +3268,8 @@
         "y": 0.32
       },
       "implementationPosition": {
-        "x": 0.63,
-        "y": 0.435
+        "x": 0.74,
+        "y": 0.32
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3290,8 +3290,8 @@
         "y": 0.62
       },
       "implementationPosition": {
-        "x": 0.63,
-        "y": 0.67
+        "x": 0.74,
+        "y": 0.62
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3312,7 +3312,7 @@
         "y": 0.78
       },
       "implementationPosition": {
-        "x": 0.5,
+        "x": 0.63,
         "y": 0.67
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
@@ -3510,8 +3510,8 @@
         "y": 0.23
       },
       "implementationPosition": {
-        "x": 0.62,
-        "y": 0.23
+        "x": 0.63,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3752,8 +3752,8 @@
         "y": 0.26
       },
       "implementationPosition": {
-        "x": 0.51,
-        "y": 0.26
+        "x": 0.5,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3774,8 +3774,8 @@
         "y": 0.31
       },
       "implementationPosition": {
-        "x": 0.62,
-        "y": 0.31
+        "x": 0.63,
+        "y": 0.2
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3796,8 +3796,8 @@
         "y": 0.45
       },
       "implementationPosition": {
-        "x": 0.72,
-        "y": 0.45
+        "x": 0.63,
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -3841,7 +3841,7 @@
       },
       "implementationPosition": {
         "x": 0.76,
-        "y": 0.2
+        "y": 0.435
       },
       "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
@@ -5435,6 +5435,24 @@
     },
     "changedTapPositions": 168,
     "attackChanges": [],
-    "method": "1500x720 133.4px actual note body, 2.2s approach+130ms late window, 33 sampled positions on 2-pass Chaikin wheel path; 1792x860 fast-jump diagnostic (<350ms >450px), not a fixed chart rule. No actual collision or human play."
+    "method": "1500x720 133.4px actual note body, 2.2s approach+130ms late window, 33 sampled positions on 2-pass Chaikin wheel path; 1792x860 fast-jump diagnostic (<350ms >450px), not a fixed chart rule. No actual collision or human play.",
+    "refinement": {
+      "before": {
+        "tapOverlapPairs": 0,
+        "wheelOverlapPairs": 0,
+        "fastAdjacentJumps": 1,
+        "minCenterPx": 135.978,
+        "uniqueTapPositions": 48
+      },
+      "after": {
+        "tapOverlapPairs": 0,
+        "wheelOverlapPairs": 0,
+        "fastAdjacentJumps": 0,
+        "minCenterPx": 136.537,
+        "uniqueTapPositions": 21
+      },
+      "changed": 75,
+      "method": "beam search over repeated compact motif palette, wheel clearance and time-local note order; geometry diagnostics only"
+    }
   }
 }

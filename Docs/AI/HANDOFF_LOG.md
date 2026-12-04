@@ -56,3 +56,5 @@
 ## 2026-12-04 / SONG-DESIGN-11
 - 사용자 구현 재개 요청. PR #67 기준 913aa3afbc0782912b1b0aba2fb30a52621da31b에서 일반 6곡 실제 asset/Editor JSON의 노트 공간 배치를 후보와 기존 값, 실제 노트 크기 및 휠 경로를 대조해 교정. 튜토리얼/입력/beat/휠/레벨/저장/씬 불변. ArcadeGroove 121.60초 CI 수평 경로 실패의 인접 mix_echo에 기존 relief를 적용, 개별 발사 시각 보존 의도. 나머지 공격은 검증되지 않은 후보로 무조건 교체하지 않음.
 - 사전 Unity CI 47282634525: PCM 7/7 보고서 생성, EditMode 468/479, PlayMode 실패. [구현 전후 근사 검수](SongDesign/IMPLEMENTATION_REVIEW.json). 사후 CI 및 실제 통합 충돌/악기 확인/사람 플레이는 미완료. 검수 브랜치만 수정.
+
+- 후속 공간 교정: [GEOMETRY_REFINEMENT.json](SongDesign/GEOMETRY_REFINEMENT.json). 빠른 연속 입력의 진행을 유지하는 시간순 탐색, 시작의 박동 반복 위치 팔레트 축소, 고레벨 겹침·도약 최소화. 검사 개선된 곡만 실제 asset/JSON 반영. 시간/휠/공격 보존. Unity 및 사람 플레이 합격 아님.
