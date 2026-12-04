@@ -161,3 +161,6 @@
 
 ## 2026-12-04 — 일반 탄막 발사 효과음 출처 및 실측 기록
 - 사용자 제공 탄막발사.mp3 및 Pixabay 다운로드 팝업을 근거로 [리소스 작업표](RESOURCE_REGISTER.md)에 AUD-EXT-012 / freesound_community / 크레딧 원문 / SHA-256 및 MP3 규격 등록(커밋 502dc313ee10c184cb1e0a28f25765e2abbfaeb7). 실제 FFmpeg 스테레오 PCM 디코딩 1.464초, 피크 0.591907(-4.55dBFS), 주요 RMS 구간 시작~끝 0.04~1.32초. 발사 묶음 단위 재생 및 원곡/기존 공격 시각 보존, 중첩 검수 필요. 공격음 중 폭탄만 미확보. 개별 원본 URL·원저작자 권리·청취·Unity 적용 OPEN. 문서만 갱신.
+
+## 2026-12-04 — 폭탄 폭발 효과음 출처 및 실측 기록
+- 사용자 제공 폭탄.mp3와 Pixabay 다운로드 팝업으로 [리소스 작업표](RESOURCE_REGISTER.md)에 AUD-EXT-013 / Game Studio (freesound_gamestudio) / 크레딧 원문 및 SHA-256·MP3 규격 등록(커밋 4493e8c3fb0648faba8e7b510a177297d0c8d7fd). 실제 FFmpeg PCM 1.202초, 스테레오 피크 0.652775(-3.70dBFS), RMS 주요 구간 0.09~1.11초. 탄막 발사·폭탄·레이저 3종 원본 확보 및 문서 등록 완료. 실제 폭발 시점 재생 후보, 원곡과 기존 위험 예고/공격/판정 시간 보존. 개별 원본 URL·권리·청취·Unity 적용 OPEN. 문서만 변경.
