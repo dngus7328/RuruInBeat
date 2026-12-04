@@ -155,3 +155,6 @@
 
 ### 9. 출력 파일의 품질 판정 및 실패 기록
 각 자산 카드별로 `asset_id, verified_reference_paths+hashes, prompt_version, input_role, generated_or_direct, canvas, trim_rect, pivot, layer_order, states, screenshot_1080p/720p/1440p, defect_id, fix, status`를 작성한다. 예시 파일명은 제작용 식별자이며 실제 Assets 저장 위치는 기존 참조 조사 후 결정. 실제 해상도·피벗·9-slice·alpha 및 클릭/충돌/등록 위치 검수 없는 스프라이트를 완성으로 판단하지 않는다. 오류 시 [AI 제작 오류 대응](AI_FAILURE_AND_CHANGE_CONTROL.md) 절차로 불합격 격리, 결함 원인 수정, 영향받는 화면 재검수. AI 생성 도구가 마스크 밖을 정확히 고정할 수 없으면 직접 합성해 복원한다. 정밀 부품은 생성 결과가 아니라 결정론적 제작으로 교체한다. 최종 화면 캡처·분리 PNG·Unity 실행 증거를 서로 구분. 원본/실행 미확보 항목은 BLOCKED/NOT_RUN 상태로 유지한다.
+
+## 2026-12-05 — 오프닝 전용 이미지 (OP-00~05, OPEN)
+게임 실행부터 현행 타이틀 등장까지의 실제 일러스트 활용 후보, 상용 게임 참고 방향, 컷별 프롬프트·분리 규격·재사용·검수는 [오프닝 전용 이미지 제작 요구서](OPENING_IMAGE_PRODUCTION_20261205.md)를 따른다. 기존 타이틀 원본과 메뉴는 보존. 신규 컷/실행 연출은 별도 승인 후 제작하며 이 문서 등록은 이미지 제작 완료가 아니다.
