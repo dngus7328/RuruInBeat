@@ -1,6 +1,6 @@
 {
   "schema": "ruru.song-design-review.v1",
-  "status": "DESIGN_CANDIDATE_NOT_IMPORTABLE",
+  "status": "PARTIAL_RUNTIME_CANDIDATE_NOT_VERIFIED",
   "songId": "ArcadeGroove_MOUSE",
   "title": "엇박자의 춤",
   "level": 9,
@@ -169,7 +169,12 @@
       "proposedPosition": {
         "x": 0.23,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.23,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 2,
@@ -186,7 +191,12 @@
       "proposedPosition": {
         "x": 0.35,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 3,
@@ -203,7 +213,12 @@
       "proposedPosition": {
         "x": 0.47,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.47,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 5,
@@ -220,7 +235,12 @@
       "proposedPosition": {
         "x": 0.59,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.59,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 6,
@@ -237,7 +257,12 @@
       "proposedPosition": {
         "x": 0.71,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.71,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 7,
@@ -254,7 +279,12 @@
       "proposedPosition": {
         "x": 0.81,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.81,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 8,
@@ -271,7 +301,12 @@
       "proposedPosition": {
         "x": 0.7,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.7,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 10,
@@ -288,7 +323,12 @@
       "proposedPosition": {
         "x": 0.58,
         "y": 0.75
-      }
+      },
+      "implementationPosition": {
+        "x": 0.58,
+        "y": 0.75
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 11,
@@ -305,7 +345,12 @@
       "proposedPosition": {
         "x": 0.3,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 12,
@@ -322,7 +367,12 @@
       "proposedPosition": {
         "x": 0.42,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.42,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 13,
@@ -339,7 +389,12 @@
       "proposedPosition": {
         "x": 0.54,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.54,
+        "y": 0.56
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 14,
@@ -356,7 +411,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 16,
@@ -373,7 +433,12 @@
       "proposedPosition": {
         "x": 0.78,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.78,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 17,
@@ -390,7 +455,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.72,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 19,
@@ -407,7 +477,12 @@
       "proposedPosition": {
         "x": 0.6,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.6,
+        "y": 0.73
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 20,
@@ -424,7 +499,12 @@
       "proposedPosition": {
         "x": 0.48,
         "y": 0.64
-      }
+      },
+      "implementationPosition": {
+        "x": 0.48,
+        "y": 0.64
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 21,
@@ -441,7 +521,12 @@
       "proposedPosition": {
         "x": 0.36,
         "y": 0.74
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.84
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 22,
@@ -458,7 +543,12 @@
       "proposedPosition": {
         "x": 0.24,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.24,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 23,
@@ -475,7 +565,12 @@
       "proposedPosition": {
         "x": 0.16,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.15,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 25,
@@ -492,7 +587,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.33,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 26,
@@ -509,7 +609,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.25,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 27,
@@ -526,7 +631,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.44,
+        "y": 0.44
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 28,
@@ -543,7 +653,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.16
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 29,
@@ -560,7 +675,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.28
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 30,
@@ -577,7 +697,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.44
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 31,
@@ -594,7 +719,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 32,
@@ -611,7 +741,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.77,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 33,
@@ -628,7 +763,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 34,
@@ -645,7 +785,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 35,
@@ -662,7 +807,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.44,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 37,
@@ -679,7 +829,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.84
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 39,
@@ -696,7 +851,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.22,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 40,
@@ -713,7 +873,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.25,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 41,
@@ -730,7 +895,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 43,
@@ -747,7 +917,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.44,
+        "y": 0.44
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 45,
@@ -764,7 +939,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.16
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 46,
@@ -781,7 +961,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.28
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 49,
@@ -798,7 +983,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.595,
+        "y": 0.424
+      },
+      "implementationStatus": "SOURCE_POSITION_PRESERVED"
     },
     {
       "id": 50,
@@ -815,7 +1005,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.84
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 51,
@@ -832,7 +1027,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.77,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 52,
@@ -849,7 +1049,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 53,
@@ -866,7 +1071,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 54,
@@ -883,7 +1093,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.44,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 55,
@@ -900,7 +1115,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.33,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 56,
@@ -917,7 +1137,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.22,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 57,
@@ -934,7 +1159,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.25,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 58,
@@ -951,7 +1181,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.33,
+        "y": 0.44
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 59,
@@ -968,7 +1203,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.44,
+        "y": 0.44
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 60,
@@ -985,7 +1225,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.16
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 61,
@@ -1002,7 +1247,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.28
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 62,
@@ -1019,7 +1269,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 63,
@@ -1036,7 +1291,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.77,
+        "y": 0.44
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 64,
@@ -1053,7 +1313,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 71,
@@ -1070,7 +1335,12 @@
       "proposedPosition": {
         "x": 0.23,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.16
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 72,
@@ -1087,7 +1357,12 @@
       "proposedPosition": {
         "x": 0.35,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 73,
@@ -1104,7 +1379,12 @@
       "proposedPosition": {
         "x": 0.47,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.47,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 74,
@@ -1121,7 +1401,12 @@
       "proposedPosition": {
         "x": 0.59,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.59,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 75,
@@ -1138,7 +1423,12 @@
       "proposedPosition": {
         "x": 0.71,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.16
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 76,
@@ -1155,7 +1445,12 @@
       "proposedPosition": {
         "x": 0.81,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 77,
@@ -1172,7 +1467,12 @@
       "proposedPosition": {
         "x": 0.7,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.7,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 78,
@@ -1189,7 +1489,12 @@
       "proposedPosition": {
         "x": 0.58,
         "y": 0.75
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 79,
@@ -1206,7 +1511,12 @@
       "proposedPosition": {
         "x": 0.46,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.46,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 80,
@@ -1223,7 +1533,12 @@
       "proposedPosition": {
         "x": 0.34,
         "y": 0.75
-      }
+      },
+      "implementationPosition": {
+        "x": 0.34,
+        "y": 0.75
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 81,
@@ -1240,7 +1555,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.25,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 82,
@@ -1257,7 +1577,12 @@
       "proposedPosition": {
         "x": 0.23,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.23,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 84,
@@ -1274,7 +1599,12 @@
       "proposedPosition": {
         "x": 0.35,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 87,
@@ -1291,7 +1621,12 @@
       "proposedPosition": {
         "x": 0.47,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.47,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 88,
@@ -1308,7 +1643,12 @@
       "proposedPosition": {
         "x": 0.59,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.59,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 90,
@@ -1325,7 +1665,12 @@
       "proposedPosition": {
         "x": 0.71,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.71,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 91,
@@ -1342,7 +1687,12 @@
       "proposedPosition": {
         "x": 0.81,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 92,
@@ -1359,7 +1709,12 @@
       "proposedPosition": {
         "x": 0.7,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 93,
@@ -1376,7 +1731,12 @@
       "proposedPosition": {
         "x": 0.58,
         "y": 0.75
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 94,
@@ -1393,7 +1753,12 @@
       "proposedPosition": {
         "x": 0.3,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.324,
+        "y": 0.49
+      },
+      "implementationStatus": "SOURCE_POSITION_PRESERVED"
     },
     {
       "id": 96,
@@ -1410,7 +1775,12 @@
       "proposedPosition": {
         "x": 0.42,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.42,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 97,
@@ -1427,7 +1797,12 @@
       "proposedPosition": {
         "x": 0.54,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.54,
+        "y": 0.56
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 99,
@@ -1444,7 +1819,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 101,
@@ -1461,7 +1841,12 @@
       "proposedPosition": {
         "x": 0.78,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.78,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 103,
@@ -1478,7 +1863,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.72,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 104,
@@ -1495,7 +1885,12 @@
       "proposedPosition": {
         "x": 0.6,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.6,
+        "y": 0.73
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 105,
@@ -1512,7 +1907,12 @@
       "proposedPosition": {
         "x": 0.48,
         "y": 0.64
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.84
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 106,
@@ -1529,7 +1929,12 @@
       "proposedPosition": {
         "x": 0.36,
         "y": 0.74
-      }
+      },
+      "implementationPosition": {
+        "x": 0.36,
+        "y": 0.74
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 107,
@@ -1546,7 +1951,12 @@
       "proposedPosition": {
         "x": 0.24,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.24,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 108,
@@ -1563,7 +1973,12 @@
       "proposedPosition": {
         "x": 0.3,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.3,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 109,
@@ -1580,7 +1995,12 @@
       "proposedPosition": {
         "x": 0.42,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.42,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 110,
@@ -1597,7 +2017,12 @@
       "proposedPosition": {
         "x": 0.54,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.5,
+        "y": 0.556
+      },
+      "implementationStatus": "SOURCE_POSITION_PRESERVED"
     },
     {
       "id": 111,
@@ -1614,7 +2039,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 112,
@@ -1631,7 +2061,12 @@
       "proposedPosition": {
         "x": 0.78,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.78,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 113,
@@ -1648,7 +2083,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.16
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 114,
@@ -1665,7 +2105,12 @@
       "proposedPosition": {
         "x": 0.6,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 115,
@@ -1682,7 +2127,12 @@
       "proposedPosition": {
         "x": 0.48,
         "y": 0.64
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.84
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 116,
@@ -1699,7 +2149,12 @@
       "proposedPosition": {
         "x": 0.36,
         "y": 0.74
-      }
+      },
+      "implementationPosition": {
+        "x": 0.36,
+        "y": 0.74
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 117,
@@ -1716,7 +2171,12 @@
       "proposedPosition": {
         "x": 0.24,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.24,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 118,
@@ -1733,7 +2193,12 @@
       "proposedPosition": {
         "x": 0.3,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.3,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 119,
@@ -1750,7 +2215,12 @@
       "proposedPosition": {
         "x": 0.42,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.42,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 121,
@@ -1767,7 +2237,12 @@
       "proposedPosition": {
         "x": 0.54,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.54,
+        "y": 0.56
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 122,
@@ -1784,7 +2259,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 123,
@@ -1801,7 +2281,12 @@
       "proposedPosition": {
         "x": 0.78,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.78,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 125,
@@ -1818,7 +2303,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.72,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 126,
@@ -1835,7 +2325,12 @@
       "proposedPosition": {
         "x": 0.6,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.6,
+        "y": 0.73
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 128,
@@ -1852,7 +2347,12 @@
       "proposedPosition": {
         "x": 0.48,
         "y": 0.64
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 130,
@@ -1869,7 +2369,12 @@
       "proposedPosition": {
         "x": 0.36,
         "y": 0.74
-      }
+      },
+      "implementationPosition": {
+        "x": 0.36,
+        "y": 0.74
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 133,
@@ -1886,7 +2391,12 @@
       "proposedPosition": {
         "x": 0.23,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.23,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 134,
@@ -1903,7 +2413,12 @@
       "proposedPosition": {
         "x": 0.35,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 137,
@@ -1920,7 +2435,12 @@
       "proposedPosition": {
         "x": 0.47,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.47,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 139,
@@ -1937,7 +2457,12 @@
       "proposedPosition": {
         "x": 0.59,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.59,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 141,
@@ -1954,7 +2479,12 @@
       "proposedPosition": {
         "x": 0.71,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.71,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 143,
@@ -1971,7 +2501,12 @@
       "proposedPosition": {
         "x": 0.81,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.81,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 159,
@@ -1988,7 +2523,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.22,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 160,
@@ -2005,7 +2545,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 161,
@@ -2022,7 +2567,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.33,
+        "y": 0.44
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 163,
@@ -2039,7 +2589,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 165,
@@ -2056,7 +2611,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 167,
@@ -2073,7 +2633,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.28
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 169,
@@ -2090,7 +2655,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.44
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 170,
@@ -2107,7 +2677,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 172,
@@ -2124,7 +2699,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 173,
@@ -2141,7 +2721,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 175,
@@ -2158,7 +2743,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 176,
@@ -2175,7 +2765,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.44,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 177,
@@ -2192,7 +2787,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 178,
@@ -2209,7 +2809,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.22,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 179,
@@ -2226,7 +2831,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.25,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 180,
@@ -2243,7 +2853,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 181,
@@ -2260,7 +2875,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 182,
@@ -2277,7 +2897,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.44,
+        "y": 0.28
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 183,
@@ -2294,7 +2919,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.28
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 184,
@@ -2311,7 +2941,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 185,
@@ -2328,7 +2963,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 186,
@@ -2345,7 +2985,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.77,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 187,
@@ -2362,7 +3007,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 188,
@@ -2379,7 +3029,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 189,
@@ -2396,7 +3051,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.44,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 190,
@@ -2413,7 +3073,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.84
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 191,
@@ -2430,7 +3095,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.22,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 192,
@@ -2447,7 +3117,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.33,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 194,
@@ -2464,7 +3139,12 @@
       "proposedPosition": {
         "x": 0.3,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.3,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 196,
@@ -2481,7 +3161,12 @@
       "proposedPosition": {
         "x": 0.42,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 197,
@@ -2498,7 +3183,12 @@
       "proposedPosition": {
         "x": 0.54,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.54,
+        "y": 0.56
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 199,
@@ -2515,7 +3205,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 201,
@@ -2532,7 +3227,12 @@
       "proposedPosition": {
         "x": 0.78,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.16
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 202,
@@ -2549,7 +3249,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.72,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 203,
@@ -2566,7 +3271,12 @@
       "proposedPosition": {
         "x": 0.6,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 204,
@@ -2583,7 +3293,12 @@
       "proposedPosition": {
         "x": 0.48,
         "y": 0.64
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 205,
@@ -2600,7 +3315,12 @@
       "proposedPosition": {
         "x": 0.36,
         "y": 0.74
-      }
+      },
+      "implementationPosition": {
+        "x": 0.25,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 206,
@@ -2617,7 +3337,12 @@
       "proposedPosition": {
         "x": 0.24,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.15,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 207,
@@ -2634,7 +3359,12 @@
       "proposedPosition": {
         "x": 0.3,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.16
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 208,
@@ -2651,7 +3381,12 @@
       "proposedPosition": {
         "x": 0.42,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.42,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 209,
@@ -2668,7 +3403,12 @@
       "proposedPosition": {
         "x": 0.54,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.54,
+        "y": 0.56
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 210,
@@ -2685,7 +3425,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 211,
@@ -2702,7 +3447,12 @@
       "proposedPosition": {
         "x": 0.78,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 212,
@@ -2719,7 +3469,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 213,
@@ -2736,7 +3491,12 @@
       "proposedPosition": {
         "x": 0.6,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.6,
+        "y": 0.73
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 214,
@@ -2753,7 +3513,12 @@
       "proposedPosition": {
         "x": 0.48,
         "y": 0.64
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 215,
@@ -2770,7 +3535,12 @@
       "proposedPosition": {
         "x": 0.36,
         "y": 0.74
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 216,
@@ -2787,7 +3557,12 @@
       "proposedPosition": {
         "x": 0.24,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.25,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 217,
@@ -2804,7 +3579,12 @@
       "proposedPosition": {
         "x": 0.3,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.3,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 219,
@@ -2821,7 +3601,12 @@
       "proposedPosition": {
         "x": 0.42,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 220,
@@ -2838,7 +3623,12 @@
       "proposedPosition": {
         "x": 0.54,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.54,
+        "y": 0.56
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 222,
@@ -2855,7 +3645,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 223,
@@ -2872,7 +3667,12 @@
       "proposedPosition": {
         "x": 0.78,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 224,
@@ -2889,7 +3689,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.72,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 226,
@@ -2906,7 +3711,12 @@
       "proposedPosition": {
         "x": 0.6,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.6,
+        "y": 0.73
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 228,
@@ -2923,7 +3733,12 @@
       "proposedPosition": {
         "x": 0.48,
         "y": 0.64
-      }
+      },
+      "implementationPosition": {
+        "x": 0.48,
+        "y": 0.64
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 230,
@@ -2940,7 +3755,12 @@
       "proposedPosition": {
         "x": 0.36,
         "y": 0.74
-      }
+      },
+      "implementationPosition": {
+        "x": 0.36,
+        "y": 0.74
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 232,
@@ -2957,7 +3777,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.22,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 233,
@@ -2974,7 +3799,12 @@
       "proposedPosition": {
         "x": 0.3,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 234,
@@ -2991,7 +3821,12 @@
       "proposedPosition": {
         "x": 0.4,
         "y": 0.31
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 235,
@@ -3008,7 +3843,12 @@
       "proposedPosition": {
         "x": 0.51,
         "y": 0.26
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 236,
@@ -3025,7 +3865,12 @@
       "proposedPosition": {
         "x": 0.62,
         "y": 0.31
-      }
+      },
+      "implementationPosition": {
+        "x": 0.85,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 237,
@@ -3042,7 +3887,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.16
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 238,
@@ -3059,7 +3909,12 @@
       "proposedPosition": {
         "x": 0.8,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 239,
@@ -3076,7 +3931,12 @@
       "proposedPosition": {
         "x": 0.69,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.69,
+        "y": 0.73
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 241,
@@ -3093,7 +3953,12 @@
       "proposedPosition": {
         "x": 0.57,
         "y": 0.77
-      }
+      },
+      "implementationPosition": {
+        "x": 0.57,
+        "y": 0.77
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 249,
@@ -3110,7 +3975,12 @@
       "proposedPosition": {
         "x": 0.45,
         "y": 0.77
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.77
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 250,
@@ -3127,7 +3997,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.33,
+        "y": 0.73
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 251,
@@ -3144,7 +4019,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.22,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 252,
@@ -3161,7 +4041,12 @@
       "proposedPosition": {
         "x": 0.3,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.3,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 253,
@@ -3178,7 +4063,12 @@
       "proposedPosition": {
         "x": 0.4,
         "y": 0.31
-      }
+      },
+      "implementationPosition": {
+        "x": 0.4,
+        "y": 0.31
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 254,
@@ -3195,7 +4085,12 @@
       "proposedPosition": {
         "x": 0.51,
         "y": 0.26
-      }
+      },
+      "implementationPosition": {
+        "x": 0.51,
+        "y": 0.26
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 255,
@@ -3212,7 +4107,12 @@
       "proposedPosition": {
         "x": 0.62,
         "y": 0.31
-      }
+      },
+      "implementationPosition": {
+        "x": 0.62,
+        "y": 0.31
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 256,
@@ -3229,7 +4129,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 258,
@@ -3246,7 +4151,12 @@
       "proposedPosition": {
         "x": 0.8,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 259,
@@ -3263,7 +4173,12 @@
       "proposedPosition": {
         "x": 0.69,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 261,
@@ -3280,7 +4195,12 @@
       "proposedPosition": {
         "x": 0.23,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.25,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 264,
@@ -3297,7 +4217,12 @@
       "proposedPosition": {
         "x": 0.35,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 266,
@@ -3314,7 +4239,12 @@
       "proposedPosition": {
         "x": 0.47,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.47,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 268,
@@ -3331,7 +4261,12 @@
       "proposedPosition": {
         "x": 0.59,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.59,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 270,
@@ -3348,7 +4283,12 @@
       "proposedPosition": {
         "x": 0.71,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.71,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 272,
@@ -3365,7 +4305,12 @@
       "proposedPosition": {
         "x": 0.81,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.81,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 275,
@@ -3382,7 +4327,12 @@
       "proposedPosition": {
         "x": 0.7,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 278,
@@ -3399,7 +4349,12 @@
       "proposedPosition": {
         "x": 0.58,
         "y": 0.75
-      }
+      },
+      "implementationPosition": {
+        "x": 0.58,
+        "y": 0.75
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 280,
@@ -3416,7 +4371,12 @@
       "proposedPosition": {
         "x": 0.46,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.46,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 282,
@@ -3433,7 +4393,12 @@
       "proposedPosition": {
         "x": 0.34,
         "y": 0.75
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 283,
@@ -3450,7 +4415,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.25,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 284,
@@ -3467,7 +4437,12 @@
       "proposedPosition": {
         "x": 0.23,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.23,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 285,
@@ -3484,7 +4459,12 @@
       "proposedPosition": {
         "x": 0.35,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 286,
@@ -3501,7 +4481,12 @@
       "proposedPosition": {
         "x": 0.47,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 287,
@@ -3518,7 +4503,12 @@
       "proposedPosition": {
         "x": 0.59,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.59,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 288,
@@ -3535,7 +4525,12 @@
       "proposedPosition": {
         "x": 0.71,
         "y": 0.33
-      }
+      },
+      "implementationPosition": {
+        "x": 0.71,
+        "y": 0.33
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 289,
@@ -3552,7 +4547,12 @@
       "proposedPosition": {
         "x": 0.81,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.81,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 290,
@@ -3569,7 +4569,12 @@
       "proposedPosition": {
         "x": 0.7,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.7,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 293,
@@ -3586,7 +4591,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.22,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 295,
@@ -3603,7 +4613,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.33,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 297,
@@ -3620,7 +4635,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 299,
@@ -3637,7 +4657,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.44,
+        "y": 0.44
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 300,
@@ -3654,7 +4679,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.45,
+        "y": 0.16
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 301,
@@ -3671,7 +4701,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.28
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.28
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 302,
@@ -3688,7 +4723,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 303,
@@ -3705,7 +4745,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 304,
@@ -3722,7 +4767,12 @@
       "proposedPosition": {
         "x": 0.77,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.77,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 305,
@@ -3739,7 +4789,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 306,
@@ -3756,7 +4811,12 @@
       "proposedPosition": {
         "x": 0.55,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 307,
@@ -3773,7 +4833,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.44,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 308,
@@ -3790,7 +4855,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.76
-      }
+      },
+      "implementationPosition": {
+        "x": 0.33,
+        "y": 0.76
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 309,
@@ -3807,7 +4877,12 @@
       "proposedPosition": {
         "x": 0.22,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.22,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 310,
@@ -3824,7 +4899,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.15,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 311,
@@ -3841,7 +4921,12 @@
       "proposedPosition": {
         "x": 0.33,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.33,
+        "y": 0.44
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 312,
@@ -3858,7 +4943,12 @@
       "proposedPosition": {
         "x": 0.44,
         "y": 0.44
-      }
+      },
+      "implementationPosition": {
+        "x": 0.12,
+        "y": 0.688
+      },
+      "implementationStatus": "SOURCE_POSITION_PRESERVED"
     },
     {
       "id": 313,
@@ -3875,7 +4965,12 @@
       "proposedPosition": {
         "x": 0.28,
         "y": 0.24
-      }
+      },
+      "implementationPosition": {
+        "x": 0.28,
+        "y": 0.24
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 314,
@@ -3892,7 +4987,12 @@
       "proposedPosition": {
         "x": 0.4,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.4,
+        "y": 0.56
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 315,
@@ -3909,7 +5009,12 @@
       "proposedPosition": {
         "x": 0.54,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 316,
@@ -3926,7 +5031,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.65,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 317,
@@ -3943,7 +5053,12 @@
       "proposedPosition": {
         "x": 0.78,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.78,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 333,
@@ -3960,7 +5075,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.72,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 334,
@@ -3977,7 +5097,12 @@
       "proposedPosition": {
         "x": 0.6,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.6,
+        "y": 0.73
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 335,
@@ -3994,7 +5119,12 @@
       "proposedPosition": {
         "x": 0.48,
         "y": 0.64
-      }
+      },
+      "implementationPosition": {
+        "x": 0.48,
+        "y": 0.64
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 336,
@@ -4011,7 +5141,12 @@
       "proposedPosition": {
         "x": 0.36,
         "y": 0.74
-      }
+      },
+      "implementationPosition": {
+        "x": 0.35,
+        "y": 0.7
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 337,
@@ -4028,7 +5163,12 @@
       "proposedPosition": {
         "x": 0.24,
         "y": 0.6
-      }
+      },
+      "implementationPosition": {
+        "x": 0.24,
+        "y": 0.6
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 338,
@@ -4045,7 +5185,12 @@
       "proposedPosition": {
         "x": 0.3,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.3,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 339,
@@ -4062,7 +5207,12 @@
       "proposedPosition": {
         "x": 0.42,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.42,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 340,
@@ -4079,7 +5229,12 @@
       "proposedPosition": {
         "x": 0.54,
         "y": 0.56
-      }
+      },
+      "implementationPosition": {
+        "x": 0.55,
+        "y": 0.52
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 342,
@@ -4096,7 +5251,12 @@
       "proposedPosition": {
         "x": 0.66,
         "y": 0.45
-      }
+      },
+      "implementationPosition": {
+        "x": 0.66,
+        "y": 0.45
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 344,
@@ -4113,7 +5273,12 @@
       "proposedPosition": {
         "x": 0.78,
         "y": 0.34
-      }
+      },
+      "implementationPosition": {
+        "x": 0.75,
+        "y": 0.34
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 346,
@@ -4130,7 +5295,12 @@
       "proposedPosition": {
         "x": 0.72,
         "y": 0.62
-      }
+      },
+      "implementationPosition": {
+        "x": 0.72,
+        "y": 0.62
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 348,
@@ -4147,7 +5317,12 @@
       "proposedPosition": {
         "x": 0.6,
         "y": 0.73
-      }
+      },
+      "implementationPosition": {
+        "x": 0.6,
+        "y": 0.73
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 350,
@@ -4164,7 +5339,12 @@
       "proposedPosition": {
         "x": 0.48,
         "y": 0.64
-      }
+      },
+      "implementationPosition": {
+        "x": 0.48,
+        "y": 0.64
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 351,
@@ -4181,7 +5361,12 @@
       "proposedPosition": {
         "x": 0.36,
         "y": 0.74
-      }
+      },
+      "implementationPosition": {
+        "x": 0.36,
+        "y": 0.74
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 355,
@@ -4198,7 +5383,12 @@
       "proposedPosition": {
         "x": 0.5,
         "y": 0.32
-      }
+      },
+      "implementationPosition": {
+        "x": 0.5,
+        "y": 0.32
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 356,
@@ -4215,7 +5405,12 @@
       "proposedPosition": {
         "x": 0.62,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.62,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 357,
@@ -4232,7 +5427,12 @@
       "proposedPosition": {
         "x": 0.5,
         "y": 0.64
-      }
+      },
+      "implementationPosition": {
+        "x": 0.5,
+        "y": 0.64
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 358,
@@ -4249,7 +5449,12 @@
       "proposedPosition": {
         "x": 0.38,
         "y": 0.46
-      }
+      },
+      "implementationPosition": {
+        "x": 0.38,
+        "y": 0.46
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 359,
@@ -4266,7 +5471,12 @@
       "proposedPosition": {
         "x": 0.26,
         "y": 0.32
-      }
+      },
+      "implementationPosition": {
+        "x": 0.26,
+        "y": 0.32
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 361,
@@ -4283,7 +5493,12 @@
       "proposedPosition": {
         "x": 0.38,
         "y": 0.23
-      }
+      },
+      "implementationPosition": {
+        "x": 0.38,
+        "y": 0.23
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     },
     {
       "id": 362,
@@ -4300,7 +5515,12 @@
       "proposedPosition": {
         "x": 0.62,
         "y": 0.23
-      }
+      },
+      "implementationPosition": {
+        "x": 0.62,
+        "y": 0.23
+      },
+      "implementationStatus": "POSITION_APPLIED_TO_REVIEW_ASSET"
     }
   ],
   "wheels": [
@@ -4726,7 +5946,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 01: 2.888초, curving_fan, 발사원 [0.24, 0.18], 예고 1.988초, 발사 [2.8876, 3.237333], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 01: 2.888초, curving_fan, 발사원 [0.24, 0.18], 예고 1.988초, 발사 [2.8876, 3.237333], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "mix_arc|choreo=1|phrase=3|waves=3|spokes=13|cadence=1.406833|flight=3.617571|source=0.5|flip=0|mass=1.8|wavesync=0,0.2044,0.0106,0.0938,0.0991,0.0891,0.1876,0.1776,0.1829|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 2,
@@ -4775,7 +5997,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 02: 9.360초, bomb, 발사원 [0.24, 0.18], 예고 7.860초, 폭발점 [0.28, 0.37], 자탄 16개, 285.0px/s, 이동 0.6초; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 02: 9.360초, bomb, 발사원 [0.24, 0.18], 예고 7.860초, 폭발점 [0.28, 0.37], 자탄 16개, 285.0px/s, 이동 0.6초; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "burst|x=0.69|y=0.34|source=0.78|travel=0.58|radius=0.62|count=24|rings=2|warning=2.92851|duration=1.4",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 3,
@@ -4813,7 +6037,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 03: 13.134초, curving_fan, 발사원 [0.76, 0.18], 예고 12.234초, 발사 [13.1341, 13.402667, 13.834667], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 9°/s; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 03: 13.134초, curving_fan, 발사원 [0.76, 0.18], 예고 12.234초, 발사 [13.1341, 13.402667, 13.834667], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 9°/s; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "mix_cross|choreo=1|shape=1|waves=2|lanes=9|cadence=1.355052|flight=4.093988|source=0.36|flip=1|mass=1.8|wavesync=0,0.1365|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 4,
@@ -4850,7 +6076,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 04: 18.254초, curving_fan, 발사원 [0.76, 0.18], 예고 17.354초, 발사 [18.2541, 18.522667], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 9°/s; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 04: 18.254초, curving_fan, 발사원 [0.76, 0.18], 예고 17.354초, 발사 [18.2541, 18.522667], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 9°/s; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "mix_sweep|choreo=1|shape=4|waves=2|lanes=9|cadence=1.355052|flight=4.093988|source=0.64|flip=0|mass=1.8|wavesync=0,0.1518|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 5,
@@ -4887,7 +6115,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 05: 20.656초, fan, 발사원 [0.24, 0.18], 예고 19.756초, 발사 [20.656, 20.954667], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 05: 20.656초, fan, 발사원 [0.24, 0.18], 예고 19.756초, 발사 [20.656, 20.954667], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "music_fan|source=0.35|lanes=17|flight=2.249|pulses=3|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.491519|p2=2.998414",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 6,
@@ -4913,7 +6143,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 06: 27.424초, laser, 발사원 [0.76, 0.18], 예고 26.524초, 각 30→36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 06: 27.424초, laser, 발사원 [0.76, 0.18], 예고 26.524초, 각 30→36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "laser|x=0.58|angle=17|sweep=-34|width=0.1|warning=2.70448|duration=3.77476",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 7,
@@ -4951,7 +6183,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 07: 33.554초, echo_fan, 발사원 [0.76, 0.18], 예고 32.654초, 발사 [33.554301, 33.877333], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 07: 33.554초, echo_fan, 발사원 [0.76, 0.18], 예고 32.654초, 발사 [33.554301, 33.877333], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "mix_echo|choreo=1|shape=3|waves=2|lanes=9|cadence=1.357903|flight=4.1026|source=0.36|flip=0|mass=1.8|wavesync=0,0.1305|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 8,
@@ -4989,7 +6223,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 08: 36.789초, fan, 발사원 [0.76, 0.18], 예고 35.889초, 발사 [36.789334, 37.093333, 37.44], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 08: 36.789초, fan, 발사원 [0.76, 0.18], 예고 35.889초, 발사 [36.789334, 37.093333, 37.44], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "music_fan|source=0.65|lanes=17|flight=2.254|pulses=3|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.510065|p2=3.004721",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 9,
@@ -5015,7 +6251,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 09: 40.256초, laser, 발사원 [0.24, 0.18], 예고 39.356초, 각 -30→-36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 09: 40.256초, laser, 발사원 [0.24, 0.18], 예고 39.356초, 각 -30→-36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "laser|x=0.63|angle=0|width=0.045|warning=2.571348|duration=2.60024",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 10,
@@ -5053,7 +6291,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 10: 46.722초, curving_fan, 발사원 [0.76, 0.18], 예고 45.822초, 발사 [46.721701, 47.141333, 47.664], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 9°/s; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 10: 46.722초, curving_fan, 발사원 [0.76, 0.18], 예고 45.822초, 발사 [46.721701, 47.141333, 47.664], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 9°/s; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "mix_arc|choreo=1|shape=0|waves=2|lanes=9|cadence=1.357891|flight=4.102565|source=0.5|flip=0|mass=1.8|wavesync=0,0.1368|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 11,
@@ -5091,7 +6331,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 11: 49.264초, fan, 발사원 [0.24, 0.18], 예고 48.364초, 발사 [49.264001, 49.568, 49.914667], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 11: 49.264초, fan, 발사원 [0.24, 0.18], 예고 48.364초, 발사 [49.264001, 49.568, 49.914667], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "music_fan|source=0.35|lanes=17|flight=2.254|pulses=4|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.510052|p2=4.530156|p3=6.024799",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 12,
@@ -5133,7 +6375,9 @@
         "gapWidthFraction": 0.34,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 12: 54.257초, curving_fan, 발사원 [0.24, 0.18], 예고 53.357초, 발사 [54.256601, 54.762667, 55.104], 방향 [-31.17, -22.79, -13.24, -2.89, 7.66, 17.71, 26.75, 34.57, 63.24, 65.24, 66.97]°, 380px/s, 곡률 -9°/s; 통로 후보 x=0.62, 폭 0.34."
+      "sourceDesignLine": "- 공격 12: 54.257초, curving_fan, 발사원 [0.24, 0.18], 예고 53.357초, 발사 [54.256601, 54.762667, 55.104], 방향 [-31.17, -22.79, -13.24, -2.89, 7.66, 17.71, 26.75, 34.57, 63.24, 65.24, 66.97]°, 380px/s, 곡률 -9°/s; 통로 후보 x=0.62, 폭 0.34.",
+      "implementationPatternId": "mix_cross|choreo=1|phrase=5|waves=3|spokes=13|cadence=1.415674|flight=3.640304|source=0.36|flip=1|mass=1.8|wavesync=0,0.079,0.0875,0.3425,0.1734|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 13,
@@ -5175,7 +6419,9 @@
         "gapWidthFraction": 0.34,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 13: 57.232초, fan, 발사원 [0.76, 0.18], 예고 56.332초, 발사 [57.232, 57.530667, 57.877333], 방향 [-66.97, -65.24, -63.24, -34.57, -26.75, -17.71, -7.66, 2.89, 13.24, 22.79, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.38, 폭 0.34."
+      "sourceDesignLine": "- 공격 13: 57.232초, fan, 발사원 [0.76, 0.18], 예고 56.332초, 발사 [57.232, 57.530667, 57.877333], 방향 [-66.97, -65.24, -63.24, -34.57, -26.75, -17.71, -7.66, 2.89, 13.24, 22.79, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.38, 폭 0.34.",
+      "implementationPatternId": "music_fan|source=0.35|lanes=37|flight=2.946938|pulses=5|gapx=0.65|gapwidth=0.31|drift=-0.025|p1=1.001574|p2=1.494656|p3=2.511639|p4=3.513213",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 14,
@@ -5201,7 +6447,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 14: 62.517초, laser, 발사원 [0.76, 0.18], 예고 61.617초, 각 30→36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 14: 62.517초, laser, 발사원 [0.76, 0.18], 예고 61.617초, 각 30→36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "laser|x=0.33|angle=-17|sweep=26|width=0.105|warning=2.71581|duration=2.51163",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 15,
@@ -5238,7 +6486,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 15: 65.762초, curving_fan, 발사원 [0.24, 0.18], 예고 64.862초, 발사 [65.761701, 66.010667], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 15: 65.762초, curving_fan, 발사원 [0.24, 0.18], 예고 64.862초, 발사 [65.761701, 66.010667], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "mix_ribbon|choreo=1|shape=2|waves=2|lanes=9|cadence=1.357903|flight=4.1026|source=0.64|flip=0|mass=1.8|wavesync=0,0.1368|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 16,
@@ -5287,7 +6537,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 16: 73.237초, bomb, 발사원 [0.76, 0.18], 예고 71.737초, 폭발점 [0.72, 0.37], 자탄 16개, 285.0px/s, 이동 0.6초; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 16: 73.237초, bomb, 발사원 [0.76, 0.18], 예고 71.737초, 폭발점 [0.72, 0.37], 자탄 16개, 285.0px/s, 이동 0.6초; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "burst|x=0.29|y=0.37|source=0.22|travel=0.58|radius=0.62|count=28|rings=2|warning=2.94078|duration=1.4",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 17,
@@ -5313,7 +6565,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 17: 76.608초, laser, 발사원 [0.76, 0.18], 예고 75.708초, 각 30→36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 17: 76.608초, laser, 발사원 [0.76, 0.18], 예고 75.708초, 각 30→36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "laser|x=0.37|angle=0|width=0.045|warning=2.565974|duration=2.594805",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 18,
@@ -5351,7 +6605,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 18: 81.973초, fan, 발사원 [0.24, 0.18], 예고 81.073초, 발사 [81.973334, 82.272, 82.618667], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 18: 81.973초, fan, 발사원 [0.24, 0.18], 예고 81.073초, 발사 [81.973334, 82.272, 82.618667], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "music_fan|source=0.65|lanes=17|flight=2.258|pulses=3|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.497794|p2=2.995588",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 19,
@@ -5389,7 +6645,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 19: 85.828초, curving_fan, 발사원 [0.76, 0.18], 예고 84.928초, 발사 [85.8281, 86.245333, 86.592], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 9°/s; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 19: 85.828초, curving_fan, 발사원 [0.76, 0.18], 예고 84.928초, 발사 [85.8281, 86.245333, 86.592], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 9°/s; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "mix_cross|choreo=1|shape=3|waves=2|lanes=9|cadence=1.360753|flight=4.111212|source=0.36|flip=0|mass=1.8|wavesync=0,0.1216|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 20,
@@ -5426,7 +6684,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 20: 88.544초, fan, 발사원 [0.76, 0.18], 예고 87.644초, 발사 [88.544, 88.837333], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 20: 88.544초, fan, 발사원 [0.76, 0.18], 예고 87.644초, 발사 [88.544, 88.837333], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "music_fan|source=0.35|lanes=17|flight=2.258|pulses=1|gapx=0.63|gapwidth=0.42|drift=-0.025",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 21,
@@ -5452,7 +6712,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 21: 92.859초, laser, 발사원 [0.24, 0.18], 예고 91.959초, 각 -30→-36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 21: 92.859초, laser, 발사원 [0.24, 0.18], 예고 91.959초, 각 -30→-36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "laser|x=0.65|angle=14|sweep=-28|width=0.115|warning=2.72151|duration=4.26176",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 22,
@@ -5489,7 +6751,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 22: 98.026초, curving_fan, 발사원 [0.24, 0.18], 예고 97.126초, 발사 [98.0257, 98.336], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 22: 98.026초, curving_fan, 발사원 [0.24, 0.18], 예고 97.126초, 발사 [98.0257, 98.336], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "mix_sweep|choreo=1|waves=2|lanes=9|cadence=1.360753|flight=4.111212|source=0.5|flip=0|gesture=2|wavesync=0,0.137|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 23,
@@ -5538,7 +6802,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 23: 101.147초, bomb, 발사원 [0.76, 0.18], 예고 99.647초, 폭발점 [0.72, 0.37], 자탄 16개, 285.0px/s, 이동 0.6초; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 23: 101.147초, bomb, 발사원 [0.76, 0.18], 예고 99.647초, 폭발점 [0.72, 0.37], 자탄 16개, 285.0px/s, 이동 0.6초; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "burst|x=0.69|y=0.35|source=0.78|travel=0.58|radius=0.62|count=28|rings=2|warning=2.95934|duration=1.4",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 24,
@@ -5576,7 +6842,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 24: 105.164초, echo_fan, 발사원 [0.24, 0.18], 예고 104.264초, 발사 [105.1637, 105.413333], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 24: 105.164초, echo_fan, 발사원 [0.24, 0.18], 예고 104.264초, 발사 [105.1637, 105.413333], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "mix_echo|choreo=1|shape=2|waves=2|lanes=9|cadence=1.363616|flight=4.11986|source=0.36|flip=1|mass=1.8|wavesync=0,0.1683|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 25,
@@ -5613,7 +6881,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 25: 109.771초, fan, 발사원 [0.76, 0.18], 예고 108.871초, 발사 [109.770667, 110.069333], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 25: 109.771초, fan, 발사원 [0.76, 0.18], 예고 108.871초, 발사 [109.770667, 110.069333], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "music_fan|source=0.65|lanes=17|flight=2.263|pulses=4|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.516418|p2=3.017362|p3=4.518307",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 26,
@@ -5639,7 +6909,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 26: 113.744초, laser, 발사원 [0.76, 0.18], 예고 112.844초, 각 30→36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 26: 113.744초, laser, 발사원 [0.76, 0.18], 예고 112.844초, 각 30→36°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "laser|x=0.63|angle=0|width=0.045|warning=2.582166|duration=2.611179",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 27,
@@ -5677,7 +6949,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 27: 120.306초, echo_fan, 발사원 [0.76, 0.18], 예고 119.406초, 발사 [120.3062, 120.581333], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 27: 120.306초, echo_fan, 발사원 [0.76, 0.18], 예고 119.406초, 발사 [120.3062, 120.581333], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "mix_echo|choreo=1|phrase=2|waves=3|spokes=13|cadence=1.421642|flight=3.655651|source=0.5|flip=1|mass=1.8|wavesync=0,0.0793,-0.089|relief=0.35",
+      "implementationStatus": "TARGETED_RELIEF_REVIEW"
     },
     {
       "id": 28,
@@ -5714,7 +6988,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 28: 125.676초, curving_fan, 발사원 [0.24, 0.18], 예고 124.776초, 발사 [125.6757, 125.92], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42."
+      "sourceDesignLine": "- 공격 28: 125.676초, curving_fan, 발사원 [0.24, 0.18], 예고 124.776초, 발사 [125.6757, 125.92], 방향 [-31.17, -19.78, -6.33, 7.66, 20.8, 32.15, 66.97]°, 380px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42.",
+      "implementationPatternId": "mix_arc|choreo=1|shape=0|waves=2|lanes=9|cadence=1.363628|flight=4.119898|source=0.36|flip=0|mass=1.8|wavesync=0,0.1219|relief=0.35",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     },
     {
       "id": 29,
@@ -5750,7 +7026,9 @@
         "gapWidthFraction": 0.42,
         "verified": false
       },
-      "sourceDesignLine": "- 공격 29: 127.856초, fan, 발사원 [0.76, 0.18], 예고 126.956초, 발사 [127.856], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42."
+      "sourceDesignLine": "- 공격 29: 127.856초, fan, 발사원 [0.76, 0.18], 예고 126.956초, 발사 [127.856], 방향 [-66.97, -32.15, -20.8, -7.66, 6.33, 19.78, 31.17]°, 380px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42.",
+      "implementationPatternId": "music_fan|source=0.35|lanes=17|flight=2.263|pulses=5|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.500958|p2=3.001916|p3=4.487401|p4=5.988359",
+      "implementationStatus": "SOURCE_PATTERN_PRESERVED"
     }
   ],
   "qa": {
@@ -5763,5 +7041,39 @@
     "runtimeConversion": "BLOCKED",
     "unity": "NOT_RUN",
     "humanPlay": "NOT_RUN"
+  },
+  "implementationQA": {
+    "baseline": {
+      "tapOverlapPairs": 45,
+      "wheelOverlapPairs": 11,
+      "fastAdjacentJumps": 28,
+      "minCenterPx": 108.878,
+      "overlapSquared": 15775.587
+    },
+    "designCandidate": {
+      "tapOverlapPairs": 53,
+      "wheelOverlapPairs": 11,
+      "fastAdjacentJumps": 9,
+      "minCenterPx": 0,
+      "overlapSquared": 227077.409
+    },
+    "after": {
+      "tapOverlapPairs": 0,
+      "wheelOverlapPairs": 0,
+      "fastAdjacentJumps": 3,
+      "minCenterPx": 135,
+      "overlapSquared": 0
+    },
+    "changedTapPositions": 240,
+    "attackChanges": [
+      {
+        "beat": 347.025106,
+        "markerSeconds": 120.3061999808667,
+        "old": "mix_echo|choreo=1|phrase=2|waves=3|spokes=13|cadence=1.421642|flight=3.655651|source=0.5|flip=1|mass=1.8|wavesync=0,0.0793,-0.089",
+        "new": "mix_echo|choreo=1|phrase=2|waves=3|spokes=13|cadence=1.421642|flight=3.655651|source=0.5|flip=1|mass=1.8|wavesync=0,0.0793,-0.089|relief=0.35",
+        "reason": "actual CI failure at 121.60s; preserve authored release groups while reducing dense echo risk; retest required"
+      }
+    ],
+    "method": "1500x720 133.4px actual note body, 2.2s approach+130ms late window, 33 sampled positions on 2-pass Chaikin wheel path; 1792x860 fast-jump diagnostic (<350ms >450px), not a fixed chart rule. No actual collision or human play."
   }
 }
