@@ -258,10 +258,11 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public double lastLaserTime;
         public MouseModeChartData musicalChart;
         public readonly List<RectTransform> pellets = new List<RectTransform>();
-        public bool wasFiring;
+        public bool wasFiring, impactConsumed;
     }
 
     private readonly List<SpecialAttack> specialAttacks = new List<SpecialAttack>();
+    private MouseModeSongBackgroundUI attackImpactBackground;
 
     private sealed class RainCue
     {
@@ -2457,6 +2458,14 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         for (int i = specialAttacks.Count - 1; i >= 0; i--)
         {
             SpecialAttack a = specialAttacks[i];
+            if (!a.impactConsumed && now >= a.fireStart)
+            {
+                a.impactConsumed=true;
+                bool bomb=a.spec.kind==AttackKind.Burst;
+                if ((bomb||a.spec.kind==AttackKind.Laser)&&
+                    ShouldPlayAttackImpact(now,a.fireStart,a.fireEnd,bomb))
+                    PlayAttackImpact(bomb,a.fireStart,now);
+            }
             if (now >= a.fireEnd)
             {
                 if (a.spec.kind==AttackKind.Laser && a.root!=null &&
@@ -2490,6 +2499,25 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             else UpdateBurst(a, firing, warningProgress, activeProgress, now, pinoLocal);
             if (failed) break;
         }
+    }
+
+    public static bool ShouldPlayAttackImpact(double now,double fireStart,double fireEnd,bool bomb)
+    {
+        // Skip expired and seeked-to attacks; never shake during warning or
+        // continuously while a laser remains active.
+        return now>=fireStart&&now-fireStart<=.09d&&(bomb||now<fireEnd);
+    }
+
+    private void PlayAttackImpact(bool bomb,double fireStart,double now)
+    {
+        if (!LaserOptionalMotion()) return;
+        if (attackImpactBackground==null)
+        {
+            foreach(var candidate in FindObjectsOfType<MouseModeSongBackgroundUI>())
+                if(candidate.gameObject.scene==gameObject.scene){attackImpactBackground=candidate;break;}
+        }
+        if(attackImpactBackground!=null)
+            attackImpactBackground.PlayAttackImpact(bomb,fireStart,now);
     }
 
     // Enemy01 and the beam share exactly this normalized center. The
@@ -3009,6 +3037,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     // The inactive pool may span the two sibling render layers.
     private void ClearShotsInternal(bool tearingDown)
     {
+        if(attackImpactBackground!=null)attackImpactBackground.ClearAttackImpact();
         hasPreviousPinoLocal = false;
         foreach (Shot shot in shots) DestroyShot(shot);
         shots.Clear();

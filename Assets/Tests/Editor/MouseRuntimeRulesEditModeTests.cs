@@ -318,22 +318,51 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.AreEqual(1f,(float)Call(ribbon,"TrailVisibility",150f,100f,30f),.0001f);
     }
 
-    [TestCase("PERFECT", .075f, 1.43f, 1.43f)]
-    [TestCase("GREAT", .095f, 1.08f, .98f)]
-    [TestCase("GOOD", .12f, .78f, .62f)]
-    [TestCase("MISS", .16f, .40f, .20f)]
-    public void JudgedBodyHasDistinctVisualMotion(string grade, float duration, float x, float y)
+    [TestCase("PERFECT", .13f, 1.20f)]
+    [TestCase("GREAT", .12f, 1.12f)]
+    [TestCase("GOOD", .105f, 1.05f)]
+    public void SuccessfulJudgedBodyHasFullSilhouettePunch(string grade,float duration,float peak)
     {
-        Type player = Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
-        Assert.AreEqual(duration, (float)Call(player, "JudgedEchoDuration", grade), .0001f);
-        var start = (UnityEngine.Vector2)Call(player, "JudgedEchoScale", grade, 0f);
-        var middle = (UnityEngine.Vector2)Call(player, "JudgedEchoScale", grade, .30f);
-        var end = (UnityEngine.Vector2)Call(player, "JudgedEchoScale", grade, 1f);
-        Assert.AreEqual(x, end.x, .0001f);
-        Assert.AreEqual(y, end.y, .0001f);
-        if (grade == "PERFECT" || grade == "GREAT") Assert.Greater(middle.x, start.x);
-        else Assert.Less(middle.y, start.y);
-        Assert.AreEqual(end, Call(player, "JudgedEchoScale", grade, 2f));
+        Type player=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        Assert.AreEqual(duration,(float)Call(player,"JudgedEchoDuration",grade),.0001f);
+        var start=(UnityEngine.Vector2)Call(player,"JudgedEchoScale",grade,0f);
+        var maximum=(UnityEngine.Vector2)Call(player,"JudgedEchoScale",grade,.25f);
+        var end=(UnityEngine.Vector2)Call(player,"JudgedEchoScale",grade,1f);
+        Assert.Greater(start.x,1f);
+        Assert.AreEqual(peak,maximum.x,.0001f);
+        Assert.AreEqual(maximum.x,maximum.y,.0001f);
+        Assert.AreEqual(UnityEngine.Vector2.one,end);
+        Assert.AreEqual(1f,(float)Call(player,"JudgedEchoAlpha",grade,.25f),.0001f);
+        Assert.AreEqual(0f,(float)Call(player,"JudgedEchoAlpha",grade,1f),.0001f);
+    }
+
+    [Test]
+    public void MissContractsWithoutSuccessPunch()
+    {
+        Type player=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        Assert.AreEqual(.16f,(float)Call(player,"JudgedEchoDuration","MISS"),.0001f);
+        var end=(UnityEngine.Vector2)Call(player,"JudgedEchoScale","MISS",1f);
+        Assert.AreEqual(.4f,end.x,.0001f);
+        Assert.AreEqual(.2f,end.y,.0001f);
+        Assert.AreEqual(UnityEngine.Vector2.one,Call(player,"JudgedEchoScale","MISS",0f));
+    }
+
+    [TestCase(false, .14f, 3.2f)]
+    [TestCase(true, .18f, 4f)]
+    public void SpecialAttackBackgroundImpulseIsBoundedAndRestores(bool bomb,float duration,float maximum)
+    {
+        Type background=Resolve("MouseModeSongBackgroundUI");
+        Assert.AreEqual(duration,(float)Call(background,"AttackImpactDuration",bomb),.0001f);
+        Assert.AreEqual(UnityEngine.Vector2.zero,Call(background,"AttackImpactOffset",-.01f,bomb));
+        Assert.AreEqual(UnityEngine.Vector2.zero,Call(background,"AttackImpactOffset",duration,bomb));
+        Assert.Greater(((UnityEngine.Vector2)Call(background,"AttackImpactOffset",0f,bomb)).magnitude,2f);
+        for(int i=0;i<100;i++)
+            Assert.LessOrEqual(((UnityEngine.Vector2)Call(background,"AttackImpactOffset",duration*i/100f,bomb)).magnitude,maximum+.0001f);
+        Type director=Resolve("MouseModeBulletDirector");
+        Assert.IsFalse((bool)Call(director,"ShouldPlayAttackImpact",.99d,1d,2d,bomb));
+        Assert.IsTrue((bool)Call(director,"ShouldPlayAttackImpact",1d,1d,2d,bomb));
+        Assert.IsFalse((bool)Call(director,"ShouldPlayAttackImpact",1.2d,1d,2d,bomb));
+        Assert.AreEqual(bomb,(bool)Call(director,"ShouldPlayAttackImpact",1.05d,1d,1.04d,bomb));
     }
 
     [Test]
