@@ -18,7 +18,7 @@ public static class MouseModeSongSelection
 
     public static void Choose(MouseModeChartAsset chart)
     {
-        ChooseWithLanguage(chart, SongSelectLanguage.Korean);
+        ChooseWithLanguage(chart, RuruLocale.Current);
     }
 
     public static void ChooseWithLanguage(MouseModeChartAsset chart, SongSelectLanguage language)
@@ -31,7 +31,7 @@ public static class MouseModeSongSelection
     public static string DisplayTitle(MouseModeChartAsset chart)
     {
         return SongSelectLocalization.DisplayChartTitle(
-            chart != null && chart == CurrentChart ? SelectedTitleLanguage : SongSelectLanguage.Korean, chart);
+            chart != null && chart == CurrentChart ? SelectedTitleLanguage : RuruLocale.Current, chart);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

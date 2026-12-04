@@ -78,9 +78,7 @@ public class ResetAllSettingsButton : MonoBehaviour
     {
         if (messageText != null)
         {
-            messageText.text =
-                "모든 설정을 기본값으로 초기화합니다. " +
-                "하시겠습니까?";
+            RuruLocale.Bind(messageText,"모든 설정을 기본값으로 초기화합니다. 하시겠습니까?");
         }
 
         if (confirmPanel != null)
@@ -160,6 +158,7 @@ public class ResetAllSettingsButton : MonoBehaviour
         data.brightness = 100f;
         data.effectDisplay = true;
         data.comboOpacity = .25f;
+        RuruLocale.SetLanguage(SongSelectLanguage.Korean, false);
 
         // =========================
         // AUDIO

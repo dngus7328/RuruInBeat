@@ -85,13 +85,15 @@ public class SettingsCategoryController : MonoBehaviour
             if(category.page.name=="ControlPage") BuildMouseControlGuide(category.page.transform);
             else
             {
-                if (category.page.name=="GamePage") BuildComboOpacity(category.page.transform);
+                if (category.page.name=="GamePage") { BuildComboOpacity(category.page.transform); BuildLanguageSelector(category.page.transform); }
                 StyleSliders(category.page.transform);
                 foreach (var label in category.page.GetComponentsInChildren<TMP_Text>(true))
-                    if (label.text.Trim() == "레인 타격 표시")
-                        label.text = "판정 효과 표시";
+                    if (label.text.Trim() == RuruLocale.Translate("레인 타격 표시") || label.text.Trim() == "레인 타격 표시")
+                        RuruLocale.Bind(label,"판정 효과 표시");
             }
         }
+        RuruLocale.BindRoot(transform);
+        foreach(var category in categories) if(category.page!=null) RuruLocale.BindRoot(category.page.transform);
         RefreshSelected();
     }
 
@@ -154,6 +156,46 @@ public class SettingsCategoryController : MonoBehaviour
             }
         }
     }
+
+    private Button[] languageButtons;
+    private void BuildLanguageSelector(Transform page)
+    {
+        if (languageButtons != null || page.Find("InterfaceLanguageRow") != null) return;
+        var row=RuruConsoleUI.Region(page,"InterfaceLanguageRow",0f,0f,1f,1f);
+        var heading=RuruConsoleUI.Text(row,"Label","언어",.052f,.04f,.255f,.11f,30f,RuruConsoleUI.Paper);
+        heading.fontSizeMin=24f;
+        string[] names={"한국어","English","日本語"};
+        languageButtons=new Button[3];
+        for(int i=0;i<3;i++)
+        {
+            int index=i; float left=.265f+i*.225f;
+            languageButtons[i]=RuruConsoleUI.Key(row,"Language_"+i,names[i],left,.04f,left+.205f,.11f,false,()=>{
+                RuruLocale.SetLanguage((SongSelectLanguage)index);
+            });
+            var label=languageButtons[i].GetComponentInChildren<TMP_Text>(true);
+            if(label!=null)
+            {
+                label.fontSizeMin=24f;
+                RuruConsoleUI.EnsureGlyphs(label.font,names[i]);
+            }
+        }
+        RuruLocale.LanguageChanged += RefreshLanguageSelector;
+        RefreshLanguageSelector();
+    }
+    private void RefreshLanguageSelector()
+    {
+        if(languageButtons==null)return;
+        for(int i=0;i<languageButtons.Length;i++)
+        {
+            var b=languageButtons[i]; if(b==null)continue;
+            bool selected=(int)RuruLocale.Current==i;
+            var image=b.targetGraphic as Image;
+            if(image!=null)image.sprite=selected?RuruConsoleUI.MainKey:RuruConsoleUI.AltKey;
+            var label=b.GetComponentInChildren<TMP_Text>(true);
+            if(label!=null){label.color=selected?RuruConsoleUI.Ink:RuruConsoleUI.Paper;label.fontStyle=selected?FontStyles.Bold|FontStyles.Underline:FontStyles.Bold;}
+        }
+    }
+    private void OnDestroy(){RuruLocale.LanguageChanged-=RefreshLanguageSelector;}
 
     private void BuildComboOpacity(Transform page)
     {
@@ -240,7 +282,7 @@ public class SettingsCategoryController : MonoBehaviour
         RuruConsoleUI.Text(area,"Heading","마우스 조작",.04f,.86f,.96f,.96f,30,RuruConsoleUI.Paper,display:true);
         string[] icons={"Guide_MouseMove","Guide_LeftClick","Guide_RightClick","Guide_Wheel"};
         string[] names={"이동 / 회피","왼쪽 클릭","오른쪽 클릭","마우스 휠"};
-        string[] hints={"피노를 움직여 붉은 탄막을 피해요.","L 노트의 두 원이 겹칠 때 클릭해요.","R 노트의 두 원이 겹칠 때 클릭해요.","W 노트를 따라 끝까지 휠을 돌려요."};
+        string[] hints={"피노를 움직여 붉은 탄막을 피해요.","L 노트의 두 원이 겹칠 때 클릭해요.","R 노트의 두 원이 겹칠 때 클릭해요.","W 노트의 시작과 끝에서 휠을 한 번씩 돌려요."};
         string[] keys={"MOVE","L","R","W"};
         for(int i=0;i<4;i++)
         {

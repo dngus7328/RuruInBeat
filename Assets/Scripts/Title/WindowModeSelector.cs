@@ -4,7 +4,7 @@ using TMPro;
 
 public class WindowModeSelector : MonoBehaviour
 {
-    [Header("¿¬°á")]
+    [Header("ì—°ê²°")]
     [SerializeField] private Button leftButton;
     [SerializeField] private Button rightButton;
 
@@ -13,7 +13,7 @@ public class WindowModeSelector : MonoBehaviour
 
     [SerializeField] private TMP_Text valueText;
 
-    [Header("È­»ìÇ¥ »ö")]
+    [Header("í™”ì‚´í‘œ ìƒ‰")]
     [SerializeField]
     private Color activeArrowColor =
         Color.white;
@@ -29,9 +29,9 @@ public class WindowModeSelector : MonoBehaviour
 
     private readonly string[] values =
     {
-        "ÀüÃ¼ È­¸é",
-        "Å×µÎ¸® ¾ø´Â Ã¢ ¸ğµå",
-        "Ã¢ ¸ğµå"
+        "ì „ì²´ í™”ë©´",
+        "í…Œë‘ë¦¬ ì—†ëŠ” ì°½ ëª¨ë“œ",
+        "ì°½ ëª¨ë“œ"
     };
 
     private int currentIndex =
@@ -164,8 +164,7 @@ public class WindowModeSelector : MonoBehaviour
     {
         if (valueText != null)
         {
-            valueText.text =
-                values[currentIndex];
+            RuruLocale.Bind(valueText, values[currentIndex]);
         }
 
         bool canGoLeft =

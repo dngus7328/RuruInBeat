@@ -4,7 +4,7 @@ using TMPro;
 
 public class ResolutionSelector : MonoBehaviour
 {
-    [Header("¿¬°á")]
+    [Header("ì—°ê²°")]
     [SerializeField] private Button leftButton;
     [SerializeField] private Button rightButton;
 
@@ -13,7 +13,7 @@ public class ResolutionSelector : MonoBehaviour
 
     [SerializeField] private TMP_Text valueText;
 
-    [Header("È­»ìÇ¥ »ö")]
+    [Header("í™”ì‚´í‘œ ìƒ‰")]
     [SerializeField]
     private Color activeArrowColor =
         Color.white;
@@ -36,7 +36,7 @@ public class ResolutionSelector : MonoBehaviour
         new Vector2Int(3840, 2160)
     };
 
-    // -1 = ±ÇÀå ÇØ»óµµ
+    // -1 = ê¶Œì¥ í•´ìƒë„
     private int currentIndex =
         SaveManager.RESOLUTION_NATIVE;
 
@@ -187,8 +187,7 @@ public class ResolutionSelector : MonoBehaviour
                 SaveManager.RESOLUTION_NATIVE
             )
             {
-                valueText.text =
-                    "±ÇÀå ÇØ»óµµ";
+                RuruLocale.Bind(valueText,"ê¶Œì¥ í•´ìƒë„");
             }
             else
             {
@@ -197,7 +196,7 @@ public class ResolutionSelector : MonoBehaviour
 
                 valueText.text =
                     resolution.x +
-                    " ¡¿ " +
+                    " Ã— " +
                     resolution.y;
             }
         }
