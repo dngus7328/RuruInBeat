@@ -1122,7 +1122,10 @@ public sealed class MouseTutorialController : MonoBehaviour
             practiceSkipConfirm=stage.gameObject;
             var prompt=RuruConsoleUI.Region(overlay.transform,"Prompt",.23f,.28f,.77f,.74f);
             RuruConsoleUI.Text(prompt,"Question","튜토리얼을 건너뛸까요?",0,.75f,1,1,36f,RuruDialogueLayout.Cream,TextAlignmentOptions.Center);
-            RuruConsoleUI.Text(prompt,"Description","연습을 생략하고 곡 선택으로 이동합니다.",0,.48f,1,.74f,24f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
+            var description=RuruConsoleUI.Text(prompt,"Description","연습을 생략하고 곡 선택으로 이동합니다.",0,.48f,1,.74f,24f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
+            description.enableWordWrapping=true;
+            description.fontSizeMin=20f;
+            description.overflowMode=TextOverflowModes.Overflow;
             var yes=RuruDialogueLayout.Action(prompt,"Confirm","건너뛰기",.12f,.46f,ConfirmPracticeSkip,out _);
             var no=RuruDialogueLayout.Action(prompt,"Cancel","취소",.54f,.88f,ClosePracticeSkip,out _);
             practiceSkipButtons=new[]{yes,no};

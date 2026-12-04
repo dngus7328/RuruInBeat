@@ -131,3 +131,8 @@ ESC  /  일시정지 및 재개	Esc / Pause or resume	Esc / 一時停止・再�
 게임 기획 / 프로그래밍 / 아트·UI\n서우현\n\n음악\n제작 정보 확인 중\n\n사용 폰트\nPaperlogy\nM PLUS 1p Bold\nCopyright 2016 The M+ Project Authors\nSIL Open Font License 1.1	Game Design / Programming / Art & UI\n서우현\n\nMusic\nCredits pending verification\n\nFonts\nPaperlogy\nM PLUS 1p Bold\nCopyright 2016 The M+ Project Authors\nSIL Open Font License 1.1	ゲーム企画 / プログラミング / アート・UI\n서우현\n\n音楽\nクレジット確認中\n\n使用フォント\nPaperlogy\nM PLUS 1p Bold\nCopyright 2016 The M+ Project Authors\nSIL Open Font License 1.1
 게임 버전\nv0.1.0\n\n사용 폰트\nPaperlogy / M PLUS 1p Bold\n\n라이선스\n외부 리소스 정보는 확인 중	Game version\nv0.1.0\n\nFonts\nPaperlogy / M PLUS 1p Bold\n\nLicenses\nExternal resource information pending verification	ゲームバージョン\nv0.1.0\n\n使用フォント\nPaperlogy / M PLUS 1p Bold\n\nライセンス\n外部素材の情報は確認中
 선택한 곡	Selected song	選択中の楽曲
+게임 설정	Game settings	ゲーム設定
+화면 설정	Display settings	画面設定
+사운드 설정	Audio settings	サウンド設定
+조작 설정	Controls	操作設定
+기타 설정	Other settings	その他の設定

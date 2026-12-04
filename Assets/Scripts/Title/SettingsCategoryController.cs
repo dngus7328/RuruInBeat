@@ -66,6 +66,13 @@ public class SettingsCategoryController : MonoBehaviour
                     index
                 );
                 StyleCategory(categories[i]);
+                var tab=categories[i].button.transform as RectTransform;
+                if(tab!=null && tab.anchorMin==tab.anchorMax)
+                {
+                    tab.sizeDelta=new Vector2(390f,122f);
+                    tab.anchoredPosition=new Vector2(tab.anchoredPosition.x,
+                        -8f+(categories.Length-1-2*i)*69f);
+                }
             }
 
             // 시작할 때 Focus 전부 숨김
@@ -82,6 +89,7 @@ public class SettingsCategoryController : MonoBehaviour
         foreach (CategoryItem category in categories)
         {
             if(category.page==null) continue;
+            BindPageHeading(category.page.transform);
             if(category.page.name=="ControlPage") BuildMouseControlGuide(category.page.transform);
             else
             {
@@ -95,6 +103,35 @@ public class SettingsCategoryController : MonoBehaviour
         RuruLocale.BindRoot(transform);
         foreach(var category in categories) if(category.page!=null) RuruLocale.BindRoot(category.page.transform);
         RefreshSelected();
+    }
+
+    private static void BindPageHeading(Transform page)
+    {
+        string source;
+        switch(page.name)
+        {
+            case "GamePage": source="게임"; break;
+            case "SoundPage": source="사운드"; break;
+            case "DisplayPage": source="화면"; break;
+            case "ControlPage": source="조작"; break;
+            case "EtcPage": source="기타"; break;
+            default: return;
+        }
+        foreach(Transform child in page)
+        {
+            var rect=child as RectTransform;
+            if(child.name!="Label"||rect==null||rect.anchoredPosition.y<350f)continue;
+            var label=child.GetComponent<TMP_Text>();
+            if(label==null)continue;
+            float oldWidth=rect.sizeDelta.x;
+            rect.sizeDelta=new Vector2(Mathf.Max(260f,oldWidth),rect.sizeDelta.y);
+            rect.anchoredPosition+=new Vector2((rect.sizeDelta.x-oldWidth)*.5f,0f);
+            label.alignment=TextAlignmentOptions.MidlineLeft;
+            label.enableAutoSizing=true;
+            label.fontSizeMin=24f;label.fontSizeMax=38f;
+            RuruLocale.Bind(label,source);
+            break;
+        }
     }
 
     // Keep the authored window and its controls. Replace only the category
@@ -116,7 +153,19 @@ public class SettingsCategoryController : MonoBehaviour
             rt.anchorMin=new Vector2(.34f,.12f);rt.anchorMax=new Vector2(.94f,.88f);
             rt.offsetMin=rt.offsetMax=Vector2.zero;
             label.alignment=TextAlignmentOptions.MidlineLeft;
-            label.enableAutoSizing=true;label.fontSizeMin=20f;label.fontSizeMax=34f;
+            label.enableAutoSizing=true;label.fontSizeMin=22f;label.fontSizeMax=30f;
+            label.enableWordWrapping=true;
+            label.overflowMode=TextOverflowModes.Overflow;
+            string source=null;
+            switch(item.button.name)
+            {
+                case "GameButton": source="게임 설정"; break;
+                case "SoundButton": source="사운드 설정"; break;
+                case "DisplayButton": source="화면 설정"; break;
+                case "ControlButton": source="조작 설정"; break;
+                case "EtcButton": source="기타 설정"; break;
+            }
+            if(source!=null)RuruLocale.Bind(label,source);
         }
         var baseImage=item.button.GetComponent<Image>();
         if(baseImage!=null)
@@ -162,14 +211,14 @@ public class SettingsCategoryController : MonoBehaviour
     {
         if (languageButtons != null || page.Find("InterfaceLanguageRow") != null) return;
         var row=RuruConsoleUI.Region(page,"InterfaceLanguageRow",0f,0f,1f,1f);
-        var heading=RuruConsoleUI.Text(row,"Label","언어",.052f,.04f,.255f,.11f,30f,RuruConsoleUI.Paper);
+        var heading=RuruConsoleUI.Text(row,"Label","언어",.052f,.04f,.255f,.11f,30f,RuruConsoleUI.Ink);
         heading.fontSizeMin=24f;
         string[] names={"한국어","English","日本語"};
         languageButtons=new Button[3];
         for(int i=0;i<3;i++)
         {
-            int index=i; float left=.265f+i*.225f;
-            languageButtons[i]=RuruConsoleUI.Key(row,"Language_"+i,names[i],left,.04f,left+.205f,.11f,false,()=>{
+            int index=i; float left=.253f+i*.185f;
+            languageButtons[i]=RuruConsoleUI.Key(row,"Language_"+i,names[i],left,.045f,left+.165f,.11f,false,()=>{
                 RuruLocale.SetLanguage((SongSelectLanguage)index);
             });
             var label=languageButtons[i].GetComponentInChildren<TMP_Text>(true);
@@ -201,8 +250,11 @@ public class SettingsCategoryController : MonoBehaviour
     {
         if (comboOpacitySlider!=null) return;
         var row=RuruConsoleUI.Region(page,"ComboOpacityRow",0f,0f,1f,1f);
-        RuruConsoleUI.Text(row,"Label","콤보 불투명도",.052f,.155f,.255f,.23f,30f,RuruConsoleUI.Paper,TextAlignmentOptions.MidlineLeft);
-        comboOpacityNumber=RuruConsoleUI.Text(row,"ValueText","25%",.79f,.155f,.93f,.23f,30f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
+        var comboLabel=RuruConsoleUI.Text(row,"Label","콤보 불투명도",.052f,.155f,.25f,.23f,30f,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineLeft);
+        comboLabel.enableWordWrapping=true;
+        comboLabel.fontSizeMin=24f;
+        comboLabel.overflowMode=TextOverflowModes.Overflow;
+        comboOpacityNumber=RuruConsoleUI.Text(row,"ValueText","25%",.79f,.155f,.93f,.23f,30f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
         var sliderRect=RuruConsoleUI.Region(row,"Slider",.253f,.138f,.747f,.248f);
         var clickArea=sliderRect.gameObject.AddComponent<Image>();
         clickArea.color=Color.clear; clickArea.raycastTarget=true;

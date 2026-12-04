@@ -59,7 +59,48 @@ public class ExitConfirmController : MonoBehaviour
             }
         }
         if(messageText!=null){messageText.color=RuruConsoleUI.Ink;messageText.font=RuruConsoleUI.Font();messageText.enableAutoSizing=true;messageText.fontSizeMin=20;messageText.fontSizeMax=36;}
+        CompactPopup(confirmPanel.transform,messageText,yesButton,noButton);
         StyleChoice(yesButton,false);StyleChoice(noButton,true);
+    }
+
+    public static void CompactPopup(Transform root,TMP_Text message,Button yes,Button no)
+    {
+        foreach(Transform child in root)
+        {
+            var rt=child as RectTransform;
+            if(child.name=="Image"&&rt!=null&&rt.anchorMin==rt.anchorMax&&rt.sizeDelta.x>400f)
+                rt.sizeDelta=new Vector2(680f,380f);
+        }
+        if(message!=null)
+        {
+            var rt=message.rectTransform;
+            rt.sizeDelta=new Vector2(590f,112f);
+            rt.anchoredPosition=new Vector2(0f,56f);
+            message.enableWordWrapping=true;
+            message.enableAutoSizing=true;
+            message.fontSizeMin=24f;message.fontSizeMax=34f;
+            message.overflowMode=TextOverflowModes.Overflow;
+        }
+        CompactChoice(yes,-126f);
+        CompactChoice(no,126f);
+    }
+
+    private static void CompactChoice(Button button,float x)
+    {
+        if(button==null)return;
+        var rt=button.transform as RectTransform;
+        if(rt==null)return;
+        rt.sizeDelta=new Vector2(224f,72f);
+        rt.anchoredPosition=new Vector2(x,-78f);
+        foreach(var label in button.GetComponentsInChildren<TMP_Text>(true))
+        {
+            var r=label.rectTransform;
+            r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;
+            r.offsetMin=new Vector2(12f,4f);r.offsetMax=new Vector2(-12f,-4f);
+            label.enableWordWrapping=false;label.enableAutoSizing=true;
+            label.fontSizeMin=22f;label.fontSizeMax=30f;
+            label.overflowMode=TextOverflowModes.Overflow;
+        }
     }
 
     private static void StyleChoice(Button button,bool primary)
@@ -68,7 +109,7 @@ public class ExitConfirmController : MonoBehaviour
         var image=button.targetGraphic as Image;
         if(image!=null){image.sprite=primary?RuruConsoleUI.MainKey:RuruConsoleUI.AltKey;image.type=Image.Type.Sliced;image.color=Color.white;}
         foreach(var label in button.GetComponentsInChildren<TMP_Text>(true))
-        {label.color=primary?RuruConsoleUI.Ink:RuruConsoleUI.Paper;label.font=RuruConsoleUI.Font();label.enableAutoSizing=true;label.fontSizeMin=18;label.fontSizeMax=32;}
+        {label.color=primary?RuruConsoleUI.Ink:RuruConsoleUI.Paper;label.font=RuruConsoleUI.Font();label.enableAutoSizing=true;label.fontSizeMin=22;label.fontSizeMax=30;}
         button.transition=Selectable.Transition.ColorTint;
     }
 
@@ -119,6 +160,8 @@ public class ExitConfirmController : MonoBehaviour
         if (messageText != null)
         {
             RuruLocale.Bind(messageText,"정말 게임을 종료하시겠습니까?");
+            if(yesButton!=null)RuruLocale.Bind(yesButton.GetComponentInChildren<TMP_Text>(true),"네");
+            if(noButton!=null)RuruLocale.Bind(noButton.GetComponentInChildren<TMP_Text>(true),"아니오");
         }
 
         if (confirmPanel != null)

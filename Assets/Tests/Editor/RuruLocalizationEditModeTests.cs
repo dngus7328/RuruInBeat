@@ -24,6 +24,61 @@ public sealed class RuruLocalizationEditModeTests
         Assert.AreEqual("PERFECT",Translate("PERFECT",language));
     }
 
+    [TestCase("Fleeting Melody")]
+    [TestCase("瞬奏 -SHUNSOU-")]
+    [TestCase("찰나의 연주")]
+    public void JapaneseSongTitleUsesCanonicalJapaneseName(string original)
+    {
+        var type=Type.GetType("SongSelectLocalization, Assembly-CSharp",true);
+        var language=Type.GetType("SongSelectLanguage, Assembly-CSharp",true);
+        var method=type.GetMethod("DisplaySongTitle");
+        Assert.AreEqual("瞬奏 -SHUNSOU-",method.Invoke(null,new object[]{Enum.ToObject(language,2),original}));
+        Assert.AreEqual("Fleeting Melody",method.Invoke(null,new object[]{Enum.ToObject(language,1),original}));
+    }
+
+    [Test]
+    public void RequiredSettingsAndConfirmCaptionsAreLocalized()
+    {
+        foreach(string source in new[]{"게임 설정","화면 설정","사운드 설정","조작 설정","기타 설정",
+            "게임","화면","사운드","조작","기타","언어","콤보 불투명도","취소","네","아니오",
+            "정말 게임을 종료하시겠습니까?","모든 설정을 기본값으로 초기화합니다. 하시겠습니까?"})
+        {
+            Assert.IsTrue(Has(source),source);
+            Assert.AreNotEqual(source,Translate(source,1),source);
+            Assert.AreNotEqual(source,Translate(source,2),source);
+        }
+    }
+
+    [Test]
+    public void CommonCancelActionKeepsFullCaptionAndSeparateShortcutAtAllLanguages()
+    {
+        var layout=Type.GetType("RuruDialogueLayout, Assembly-CSharp",true);
+        var parent=new GameObject("Prompt",typeof(RectTransform));
+        try
+        {
+            var rect=parent.GetComponent<RectTransform>();
+            rect.sizeDelta=new Vector2(1036.8f,496.8f);
+            object[] args={rect,"Cancel","취소",.54f,.88f,null,null};
+            var button=(Component)layout.GetMethod("Action").Invoke(null,args);
+            var caption=(TMP_Text)args[6];
+            var cap=button.transform.Find("ShortcutKey") as RectTransform;
+            Assert.NotNull(cap);
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(TextOverflowModes.Overflow,caption.overflowMode);
+            Assert.Greater(caption.rectTransform.rect.width,150f);
+            Assert.Less(caption.rectTransform.offsetMax.x,-cap.rect.width);
+            for(int lang=0;lang<3;lang++)
+            {
+                string value=Translate("취소",lang);
+                Locale.GetMethod("PrepareFont").Invoke(null,new object[]{caption.font,value});
+                caption.enableAutoSizing=false;
+                caption.fontSize=18f;
+                Assert.LessOrEqual(caption.GetPreferredValues(value).x,caption.rectTransform.rect.width,value);
+            }
+        }
+        finally { UnityEngine.Object.DestroyImmediate(parent); }
+    }
+
     [Test]
     public void LegacySaveDefaultsToKoreanAndPreservesStoryProgress()
     {

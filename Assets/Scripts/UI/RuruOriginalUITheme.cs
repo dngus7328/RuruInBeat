@@ -498,8 +498,11 @@ public static class RuruDialogueLayout
         var image=RuruConsoleUI.Strip(panel,name,left,.045f,right,.235f,Color.clear);
         image.raycastTarget=true;
         label=RuruConsoleUI.Text(image.transform,"Caption",title,.06f,0f,.94f,1f,24f,Cream,TextAlignmentOptions.Center);
-        label.fontSizeMin=20f;
+        label.fontSizeMin=18f;
+        label.overflowMode=TextOverflowModes.Overflow;
         Space(label);
+        label.characterSpacing=0f;
+        label.wordSpacing=2f;
         var button=image.gameObject.AddComponent<Button>();
         button.targetGraphic=label;
         button.navigation=new Navigation{mode=Navigation.Mode.None};
@@ -578,21 +581,24 @@ public static class RuruDialogueLayout
         keyText.raycastTarget=false;
         float minimum=key=="ENTER"?86f:key.Length==3?58f:36f;
         float keyWidth=Mathf.Max(minimum,Mathf.Ceil(keyText.GetPreferredValues(shown).x+18f));
-        float captionWidth=key=="ENTER"||key=="R"?96f:key=="A"?88f:key=="TAB"?50f:58f;
-        // Preserve full-sized hit areas, and align the caption and guide as a pair.
-        rt.anchorMin=new Vector2(.5f,0f);
-        rt.anchorMax=new Vector2(.5f,1f);
+        // The caption uses the remaining real button width, not a Korean-only
+        // fixed width. Reserve a separate right-aligned area for the shortcut.
+        rt.anchorMin=Vector2.zero;
+        rt.anchorMax=Vector2.one;
         rt.pivot=new Vector2(.5f,.5f);
-        rt.sizeDelta=new Vector2(captionWidth,0f);
-        rt.anchoredPosition=new Vector2(-(keyWidth+gap)*.5f,0f);
+        rt.offsetMin=new Vector2(6f,0f);
+        rt.offsetMax=new Vector2(-(keyWidth+gap+6f),0f);
         label.characterSpacing=0f;
         label.wordSpacing=2f;
         label.fontSizeMin=18f;
+        label.enableWordWrapping=false;
+        label.overflowMode=TextOverflowModes.Overflow;
         label.alignment=TextAlignmentOptions.MidlineRight;
         var cr=cap.rectTransform;
-        cr.pivot=new Vector2(.5f,.5f);
+        cr.anchorMin=cr.anchorMax=new Vector2(1f,.5f);
+        cr.pivot=new Vector2(1f,.5f);
         cr.sizeDelta=new Vector2(keyWidth,height);
-        cr.anchoredPosition=new Vector2((captionWidth+gap)*.5f,0f);
+        cr.anchoredPosition=new Vector2(-6f,0f);
         keyText.rectTransform.offsetMin=new Vector2(6f,0f);
         keyText.rectTransform.offsetMax=new Vector2(-6f,0f);
     }
@@ -832,7 +838,7 @@ public sealed class RuruDialogueTools
         var confirm=RuruConsoleUI.Strip(stage,"StorySkipConfirm",0,0,1,1,new Color(.075f,.055f,.105f,.86f));
         confirm.raycastTarget=true;
         skipConfirm=confirm.gameObject;
-        var prompt=RuruConsoleUI.Region(confirm.transform,"Prompt",.23f,.28f,.77f,.74f);
+        var prompt=RuruConsoleUI.Region(confirm.transform,"Prompt",.16f,.28f,.84f,.74f);
         RuruConsoleUI.Text(prompt,"Question","스토리를 건너뛸까요?",0,.75f,1,1,36f,RuruDialogueLayout.Cream,TextAlignmentOptions.Center);
         var detail=RuruConsoleUI.Text(prompt,"Description",skipTutorial!=null?"스토리만 건너뛰거나 실습까지 생략할 수 있습니다.":"현재 스토리를 건너뜁니다.",.02f,.48f,.98f,.74f,24f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
         detail.enableWordWrapping=true;
