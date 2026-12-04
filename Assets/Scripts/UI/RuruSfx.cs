@@ -30,9 +30,9 @@ public sealed class RuruSfx : MonoBehaviour
         new Spec(.19f,.39f,.32f,.12f),
         new Spec(.012f,.55f,.38f,.15f),
         new Spec(.070f,.31f,.34f,.10f,true),
-        new Spec(.012f,1.40f,.18f,.12f,true),
+        new Spec(.012f,1.40f,.85f,.12f,true),
         new Spec(.035f,.34f,.95f,.085f,true),
-        new Spec(.080f,1.10f,.22f,.10f,true)
+        new Spec(0f,1.12f,.65f,0f,true)
     };
     private static RuruSfx instance;
     private static bool unlockPending;
@@ -40,6 +40,7 @@ public sealed class RuruSfx : MonoBehaviour
     private AudioSource[] voices;
     private AudioClip[] playable;
     private float[] last;
+    private int lastBombFrame=-1;
     private readonly HashSet<Button> bound=new HashSet<Button>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -83,14 +84,45 @@ public sealed class RuruSfx : MonoBehaviour
     }
     public static int VoicePriority(Cue cue)
     {
-        // Keep barrage audible under simultaneous note and UI sounds.
-        return cue==Cue.Barrage?80:Specs[(int)cue].combat?160:100;
+        // Dedicated attack transients must remain audible in the music mix.
+        return cue==Cue.Bomb?70:(cue==Cue.Barrage||cue==Cue.Laser)?80:Specs[(int)cue].combat?160:100;
     }
-    public static float PeakLimit(Cue cue)=>cue==Cue.Barrage?.85f:.70f;
+    public static float PeakLimit(Cue cue)=>(cue==Cue.Barrage||cue==Cue.Laser)?.85f:.70f;
     public static float NormalizationGain(Cue cue,float peak)
     {
         if(peak<=.00001f)return 1f;
         return Mathf.Min(cue==Cue.Barrage?4f:2.5f,PeakLimit(cue)/peak);
+    }
+    // Locate the first substantial attack in the early bomb waveform.
+    // Five-millisecond RMS blocks suppress encoder noise; search only the
+    // first 300 ms, rather than trimming to a later tail peak.
+    public static int BombAttackFrame(float[] pcm,int channels,int rate)
+    {
+        if(pcm==null||channels<=0||rate<=0)return 0;
+        int window=Mathf.Max(1,Mathf.RoundToInt(rate*.005f));
+        int limit=Mathf.Min(pcm.Length/channels,Mathf.RoundToInt(rate*.30f));
+        if(limit<window)return 0;
+        int blocks=limit/window;
+        float[] energy=new float[blocks];
+        float max=0f;
+        for(int b=0;b<blocks;b++)
+        {
+            double sum=0d;
+            int first=b*window*channels;
+            for(int j=0;j<window*channels;j++)
+            {
+                float sample=pcm[first+j];
+                sum+=(double)sample*sample;
+            }
+            energy[b]=Mathf.Sqrt((float)(sum/(window*channels)));
+            max=Mathf.Max(max,energy[b]);
+        }
+        if(max<.0001f)return 0;
+        // Preserve the attack itself, with 1ms of lead for a clean edge.
+        for(int b=0;b<blocks;b++)
+            if(energy[b]>=max*.15f)
+                return Mathf.Max(0,b*window-Mathf.RoundToInt(rate*.001f));
+        return 0;
     }
     private static AudioClip Trim(AudioClip raw,Spec spec,Cue cue)
     {
@@ -101,11 +133,22 @@ public sealed class RuruSfx : MonoBehaviour
         int frames=end-first,channels=raw.channels;
         var pcm=new float[frames*channels];
         if(!raw.GetData(pcm,first))return null;
+        if(cue==Cue.Bomb)
+        {
+            int attack=BombAttackFrame(pcm,channels,raw.frequency);
+            if(attack>0&&attack<frames)
+            {
+                float[] aligned=new float[(frames-attack)*channels];
+                Array.Copy(pcm,attack*channels,aligned,0,aligned.Length);
+                pcm=aligned;
+                frames-=attack;
+            }
+        }
         float peak=0f;
         foreach(float v in pcm)peak=Mathf.Max(peak,Mathf.Abs(v));
         float gain=NormalizationGain(cue,peak);
         int fadeIn=Mathf.Max(1,Mathf.RoundToInt(raw.frequency*.002f));
-        int fadeOut=Mathf.Max(1,Mathf.RoundToInt(raw.frequency*Mathf.Min(.025f,(end-first)/(float)raw.frequency*.2f)));
+        int fadeOut=Mathf.Max(1,Mathf.RoundToInt(raw.frequency*Mathf.Min(.025f,frames/(float)raw.frequency*.2f)));
         for(int n=0;n<frames;n++)
         {
             float envelope=Mathf.Min(1f,Mathf.Min(n/(float)fadeIn,(frames-1-n)/(float)fadeOut));
@@ -125,7 +168,14 @@ public sealed class RuruSfx : MonoBehaviour
         var spec=Specs[i];
         if(!Application.isFocused||spec.combat&&AudioListener.pause)return true;
         float now=Time.unscaledTime;
-        if(now-instance.last[i]<spec.gap)return true;
+        if(cue==Cue.Bomb)
+        {
+            // Each detonation owns its event. Coincident blasts share one
+            // transient, but separate frames cannot lose sound to a cooldown.
+            if(instance.lastBombFrame==Time.frameCount)return true;
+            instance.lastBombFrame=Time.frameCount;
+        }
+        else if(now-instance.last[i]<spec.gap)return true;
         instance.last[i]=now;
         var voice=instance.voices[i];
         voice.volume=CurrentGain(spec.gain);
@@ -272,6 +322,7 @@ public sealed class RuruSfx : MonoBehaviour
     }
     private void StopAll()
     {
+        lastBombFrame=-1;
         if(voices==null)return;
         for(int i=0;i<voices.Length;i++)
         {if(voices[i]!=null)voices[i].Stop();last[i]=-1000f;}

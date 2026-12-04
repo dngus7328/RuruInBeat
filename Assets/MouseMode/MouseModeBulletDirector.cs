@@ -258,7 +258,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public double lastLaserTime;
         public MouseModeChartData musicalChart;
         public readonly List<RectTransform> pellets = new List<RectTransform>();
-        public bool wasFiring, impactConsumed;
+        public bool wasFiring, impactConsumed, bombSoundConsumed;
     }
 
     private readonly List<SpecialAttack> specialAttacks = new List<SpecialAttack>();
@@ -2467,7 +2467,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 if ((bomb||a.spec.kind==AttackKind.Laser)&&
                     ShouldPlayAttackImpact(now,a.fireStart,a.fireEnd,bomb))
                 {
-                    RuruSfx.Play(bomb?RuruSfx.Cue.Bomb:RuruSfx.Cue.Laser);
+                    if(!bomb)RuruSfx.Play(RuruSfx.Cue.Laser);
                     PlayAttackImpact(bomb,a.fireStart,now);
                 }
             }
@@ -2513,6 +2513,12 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         // Allow a late first frame, but never replay old volleys on a seek.
         double audibleStart=Math.Max(0d,launch);
         return now>=audibleStart&&now-audibleStart<=.25d;
+    }
+
+    public static bool ShouldPlayBombExplosion(double now,double fireStart)
+    {
+        // A skipped/expired explosion must never play its sound on a seek.
+        return now>=fireStart&&now-fireStart<RuruBombTelegraphGraphic.FlashSeconds;
     }
 
     public static bool ShouldPlayAttackImpact(double now,double fireStart,double fireEnd,bool bomb)
@@ -2869,6 +2875,14 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         else
         {
             a.bombEffect.SetExplosion(target,diameter,(float)(now-a.fireStart),motion);
+            // The very same update that replaces the incoming orb with its
+            // detonation flash owns the sound. Not travel, fuse or fragments.
+            if(!a.bombSoundConsumed)
+            {
+                a.bombSoundConsumed=true;
+                if(ShouldPlayBombExplosion(now,a.fireStart))
+                    RuruSfx.Play(RuruSfx.Cue.Bomb);
+            }
             // Child projectiles are independently scheduled and collide.
             // The incoming body and countdown are only advance information.
         }

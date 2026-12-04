@@ -102,7 +102,7 @@ public sealed class TitleButtonSpriteEditModeTests
         {
             object value=Enum.Parse(cue,name);
             bool barrage=name=="Barrage";
-            float limit=barrage?.85f:.70f;
+            float limit=(barrage||name=="Laser")?.85f:.70f;
             Assert.AreEqual(limit,(float)peakLimit.Invoke(null,new[]{value}),.0001f,name);
             foreach(float input in new[]{.01f,.2f,.6f,1.4f})
             {
@@ -110,11 +110,53 @@ public sealed class TitleButtonSpriteEditModeTests
                 Assert.LessOrEqual(g*input,limit+.0001f,name);
                 Assert.LessOrEqual(g,barrage?4f:2.5f,name);
             }
-            int expected=barrage?80:(name=="Hit"||name=="Laser"||name=="Bomb")?160:100;
+            int expected=name=="Bomb"?70:(barrage||name=="Laser")?80:name=="Hit"?160:100;
             Assert.AreEqual(expected,(int)priority.Invoke(null,new[]{value}),name);
         }
         Assert.AreEqual(0f,(float)mix.Invoke(null,new object[]{1f,0f,.95f}),.0001f);
         Assert.AreEqual(.2375f,(float)mix.Invoke(null,new object[]{.5f,.5f,.95f}),.0001f);
+    }
+
+    [Test]
+    public void BombOnsetAlignmentRemovesQuietLeadWithoutCuttingAttack()
+    {
+        Type type=Type.GetType("RuruSfx, Assembly-CSharp");
+        Assert.NotNull(type);
+        var onset=type.GetMethod("BombAttackFrame");
+        Assert.NotNull(onset);
+        const int rate=10000,channels=2;
+        float[] pcm=new float[rate*channels];
+        for(int n=0;n<900;n++)for(int c=0;c<channels;c++)pcm[n*channels+c]=.001f;
+        for(int n=900;n<1400;n++)for(int c=0;c<channels;c++)pcm[n*channels+c]=.5f;
+        int start=(int)onset.Invoke(null,new object[]{pcm,channels,rate});
+        Assert.AreEqual(890,start);
+        Assert.AreEqual(0,(int)onset.Invoke(null,new object[]{new float[rate*channels],channels,rate}));
+        var raw=Resources.Load<AudioClip>("RuruSfx/Bomb");
+        Assert.NotNull(raw);
+        var samples=new float[raw.samples*raw.channels];
+        Assert.IsTrue(raw.GetData(samples,0));
+        int measured=(int)onset.Invoke(null,new object[]{samples,raw.channels,raw.frequency});
+        Assert.Greater(measured,0);
+        Assert.Less(measured/(float)raw.frequency,.30f);
+        var specs=(Array)type.GetField("Specs",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+        var laser=specs.GetValue(10);
+        var bomb=specs.GetValue(12);
+        Assert.AreEqual(.85f,(float)laser.GetType().GetField("gain").GetValue(laser),.0001f);
+        Assert.AreEqual(.65f,(float)bomb.GetType().GetField("gain").GetValue(bomb),.0001f);
+        Assert.AreEqual(0f,(float)bomb.GetType().GetField("gap").GetValue(bomb),.0001f);
+    }
+
+    [Test]
+    public void BombSoundBelongsOnlyToTheDetonationFlash()
+    {
+        Type type=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
+        Assert.NotNull(type);
+        var due=type.GetMethod("ShouldPlayBombExplosion");
+        Assert.NotNull(due);
+        Assert.IsFalse((bool)due.Invoke(null,new object[]{1.99d,2d}));
+        Assert.IsTrue((bool)due.Invoke(null,new object[]{2d,2d}));
+        Assert.IsTrue((bool)due.Invoke(null,new object[]{2.016d,2d}));
+        Assert.IsFalse((bool)due.Invoke(null,new object[]{2.30d,2d}));
     }
 
     [Test]
