@@ -23,6 +23,26 @@ public sealed class TitleButtonSpriteEditModeTests
     }
 
     [Test]
+    public void SuppliedSfxResourcesExistAndUseDecompressedAudio()
+    {
+        Type type=Type.GetType("RuruSfx, Assembly-CSharp");
+        Assert.NotNull(type);
+        Type cue=type.GetNestedType("Cue");
+        Assert.NotNull(cue);
+        var names=Enum.GetNames(cue);
+        Assert.AreEqual(13,names.Length);
+        foreach(string name in names)
+        {
+            var clip=Resources.Load<AudioClip>("RuruSfx/"+name);
+            Assert.NotNull(clip,"Missing sound: "+name);
+            Assert.AreEqual(AudioClipLoadType.DecompressOnLoad,clip.loadType,name);
+        }
+        var specs=(Array)type.GetField("Specs",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+        var typing=specs.GetValue(Convert.ToInt32(Enum.Parse(cue,"DialogueType")));
+        Assert.AreEqual(.35f,(float)typing.GetType().GetField("gain").GetValue(typing),.0001f);
+    }
+
+    [Test]
     public void ExistingMenuButtonsHaveAllThreeArtworkReferences()
     {
         const string path = "Assets/Scene/TitleScene.unity";

@@ -168,3 +168,7 @@
 ## 2026-12-04 / SFX-01 — 사용자 음원 이벤트 연결
 - 사용자 첨부 14개 MP3 실측, 게임시작음 두 파일 동일 Git blob bb4af5fe61acc126a909c26255f49f2daf8c200e, 13종 사용. 기준 1e99b4944b674e23e9e5018c08378ef13cdd13a4. 원본 13개 동일 바이트 UnityPackage 별도 제공; 현재 GitHub에서 동일 blob 확인된 클릭/대사넘김/대사출력 3종만 Resources/RuruSfx에 원본 복사. 나머지 10종 GitHub 바이너리 직접 전송 제약으로 사용자 로컬 패키지 import 필요(원본 SHA/경로 확인). 기존 Sound 경로 보존. 전체 음원 적용 완료 주장 금지.
 - RuruSfx 공통 2D 13종, 무음/잔향 비파괴 PCM trim 및 .70 peak 제한, cue당 1 voice/쿨다운, 전체×효과 볼륨. 실제 버튼·유효 선곡 이동·대사 전진 및 출력, 공백/구두점·즉시 완성 무음. 카운트다운/GO 기존 DSP·재개/모니터 개폐/피격 교체(기존 fallback), 탄막 발사 90ms 이내 및 동시발사 85ms 제한/폭탄 파편 제외, 레이저/폭탄 기존 impact gate. 시각효과 OFF와 독립. 오류 발견 실제 한국어 원문 2컷, 실제 해금 증가 비교 후 선곡/라이브러리 알림 1회. 기존 타격음/BGM/판정·채보·발사 시각·UI 보존. 모션/음량/재생 구간 제작 판단; 실제 Unity 컴파일/실행/혼합 청취 NOT_RUN. AUD-EXT-001~013 기존 출처 원문 보존, 개별 URL·권리·게임 내 크레딧 검수 OPEN.
+
+## 2026-12-04 / SFX-02 — 타자음 강화 및 누락 리소스 연결
+- 사용자 피드백: 스토리 대사 타자음이 너무 약함. 원복 985780ff5a932a14303f1074732b0fbbf16b97a4. RuruSfx DialogueType gain .14→.35(같은 설정에서 2.5배, 약 +7.96dB), 기존 43ms 구간/45ms 재생 간격, 전체×효과 볼륨 및 원본 음원·대사/튜토리얼·다른 음량/판정·씬 유지. 수치는 제작 판단이며 실제 혼합 청취 필요.
+- 이전 SFX-01 이후 확인한 Assets/Sound 원본 13종 중 10종은 Resources/RuruSfx에 없었음. 기존 Git blob 그대로 새 Resources 경로에 연결, 동일 DecompressOnLoad/PCM/2D importer 메타를 독립 GUID로 생성. 기존 원본과 3종, 사용자 병합 내용 보존. 별도 UnityPackage 불필요. 13종 로드 및 타자음 게인 EditMode 검사 추가. 정적 경로/원본 blob 비교 수행, Unity 컴파일/실행/혼합 청취 NOT_RUN. 개별 권리 및 크레딧 검수 OPEN.

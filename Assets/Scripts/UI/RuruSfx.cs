@@ -22,7 +22,7 @@ public sealed class RuruSfx : MonoBehaviour
     private static readonly Spec[] Specs={
         new Spec(.075f,.36f,.33f,.045f),
         new Spec(.050f,.16f,.27f,.060f),
-        new Spec(.055f,.098f,.14f,.045f),
+        new Spec(.055f,.098f,.35f,.045f),
         new Spec(.012f,.76f,.36f,.30f),
         new Spec(.010f,.85f,.32f,.30f),
         new Spec(.29f,1.19f,.40f,.15f),
