@@ -54,7 +54,7 @@ esc를 누르면 돌아갑니다.	Esc: Back	Esc：戻る
 피노를 움직여 붉은 탄막을 피해요.	Move Pino to dodge red bullets.	ピノを動かして赤い弾幕を避けよう。
 L 노트의 두 원이 겹칠 때 클릭해요.	Left-click when the rings meet on an L note.	Lノーツの円が重なったら左クリック。
 R 노트의 두 원이 겹칠 때 클릭해요.	Right-click when the rings meet on an R note.	Rノーツの円が重なったら右クリック。
-W 노트를 따라 끝까지 휠을 돌려요.	Scroll once at the start and end of a W note.	Wノーツの始点と終点でホイールを1回ずつ。
+W 노트의 시작과 끝에서 휠을 한 번씩 돌려요.	Scroll once at the start and end of a W note.	Wノーツの始点と終点でホイールを1回ずつ。
 ESC  /  일시정지 및 재개	Esc / Pause or resume	Esc / 一時停止・再開
 튜토리얼 다시 하기	Replay tutorial	チュートリアルをやり直す
 일시정지	Paused	一時停止
@@ -123,3 +123,8 @@ ESC  /  일시정지 및 재개	Esc / Pause or resume	Esc / 一時停止・再�
 내일의 나	Tomorrow's Me	明日の私
 한 판만 더	Just One More Try	あと1回だけ
 이어하기	Pick Up Where We Left Off	続きから
+루루 인 비트	Ruru In Beat	ルル・イン・ビート
+클릭으로 선택 · 다시 클릭하면 시작	Click to select · Click again to play	クリックで選択・再クリックで開始
+재킷 이미지 준비 중	Jacket art coming soon	ジャケット準備中
+레벨	Level	レベル
+판정 보정	Timing offset	判定調整

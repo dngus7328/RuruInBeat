@@ -140,34 +140,26 @@ public static class RuruLocale
         LanguageChanged?.Invoke();
     }
 
-    // Candidate fallback: prefer an explicitly packaged TMP asset, otherwise
-    // use a Japanese typeface that is already installed on the player's OS.
-    // No operating-system font files are copied or redistributed.
+    // The redistributable M PLUS 1p Bold TTF is packaged with its OFL.
+    // Paperlogy remains the primary face; the fallback adds missing glyphs.
     public static void PrepareFont(TMP_FontAsset primary,string value)
     {
         if(primary==null)return;
         bool needsJapanese=Current==SongSelectLanguage.Japanese;
         if(!needsJapanese&&!string.IsNullOrEmpty(value))
-            foreach(char c in value)if(c>='\u3040'&&c<='\u30ff'){needsJapanese=true;break;}
+            foreach(char c in value)
+                if((c>='\u3040'&&c<='\u30ff')||(c>='\u3400'&&c<='\u9fff')){needsJapanese=true;break;}
         if(!needsJapanese)return;
         if(!attemptedJapaneseFont)
         {
             attemptedJapaneseFont=true;
-            japaneseFallback=Resources.Load<TMP_FontAsset>("Localization/JapaneseFont");
-            if(japaneseFallback==null)
+            var source=Resources.Load<Font>("Localization/MPLUS1p-Bold");
+            if(source!=null)
             {
-                var names=Font.GetOSInstalledFontNames();
-                string[] preferred={"Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","Yu Gothic","Meiryo","Hiragino Sans","IPA Gothic"};
-                foreach(var name in preferred)
-                {
-                    if(Array.IndexOf(names,name)<0)continue;
-                    var osFont=Font.CreateDynamicFontFromOSFont(name,36);
-                    if(osFont==null)continue;
-                    japaneseFallback=TMP_FontAsset.CreateFontAsset(osFont);
-                    if(japaneseFallback!=null){japaneseFallback.isMultiAtlasTexturesEnabled=true;break;}
-                }
+                japaneseFallback=TMP_FontAsset.CreateFontAsset(source);
+                if(japaneseFallback!=null)japaneseFallback.isMultiAtlasTexturesEnabled=true;
             }
-            if(japaneseFallback==null)Debug.LogWarning("[Locale] Japanese font is unavailable. A redistributable bundled font is required before release.");
+            if(japaneseFallback==null)Debug.LogError("[Locale] Bundled Japanese font could not be initialized.");
         }
         if(japaneseFallback==null||primary==japaneseFallback)return;
         if(primary.fallbackFontAssetTable==null)primary.fallbackFontAssetTable=new List<TMP_FontAsset>();

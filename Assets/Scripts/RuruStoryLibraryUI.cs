@@ -132,7 +132,7 @@ public sealed class RuruStoryLibraryUI
             RuruLocale.Render(states[i],!open?"잠김":Complete(e)?"감상 완료":"미감상");
             states[i].color=!open?Locked:Complete(e)?RuruConsoleUI.Mint:RuruConsoleUI.Rose;
         }
-        if(episodes.Count==0){detailTitle.text="등록된 이야기 없음";detailCondition.text="";synopsis.text="스토리 편집기에서 에피소드를 추가할 수 있습니다.";duration.text="";cover.enabled=false;readButton.interactable=false;return;}
+        if(episodes.Count==0){RuruLocale.Render(detailTitle,"등록된 이야기 없음");detailCondition.text="";RuruLocale.Render(synopsis,"스토리 편집기에서 에피소드를 추가할 수 있습니다.");duration.text="";cover.enabled=false;readButton.interactable=false;return;}
         var current=episodes[selected];bool available=Unlocked(current);
         RuruLocale.Render(detailTitle,available?current.story.title:"???");
         detailCondition.text=current.prologue?RuruLocale.Translate("프롤로그"):current.requiredClears==0?RuruLocale.Translate("튜토리얼 이후"):RuruLocale.Format("서로 다른 일반곡 {0} / {1}곡 클리어",Mathf.Min(clears,current.requiredClears),current.requiredClears);

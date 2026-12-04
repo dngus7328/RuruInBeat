@@ -157,6 +157,8 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     public void SetLanguage(SongSelectLanguage next)
     {
         language=next;
+        var listHeading=transform.Find("TrackListPanel/BrowseBar/LibraryListTitle")?.GetComponent<TMP_Text>();
+        if(listHeading!=null) RuruLocale.Bind(listHeading,"곡 목록");
         if(searchPlaceholder != null)
             searchPlaceholder.text=Get("searchPlaceholder");
         if(filterTitle != null)

@@ -405,7 +405,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         BuildCatalog();
         SortSongs(false);
         BindStoryLibraryButton();
-        RuruLocale.BindRoot(transform);
+        // Prepare actual authored TMP faces including the search field,
+        // without translating arbitrary song titles or player-entered text.
+        foreach(var label in GetComponentsInChildren<TMP_Text>(true)) RuruLocale.PrepareFont(label.font,label.text);
     }
 
 
@@ -766,6 +768,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         var header = ChildText("PageHeading");
         if(header != null) RuruLocale.Bind(header,"곡 선택");
+        RuruLocale.Bind(ChildText("PageSubtitle"),"루루 인 비트");
+        RuruLocale.Bind(ChildText("TrackListPanel/ListSubheading"),"클릭으로 선택 · 다시 클릭하면 시작");
+        RuruLocale.Bind(ChildText("TrackListPanel/ListHeading"),"곡 목록");
         SetPrototypeLabel("PageSubtitle",
             "곡 선택  /  SELECT TRACK", "ARCADE RHYTHM / SONG SELECT");
         SetPrototypeLabel("TrackListPanel/ListHeading", "TRACK LIST",

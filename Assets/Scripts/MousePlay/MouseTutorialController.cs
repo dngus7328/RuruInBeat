@@ -126,6 +126,15 @@ public sealed class MouseTutorialController : MonoBehaviour
     private GameObject dialogueOverlay;
     private GameObject guideRoot;
     private TextMeshProUGUI speakerText;
+    private string activeSpeaker = "";
+    private void SetSpeaker(string raw)
+    {
+        activeSpeaker=raw??"";
+        if(speakerText==null)return;
+        string display=RuruLocale.Speaker(activeSpeaker);
+        RuruLocale.PrepareFont(speakerText.font,display);
+        speakerText.text=display;
+    }
     private TextMeshProUGUI dialogueText;
     private RuruDialogueTools dialogueTools;
     private static bool retryPracticeOnly;
@@ -448,7 +457,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     private void ShowOpeningLine()
     {
         StoryLine line = openingLines[introIndex];
-        speakerText.text = line.speaker ?? "";
+        SetSpeaker(line.speaker);
         RuruLocale.Render(dialogueText,line.text ?? "");
         dialogueTools.Record(speakerText.text,dialogueText.text);
         RuruLocale.Bind(dialogueButtonLabel,introIndex == openingLines.Length - 1 ? "연습 시작" : "다음");
@@ -638,7 +647,7 @@ public sealed class MouseTutorialController : MonoBehaviour
                     }
                 }
                 string hint = RuruLocale.Translate(MovementProfileHint(lineIndex, lineFinished, auto, distanceMoved[0]));
-                if (profileHint.text != hint) profileHint.text = hint;
+                if (profileHint.text != hint) { RuruLocale.PrepareFont(profileHint.font,hint); profileHint.text = hint; }
             }
             bool neutral = !Input.GetMouseButton(0) && !Input.GetMouseButton(1) &&
                 Mathf.Abs(Input.mouseScrollDelta.y) <= .01f;
@@ -703,7 +712,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         var portrait = AddRect("OriginalPinoExpression",crop,new Vector2(.5f,.5f),new Vector2(.5f,.5f));
         profilePortrait = AddImage(portrait,Color.white,false);
         profilePortrait.preserveAspect = true;
-        var speaker=RuruConsoleUI.Text(profileWindow,"Speaker","피노",150f/w,116f/h,226f/w,146f/h,24f,RuruConsoleUI.Mint);
+        var speaker=RuruConsoleUI.Text(profileWindow,"Speaker",RuruLocale.Speaker("피노"),150f/w,116f/h,226f/w,146f/h,24f,RuruConsoleUI.Mint);
         speaker.enableAutoSizing=false;
         // Keep the portrait and text columns intact; use the former footer
         // as breathing room for the longest existing Korean sentence.
@@ -769,6 +778,22 @@ public sealed class MouseTutorialController : MonoBehaviour
         float width=rect.width>30f?rect.width-2f:468f;
         float height=rect.height>30f?rect.height-2f:97f;
         string wrapped=speech;
+        // Japanese uses TMP line-breaking rules rather than the Korean
+        // word-based wrapper. Size is still measured against the same region.
+        if(RuruLocale.Current==SongSelectLanguage.Japanese)
+        {
+            profileText.enableWordWrapping=true;
+            for(float size=MovementProfileBodySize;size>=20f;size-=1f)
+            {
+                profileText.fontSize=size;
+                if(profileText.GetPreferredValues(speech,width,32767f).y<=height)break;
+            }
+            profileText.text=speech;
+            profileText.maxVisibleCharacters=0;
+            profileText.ForceMeshUpdate();
+            return;
+        }
+        profileText.enableWordWrapping=false;
         // Prefer the existing 30pt body. Reduce only when actual measured
         // line count/height requires it, never truncate a story line.
         for(float size=MovementProfileBodySize;size>=20f;size-=1f)
@@ -811,7 +836,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         songSelectButton.gameObject.SetActive(false);
         // Legacy checkpoint path has no story title or dialogue counter.
         bool previousDone = passed[chapter - 1];
-        speakerText.text = previousDone && chapter % 2 == 0 ? "루루" : "피노";
+        SetSpeaker(previousDone && chapter % 2 == 0 ? "루루" : "피노");
         string reaction = previousDone ? ChapterText(storyData != null ? storyData.chapterSuccess : null, ChapterSuccess, chapter - 1) :
             (storyData != null ? storyData.checkpointFailure : "조금 놓쳐도 괜찮아. 다음 곡에서 다시 시도할 수 있어.");
         dialogueText.text = RuruLocale.Translate(reaction) + "\n" + RuruLocale.Translate(ChapterText(storyData != null ? storyData.chapterLead : null, ChapterLead, chapter));
@@ -885,7 +910,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     private void ShowClosingLine()
     {
         StoryLine line = closingLines[outroIndex];
-        speakerText.text = line.speaker ?? "";
+        SetSpeaker(line.speaker);
         bool allPassed = Array.TrueForAll(passed, value => value);
         string incomplete = storyData != null ? storyData.incompleteClosing :
             "…완벽하진 않았지만, 여기까지 해냈어. 다시 연습할 수도 있겠지.";
@@ -968,7 +993,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     private void UpdatePortrait(StoryLine line = null)
     {
         if (luluPortrait == null || pinoPortrait == null || speakerText == null) return;
-        bool pinoSpeaking = speakerText.text == "피노";
+        bool pinoSpeaking = activeSpeaker == "피노";
         int expression = 1;
         if (completed)
         {
@@ -989,7 +1014,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         if (line != null && line.expression >= 0) expression = line.expression;
 
         if (pinoSpeaking) pinoExpression=expression;
-        else if (speakerText.text == "루루") luluExpression=expression;
+        else if (activeSpeaker == "루루") luluExpression=expression;
         UpdateActor(luluPortrait,conversationTheme!=null?conversationTheme.luluDialoguePortraits:null,luluExpression,!pinoSpeaking,
             line != null ? line.leftPortrait : null, line != null && line.hideLeft);
         UpdateActor(pinoPortrait,conversationTheme!=null?conversationTheme.pinoDialoguePortraits:null,pinoExpression,pinoSpeaking,
@@ -1058,7 +1083,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         dialogueTools.SetSkipAllowed(true);
         if(!allStepsPassed)
         {
-            speakerText.text="루루";
+            SetSpeaker("루루");
             RuruLocale.Render(dialogueText,storyData!=null&&!string.IsNullOrWhiteSpace(storyData.incompleteClosing)?storyData.incompleteClosing:"…연습을 한 번 더 해 볼까.");
             var failureLine=new StoryLine{speaker="루루",expression=0,hideRight=true};
             ApplyStoryBackground(failureLine,false);
@@ -1071,7 +1096,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         else if (closingLines.Length > 0) ShowClosingLine();
         else
         {
-            speakerText.text = "";
+            SetSpeaker("");
             dialogueText.text = "";
             dialogueText.maxVisibleCharacters = int.MaxValue;
             ShowClosingActions();
