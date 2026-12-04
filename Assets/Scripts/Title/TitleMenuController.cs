@@ -82,6 +82,8 @@ public class TitleMenuController : MonoBehaviour
             settingsPanel.SetActive(false);
         }
         RefreshMenuInteractability();
+        // The authored static title/settings captions are registered once, not polled.
+        foreach(var root in gameObject.scene.GetRootGameObjects()) RuruLocale.BindRoot(root.transform);
     }
 
     private static void SetMenuCaption(Button button,string caption)

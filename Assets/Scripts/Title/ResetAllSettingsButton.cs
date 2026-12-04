@@ -42,6 +42,7 @@ public class ResetAllSettingsButton : MonoBehaviour
 
         if (confirmPanel != null)
         {
+            ExitConfirmController.CompactPopup(confirmPanel.transform,messageText,confirmButton,cancelButton);
             confirmPanel.SetActive(false);
         }
     }
@@ -78,9 +79,9 @@ public class ResetAllSettingsButton : MonoBehaviour
     {
         if (messageText != null)
         {
-            messageText.text =
-                "모든 설정을 기본값으로 초기화합니다. " +
-                "하시겠습니까?";
+            RuruLocale.Bind(messageText,"모든 설정을 기본값으로 초기화합니다. 하시겠습니까?");
+            if(confirmButton!=null)RuruLocale.Bind(confirmButton.GetComponentInChildren<TMP_Text>(true),"네");
+            if(cancelButton!=null)RuruLocale.Bind(cancelButton.GetComponentInChildren<TMP_Text>(true),"아니오");
         }
 
         if (confirmPanel != null)
@@ -160,6 +161,7 @@ public class ResetAllSettingsButton : MonoBehaviour
         data.brightness = 100f;
         data.effectDisplay = true;
         data.comboOpacity = .25f;
+        RuruLocale.SetLanguage(SongSelectLanguage.Korean, false);
 
         // =========================
         // AUDIO

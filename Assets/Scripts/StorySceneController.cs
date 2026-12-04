@@ -116,9 +116,9 @@ public sealed class StorySceneController : MonoBehaviour
         {
             titleLabel.text = "STORY";
             speakerLabel.text = "";
-            bodyLabel.text = "스토리 데이터가 비어 있습니다.";
+            RuruLocale.Render(bodyLabel,"스토리 데이터가 비어 있습니다.");
             bodyLabel.maxVisibleCharacters = int.MaxValue;
-            nextLabel.text = "돌아가기";
+            RuruLocale.Bind(nextLabel,"돌아가기");
             leftPortrait.enabled = rightPortrait.enabled = false;
             background.sprite = null;
             background.color = RuruConsoleUI.Ink;
@@ -143,14 +143,14 @@ public sealed class StorySceneController : MonoBehaviour
         bool narration=line.kind==StoryLineKind.Narration;
         bool pause=line.kind==StoryLineKind.Pause;
         speakerLabel.gameObject.SetActive(!narration&&!pause);
-        speakerLabel.text = narration||pause ? "" : line.speaker ?? "";
-        if(!pause) dialogueTools.Record(speakerLabel.text,line.text);
+        speakerLabel.text = narration||pause ? "" : RuruLocale.Speaker(line.speaker);
+        if(!pause) dialogueTools.Record(speakerLabel.text,RuruLocale.Translate(line.text));
         var bodyRect=bodyLabel.rectTransform;
         bodyRect.anchorMax=new Vector2(bodyRect.anchorMax.x,narration?.88f:.70f);
         bodyLabel.color=RuruDialogueLayout.Cream;
         speakerLabel.color = line.speaker == "피노" ? RuruConsoleUI.Mint : RuruConsoleUI.Lilac;
         bodyLabel.maxVisibleCharacters = int.MaxValue;
-        bodyLabel.text = pause ? "" : line.text ?? "";
+        RuruLocale.Render(bodyLabel,pause ? "" : line.text ?? "");
         bodyLabel.ForceMeshUpdate();
         total = bodyLabel.textInfo.characterCount;
         elapsed = 0;
@@ -179,7 +179,7 @@ public sealed class StorySceneController : MonoBehaviour
         bool more = false;
         for (int i = index + 1; i < story.lines.Length; i++)
             if (story.lines[i] != null) { more = true; break; }
-        nextLabel.text = more ? "다음" : "마무리";
+        RuruLocale.Bind(nextLabel,more ? "다음" : "마무리");
         if (soundSource != null)
         {
             soundSource.Stop();

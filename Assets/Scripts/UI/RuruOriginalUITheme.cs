@@ -184,6 +184,7 @@ public static class RuruConsoleUI
     {
         if(font==null||string.IsNullOrEmpty(value))return font!=null;
         PrepareFont(font);
+        if(Application.isPlaying) RuruLocale.PrepareFont(font,value);
         // Asking TMP to add missing characters uses the existing embedded TTF.
         // Do not replace Korean characters with similar words or square marks.
         uint[] missing;
@@ -196,7 +197,7 @@ public static class RuruConsoleUI
         if(theme!=null)
         {
             var f=theme.interfaceFont; // All visible text uses the approved Paperlogy-7Bold asset.
-            if(f!=null) return PrepareFont(f);
+            if(f!=null) { if(Application.isPlaying) RuruLocale.PrepareFont(f,null); return PrepareFont(f); }
         }
         return PrepareFont(TMP_Settings.defaultFontAsset);
     }
@@ -205,7 +206,8 @@ public static class RuruConsoleUI
         var label=Region(parent,name,l,b,r,t).gameObject.AddComponent<TextMeshProUGUI>();
         label.font=Font(display);
         EnsureGlyphs(label.font,value);
-        label.text=value; label.color=color; label.alignment=alignment;
+        if(Application.isPlaying) RuruLocale.Bind(label,value); else label.text=value;
+        label.color=color; label.alignment=alignment;
         label.enableWordWrapping=false; label.enableAutoSizing=true;
         label.fontSize=size; label.fontSizeMin=size*.50f; label.fontSizeMax=size;
         label.overflowMode=TextOverflowModes.Ellipsis; label.raycastTarget=false;
@@ -298,7 +300,7 @@ public static class RuruPauseMenuVisual
             row.gameObject.SetActive(true);
             label.gameObject.SetActive(true);
             label.enabled=true;
-            label.text=tutorial?(i==1?"다시 연습":i==2?"튜토리얼 스킵":Labels[i]):Labels[i];
+            RuruLocale.Bind(label,tutorial?(i==1?"다시 연습":i==2?"튜토리얼 스킵":Labels[i]):Labels[i]);
             label.color=Cream;
             RuruDialogueLayout.Space(label);
             label.alignment=tutorial?TextAlignmentOptions.Center:TextAlignmentOptions.MidlineLeft;
@@ -344,7 +346,7 @@ public static class RuruPauseMenuVisual
             heading.anchorMin=new Vector2(0,.77f);heading.anchorMax=new Vector2(1,1);
             heading.offsetMin=heading.offsetMax=Vector2.zero;
             var label=heading.GetComponent<TMP_Text>();
-            if(label!=null){label.text="일시정지";label.alignment=TextAlignmentOptions.Center;label.fontSize=34;label.fontSizeMax=34;}
+            if(label!=null){RuruLocale.Bind(label,"일시정지");label.alignment=TextAlignmentOptions.Center;label.fontSize=34;label.fontSizeMax=34;}
         }
         for(int i=0;i<3;i++)
         {
@@ -496,8 +498,11 @@ public static class RuruDialogueLayout
         var image=RuruConsoleUI.Strip(panel,name,left,.045f,right,.235f,Color.clear);
         image.raycastTarget=true;
         label=RuruConsoleUI.Text(image.transform,"Caption",title,.06f,0f,.94f,1f,24f,Cream,TextAlignmentOptions.Center);
-        label.fontSizeMin=20f;
+        label.fontSizeMin=18f;
+        label.overflowMode=TextOverflowModes.Overflow;
         Space(label);
+        label.characterSpacing=0f;
+        label.wordSpacing=2f;
         var button=image.gameObject.AddComponent<Button>();
         button.targetGraphic=label;
         button.navigation=new Navigation{mode=Navigation.Mode.None};
@@ -576,21 +581,24 @@ public static class RuruDialogueLayout
         keyText.raycastTarget=false;
         float minimum=key=="ENTER"?86f:key.Length==3?58f:36f;
         float keyWidth=Mathf.Max(minimum,Mathf.Ceil(keyText.GetPreferredValues(shown).x+18f));
-        float captionWidth=key=="ENTER"||key=="R"?96f:key=="A"?88f:key=="TAB"?50f:58f;
-        // Preserve full-sized hit areas, and align the caption and guide as a pair.
-        rt.anchorMin=new Vector2(.5f,0f);
-        rt.anchorMax=new Vector2(.5f,1f);
+        // The caption uses the remaining real button width, not a Korean-only
+        // fixed width. Reserve a separate right-aligned area for the shortcut.
+        rt.anchorMin=Vector2.zero;
+        rt.anchorMax=Vector2.one;
         rt.pivot=new Vector2(.5f,.5f);
-        rt.sizeDelta=new Vector2(captionWidth,0f);
-        rt.anchoredPosition=new Vector2(-(keyWidth+gap)*.5f,0f);
+        rt.offsetMin=new Vector2(6f,0f);
+        rt.offsetMax=new Vector2(-(keyWidth+gap+6f),0f);
         label.characterSpacing=0f;
         label.wordSpacing=2f;
         label.fontSizeMin=18f;
+        label.enableWordWrapping=false;
+        label.overflowMode=TextOverflowModes.Overflow;
         label.alignment=TextAlignmentOptions.MidlineRight;
         var cr=cap.rectTransform;
-        cr.pivot=new Vector2(.5f,.5f);
+        cr.anchorMin=cr.anchorMax=new Vector2(1f,.5f);
+        cr.pivot=new Vector2(1f,.5f);
         cr.sizeDelta=new Vector2(keyWidth,height);
-        cr.anchoredPosition=new Vector2((captionWidth+gap)*.5f,0f);
+        cr.anchoredPosition=new Vector2(-6f,0f);
         keyText.rectTransform.offsetMin=new Vector2(6f,0f);
         keyText.rectTransform.offsetMax=new Vector2(-6f,0f);
     }
@@ -830,7 +838,7 @@ public sealed class RuruDialogueTools
         var confirm=RuruConsoleUI.Strip(stage,"StorySkipConfirm",0,0,1,1,new Color(.075f,.055f,.105f,.86f));
         confirm.raycastTarget=true;
         skipConfirm=confirm.gameObject;
-        var prompt=RuruConsoleUI.Region(confirm.transform,"Prompt",.23f,.28f,.77f,.74f);
+        var prompt=RuruConsoleUI.Region(confirm.transform,"Prompt",.16f,.28f,.84f,.74f);
         RuruConsoleUI.Text(prompt,"Question","스토리를 건너뛸까요?",0,.75f,1,1,36f,RuruDialogueLayout.Cream,TextAlignmentOptions.Center);
         var detail=RuruConsoleUI.Text(prompt,"Description",skipTutorial!=null?"스토리만 건너뛰거나 실습까지 생략할 수 있습니다.":"현재 스토리를 건너뜁니다.",.02f,.48f,.98f,.74f,24f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
         detail.enableWordWrapping=true;
@@ -842,7 +850,7 @@ public sealed class RuruDialogueTools
         mask=RuruConsoleUI.Strip(stage,"StoryCutMask",0,0,1,1,Color.clear);
         mask.raycastTarget=false;mask.gameObject.SetActive(false);
     }
-    private void UpdateAuto(){autoLabel.text=automatic?"자동 ON":"자동";}
+    private void UpdateAuto(){RuruLocale.Bind(autoLabel,automatic?"자동 ON":"자동");}
     private void ToggleAuto(){if(Busy||!TryAcceptAction(.22f))return;automatic=!automatic;readyTime=0;UpdateAuto();}
     public void SetSkipAllowed(bool allowed){skipButton.gameObject.SetActive(allowed);}
     public void BeginHistorySection()

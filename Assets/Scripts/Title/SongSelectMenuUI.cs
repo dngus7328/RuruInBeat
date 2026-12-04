@@ -109,13 +109,15 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     // original song titles remain unchanged.
     public void SetLanguage(SongSelectLanguage next)
     {
-        interfaceLanguage = next;
-        if (!useArcadeLocalization) return;
-        ApplyArcadeLabels();
+        interfaceLanguage = RuruLocale.Normalize((int)next);
+        if (Application.isPlaying) RuruLocale.SetLanguage(interfaceLanguage);
+        if (useArcadeLocalization) ApplyArcadeLabels();
+        else ApplyPrototypeGameConsoleLabels();
         // In title-sort mode, changing the UI language also reorders the
         // displayed Korean/English/Japanese titles consistently.
         SortSongs(true);
-        if (browseUI != null) browseUI.SetLanguage(next);
+        if (browseUI != null) browseUI.SetLanguage(interfaceLanguage);
+        BindStoryLibraryButton();
         UpdatePreviewToggleAppearance();
         UpdateSelectionHint();
     }
@@ -125,11 +127,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         SetLanguage((SongSelectLanguage)(((int)interfaceLanguage + 1) % 3));
     }
 
-    private SongSelectLanguage TitleLanguage => useArcadeLocalization ? interfaceLanguage : SongSelectLanguage.Korean;
+    private SongSelectLanguage TitleLanguage => interfaceLanguage;
 
     private string Localized(string key, string original)
     {
-        return useArcadeLocalization
+        return useArcadeLocalization || interfaceLanguage != SongSelectLanguage.Korean
             ? SongSelectLocalization.Get(interfaceLanguage, key) : original;
     }
     [SerializeField] private Color selectedOutline =
@@ -306,6 +308,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     private void Awake()
     {
+        interfaceLanguage = RuruLocale.Current;
         // Lookup only; no creation, resizing, reparenting or positioning.
         rankTheme = Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
         fallbackJacket = jacketImage != null ? jacketImage.sprite : null;
@@ -402,6 +405,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         BuildCatalog();
         SortSongs(false);
         BindStoryLibraryButton();
+        // Prepare actual authored TMP faces including the search field,
+        // without translating arbitrary song titles or player-entered text.
+        foreach(var label in GetComponentsInChildren<TMP_Text>(true)) RuruLocale.PrepareFont(label.font,label.text);
     }
 
 
@@ -761,17 +767,15 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void ApplyPrototypeGameConsoleLabels()
     {
         var header = ChildText("PageHeading");
-        if(header != null) header.text = "곡 선택";
-        SetPrototypeLabel("PageSubtitle",
-            "곡 선택  /  SELECT TRACK", "ARCADE RHYTHM / SONG SELECT");
-        SetPrototypeLabel("TrackListPanel/ListHeading", "TRACK LIST",
-            "BEAT CARTRIDGES");
-        SetPrototypeLabel("SelectedTrackPanel/InfoHeading",
-            "NOW SELECTED", "CARTRIDGE LOADED");
+        if(header != null) RuruLocale.Bind(header,"곡 선택");
+        RuruLocale.Bind(ChildText("PageSubtitle"),"루루 인 비트");
+        RuruLocale.Bind(ChildText("TrackListPanel/ListSubheading"),"클릭으로 선택 · 다시 클릭하면 시작");
+        RuruLocale.Bind(ChildText("TrackListPanel/ListHeading"),"곡 목록");
+        RuruLocale.Bind(ChildText("SelectedTrackPanel/InfoHeading"),"선택한 곡");
         var startLabel = playButton != null ? playButton.GetComponentInChildren<TMP_Text>(true) : null;
-        if(startLabel != null) startLabel.text = "게임 시작";
+        if(startLabel != null) RuruLocale.Bind(startLabel,"게임 시작");
         var returnLabel = backButton != null ? backButton.GetComponentInChildren<TMP_Text>(true) : null;
-        if(returnLabel != null) returnLabel.text = "뒤로";
+        if(returnLabel != null) RuruLocale.Bind(returnLabel,"뒤로");
     }
 
     private void ApplyArcadeLabels()
@@ -796,18 +800,14 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         TMP_Text label = ChildText(path);
         if (label != null)
-            label.text = SongSelectLocalization.Get(interfaceLanguage, key);
+        {
+            string value=SongSelectLocalization.Get(interfaceLanguage,key);
+            RuruConsoleUI.EnsureGlyphs(label.font,value);
+            label.text=value;
+        }
     }
 
-    private void SetPrototypeLabel(string path, string original,
-        string replacement)
-    {
-        TMP_Text label = ChildText(path);
-        if (label != null && label.text.Trim() == original)
-            label.text = replacement;
-    }
-
-    private TMP_Text ChildText(string path)
+     private TMP_Text ChildText(string path)
     {
         Transform child = transform.Find(path);
         return child != null ? child.GetComponent<TMP_Text>() : null;

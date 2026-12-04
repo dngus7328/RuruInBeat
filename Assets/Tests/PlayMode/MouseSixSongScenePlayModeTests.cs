@@ -63,6 +63,96 @@ public sealed class MouseSixSongScenePlayModeTests
     }
 
     [UnityTest]
+    public IEnumerator SettingsLanguageButtonsUpdateRealTitleAndPersistToIsolatedSave()
+    {
+        yield return SceneManager.LoadSceneAsync("TitleScene", LoadSceneMode.Single);
+        yield return null;
+
+        Type menuType=RuntimeType("TitleMenuController");
+        var menu=UnityEngine.Object.FindObjectOfType(menuType) as MonoBehaviour;
+        Assert.NotNull(menu);
+        var panel=(GameObject)Field(menuType,"settingsPanel").GetValue(menu);
+        Assert.NotNull(panel);
+        var saveType=RuntimeType("SaveManager");
+        var save=saveType.GetProperty("Instance").GetValue(null);
+        Assert.NotNull(save);
+        var data=saveType.GetProperty("Data").GetValue(save);
+        var languageField=Field(data.GetType(),"interfaceLanguage");
+        int previous=(int)languageField.GetValue(data);
+        var pathField=Field(saveType,"savePath");
+        string originalPath=(string)pathField.GetValue(save);
+        string testPath=System.IO.Path.Combine(Application.temporaryCachePath,
+            "ruru-locale-"+Guid.NewGuid().ToString("N")+".json");
+        var locale=RuntimeType("RuruLocale");
+        var langType=RuntimeType("SongSelectLanguage");
+        var set=locale.GetMethod("SetLanguage");
+        Type buttonType=Type.GetType("UnityEngine.UI.Button, UnityEngine.UI",true);
+        Type textType=Type.GetType("TMPro.TMP_Text, Unity.TextMeshPro",true);
+
+        try
+        {
+            pathField.SetValue(save,testPath);
+            Field(menuType,"inputEnabled").SetValue(menu,true);
+            Invoke(menu,"OpenSettings");
+            Assert.IsTrue(panel.activeInHierarchy,"Settings did not open.");
+            yield return null;
+            var controllerType=RuntimeType("SettingsCategoryController");
+            var controller=UnityEngine.Object.FindObjectOfType(controllerType) as MonoBehaviour;
+            Assert.NotNull(controller);
+            var categories=(Array)Field(controllerType,"categories").GetValue(controller);
+            GameObject gamePage=null;
+            for(int i=0;i<categories.Length;i++)
+            {
+                var entry=categories.GetValue(i);
+                var page=(GameObject)Field(entry.GetType(),"page").GetValue(entry);
+                if(page==null||page.name!="GamePage")continue;
+                gamePage=page;
+                controllerType.GetMethod("SelectCategory").Invoke(controller,new object[]{i});
+                break;
+            }
+            Assert.NotNull(gamePage);
+            var row=gamePage.transform.Find("InterfaceLanguageRow");
+            Assert.NotNull(row,"Missing settings language controls.");
+            Assert.IsTrue(row.gameObject.activeInHierarchy);
+            var heading=row.Find("Label").GetComponent(textType);
+            var startButton=(Component)Field(menuType,"startButton").GetValue(menu);
+            var title=startButton.GetComponentInChildren(textType,true);
+            Assert.NotNull(heading);
+            Assert.NotNull(title);
+
+            string[] expectedHeading={"언어","Language","言語"};
+            string[] expectedTitle={"게임 시작","Play","ゲームスタート"};
+            string[] names={"한국어","English","日本語"};
+            // Always change the saved value on the first click, too.
+            set.Invoke(null,new object[]{Enum.ToObject(langType,2),false});
+            for(int i=0;i<3;i++)
+            {
+                var button=row.Find("Language_"+i);
+                Assert.NotNull(button);
+                var caption=button.Find("Caption").GetComponent(textType);
+                Assert.AreEqual(names[i],textType.GetProperty("text").GetValue(caption));
+                var component=button.GetComponent(buttonType);
+                Assert.NotNull(component);
+                var click=(UnityEngine.Events.UnityEvent)buttonType.GetProperty("onClick").GetValue(component);
+                click.Invoke();
+                yield return null;
+                Assert.AreEqual(i,languageField.GetValue(data));
+                Assert.AreEqual(expectedHeading[i],textType.GetProperty("text").GetValue(heading));
+                Assert.AreEqual(expectedTitle[i],textType.GetProperty("text").GetValue(title));
+                Assert.IsTrue(System.IO.File.Exists(testPath),"Language was not saved.");
+                var round=JsonUtility.FromJson(System.IO.File.ReadAllText(testPath),data.GetType());
+                Assert.AreEqual(i,languageField.GetValue(round));
+            }
+        }
+        finally
+        {
+            set.Invoke(null,new object[]{Enum.ToObject(langType,previous),false});
+            pathField.SetValue(save,originalPath);
+            if(System.IO.File.Exists(testPath))System.IO.File.Delete(testPath);
+        }
+    }
+
+    [UnityTest]
     public IEnumerator PowerMaskCoversHudAndTutorialGuideBeforeGameplayStarts()
     {
         foreach (string sceneName in new[] { "Mouse", "Tutorial" })

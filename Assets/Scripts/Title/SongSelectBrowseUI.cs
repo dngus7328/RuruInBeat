@@ -99,7 +99,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if(shelf == null) return;
         if(shelf.Find("SongRow_01/BeatCartridgeArt")==null) AddShelfRails(shelf);
         RectTransform bar=Root("BrowseBar",shelf,.008f,.777f,.992f,.990f);
-        Label("LibraryListTitle",bar,.015f,.57f,.97f,.98f,43,RuruConsoleUI.Paper,TextAlignmentOptions.MidlineLeft).text="곡 목록";
+        RuruLocale.Bind(Label("LibraryListTitle",bar,.015f,.57f,.97f,.98f,43,RuruConsoleUI.Paper,TextAlignmentOptions.MidlineLeft),"곡 목록");
         // A real TextMeshPro input field supports typing, Korean IME,
         // selection, paste and keyboard editing.
         search=SearchInput(bar,.010f,.06f,.650f,.54f);
@@ -157,6 +157,8 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     public void SetLanguage(SongSelectLanguage next)
     {
         language=next;
+        var listHeading=transform.Find("TrackListPanel/BrowseBar/LibraryListTitle")?.GetComponent<TMP_Text>();
+        if(listHeading!=null) RuruLocale.Bind(listHeading,"곡 목록");
         if(searchPlaceholder != null)
             searchPlaceholder.text=Get("searchPlaceholder");
         if(filterTitle != null)
