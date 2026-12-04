@@ -13620,6 +13620,7 @@ MonoBehaviour:
   settingsPanel: {fileID: 1214182550}
   exitConfirmController: {fileID: 951519311}
   songSelectSceneName: SongSelectScene
+  mainBgm: {fileID: 8300000, guid: 4c388b9b07f179847ae4a7dd8f00fe00, type: 3}
 --- !u!4 &1183887644
 Transform:
   m_ObjectHideFlags: 0

@@ -10,6 +10,36 @@ using UnityEngine.SceneManagement;
 public sealed class TitleButtonSpriteEditModeTests
 {
     [Test]
+    public void TitleUsesTheSuppliedMainBgmAndMusicVolume()
+    {
+        const string path="Assets/Scene/TitleScene.unity";
+        var scene=SceneManager.GetSceneByPath(path);
+        bool opened=!scene.isLoaded;
+        if(opened)scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Additive);
+        try
+        {
+            Type type=Type.GetType("TitleMenuController, Assembly-CSharp");
+            Assert.NotNull(type);
+            var controllers=scene.GetRootGameObjects()
+                .SelectMany(root=>root.GetComponentsInChildren(type,true)).ToArray();
+            Assert.AreEqual(1,controllers.Length);
+            var clip=(AudioClip)type.GetField("mainBgm",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(controllers[0]);
+            Assert.NotNull(clip);
+            Assert.AreEqual("Assets/Song/메인BGM.mp3",AssetDatabase.GetAssetPath(clip));
+            Assert.AreEqual(90f,clip.length,.2f);
+            var gain=type.GetMethod("TitleMusicGain");
+            foreach(float master in new[]{0f,.5f,1f})
+                foreach(float music in new[]{0f,.5f,1f})
+                    foreach(float fade in new[]{0f,.5f,1f})
+                        Assert.AreEqual(master*music*fade,(float)gain.Invoke(null,new object[]{master,music,fade}),.0001f);
+        }
+        finally
+        {
+            if(opened)EditorSceneManager.CloseScene(scene,true);
+        }
+    }
+
+    [Test]
     public void ProvidedSfxGainUsesExactlyMasterAndEffects()
     {
         Type type=Type.GetType("RuruSfx, Assembly-CSharp");

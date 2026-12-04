@@ -21,6 +21,11 @@ public class TitleMenuController : MonoBehaviour
     [Header("씬")]
     [SerializeField] private string songSelectSceneName = "SongSelectScene";
 
+    [Header("Title BGM")]
+    [SerializeField] private AudioClip mainBgm;
+
+    private AudioSource titleMusic;
+    private float titleMusicFade;
     private Button[] menuButtons;
 
     private int currentIndex = 0;
@@ -106,6 +111,8 @@ public class TitleMenuController : MonoBehaviour
     private void Start()
     {
         currentIndex = 0;
+        PrepareTitleMusic();
+        UpdateTitleMusic();
 
         if (inputEnabled)
         {
@@ -118,8 +125,45 @@ public class TitleMenuController : MonoBehaviour
         }
     }
 
+    private void PrepareTitleMusic()
+    {
+        if(mainBgm==null||titleMusic!=null)return;
+        titleMusic=gameObject.AddComponent<AudioSource>();
+        titleMusic.playOnAwake=false;
+        titleMusic.loop=true;
+        titleMusic.spatialBlend=0f;
+        titleMusic.priority=32;
+        titleMusic.clip=mainBgm;
+        titleMusic.volume=0f;
+    }
+
+    public static float TitleMusicGain(float master,float music,float fade)
+        =>Mathf.Clamp01(master)*Mathf.Clamp01(music)*Mathf.Clamp01(fade);
+
+    private void UpdateTitleMusic()
+    {
+        if(titleMusic==null)return;
+        bool visible=!SceneLoadingTransition.IsLoading||SceneLoadingTransition.IsRevealing;
+        if(visible&&!titleMusic.isPlaying)
+            titleMusic.Play();
+        titleMusicFade=Mathf.MoveTowards(titleMusicFade,visible?1f:0f,
+            Time.unscaledDeltaTime/.22f);
+        var save=SaveManager.Instance;
+        float master=save!=null&&save.Data!=null?save.Data.masterVolume:1f;
+        float music=save!=null&&save.Data!=null?save.Data.musicVolume:1f;
+        titleMusic.volume=TitleMusicGain(master,music,titleMusicFade);
+    }
+
+    private void OnDisable()
+    {
+        if(titleMusic!=null)titleMusic.Stop();
+        titleMusicFade=0f;
+    }
+
     private void Update()
     {
+        // Audio settings remain responsive even while menu input is locked.
+        UpdateTitleMusic();
         if (!inputEnabled || SceneLoadingTransition.IsLoading)
         {
             return;
