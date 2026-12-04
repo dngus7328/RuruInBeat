@@ -1,0 +1,4598 @@
+{
+  "schema": "ruru.song-design-review.v1",
+  "status": "DESIGN_CANDIDATE_NOT_IMPORTABLE",
+  "songId": "popn_dash",
+  "title": "톡톡 튀는 질주",
+  "level": 8,
+  "durationSeconds": 120.4,
+  "sourceChart": "Assets/Editor/popn_dash.json",
+  "sourceBlob": "4485c8356a2914f3a1278f44f8bb3cfc746544f7",
+  "sourceCommit": "5e11f63586ce6c5d974f183b69dad477c08164db",
+  "sourceAudioSha256": "4da342346e878685ee04598dd1464e7cc6e0768faeea3b1f7e47676810285509",
+  "timing": {
+    "bpm": 119.26,
+    "beatZeroSeconds": 0.307,
+    "tempoChanges": []
+  },
+  "coordinateConvention": "normalized top-left; angle 0=down positive toward right; px/s reference 1792x860; runtime conversion required",
+  "segments": [
+    {
+      "id": 1,
+      "startSeconds": 0,
+      "endSeconds": 6,
+      "name": "짧고 통통 튀는 시작",
+      "role": "R"
+    },
+    {
+      "id": 2,
+      "startSeconds": 6,
+      "endSeconds": 16,
+      "name": "반동하는 짧은 응답",
+      "role": "C"
+    },
+    {
+      "id": 3,
+      "startSeconds": 16,
+      "endSeconds": 30,
+      "name": "강해진 반복 타격",
+      "role": "R"
+    },
+    {
+      "id": 4,
+      "startSeconds": 30,
+      "endSeconds": 36,
+      "name": "첫 질주형 회피 집중",
+      "role": "D"
+    },
+    {
+      "id": 5,
+      "startSeconds": 36,
+      "endSeconds": 50,
+      "name": "중역 확대와 휠 반동",
+      "role": "W"
+    },
+    {
+      "id": 6,
+      "startSeconds": 50,
+      "endSeconds": 60,
+      "name": "짧은 타격 묶음의 반전",
+      "role": "R"
+    },
+    {
+      "id": 7,
+      "startSeconds": 60,
+      "endSeconds": 72,
+      "name": "저역 반복과 두 번째 휠 응답",
+      "role": "W"
+    },
+    {
+      "id": 8,
+      "startSeconds": 72,
+      "endSeconds": 84,
+      "name": "연속 질주 회피 집중",
+      "role": "D"
+    },
+    {
+      "id": 9,
+      "startSeconds": 84,
+      "endSeconds": 96,
+      "name": "반동 모티프의 회귀",
+      "role": "R"
+    },
+    {
+      "id": 10,
+      "startSeconds": 96,
+      "endSeconds": 104,
+      "name": "짧은 강세가 몰리는 구간",
+      "role": "C"
+    },
+    {
+      "id": 11,
+      "startSeconds": 104,
+      "endSeconds": 110,
+      "name": "저역 감소·중역 전면화",
+      "role": "R"
+    },
+    {
+      "id": 12,
+      "startSeconds": 110,
+      "endSeconds": 120.4,
+      "name": "휠 종료와 마지막 짧은 응답",
+      "role": "W"
+    }
+  ],
+  "notes": [
+    {
+      "id": 1,
+      "kind": 0,
+      "beat": 1.509964,
+      "position": {
+        "x": 0.158,
+        "y": 0.285
+      },
+      "endBeat": 2.509964,
+      "path": [],
+      "hitSeconds": 1.066667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.22,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 2,
+      "kind": 1,
+      "beat": 3.004689,
+      "position": {
+        "x": 0.215,
+        "y": 0.16
+      },
+      "endBeat": 4.004689,
+      "path": [],
+      "hitSeconds": 1.818666,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 3,
+      "kind": 0,
+      "beat": 4.011774,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 5.011774,
+      "path": [],
+      "hitSeconds": 2.325333,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 4,
+      "kind": 1,
+      "beat": 5.018858,
+      "position": {
+        "x": 0.264,
+        "y": 0.285
+      },
+      "endBeat": 6.018858,
+      "path": [],
+      "hitSeconds": 2.832,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 5,
+      "kind": 1,
+      "beat": 7.022426,
+      "position": {
+        "x": 0.12,
+        "y": 0.424
+      },
+      "endBeat": 8.022426,
+      "path": [],
+      "hitSeconds": 3.84,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.28
+      }
+    },
+    {
+      "id": 7,
+      "kind": 0,
+      "beat": 9.036595,
+      "position": {
+        "x": 0.215,
+        "y": 0.424
+      },
+      "endBeat": 10.036595,
+      "path": [],
+      "hitSeconds": 4.853333,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.55,
+        "y": 0.28
+      }
+    },
+    {
+      "id": 8,
+      "kind": 0,
+      "beat": 10.033079,
+      "position": {
+        "x": 0.215,
+        "y": 0.16
+      },
+      "endBeat": 11.033079,
+      "path": [],
+      "hitSeconds": 5.354667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 10,
+      "kind": 1,
+      "beat": 11.029563,
+      "position": {
+        "x": 0.324,
+        "y": 0.2
+      },
+      "endBeat": 12.029563,
+      "path": [],
+      "hitSeconds": 5.856,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.77,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 11,
+      "kind": 1,
+      "beat": 11.527804,
+      "position": {
+        "x": 0.31,
+        "y": 0.424
+      },
+      "endBeat": 12.527804,
+      "path": [],
+      "hitSeconds": 6.106667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.23,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 12,
+      "kind": 0,
+      "beat": 12.026046,
+      "position": {
+        "x": 0.43,
+        "y": 0.345
+      },
+      "endBeat": 13.026046,
+      "path": [],
+      "hitSeconds": 6.357333,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.35,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 13,
+      "kind": 1,
+      "beat": 12.524288,
+      "position": {
+        "x": 0.405,
+        "y": 0.16
+      },
+      "endBeat": 13.524288,
+      "path": [],
+      "hitSeconds": 6.608,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.47,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 14,
+      "kind": 1,
+      "beat": 13.033131,
+      "position": {
+        "x": 0.536,
+        "y": 0.2
+      },
+      "endBeat": 14.033131,
+      "path": [],
+      "hitSeconds": 6.864,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.59,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 16,
+      "kind": 0,
+      "beat": 14.040215,
+      "position": {
+        "x": 0.5,
+        "y": 0.424
+      },
+      "endBeat": 15.040215,
+      "path": [],
+      "hitSeconds": 7.370667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.71,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 18,
+      "kind": 0,
+      "beat": 15.53494,
+      "position": {
+        "x": 0.642,
+        "y": 0.345
+      },
+      "endBeat": 16.53494,
+      "path": [],
+      "hitSeconds": 8.122667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.81,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 21,
+      "kind": 1,
+      "beat": 17.040267,
+      "position": {
+        "x": 0.785,
+        "y": 0.292
+      },
+      "endBeat": 18.040267,
+      "path": [],
+      "hitSeconds": 8.88,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.7,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 22,
+      "kind": 1,
+      "beat": 18.03675,
+      "position": {
+        "x": 0.712,
+        "y": 0.2
+      },
+      "endBeat": 19.03675,
+      "path": [],
+      "hitSeconds": 9.381333,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.58,
+        "y": 0.75
+      }
+    },
+    {
+      "id": 24,
+      "kind": 1,
+      "beat": 19.033234,
+      "position": {
+        "x": 0.606,
+        "y": 0.2
+      },
+      "endBeat": 20.033234,
+      "path": [],
+      "hitSeconds": 9.882667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.46,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 25,
+      "kind": 1,
+      "beat": 19.542076,
+      "position": {
+        "x": 0.595,
+        "y": 0.556
+      },
+      "endBeat": 20.542076,
+      "path": [],
+      "hitSeconds": 10.138667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.34,
+        "y": 0.75
+      }
+    },
+    {
+      "id": 26,
+      "kind": 0,
+      "beat": 20.050919,
+      "position": {
+        "x": 0.5,
+        "y": 0.345
+      },
+      "endBeat": 21.050919,
+      "path": [],
+      "hitSeconds": 10.394667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.22,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 27,
+      "kind": 0,
+      "beat": 20.549161,
+      "position": {
+        "x": 0.5,
+        "y": 0.16
+      },
+      "endBeat": 21.549161,
+      "path": [],
+      "hitSeconds": 10.645334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.23,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 28,
+      "kind": 1,
+      "beat": 21.047403,
+      "position": {
+        "x": 0.394,
+        "y": 0.2
+      },
+      "endBeat": 22.047403,
+      "path": [],
+      "hitSeconds": 10.896,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.35,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 29,
+      "kind": 1,
+      "beat": 21.545644,
+      "position": {
+        "x": 0.405,
+        "y": 0.424
+      },
+      "endBeat": 22.545644,
+      "path": [],
+      "hitSeconds": 11.146667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.47,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 30,
+      "kind": 0,
+      "beat": 22.043886,
+      "position": {
+        "x": 0.288,
+        "y": 0.345
+      },
+      "endBeat": 23.043886,
+      "path": [],
+      "hitSeconds": 11.397333,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.59,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 31,
+      "kind": 1,
+      "beat": 22.542128,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 23.542128,
+      "path": [],
+      "hitSeconds": 11.648,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.71,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 33,
+      "kind": 1,
+      "beat": 29.549316,
+      "position": {
+        "x": 0.158,
+        "y": 0.285
+      },
+      "endBeat": 30.549316,
+      "path": [],
+      "hitSeconds": 15.173334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.81,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 34,
+      "kind": 0,
+      "beat": 30.047558,
+      "position": {
+        "x": 0.215,
+        "y": 0.16
+      },
+      "endBeat": 31.047558,
+      "path": [],
+      "hitSeconds": 15.424001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.7,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 36,
+      "kind": 0,
+      "beat": 31.065243,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 32.065243,
+      "path": [],
+      "hitSeconds": 15.936,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.58,
+        "y": 0.75
+      }
+    },
+    {
+      "id": 38,
+      "kind": 0,
+      "beat": 32.061726,
+      "position": {
+        "x": 0.264,
+        "y": 0.285
+      },
+      "endBeat": 33.061726,
+      "path": [],
+      "hitSeconds": 16.437333,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.22,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 40,
+      "kind": 1,
+      "beat": 33.05821,
+      "position": {
+        "x": 0.405,
+        "y": 0.16
+      },
+      "endBeat": 34.05821,
+      "path": [],
+      "hitSeconds": 16.938667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 43,
+      "kind": 0,
+      "beat": 35.061778,
+      "position": {
+        "x": 0.12,
+        "y": 0.424
+      },
+      "endBeat": 36.061778,
+      "path": [],
+      "hitSeconds": 17.946667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 44,
+      "kind": 1,
+      "beat": 35.570621,
+      "position": {
+        "x": 0.12,
+        "y": 0.16
+      },
+      "endBeat": 36.570621,
+      "path": [],
+      "hitSeconds": 18.202667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 45,
+      "kind": 0,
+      "beat": 36.079463,
+      "position": {
+        "x": 0.215,
+        "y": 0.16
+      },
+      "endBeat": 37.079463,
+      "path": [],
+      "hitSeconds": 18.458667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.28
+      }
+    },
+    {
+      "id": 46,
+      "kind": 0,
+      "beat": 36.567104,
+      "position": {
+        "x": 0.31,
+        "y": 0.424
+      },
+      "endBeat": 37.567104,
+      "path": [],
+      "hitSeconds": 18.704,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.55,
+        "y": 0.28
+      }
+    },
+    {
+      "id": 47,
+      "kind": 0,
+      "beat": 37.065346,
+      "position": {
+        "x": 0.405,
+        "y": 0.424
+      },
+      "endBeat": 38.065346,
+      "path": [],
+      "hitSeconds": 18.954667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 48,
+      "kind": 1,
+      "beat": 38.083031,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 39.083031,
+      "path": [],
+      "hitSeconds": 19.466667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.77,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 49,
+      "kind": 1,
+      "beat": 38.570672,
+      "position": {
+        "x": 0.5,
+        "y": 0.16
+      },
+      "endBeat": 39.570672,
+      "path": [],
+      "hitSeconds": 19.712,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.77,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 50,
+      "kind": 0,
+      "beat": 39.068914,
+      "position": {
+        "x": 0.5,
+        "y": 0.424
+      },
+      "endBeat": 40.068914,
+      "path": [],
+      "hitSeconds": 19.962667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 51,
+      "kind": 1,
+      "beat": 39.567156,
+      "position": {
+        "x": 0.582,
+        "y": 0.285
+      },
+      "endBeat": 40.567156,
+      "path": [],
+      "hitSeconds": 20.213334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.55,
+        "y": 0.76
+      }
+    },
+    {
+      "id": 52,
+      "kind": 1,
+      "beat": 40.075999,
+      "position": {
+        "x": 0.69,
+        "y": 0.16
+      },
+      "endBeat": 41.075999,
+      "path": [],
+      "hitSeconds": 20.469334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.76
+      }
+    },
+    {
+      "id": 53,
+      "kind": 1,
+      "beat": 40.563639,
+      "position": {
+        "x": 0.595,
+        "y": 0.556
+      },
+      "endBeat": 41.563639,
+      "path": [],
+      "hitSeconds": 20.714667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.76
+      }
+    },
+    {
+      "id": 54,
+      "kind": 0,
+      "beat": 41.061881,
+      "position": {
+        "x": 0.5,
+        "y": 0.688
+      },
+      "endBeat": 42.061881,
+      "path": [],
+      "hitSeconds": 20.965334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.22,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 55,
+      "kind": 0,
+      "beat": 41.570724,
+      "position": {
+        "x": 0.405,
+        "y": 0.688
+      },
+      "endBeat": 42.570724,
+      "path": [],
+      "hitSeconds": 21.221334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 56,
+      "kind": 0,
+      "beat": 42.079567,
+      "position": {
+        "x": 0.215,
+        "y": 0.424
+      },
+      "endBeat": 43.079567,
+      "path": [],
+      "hitSeconds": 21.477334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 57,
+      "kind": 1,
+      "beat": 42.567208,
+      "position": {
+        "x": 0.12,
+        "y": 0.424
+      },
+      "endBeat": 43.567208,
+      "path": [],
+      "hitSeconds": 21.722667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 58,
+      "kind": 1,
+      "beat": 43.065449,
+      "position": {
+        "x": 0.158,
+        "y": 0.14
+      },
+      "endBeat": 44.065449,
+      "path": [],
+      "hitSeconds": 21.973334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.28
+      }
+    },
+    {
+      "id": 59,
+      "kind": 1,
+      "beat": 43.563691,
+      "position": {
+        "x": 0.31,
+        "y": 0.424
+      },
+      "endBeat": 44.563691,
+      "path": [],
+      "hitSeconds": 22.224,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.55,
+        "y": 0.28
+      }
+    },
+    {
+      "id": 66,
+      "kind": 1,
+      "beat": 47.072585,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 48.072585,
+      "path": [],
+      "hitSeconds": 23.989334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 68,
+      "kind": 0,
+      "beat": 48.07967,
+      "position": {
+        "x": 0.215,
+        "y": 0.292
+      },
+      "endBeat": 49.07967,
+      "path": [],
+      "hitSeconds": 24.496001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.77,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 69,
+      "kind": 1,
+      "beat": 49.076153,
+      "position": {
+        "x": 0.405,
+        "y": 0.16
+      },
+      "endBeat": 50.076153,
+      "path": [],
+      "hitSeconds": 24.997334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.77,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 71,
+      "kind": 0,
+      "beat": 50.10444,
+      "position": {
+        "x": 0.31,
+        "y": 0.424
+      },
+      "endBeat": 51.10444,
+      "path": [],
+      "hitSeconds": 25.514667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 72,
+      "kind": 1,
+      "beat": 50.58148,
+      "position": {
+        "x": 0.405,
+        "y": 0.424
+      },
+      "endBeat": 51.58148,
+      "path": [],
+      "hitSeconds": 25.754667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.55,
+        "y": 0.76
+      }
+    },
+    {
+      "id": 74,
+      "kind": 1,
+      "beat": 59.592235,
+      "position": {
+        "x": 0.158,
+        "y": 0.285
+      },
+      "endBeat": 60.592235,
+      "path": [],
+      "hitSeconds": 30.288,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.23,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 75,
+      "kind": 1,
+      "beat": 60.090477,
+      "position": {
+        "x": 0.12,
+        "y": 0.424
+      },
+      "endBeat": 61.090477,
+      "path": [],
+      "hitSeconds": 30.538667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.35,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 77,
+      "kind": 0,
+      "beat": 61.086961,
+      "position": {
+        "x": 0.31,
+        "y": 0.292
+      },
+      "endBeat": 62.086961,
+      "path": [],
+      "hitSeconds": 31.040001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.47,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 79,
+      "kind": 1,
+      "beat": 62.094045,
+      "position": {
+        "x": 0.215,
+        "y": 0.424
+      },
+      "endBeat": 63.094045,
+      "path": [],
+      "hitSeconds": 31.546667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.59,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 81,
+      "kind": 1,
+      "beat": 63.090529,
+      "position": {
+        "x": 0.405,
+        "y": 0.292
+      },
+      "endBeat": 64.090529,
+      "path": [],
+      "hitSeconds": 32.048001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.71,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 84,
+      "kind": 1,
+      "beat": 65.094097,
+      "position": {
+        "x": 0.215,
+        "y": 0.16
+      },
+      "endBeat": 66.094097,
+      "path": [],
+      "hitSeconds": 33.056001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.81,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 85,
+      "kind": 0,
+      "beat": 65.84676,
+      "position": {
+        "x": 0.12,
+        "y": 0.16
+      },
+      "endBeat": 66.84676,
+      "path": [],
+      "hitSeconds": 33.434667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.7,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 87,
+      "kind": 1,
+      "beat": 67.087064,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 68.087064,
+      "path": [],
+      "hitSeconds": 34.058667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.58,
+        "y": 0.75
+      }
+    },
+    {
+      "id": 98,
+      "kind": 1,
+      "beat": 80.083754,
+      "position": {
+        "x": 0.158,
+        "y": 0.285
+      },
+      "endBeat": 81.083754,
+      "path": [],
+      "hitSeconds": 40.597334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 99,
+      "kind": 0,
+      "beat": 80.847018,
+      "position": {
+        "x": 0.215,
+        "y": 0.16
+      },
+      "endBeat": 81.847018,
+      "path": [],
+      "hitSeconds": 40.981334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.36,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 100,
+      "kind": 0,
+      "beat": 81.58908,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 82.58908,
+      "path": [],
+      "hitSeconds": 41.354667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.46,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 103,
+      "kind": 0,
+      "beat": 83.094406,
+      "position": {
+        "x": 0.264,
+        "y": 0.285
+      },
+      "endBeat": 84.094406,
+      "path": [],
+      "hitSeconds": 42.112001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 105,
+      "kind": 0,
+      "beat": 84.09089,
+      "position": {
+        "x": 0.37,
+        "y": 0.285
+      },
+      "endBeat": 85.09089,
+      "path": [],
+      "hitSeconds": 42.613334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.68,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 106,
+      "kind": 1,
+      "beat": 85.097975,
+      "position": {
+        "x": 0.5,
+        "y": 0.16
+      },
+      "endBeat": 86.097975,
+      "path": [],
+      "hitSeconds": 43.120001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.79,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 107,
+      "kind": 0,
+      "beat": 86.105059,
+      "position": {
+        "x": 0.595,
+        "y": 0.16
+      },
+      "endBeat": 87.105059,
+      "path": [],
+      "hitSeconds": 43.626667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.7,
+        "y": 0.7
+      }
+    },
+    {
+      "id": 108,
+      "kind": 1,
+      "beat": 86.5927,
+      "position": {
+        "x": 0.5,
+        "y": 0.424
+      },
+      "endBeat": 87.5927,
+      "path": [],
+      "hitSeconds": 43.872001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.59,
+        "y": 0.58
+      }
+    },
+    {
+      "id": 109,
+      "kind": 1,
+      "beat": 87.090942,
+      "position": {
+        "x": 0.595,
+        "y": 0.424
+      },
+      "endBeat": 88.090942,
+      "path": [],
+      "hitSeconds": 44.122668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.48,
+        "y": 0.72
+      }
+    },
+    {
+      "id": 110,
+      "kind": 1,
+      "beat": 88.098026,
+      "position": {
+        "x": 0.69,
+        "y": 0.16
+      },
+      "endBeat": 89.098026,
+      "path": [],
+      "hitSeconds": 44.629334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.37,
+        "y": 0.58
+      }
+    },
+    {
+      "id": 111,
+      "kind": 0,
+      "beat": 88.596268,
+      "position": {
+        "x": 0.69,
+        "y": 0.424
+      },
+      "endBeat": 89.596268,
+      "path": [],
+      "hitSeconds": 44.880001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.26,
+        "y": 0.72
+      }
+    },
+    {
+      "id": 113,
+      "kind": 0,
+      "beat": 95.592855,
+      "position": {
+        "x": 0.158,
+        "y": 0.285
+      },
+      "endBeat": 96.592855,
+      "path": [],
+      "hitSeconds": 48.400001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 114,
+      "kind": 1,
+      "beat": 96.091096,
+      "position": {
+        "x": 0.12,
+        "y": 0.424
+      },
+      "endBeat": 97.091096,
+      "path": [],
+      "hitSeconds": 48.650667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.36,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 115,
+      "kind": 1,
+      "beat": 96.84376,
+      "position": {
+        "x": 0.31,
+        "y": 0.292
+      },
+      "endBeat": 97.84376,
+      "path": [],
+      "hitSeconds": 49.029334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.46,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 117,
+      "kind": 0,
+      "beat": 98.094665,
+      "position": {
+        "x": 0.215,
+        "y": 0.424
+      },
+      "endBeat": 99.094665,
+      "path": [],
+      "hitSeconds": 49.658668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 119,
+      "kind": 1,
+      "beat": 99.091148,
+      "position": {
+        "x": 0.405,
+        "y": 0.292
+      },
+      "endBeat": 100.091148,
+      "path": [],
+      "hitSeconds": 50.160001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.3,
+        "y": 0.34
+      }
+    },
+    {
+      "id": 120,
+      "kind": 0,
+      "beat": 100.087632,
+      "position": {
+        "x": 0.37,
+        "y": 0.14
+      },
+      "endBeat": 101.087632,
+      "path": [],
+      "hitSeconds": 50.661334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.4,
+        "y": 0.4
+      }
+    },
+    {
+      "id": 122,
+      "kind": 1,
+      "beat": 101.084115,
+      "position": {
+        "x": 0.476,
+        "y": 0.14
+      },
+      "endBeat": 102.084115,
+      "path": [],
+      "hitSeconds": 51.162667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.48,
+        "y": 0.64
+      }
+    },
+    {
+      "id": 123,
+      "kind": 0,
+      "beat": 101.592958,
+      "position": {
+        "x": 0.5,
+        "y": 0.292
+      },
+      "endBeat": 102.592958,
+      "path": [],
+      "hitSeconds": 51.418668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.45
+      }
+    },
+    {
+      "id": 124,
+      "kind": 0,
+      "beat": 102.0912,
+      "position": {
+        "x": 0.582,
+        "y": 0.285
+      },
+      "endBeat": 103.0912,
+      "path": [],
+      "hitSeconds": 51.669334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.78,
+        "y": 0.34
+      }
+    },
+    {
+      "id": 125,
+      "kind": 0,
+      "beat": 102.589441,
+      "position": {
+        "x": 0.69,
+        "y": 0.16
+      },
+      "endBeat": 103.589441,
+      "path": [],
+      "hitSeconds": 51.920001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.72,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 126,
+      "kind": 1,
+      "beat": 103.087683,
+      "position": {
+        "x": 0.405,
+        "y": 0.556
+      },
+      "endBeat": 104.087683,
+      "path": [],
+      "hitSeconds": 52.170667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.6,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 127,
+      "kind": 0,
+      "beat": 104.084167,
+      "position": {
+        "x": 0.31,
+        "y": 0.292
+      },
+      "endBeat": 105.084167,
+      "path": [],
+      "hitSeconds": 52.672001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.54,
+        "y": 0.56
+      }
+    },
+    {
+      "id": 128,
+      "kind": 1,
+      "beat": 104.59301,
+      "position": {
+        "x": 0.5,
+        "y": 0.556
+      },
+      "endBeat": 105.59301,
+      "path": [],
+      "hitSeconds": 52.928001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.36,
+        "y": 0.74
+      }
+    },
+    {
+      "id": 129,
+      "kind": 1,
+      "beat": 105.091251,
+      "position": {
+        "x": 0.405,
+        "y": 0.292
+      },
+      "endBeat": 106.091251,
+      "path": [],
+      "hitSeconds": 53.178667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.24,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 130,
+      "kind": 0,
+      "beat": 105.589493,
+      "position": {
+        "x": 0.69,
+        "y": 0.424
+      },
+      "endBeat": 106.589493,
+      "path": [],
+      "hitSeconds": 53.429334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.3,
+        "y": 0.34
+      }
+    },
+    {
+      "id": 131,
+      "kind": 0,
+      "beat": 106.087735,
+      "position": {
+        "x": 0.785,
+        "y": 0.16
+      },
+      "endBeat": 107.087735,
+      "path": [],
+      "hitSeconds": 53.680001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.42,
+        "y": 0.45
+      }
+    },
+    {
+      "id": 132,
+      "kind": 1,
+      "beat": 106.585977,
+      "position": {
+        "x": 0.785,
+        "y": 0.424
+      },
+      "endBeat": 107.585977,
+      "path": [],
+      "hitSeconds": 53.930668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.48,
+        "y": 0.64
+      }
+    },
+    {
+      "id": 133,
+      "kind": 0,
+      "beat": 107.094819,
+      "position": {
+        "x": 0.88,
+        "y": 0.292
+      },
+      "endBeat": 108.094819,
+      "path": [],
+      "hitSeconds": 54.186667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.45
+      }
+    },
+    {
+      "id": 134,
+      "kind": 1,
+      "beat": 107.593061,
+      "position": {
+        "x": 0.88,
+        "y": 0.556
+      },
+      "endBeat": 108.593061,
+      "path": [],
+      "hitSeconds": 54.437334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.78,
+        "y": 0.34
+      }
+    },
+    {
+      "id": 135,
+      "kind": 1,
+      "beat": 108.091303,
+      "position": {
+        "x": 0.785,
+        "y": 0.688
+      },
+      "endBeat": 109.091303,
+      "path": [],
+      "hitSeconds": 54.688001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.72,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 136,
+      "kind": 0,
+      "beat": 108.589545,
+      "position": {
+        "x": 0.88,
+        "y": 0.82
+      },
+      "endBeat": 109.589545,
+      "path": [],
+      "hitSeconds": 54.938668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.6,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 143,
+      "kind": 0,
+      "beat": 112.087838,
+      "position": {
+        "x": 0.158,
+        "y": 0.285
+      },
+      "endBeat": 113.087838,
+      "path": [],
+      "hitSeconds": 56.698668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.48,
+        "y": 0.64
+      }
+    },
+    {
+      "id": 145,
+      "kind": 1,
+      "beat": 113.084322,
+      "position": {
+        "x": 0.12,
+        "y": 0.424
+      },
+      "endBeat": 114.084322,
+      "path": [],
+      "hitSeconds": 57.200001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.36,
+        "y": 0.74
+      }
+    },
+    {
+      "id": 147,
+      "kind": 0,
+      "beat": 114.091406,
+      "position": {
+        "x": 0.264,
+        "y": 0.14
+      },
+      "endBeat": 115.091406,
+      "path": [],
+      "hitSeconds": 57.706668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.24,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 149,
+      "kind": 1,
+      "beat": 115.098491,
+      "position": {
+        "x": 0.31,
+        "y": 0.292
+      },
+      "endBeat": 116.098491,
+      "path": [],
+      "hitSeconds": 58.213335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.3,
+        "y": 0.34
+      }
+    },
+    {
+      "id": 150,
+      "kind": 0,
+      "beat": 115.586131,
+      "position": {
+        "x": 0.405,
+        "y": 0.292
+      },
+      "endBeat": 116.586131,
+      "path": [],
+      "hitSeconds": 58.458667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.42,
+        "y": 0.45
+      }
+    },
+    {
+      "id": 152,
+      "kind": 0,
+      "beat": 124.586286,
+      "position": {
+        "x": 0.158,
+        "y": 0.285
+      },
+      "endBeat": 125.586286,
+      "path": [],
+      "hitSeconds": 62.986668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 153,
+      "kind": 0,
+      "beat": 125.084528,
+      "position": {
+        "x": 0.215,
+        "y": 0.16
+      },
+      "endBeat": 126.084528,
+      "path": [],
+      "hitSeconds": 63.237334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.36,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 154,
+      "kind": 1,
+      "beat": 125.58277,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 126.58277,
+      "path": [],
+      "hitSeconds": 63.488001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.46,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 155,
+      "kind": 1,
+      "beat": 126.081012,
+      "position": {
+        "x": 0.264,
+        "y": 0.285
+      },
+      "endBeat": 127.081012,
+      "path": [],
+      "hitSeconds": 63.738668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 156,
+      "kind": 1,
+      "beat": 126.589854,
+      "position": {
+        "x": 0.37,
+        "y": 0.285
+      },
+      "endBeat": 127.589854,
+      "path": [],
+      "hitSeconds": 63.994668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.68,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 157,
+      "kind": 0,
+      "beat": 127.088096,
+      "position": {
+        "x": 0.5,
+        "y": 0.16
+      },
+      "endBeat": 128.088096,
+      "path": [],
+      "hitSeconds": 64.245334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.79,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 158,
+      "kind": 0,
+      "beat": 128.08458,
+      "position": {
+        "x": 0.595,
+        "y": 0.16
+      },
+      "endBeat": 129.08458,
+      "path": [],
+      "hitSeconds": 64.746668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.7,
+        "y": 0.7
+      }
+    },
+    {
+      "id": 160,
+      "kind": 1,
+      "beat": 129.091664,
+      "position": {
+        "x": 0.69,
+        "y": 0.16
+      },
+      "endBeat": 130.091664,
+      "path": [],
+      "hitSeconds": 65.253334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.64,
+        "y": 0.56
+      }
+    },
+    {
+      "id": 162,
+      "kind": 1,
+      "beat": 130.088148,
+      "position": {
+        "x": 0.5,
+        "y": 0.424
+      },
+      "endBeat": 131.088148,
+      "path": [],
+      "hitSeconds": 65.754668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.48,
+        "y": 0.72
+      }
+    },
+    {
+      "id": 163,
+      "kind": 0,
+      "beat": 130.58639,
+      "position": {
+        "x": 0.405,
+        "y": 0.424
+      },
+      "endBeat": 131.58639,
+      "path": [],
+      "hitSeconds": 66.005335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.37,
+        "y": 0.58
+      }
+    },
+    {
+      "id": 179,
+      "kind": 0,
+      "beat": 145.077805,
+      "position": {
+        "x": 0.712,
+        "y": 0.285
+      },
+      "endBeat": 146.077805,
+      "path": [],
+      "hitSeconds": 73.296001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.23,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 181,
+      "kind": 1,
+      "beat": 146.074288,
+      "position": {
+        "x": 0.785,
+        "y": 0.16
+      },
+      "endBeat": 147.074288,
+      "path": [],
+      "hitSeconds": 73.797334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.35,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 183,
+      "kind": 1,
+      "beat": 147.081373,
+      "position": {
+        "x": 0.606,
+        "y": 0.14
+      },
+      "endBeat": 148.081373,
+      "path": [],
+      "hitSeconds": 74.304001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.47,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 185,
+      "kind": 0,
+      "beat": 148.077857,
+      "position": {
+        "x": 0.5,
+        "y": 0.16
+      },
+      "endBeat": 149.077857,
+      "path": [],
+      "hitSeconds": 74.805335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.59,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 186,
+      "kind": 1,
+      "beat": 149.07434,
+      "position": {
+        "x": 0.5,
+        "y": 0.424
+      },
+      "endBeat": 150.07434,
+      "path": [],
+      "hitSeconds": 75.306668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.71,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 187,
+      "kind": 0,
+      "beat": 149.572582,
+      "position": {
+        "x": 0.405,
+        "y": 0.16
+      },
+      "endBeat": 150.572582,
+      "path": [],
+      "hitSeconds": 75.557335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.81,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 188,
+      "kind": 0,
+      "beat": 150.081425,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 151.081425,
+      "path": [],
+      "hitSeconds": 75.813335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.7,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 189,
+      "kind": 1,
+      "beat": 150.569065,
+      "position": {
+        "x": 0.405,
+        "y": 0.424
+      },
+      "endBeat": 151.569065,
+      "path": [],
+      "hitSeconds": 76.058668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.58,
+        "y": 0.75
+      }
+    },
+    {
+      "id": 190,
+      "kind": 1,
+      "beat": 151.077908,
+      "position": {
+        "x": 0.31,
+        "y": 0.424
+      },
+      "endBeat": 152.077908,
+      "path": [],
+      "hitSeconds": 76.314668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.46,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 191,
+      "kind": 1,
+      "beat": 151.565549,
+      "position": {
+        "x": 0.215,
+        "y": 0.16
+      },
+      "endBeat": 152.565549,
+      "path": [],
+      "hitSeconds": 76.560001,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.34,
+        "y": 0.75
+      }
+    },
+    {
+      "id": 192,
+      "kind": 0,
+      "beat": 152.074392,
+      "position": {
+        "x": 0.215,
+        "y": 0.424
+      },
+      "endBeat": 153.074392,
+      "path": [],
+      "hitSeconds": 76.816002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.22,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 193,
+      "kind": 1,
+      "beat": 152.572633,
+      "position": {
+        "x": 0.405,
+        "y": 0.688
+      },
+      "endBeat": 153.572633,
+      "path": [],
+      "hitSeconds": 77.066668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.23,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 194,
+      "kind": 0,
+      "beat": 153.070875,
+      "position": {
+        "x": 0.595,
+        "y": 0.424
+      },
+      "endBeat": 154.070875,
+      "path": [],
+      "hitSeconds": 77.317335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.35,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 196,
+      "kind": 1,
+      "beat": 154.067359,
+      "position": {
+        "x": 0.69,
+        "y": 0.424
+      },
+      "endBeat": 155.067359,
+      "path": [],
+      "hitSeconds": 77.818668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.47,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 198,
+      "kind": 1,
+      "beat": 155.074443,
+      "position": {
+        "x": 0.785,
+        "y": 0.424
+      },
+      "endBeat": 156.074443,
+      "path": [],
+      "hitSeconds": 78.325335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.59,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 200,
+      "kind": 0,
+      "beat": 156.070927,
+      "position": {
+        "x": 0.712,
+        "y": 0.14
+      },
+      "endBeat": 157.070927,
+      "path": [],
+      "hitSeconds": 78.826668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.71,
+        "y": 0.33
+      }
+    },
+    {
+      "id": 202,
+      "kind": 1,
+      "beat": 157.078011,
+      "position": {
+        "x": 0.785,
+        "y": 0.16
+      },
+      "endBeat": 158.078011,
+      "path": [],
+      "hitSeconds": 79.333335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.81,
+        "y": 0.46
+      }
+    },
+    {
+      "id": 204,
+      "kind": 0,
+      "beat": 158.074495,
+      "position": {
+        "x": 0.595,
+        "y": 0.16
+      },
+      "endBeat": 159.074495,
+      "path": [],
+      "hitSeconds": 79.834668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.7,
+        "y": 0.62
+      }
+    },
+    {
+      "id": 205,
+      "kind": 1,
+      "beat": 158.583338,
+      "position": {
+        "x": 0.5,
+        "y": 0.16
+      },
+      "endBeat": 159.583338,
+      "path": [],
+      "hitSeconds": 80.090668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.58,
+        "y": 0.75
+      }
+    },
+    {
+      "id": 207,
+      "kind": 0,
+      "beat": 167.562291,
+      "position": {
+        "x": 0.158,
+        "y": 0.285
+      },
+      "endBeat": 168.562291,
+      "path": [],
+      "hitSeconds": 84.608002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.22,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 208,
+      "kind": 0,
+      "beat": 168.071133,
+      "position": {
+        "x": 0.215,
+        "y": 0.16
+      },
+      "endBeat": 169.071133,
+      "path": [],
+      "hitSeconds": 84.864001,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 209,
+      "kind": 0,
+      "beat": 168.813196,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 169.813196,
+      "path": [],
+      "hitSeconds": 85.237335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 210,
+      "kind": 1,
+      "beat": 169.565859,
+      "position": {
+        "x": 0.264,
+        "y": 0.285
+      },
+      "endBeat": 170.565859,
+      "path": [],
+      "hitSeconds": 85.616002,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 211,
+      "kind": 0,
+      "beat": 170.318522,
+      "position": {
+        "x": 0.37,
+        "y": 0.285
+      },
+      "endBeat": 171.318522,
+      "path": [],
+      "hitSeconds": 85.994668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.28
+      }
+    },
+    {
+      "id": 212,
+      "kind": 1,
+      "beat": 171.060584,
+      "position": {
+        "x": 0.5,
+        "y": 0.16
+      },
+      "endBeat": 172.060584,
+      "path": [],
+      "hitSeconds": 86.368002,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.55,
+        "y": 0.28
+      }
+    },
+    {
+      "id": 214,
+      "kind": 0,
+      "beat": 172.067669,
+      "position": {
+        "x": 0.595,
+        "y": 0.16
+      },
+      "endBeat": 173.067669,
+      "path": [],
+      "hitSeconds": 86.874668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 215,
+      "kind": 0,
+      "beat": 172.809731,
+      "position": {
+        "x": 0.5,
+        "y": 0.424
+      },
+      "endBeat": 173.809731,
+      "path": [],
+      "hitSeconds": 87.248002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.77,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 216,
+      "kind": 1,
+      "beat": 173.562394,
+      "position": {
+        "x": 0.595,
+        "y": 0.424
+      },
+      "endBeat": 174.562394,
+      "path": [],
+      "hitSeconds": 87.626668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.77,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 217,
+      "kind": 0,
+      "beat": 174.071237,
+      "position": {
+        "x": 0.69,
+        "y": 0.16
+      },
+      "endBeat": 175.071237,
+      "path": [],
+      "hitSeconds": 87.882668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 218,
+      "kind": 1,
+      "beat": 174.569478,
+      "position": {
+        "x": 0.782,
+        "y": 0.285
+      },
+      "endBeat": 175.569478,
+      "path": [],
+      "hitSeconds": 88.133335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.55,
+        "y": 0.76
+      }
+    },
+    {
+      "id": 219,
+      "kind": 1,
+      "beat": 175.057119,
+      "position": {
+        "x": 0.88,
+        "y": 0.16
+      },
+      "endBeat": 176.057119,
+      "path": [],
+      "hitSeconds": 88.378668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.76
+      }
+    },
+    {
+      "id": 220,
+      "kind": 0,
+      "beat": 175.682572,
+      "position": {
+        "x": 0.69,
+        "y": 0.424
+      },
+      "endBeat": 176.682572,
+      "path": [],
+      "hitSeconds": 88.693335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.76
+      }
+    },
+    {
+      "id": 221,
+      "kind": 1,
+      "beat": 176.064204,
+      "position": {
+        "x": 0.785,
+        "y": 0.556
+      },
+      "endBeat": 177.064204,
+      "path": [],
+      "hitSeconds": 88.885335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.22,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 222,
+      "kind": 0,
+      "beat": 177.060687,
+      "position": {
+        "x": 0.5,
+        "y": 0.16
+      },
+      "endBeat": 178.060687,
+      "path": [],
+      "hitSeconds": 89.386668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 224,
+      "kind": 0,
+      "beat": 178.067772,
+      "position": {
+        "x": 0.582,
+        "y": 0.14
+      },
+      "endBeat": 179.067772,
+      "path": [],
+      "hitSeconds": 89.893335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 226,
+      "kind": 1,
+      "beat": 179.064255,
+      "position": {
+        "x": 0.405,
+        "y": 0.16
+      },
+      "endBeat": 180.064255,
+      "path": [],
+      "hitSeconds": 90.394668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 227,
+      "kind": 1,
+      "beat": 180.060739,
+      "position": {
+        "x": 0.5,
+        "y": 0.424
+      },
+      "endBeat": 181.060739,
+      "path": [],
+      "hitSeconds": 90.896002,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.44,
+        "y": 0.28
+      }
+    },
+    {
+      "id": 229,
+      "kind": 1,
+      "beat": 181.067823,
+      "position": {
+        "x": 0.31,
+        "y": 0.292
+      },
+      "endBeat": 182.067823,
+      "path": [],
+      "hitSeconds": 91.402668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.55,
+        "y": 0.28
+      }
+    },
+    {
+      "id": 231,
+      "kind": 0,
+      "beat": 182.064307,
+      "position": {
+        "x": 0.405,
+        "y": 0.424
+      },
+      "endBeat": 183.064307,
+      "path": [],
+      "hitSeconds": 91.904002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 232,
+      "kind": 1,
+      "beat": 182.562549,
+      "position": {
+        "x": 0.264,
+        "y": 0.14
+      },
+      "endBeat": 183.562549,
+      "path": [],
+      "hitSeconds": 92.154668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.77,
+        "y": 0.44
+      }
+    },
+    {
+      "id": 233,
+      "kind": 1,
+      "beat": 183.06079,
+      "position": {
+        "x": 0.215,
+        "y": 0.292
+      },
+      "endBeat": 184.06079,
+      "path": [],
+      "hitSeconds": 92.405335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.77,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 235,
+      "kind": 0,
+      "beat": 190.067978,
+      "position": {
+        "x": 0.12,
+        "y": 0.292
+      },
+      "endBeat": 191.067978,
+      "path": [],
+      "hitSeconds": 95.930668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.66,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 236,
+      "kind": 1,
+      "beat": 190.56622,
+      "position": {
+        "x": 0.215,
+        "y": 0.424
+      },
+      "endBeat": 191.56622,
+      "path": [],
+      "hitSeconds": 96.181335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 237,
+      "kind": 1,
+      "beat": 191.064462,
+      "position": {
+        "x": 0.31,
+        "y": 0.556
+      },
+      "endBeat": 192.064462,
+      "path": [],
+      "hitSeconds": 96.432002,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.36,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 238,
+      "kind": 1,
+      "beat": 191.562704,
+      "position": {
+        "x": 0.405,
+        "y": 0.556
+      },
+      "endBeat": 192.562704,
+      "path": [],
+      "hitSeconds": 96.682669,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.46,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 239,
+      "kind": 0,
+      "beat": 192.060945,
+      "position": {
+        "x": 0.5,
+        "y": 0.424
+      },
+      "endBeat": 193.060945,
+      "path": [],
+      "hitSeconds": 96.933335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 240,
+      "kind": 0,
+      "beat": 192.559187,
+      "position": {
+        "x": 0.5,
+        "y": 0.688
+      },
+      "endBeat": 193.559187,
+      "path": [],
+      "hitSeconds": 97.184002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.68,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 241,
+      "kind": 1,
+      "beat": 193.06803,
+      "position": {
+        "x": 0.595,
+        "y": 0.424
+      },
+      "endBeat": 194.06803,
+      "path": [],
+      "hitSeconds": 97.440002,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.79,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 242,
+      "kind": 1,
+      "beat": 193.555671,
+      "position": {
+        "x": 0.69,
+        "y": 0.424
+      },
+      "endBeat": 194.555671,
+      "path": [],
+      "hitSeconds": 97.685335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.7,
+        "y": 0.7
+      }
+    },
+    {
+      "id": 243,
+      "kind": 0,
+      "beat": 194.552154,
+      "position": {
+        "x": 0.785,
+        "y": 0.424
+      },
+      "endBeat": 195.552154,
+      "path": [],
+      "hitSeconds": 98.186668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.64,
+        "y": 0.56
+      }
+    },
+    {
+      "id": 244,
+      "kind": 0,
+      "beat": 195.060997,
+      "position": {
+        "x": 0.88,
+        "y": 0.424
+      },
+      "endBeat": 196.060997,
+      "path": [],
+      "hitSeconds": 98.442668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.48,
+        "y": 0.72
+      }
+    },
+    {
+      "id": 245,
+      "kind": 0,
+      "beat": 195.56984,
+      "position": {
+        "x": 0.782,
+        "y": 0.14
+      },
+      "endBeat": 196.56984,
+      "path": [],
+      "hitSeconds": 98.698669,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.37,
+        "y": 0.58
+      }
+    },
+    {
+      "id": 246,
+      "kind": 1,
+      "beat": 196.05748,
+      "position": {
+        "x": 0.69,
+        "y": 0.16
+      },
+      "endBeat": 197.05748,
+      "path": [],
+      "hitSeconds": 98.944002,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.26,
+        "y": 0.72
+      }
+    },
+    {
+      "id": 248,
+      "kind": 0,
+      "beat": 197.064565,
+      "position": {
+        "x": 0.595,
+        "y": 0.16
+      },
+      "endBeat": 198.064565,
+      "path": [],
+      "hitSeconds": 99.450668,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 251,
+      "kind": 1,
+      "beat": 199.057532,
+      "position": {
+        "x": 0.158,
+        "y": 0.285
+      },
+      "endBeat": 200.057532,
+      "path": [],
+      "hitSeconds": 100.453335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.36,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 252,
+      "kind": 1,
+      "beat": 199.555774,
+      "position": {
+        "x": 0.12,
+        "y": 0.424
+      },
+      "endBeat": 200.555774,
+      "path": [],
+      "hitSeconds": 100.704002,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.46,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 254,
+      "kind": 0,
+      "beat": 204.559394,
+      "position": {
+        "x": 0.215,
+        "y": 0.424
+      },
+      "endBeat": 205.559394,
+      "path": [],
+      "hitSeconds": 103.221335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 255,
+      "kind": 1,
+      "beat": 205.555877,
+      "position": {
+        "x": 0.12,
+        "y": 0.292
+      },
+      "endBeat": 206.555877,
+      "path": [],
+      "hitSeconds": 103.722668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.68,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 256,
+      "kind": 0,
+      "beat": 206.054119,
+      "position": {
+        "x": 0.31,
+        "y": 0.424
+      },
+      "endBeat": 207.054119,
+      "path": [],
+      "hitSeconds": 103.973335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.79,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 257,
+      "kind": 0,
+      "beat": 206.552361,
+      "position": {
+        "x": 0.264,
+        "y": 0.285
+      },
+      "endBeat": 207.552361,
+      "path": [],
+      "hitSeconds": 104.224002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.22,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 258,
+      "kind": 1,
+      "beat": 207.050602,
+      "position": {
+        "x": 0.405,
+        "y": 0.424
+      },
+      "endBeat": 208.050602,
+      "path": [],
+      "hitSeconds": 104.474668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.3,
+        "y": 0.45
+      }
+    },
+    {
+      "id": 259,
+      "kind": 1,
+      "beat": 207.548844,
+      "position": {
+        "x": 0.37,
+        "y": 0.14
+      },
+      "endBeat": 208.548844,
+      "path": [],
+      "hitSeconds": 104.725335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.4,
+        "y": 0.31
+      }
+    },
+    {
+      "id": 260,
+      "kind": 0,
+      "beat": 208.057687,
+      "position": {
+        "x": 0.476,
+        "y": 0.14
+      },
+      "endBeat": 209.057687,
+      "path": [],
+      "hitSeconds": 104.981335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.51,
+        "y": 0.26
+      }
+    },
+    {
+      "id": 262,
+      "kind": 1,
+      "beat": 209.054171,
+      "position": {
+        "x": 0.595,
+        "y": 0.292
+      },
+      "endBeat": 210.054171,
+      "path": [],
+      "hitSeconds": 105.482669,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.62,
+        "y": 0.31
+      }
+    },
+    {
+      "id": 263,
+      "kind": 0,
+      "beat": 210.050654,
+      "position": {
+        "x": 0.69,
+        "y": 0.16
+      },
+      "endBeat": 211.050654,
+      "path": [],
+      "hitSeconds": 105.984002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.72,
+        "y": 0.45
+      }
+    },
+    {
+      "id": 265,
+      "kind": 1,
+      "beat": 211.047138,
+      "position": {
+        "x": 0.5,
+        "y": 0.292
+      },
+      "endBeat": 212.047138,
+      "path": [],
+      "hitSeconds": 106.485335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.8,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 267,
+      "kind": 1,
+      "beat": 212.043621,
+      "position": {
+        "x": 0.5,
+        "y": 0.556
+      },
+      "endBeat": 213.043621,
+      "path": [],
+      "hitSeconds": 106.986668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.69,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 269,
+      "kind": 1,
+      "beat": 213.050706,
+      "position": {
+        "x": 0.43,
+        "y": 0.345
+      },
+      "endBeat": 214.050706,
+      "path": [],
+      "hitSeconds": 107.493335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.77
+      }
+    },
+    {
+      "id": 270,
+      "kind": 0,
+      "beat": 213.548947,
+      "position": {
+        "x": 0.31,
+        "y": 0.16
+      },
+      "endBeat": 214.548947,
+      "path": [],
+      "hitSeconds": 107.744002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.45,
+        "y": 0.77
+      }
+    },
+    {
+      "id": 271,
+      "kind": 1,
+      "beat": 214.047189,
+      "position": {
+        "x": 0.405,
+        "y": 0.16
+      },
+      "endBeat": 215.047189,
+      "path": [],
+      "hitSeconds": 107.994668,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.33,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 272,
+      "kind": 0,
+      "beat": 214.545431,
+      "position": {
+        "x": 0.324,
+        "y": 0.345
+      },
+      "endBeat": 215.545431,
+      "path": [],
+      "hitSeconds": 108.245335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.22,
+        "y": 0.6
+      }
+    },
+    {
+      "id": 273,
+      "kind": 1,
+      "beat": 215.054274,
+      "position": {
+        "x": 0.218,
+        "y": 0.345
+      },
+      "endBeat": 216.054274,
+      "path": [],
+      "hitSeconds": 108.501335,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.3,
+        "y": 0.45
+      }
+    },
+    {
+      "id": 275,
+      "kind": 0,
+      "beat": 224.563271,
+      "position": {
+        "x": 0.12,
+        "y": 0.16
+      },
+      "endBeat": 225.563271,
+      "path": [],
+      "hitSeconds": 113.285335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 276,
+      "kind": 0,
+      "beat": 225.040311,
+      "position": {
+        "x": 0.215,
+        "y": 0.16
+      },
+      "endBeat": 226.040311,
+      "path": [],
+      "hitSeconds": 113.525335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.36,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 277,
+      "kind": 0,
+      "beat": 227.043879,
+      "position": {
+        "x": 0.740416,
+        "y": 0.358277
+      },
+      "endBeat": 228.043879,
+      "path": [],
+      "hitSeconds": 114.533335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.46,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 280,
+      "kind": 0,
+      "beat": 229.036846,
+      "position": {
+        "x": 0.12,
+        "y": 0.424
+      },
+      "endBeat": 230.036846,
+      "path": [],
+      "hitSeconds": 115.536002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 281,
+      "kind": 1,
+      "beat": 230.043931,
+      "position": {
+        "x": 0.215,
+        "y": 0.424
+      },
+      "endBeat": 231.043931,
+      "path": [],
+      "hitSeconds": 116.042669,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.68,
+        "y": 0.35
+      }
+    },
+    {
+      "id": 283,
+      "kind": 1,
+      "beat": 231.040414,
+      "position": {
+        "x": 0.264,
+        "y": 0.14
+      },
+      "endBeat": 232.040414,
+      "path": [],
+      "hitSeconds": 116.544002,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.79,
+        "y": 0.5
+      }
+    },
+    {
+      "id": 284,
+      "kind": 0,
+      "beat": 232.036898,
+      "position": {
+        "x": 0.31,
+        "y": 0.292
+      },
+      "endBeat": 233.036898,
+      "path": [],
+      "hitSeconds": 117.045335,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.7,
+        "y": 0.7
+      }
+    },
+    {
+      "id": 286,
+      "kind": 0,
+      "beat": 233.584628,
+      "position": {
+        "x": 0.358,
+        "y": 0.14
+      },
+      "endBeat": 234.584628,
+      "path": [],
+      "hitSeconds": 117.824002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.59,
+        "y": 0.58
+      }
+    },
+    {
+      "id": 288,
+      "kind": 0,
+      "beat": 235.047551,
+      "position": {
+        "x": 0.464,
+        "y": 0.285
+      },
+      "endBeat": 236.047551,
+      "path": [],
+      "hitSeconds": 118.560002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.48,
+        "y": 0.72
+      }
+    },
+    {
+      "id": 289,
+      "kind": 0,
+      "beat": 236.033433,
+      "position": {
+        "x": 0.57,
+        "y": 0.285
+      },
+      "endBeat": 237.033433,
+      "path": [],
+      "hitSeconds": 119.056002,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.37,
+        "y": 0.58
+      }
+    }
+  ],
+  "wheels": [
+    {
+      "id": 32,
+      "kind": 2,
+      "beat": 23.04037,
+      "position": {
+        "x": 0.18,
+        "y": 0.135032
+      },
+      "endBeat": 29.051074,
+      "path": [
+        {
+          "x": 0.18,
+          "y": 0.135032
+        },
+        {
+          "x": 0.354824,
+          "y": 0.235032
+        },
+        {
+          "x": 0.529648,
+          "y": 0.335032
+        },
+        {
+          "x": 0.697748,
+          "y": 0.235032
+        },
+        {
+          "x": 0.8524,
+          "y": 0.135032
+        }
+      ],
+      "startSeconds": 11.898667,
+      "endSeconds": 14.922667,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 73,
+      "kind": 2,
+      "beat": 51.079721,
+      "position": {
+        "x": 0.84,
+        "y": 0.335073
+      },
+      "endBeat": 59.083393,
+      "path": [
+        {
+          "x": 0.84,
+          "y": 0.335073
+        },
+        {
+          "x": 0.6288,
+          "y": 0.335073
+        },
+        {
+          "x": 0.4308,
+          "y": 0.135073
+        },
+        {
+          "x": 0.2922,
+          "y": 0.135073
+        },
+        {
+          "x": 0.18,
+          "y": 0.135073
+        }
+      ],
+      "startSeconds": 26.005334,
+      "endSeconds": 30.032001,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 97,
+      "kind": 2,
+      "beat": 73.59601,
+      "position": {
+        "x": 0.18,
+        "y": 0.135097
+      },
+      "endBeat": 79.596113,
+      "path": [
+        {
+          "x": 0.18,
+          "y": 0.135097
+        },
+        {
+          "x": 0.374532,
+          "y": 0.335097
+        },
+        {
+          "x": 0.562356,
+          "y": 0.235097
+        },
+        {
+          "x": 0.709932,
+          "y": 0.135097
+        },
+        {
+          "x": 0.8508,
+          "y": 0.335097
+        }
+      ],
+      "startSeconds": 37.333334,
+      "endSeconds": 40.352001,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 112,
+      "kind": 2,
+      "beat": 89.09451,
+      "position": {
+        "x": 0.865,
+        "y": 0.335112
+      },
+      "endBeat": 95.094613,
+      "path": [
+        {
+          "x": 0.865,
+          "y": 0.335112
+        },
+        {
+          "x": 0.750828,
+          "y": 0.335112
+        },
+        {
+          "x": 0.582928,
+          "y": 0.235112
+        },
+        {
+          "x": 0.381448,
+          "y": 0.135112
+        },
+        {
+          "x": 0.1934,
+          "y": 0.135112
+        }
+      ],
+      "startSeconds": 45.130668,
+      "endSeconds": 48.149334,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 151,
+      "kind": 2,
+      "beat": 116.084373,
+      "position": {
+        "x": 0.18,
+        "y": 0.135151
+      },
+      "endBeat": 124.088045,
+      "path": [
+        {
+          "x": 0.18,
+          "y": 0.135151
+        },
+        {
+          "x": 0.3318,
+          "y": 0.335151
+        },
+        {
+          "x": 0.4968,
+          "y": 0.335151
+        },
+        {
+          "x": 0.6816,
+          "y": 0.135151
+        },
+        {
+          "x": 0.84,
+          "y": 0.135151
+        }
+      ],
+      "startSeconds": 58.709334,
+      "endSeconds": 62.736001,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 164,
+      "kind": 2,
+      "beat": 131.084631,
+      "position": {
+        "x": 0.89,
+        "y": 0.335164
+      },
+      "endBeat": 137.084735,
+      "path": [
+        {
+          "x": 0.89,
+          "y": 0.335164
+        },
+        {
+          "x": 0.715592,
+          "y": 0.235164
+        },
+        {
+          "x": 0.541184,
+          "y": 0.135164
+        },
+        {
+          "x": 0.373484,
+          "y": 0.235164
+        },
+        {
+          "x": 0.2192,
+          "y": 0.335164
+        }
+      ],
+      "startSeconds": 66.256001,
+      "endSeconds": 69.274668,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 206,
+      "kind": 2,
+      "beat": 159.070978,
+      "position": {
+        "x": 0.18,
+        "y": 0.135206
+      },
+      "endBeat": 167.064049,
+      "path": [
+        {
+          "x": 0.18,
+          "y": 0.135206
+        },
+        {
+          "x": 0.3992,
+          "y": 0.135206
+        },
+        {
+          "x": 0.6047,
+          "y": 0.335206
+        },
+        {
+          "x": 0.74855,
+          "y": 0.335206
+        },
+        {
+          "x": 0.865,
+          "y": 0.335206
+        }
+      ],
+      "startSeconds": 80.336001,
+      "endSeconds": 84.357335,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 234,
+      "kind": 2,
+      "beat": 183.569633,
+      "position": {
+        "x": 0.84,
+        "y": 0.335234
+      },
+      "endBeat": 189.559135,
+      "path": [
+        {
+          "x": 0.84,
+          "y": 0.335234
+        },
+        {
+          "x": 0.6486,
+          "y": 0.135234
+        },
+        {
+          "x": 0.4638,
+          "y": 0.235234
+        },
+        {
+          "x": 0.3186,
+          "y": 0.335234
+        },
+        {
+          "x": 0.18,
+          "y": 0.135234
+        }
+      ],
+      "startSeconds": 92.661335,
+      "endSeconds": 95.674668,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 253,
+      "kind": 2,
+      "beat": 200.054016,
+      "position": {
+        "x": 0.18,
+        "y": 0.135253
+      },
+      "endBeat": 204.061152,
+      "path": [
+        {
+          "x": 0.18,
+          "y": 0.135253
+        },
+        {
+          "x": 0.280436,
+          "y": 0.135253
+        },
+        {
+          "x": 0.428136,
+          "y": 0.235253
+        },
+        {
+          "x": 0.605376,
+          "y": 0.335253
+        },
+        {
+          "x": 0.7708,
+          "y": 0.335253
+        }
+      ],
+      "startSeconds": 100.954669,
+      "endSeconds": 102.970669,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 274,
+      "kind": 2,
+      "beat": 215.552516,
+      "position": {
+        "x": 0.865,
+        "y": 0.335274
+      },
+      "endBeat": 223.545586,
+      "path": [
+        {
+          "x": 0.865,
+          "y": 0.335274
+        },
+        {
+          "x": 0.70745,
+          "y": 0.135274
+        },
+        {
+          "x": 0.5362,
+          "y": 0.135274
+        },
+        {
+          "x": 0.3444,
+          "y": 0.335274
+        },
+        {
+          "x": 0.18,
+          "y": 0.335274
+        }
+      ],
+      "startSeconds": 108.752002,
+      "endSeconds": 112.773335,
+      "status": "PRESERVE_SOURCE"
+    }
+  ],
+  "attacks": [
+    {
+      "id": 1,
+      "sourceBeat": 0.757301,
+      "sourcePatternId": "pop_twinfan|choreo=1|phrase=4|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.5|flip=0|mass=1.8|wavesync=0,-0.0018,0.2297,0.0036,0.0018|relief=0.35",
+      "sourceMarkerSeconds": 0.688,
+      "status": "DESIGN_CANDIDATE",
+      "type": "fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 0,
+      "intendedCueSeconds": 0.688,
+      "parameters": {
+        "releaseSeconds": [
+          0.688,
+          1.018667
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -13.6,
+          3.08,
+          19.27,
+          32.83,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 0
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 01: 0.688초, fan, 발사원 [0.22, 0.18], 예고 0.000초, 발사 [0.688, 1.018667], 방향 [-28.27, -13.6, 3.08, 19.27, 32.83, 67.55]°, 340px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 2,
+      "sourceBeat": 12.524288,
+      "sourcePatternId": "pop_ribbon|choreo=1|shape=3|waves=2|lanes=7|cadence=1|flight=3|source=0.36|flip=1|mass=1.8|wavesync=0,0.0177|relief=0.35",
+      "sourceMarkerSeconds": 6.608,
+      "status": "DESIGN_CANDIDATE",
+      "type": "curving_fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 5.708,
+      "intendedCueSeconds": 6.608,
+      "parameters": {
+        "releaseSeconds": [
+          6.608,
+          6.938667
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -13.6,
+          3.08,
+          19.27,
+          32.83,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": -9
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 02: 6.608초, curving_fan, 발사원 [0.22, 0.18], 예고 5.708초, 발사 [6.608, 6.938667], 방향 [-28.27, -13.6, 3.08, 19.27, 32.83, 67.55]°, 340px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 3,
+      "sourceBeat": 24.047388,
+      "sourcePatternId": "burst|x=0.31|y=0.34|source=0.22|travel=0.58|radius=0.62|count=24|rings=2|warning=2.02742|duration=1.4",
+      "sourceMarkerSeconds": 12.4053,
+      "status": "DESIGN_CANDIDATE",
+      "type": "bomb",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 10.905,
+      "intendedCueSeconds": 12.405,
+      "parameters": {
+        "target": [
+          0.72,
+          0.37
+        ],
+        "childCount": 14,
+        "childSpeedPxPerSecond": 255,
+        "travelSeconds": 0.6,
+        "childAnglesDegrees": [
+          0,
+          25.71,
+          51.43,
+          77.14,
+          102.86,
+          128.57,
+          154.29,
+          180,
+          205.71,
+          231.43,
+          257.14,
+          282.86,
+          308.57,
+          334.29
+        ],
+        "explosionRadiusFraction": 0.24,
+        "rings": 1
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 03: 12.405초, bomb, 발사원 [0.78, 0.18], 예고 10.905초, 폭발점 [0.72, 0.37], 자탄 14개, 255.0px/s, 이동 0.6초; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 4,
+      "sourceBeat": 29.05114,
+      "sourcePatternId": "pop_echo|choreo=1|shape=2|waves=2|lanes=7|cadence=1|flight=3|source=0.64|flip=0|mass=1.8|wavesync=0,-0.0035|relief=0.35",
+      "sourceMarkerSeconds": 14.9227,
+      "status": "DESIGN_CANDIDATE",
+      "type": "echo_fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 14.023,
+      "intendedCueSeconds": 14.923,
+      "parameters": {
+        "releaseSeconds": [
+          14.9227,
+          15.253333
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -13.6,
+          3.08,
+          19.27,
+          32.83,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 0,
+        "echoSpeedPxPerSecond": 278.8
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 04: 14.923초, echo_fan, 발사원 [0.22, 0.18], 예고 14.023초, 발사 [14.9227, 15.253333], 방향 [-28.27, -13.6, 3.08, 19.27, 32.83, 67.55]°, 340px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 5,
+      "sourceBeat": 44.072534,
+      "sourcePatternId": "laser|x=0.34|angle=-20|sweep=30|width=0.094|warning=1.86841|duration=2.00357",
+      "sourceMarkerSeconds": 22.480001,
+      "status": "DESIGN_CANDIDATE",
+      "type": "laser",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 21.58,
+      "intendedCueSeconds": 22.48,
+      "parameters": {
+        "angleStart": -26,
+        "angleEnd": -32,
+        "widthFraction": 0.09,
+        "durationSeconds": 1.15
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 05: 22.480초, laser, 발사원 [0.22, 0.18], 예고 21.580초, 각 -26→-32°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 6,
+      "sourceBeat": 53.072689,
+      "sourcePatternId": "burst|x=0.7|y=0.37|source=0.78|travel=0.58|radius=0.62|count=26|rings=2|warning=2.02742|duration=1.4",
+      "sourceMarkerSeconds": 27.008001,
+      "status": "DESIGN_CANDIDATE",
+      "type": "bomb",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 25.508,
+      "intendedCueSeconds": 27.008,
+      "parameters": {
+        "target": [
+          0.72,
+          0.37
+        ],
+        "childCount": 14,
+        "childSpeedPxPerSecond": 255,
+        "travelSeconds": 0.6,
+        "childAnglesDegrees": [
+          0,
+          25.71,
+          51.43,
+          77.14,
+          102.86,
+          128.57,
+          154.29,
+          180,
+          205.71,
+          231.43,
+          257.14,
+          282.86,
+          308.57,
+          334.29
+        ],
+        "explosionRadiusFraction": 0.24,
+        "rings": 1
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 06: 27.008초, bomb, 발사원 [0.78, 0.18], 예고 25.508초, 폭발점 [0.72, 0.37], 자탄 14개, 255.0px/s, 이동 0.6초; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 7,
+      "sourceBeat": 58.839506,
+      "sourcePatternId": "pop_pinwheel|choreo=1|phrase=6|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.36|flip=0|mass=1.8|wavesync=0,0.0177,0.0009,-0.0008,0.0036,-0.0026,0.0062|relief=0.35",
+      "sourceMarkerSeconds": 29.909301,
+      "status": "DESIGN_CANDIDATE",
+      "type": "curving_fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 29.009,
+      "intendedCueSeconds": 29.909,
+      "parameters": {
+        "releaseSeconds": [
+          29.909301
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -13.6,
+          3.08,
+          19.27,
+          32.83,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": -9
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 07: 29.909초, curving_fan, 발사원 [0.22, 0.18], 예고 29.009초, 발사 [29.909301], 방향 [-28.27, -13.6, 3.08, 19.27, 32.83, 67.55]°, 340px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 8,
+      "sourceBeat": 67.850328,
+      "sourcePatternId": "music_fan|source=0.35|lanes=35|flight=2.047297|pulses=3|gapx=0.66|gapwidth=0.31|drift=-0.025|p1=0.996484|p2=1.749147",
+      "sourceMarkerSeconds": 34.442667,
+      "status": "DESIGN_CANDIDATE",
+      "type": "fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 33.543,
+      "intendedCueSeconds": 34.443,
+      "parameters": {
+        "releaseSeconds": [
+          34.442667,
+          34.901333,
+          35.146667
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -18.06,
+          -6.52,
+          5.57,
+          17.01,
+          27.36,
+          36.1,
+          63.39,
+          65.63,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 0
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.62,
+        "gapWidthFraction": 0.34,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 08: 34.443초, fan, 발사원 [0.22, 0.18], 예고 33.543초, 발사 [34.442667, 34.901333, 35.146667], 방향 [-28.27, -18.06, -6.52, 5.57, 17.01, 27.36, 36.1, 63.39, 65.63, 67.55]°, 340px/s, 곡률 0°/s; 통로 후보 x=0.62, 폭 0.34."
+    },
+    {
+      "id": 9,
+      "sourceBeat": 74.592493,
+      "sourcePatternId": "music_fan|source=0.35|lanes=17|flight=2|pulses=2|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.007084",
+      "sourceMarkerSeconds": 37.834667,
+      "status": "DESIGN_CANDIDATE",
+      "type": "fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 36.935,
+      "intendedCueSeconds": 37.835,
+      "parameters": {
+        "releaseSeconds": [
+          37.834667,
+          38.165333,
+          38.538667
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -13.6,
+          3.08,
+          19.27,
+          32.83,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 0
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 09: 37.835초, fan, 발사원 [0.22, 0.18], 예고 36.935초, 발사 [37.834667, 38.165333, 38.538667], 방향 [-28.27, -13.6, 3.08, 19.27, 32.83, 67.55]°, 340px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 10,
+      "sourceBeat": 81.589146,
+      "sourcePatternId": "laser|x=0.63|angle=0|width=0.045|warning=1.84853|duration=1.7889",
+      "sourceMarkerSeconds": 41.3547,
+      "status": "DESIGN_CANDIDATE",
+      "type": "laser",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 40.455,
+      "intendedCueSeconds": 41.355,
+      "parameters": {
+        "angleStart": 26,
+        "angleEnd": 32,
+        "widthFraction": 0.09,
+        "durationSeconds": 1.15
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 10: 41.355초, laser, 발사원 [0.78, 0.18], 예고 40.455초, 각 26→32°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 11,
+      "sourceBeat": 89.836572,
+      "sourcePatternId": "music_fan|source=0.65|lanes=17|flight=2|pulses=3|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.007084|p2=1.759748",
+      "sourceMarkerSeconds": 45.504001,
+      "status": "DESIGN_CANDIDATE",
+      "type": "fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 44.604,
+      "intendedCueSeconds": 45.504,
+      "parameters": {
+        "releaseSeconds": [
+          45.504001,
+          45.834667,
+          46.085333
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -13.6,
+          3.08,
+          19.27,
+          32.83,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 0
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 11: 45.504초, fan, 발사원 [0.22, 0.18], 예고 44.604초, 발사 [45.504001, 45.834667, 46.085333], 방향 [-28.27, -13.6, 3.08, 19.27, 32.83, 67.55]°, 340px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 12,
+      "sourceBeat": 95.094547,
+      "sourcePatternId": "pop_pinwheel|choreo=1|shape=4|waves=2|lanes=7|cadence=1|flight=3|source=0.5|flip=0|mass=1.8|wavesync=0,-0.0035|relief=0.26",
+      "sourceMarkerSeconds": 48.149301,
+      "status": "DESIGN_CANDIDATE",
+      "type": "curving_fan",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 47.249,
+      "intendedCueSeconds": 48.149,
+      "parameters": {
+        "releaseSeconds": [
+          48.149301,
+          48.602667,
+          48.981333
+        ],
+        "anglesDegrees": [
+          -67.55,
+          -32.83,
+          -19.27,
+          -3.08,
+          13.6,
+          28.27
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 9
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 12: 48.149초, curving_fan, 발사원 [0.78, 0.18], 예고 47.249초, 발사 [48.149301, 48.602667, 48.981333], 방향 [-67.55, -32.83, -19.27, -3.08, 13.6, 28.27]°, 340px/s, 곡률 9°/s; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 13,
+      "sourceBeat": 109.08772,
+      "sourcePatternId": "laser|x=0.66|angle=20|sweep=-28|width=0.105|warning=1.86841|duration=2.50181",
+      "sourceMarkerSeconds": 55.189301,
+      "status": "DESIGN_CANDIDATE",
+      "type": "laser",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 54.289,
+      "intendedCueSeconds": 55.189,
+      "parameters": {
+        "angleStart": 26,
+        "angleEnd": 32,
+        "widthFraction": 0.09,
+        "durationSeconds": 1.15
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 13: 55.189초, laser, 발사원 [0.78, 0.18], 예고 54.289초, 각 26→32°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 14,
+      "sourceBeat": 119.095026,
+      "sourcePatternId": "laser|x=0.48|angle=-12|sweep=25|width=0.09|warning=1.86841|duration=1.99297",
+      "sourceMarkerSeconds": 60.224001,
+      "status": "DESIGN_CANDIDATE",
+      "type": "laser",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 59.324,
+      "intendedCueSeconds": 60.224,
+      "parameters": {
+        "angleStart": 26,
+        "angleEnd": 32,
+        "widthFraction": 0.09,
+        "durationSeconds": 1.15
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 14: 60.224초, laser, 발사원 [0.78, 0.18], 예고 59.324초, 각 26→32°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 15,
+      "sourceBeat": 128.084646,
+      "sourcePatternId": "laser|x=0.37|angle=-8|width=0.045|warning=1.84853|duration=1.7889",
+      "sourceMarkerSeconds": 64.746701,
+      "status": "DESIGN_CANDIDATE",
+      "type": "laser",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 63.847,
+      "intendedCueSeconds": 64.747,
+      "parameters": {
+        "angleStart": -26,
+        "angleEnd": -32,
+        "widthFraction": 0.09,
+        "durationSeconds": 1.15
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 15: 64.747초, laser, 발사원 [0.22, 0.18], 예고 63.847초, 각 -26→-32°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 16,
+      "sourceBeat": 131.582873,
+      "sourcePatternId": "music_fan|source=0.35|lanes=17|flight=2|pulses=2|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=2.003568",
+      "sourceMarkerSeconds": 66.506668,
+      "status": "DESIGN_CANDIDATE",
+      "type": "fan",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 65.607,
+      "intendedCueSeconds": 66.507,
+      "parameters": {
+        "releaseSeconds": [
+          66.506668,
+          67.216,
+          67.466667
+        ],
+        "anglesDegrees": [
+          -67.55,
+          -32.83,
+          -19.27,
+          -3.08,
+          13.6,
+          28.27
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 0
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 16: 66.507초, fan, 발사원 [0.78, 0.18], 예고 65.607초, 발사 [66.506668, 67.216, 67.466667], 방향 [-67.55, -32.83, -19.27, -3.08, 13.6, 28.27]°, 340px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 17,
+      "sourceBeat": 138.081218,
+      "sourcePatternId": "pop_pendulum|choreo=1|phrase=1|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.5|flip=1|mass=1.8|wavesync=0,-0.0035,0.0036",
+      "sourceMarkerSeconds": 69.776001,
+      "status": "DESIGN_CANDIDATE",
+      "type": "curving_fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 68.876,
+      "intendedCueSeconds": 69.776,
+      "parameters": {
+        "releaseSeconds": [
+          69.776001,
+          70.106667,
+          70.357333
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -13.6,
+          3.08,
+          19.27,
+          32.83,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": -9
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 17: 69.776초, curving_fan, 발사원 [0.22, 0.18], 예고 68.876초, 발사 [69.776001, 70.106667, 70.357333], 방향 [-28.27, -13.6, 3.08, 19.27, 32.83, 67.55]°, 340px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 18,
+      "sourceBeat": 151.841238,
+      "sourcePatternId": "pop_ribbon|choreo=1|waves=2|lanes=7|cadence=1|flight=3|source=0.36|flip=0|gesture=6|wavesync=0,-0.0141|relief=0.35",
+      "sourceMarkerSeconds": 76.698701,
+      "status": "DESIGN_CANDIDATE",
+      "type": "curving_fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 75.799,
+      "intendedCueSeconds": 76.699,
+      "parameters": {
+        "releaseSeconds": [
+          76.698701,
+          77.018667,
+          77.269333
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -18.06,
+          -6.52,
+          5.57,
+          17.01,
+          27.36,
+          36.1,
+          63.39,
+          65.63,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": -9
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.62,
+        "gapWidthFraction": 0.34,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 18: 76.699초, curving_fan, 발사원 [0.22, 0.18], 예고 75.799초, 발사 [76.698701, 77.018667, 77.269333], 방향 [-28.27, -18.06, -6.52, 5.57, 17.01, 27.36, 36.1, 63.39, 65.63, 67.55]°, 340px/s, 곡률 -9°/s; 통로 후보 x=0.62, 폭 0.34."
+    },
+    {
+      "id": 19,
+      "sourceBeat": 160.586906,
+      "sourcePatternId": "music_fan|source=0.66|lanes=33|flight=2.106927|pulses=5|gapx=0.32|gapwidth=0.31|drift=0.025|p1=0.47704|p2=1.240304|p3=1.982366|p4=2.480608",
+      "sourceMarkerSeconds": 81.098668,
+      "status": "DESIGN_CANDIDATE",
+      "type": "fan",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 80.199,
+      "intendedCueSeconds": 81.099,
+      "parameters": {
+        "releaseSeconds": [
+          81.098668,
+          81.546667,
+          81.925333
+        ],
+        "anglesDegrees": [
+          -67.55,
+          -65.63,
+          -63.39,
+          -36.1,
+          -27.36,
+          -17.01,
+          -5.57,
+          6.52,
+          18.06,
+          28.27
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 0
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.38,
+        "gapWidthFraction": 0.34,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 19: 81.099초, fan, 발사원 [0.78, 0.18], 예고 80.199초, 발사 [81.098668, 81.546667, 81.925333], 방향 [-67.55, -65.63, -63.39, -36.1, -27.36, -17.01, -5.57, 6.52, 18.06, 28.27]°, 340px/s, 곡률 0°/s; 통로 후보 x=0.38, 폭 0.34."
+    },
+    {
+      "id": 20,
+      "sourceBeat": 167.063983,
+      "sourcePatternId": "pop_echo|choreo=1|shape=2|waves=2|lanes=7|cadence=1|flight=3|source=0.64|flip=1|mass=1.8|wavesync=0,0.0071|relief=0.26",
+      "sourceMarkerSeconds": 84.357302,
+      "status": "DESIGN_CANDIDATE",
+      "type": "echo_fan",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 83.457,
+      "intendedCueSeconds": 84.357,
+      "parameters": {
+        "releaseSeconds": [
+          84.357302,
+          84.816
+        ],
+        "anglesDegrees": [
+          -67.55,
+          -32.83,
+          -19.27,
+          -3.08,
+          13.6,
+          28.27
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 0,
+        "echoSpeedPxPerSecond": 278.8
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 20: 84.357초, echo_fan, 발사원 [0.78, 0.18], 예고 83.457초, 발사 [84.357302, 84.816], 방향 [-67.55, -32.83, -19.27, -3.08, 13.6, 28.27]°, 340px/s, 곡률 0°/s; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 21,
+      "sourceBeat": 175.841519,
+      "sourcePatternId": "pop_twinfan|choreo=1|shape=0|waves=2|lanes=7|cadence=1|flight=3|source=0.5|flip=0|mass=1.8|wavesync=0,-0.0353|relief=0.35",
+      "sourceMarkerSeconds": 88.773302,
+      "status": "DESIGN_CANDIDATE",
+      "type": "fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 87.873,
+      "intendedCueSeconds": 88.773,
+      "parameters": {
+        "releaseSeconds": [
+          88.773302,
+          89.088
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -13.6,
+          3.08,
+          19.27,
+          32.83,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 0
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 21: 88.773초, fan, 발사원 [0.22, 0.18], 예고 87.873초, 발사 [88.773302, 89.088], 방향 [-28.27, -13.6, 3.08, 19.27, 32.83, 67.55]°, 340px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 22,
+      "sourceBeat": 185.064292,
+      "sourcePatternId": "burst|x=0.33|y=0.38|source=0.22|travel=0.58|radius=0.62|count=26|rings=2|warning=2.02742|duration=1.4",
+      "sourceMarkerSeconds": 93.413302,
+      "status": "DESIGN_CANDIDATE",
+      "type": "bomb",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 91.913,
+      "intendedCueSeconds": 93.413,
+      "parameters": {
+        "target": [
+          0.72,
+          0.37
+        ],
+        "childCount": 14,
+        "childSpeedPxPerSecond": 255,
+        "travelSeconds": 0.6,
+        "childAnglesDegrees": [
+          0,
+          25.71,
+          51.43,
+          77.14,
+          102.86,
+          128.57,
+          154.29,
+          180,
+          205.71,
+          231.43,
+          257.14,
+          282.86,
+          308.57,
+          334.29
+        ],
+        "explosionRadiusFraction": 0.24,
+        "rings": 1
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 22: 93.413초, bomb, 발사원 [0.78, 0.18], 예고 91.913초, 폭발점 [0.72, 0.37], 자탄 14개, 255.0px/s, 이동 0.6초; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 23,
+      "sourceBeat": 197.064631,
+      "sourcePatternId": "laser|x=0.5|angle=0|width=0.045|warning=1.84853|duration=1.7889",
+      "sourceMarkerSeconds": 99.450702,
+      "status": "DESIGN_CANDIDATE",
+      "type": "laser",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 98.551,
+      "intendedCueSeconds": 99.451,
+      "parameters": {
+        "angleStart": 26,
+        "angleEnd": 32,
+        "widthFraction": 0.09,
+        "durationSeconds": 1.15
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 23: 99.451초, laser, 발사원 [0.78, 0.18], 예고 98.551초, 각 26→32°, 폭 0.09, 유지 1.15초; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 24,
+      "sourceBeat": 207.050669,
+      "sourcePatternId": "pop_pinwheel|choreo=1|waves=2|lanes=9|cadence=1|flight=3|source=0.64|flip=0|gesture=2|wavesync=0,0.0071|relief=0.35",
+      "sourceMarkerSeconds": 104.474702,
+      "status": "DESIGN_CANDIDATE",
+      "type": "curving_fan",
+      "source": [
+        0.78,
+        0.18
+      ],
+      "warningStartSeconds": 103.575,
+      "intendedCueSeconds": 104.475,
+      "parameters": {
+        "releaseSeconds": [
+          104.474702,
+          104.933333
+        ],
+        "anglesDegrees": [
+          -67.55,
+          -32.83,
+          -19.27,
+          -3.08,
+          13.6,
+          28.27
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 9
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.3,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 24: 104.475초, curving_fan, 발사원 [0.78, 0.18], 예고 103.575초, 발사 [104.474702, 104.933333], 방향 [-67.55, -32.83, -19.27, -3.08, 13.6, 28.27]°, 340px/s, 곡률 9°/s; 통로 후보 x=0.3, 폭 0.42."
+    },
+    {
+      "id": 25,
+      "sourceBeat": 216.050757,
+      "sourcePatternId": "music_fan|source=0.65|lanes=17|flight=2|pulses=5|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.007084|p2=2.003568|p3=3.000052|p4=3.996535",
+      "sourceMarkerSeconds": 109.002668,
+      "status": "DESIGN_CANDIDATE",
+      "type": "fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 108.103,
+      "intendedCueSeconds": 109.003,
+      "parameters": {
+        "releaseSeconds": [
+          109.002668,
+          109.333333
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -13.6,
+          3.08,
+          19.27,
+          32.83,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": 0
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 25: 109.003초, fan, 발사원 [0.22, 0.18], 예고 108.103초, 발사 [109.002668, 109.333333], 방향 [-28.27, -13.6, 3.08, 19.27, 32.83, 67.55]°, 340px/s, 곡률 0°/s; 통로 후보 x=0.7, 폭 0.42."
+    },
+    {
+      "id": 26,
+      "sourceBeat": 223.54552,
+      "sourcePatternId": "pop_pendulum|choreo=1|phrase=1|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.64|flip=0|mass=1.8|wavesync=0,0.0177,0.2474|relief=0.26",
+      "sourceMarkerSeconds": 112.773302,
+      "status": "DESIGN_CANDIDATE",
+      "type": "curving_fan",
+      "source": [
+        0.22,
+        0.18
+      ],
+      "warningStartSeconds": 111.873,
+      "intendedCueSeconds": 112.773,
+      "parameters": {
+        "releaseSeconds": [
+          112.773302,
+          113.237333,
+          113.477333
+        ],
+        "anglesDegrees": [
+          -28.27,
+          -13.6,
+          3.08,
+          19.27,
+          32.83,
+          67.55
+        ],
+        "speedPxPerSecond": 340,
+        "curvatureDegreesPerSecond": -9
+      },
+      "avoidanceCandidate": {
+        "gapCenterX": 0.7,
+        "gapWidthFraction": 0.42,
+        "verified": false
+      },
+      "sourceDesignLine": "- 공격 26: 112.773초, curving_fan, 발사원 [0.22, 0.18], 예고 111.873초, 발사 [112.773302, 113.237333, 113.477333], 방향 [-28.27, -13.6, 3.08, 19.27, 32.83, 67.55]°, 340px/s, 곡률 -9°/s; 통로 후보 x=0.7, 폭 0.42."
+    }
+  ],
+  "qa": {
+    "contiguousTimeline": "PASS",
+    "positionChecksum": "6fab8724",
+    "bodyOverlapPairsWithin1_75SecondsAt112px": 0,
+    "largeJumpPairsWithin350msOver450px": 3,
+    "geometryScope": "tap centers only",
+    "instrumentIdentification": "NOT_RUN",
+    "runtimeConversion": "BLOCKED",
+    "unity": "NOT_RUN",
+    "humanPlay": "NOT_RUN"
+  }
+}

@@ -51,3 +51,7 @@ P0: 확정 원화·곡 아트 실물 확보 → 상용 게임 실제 화면 분�
 
 ## 2026-12-04 — AI 공통 인계 및 자동 검수
 [AI 작업 인계서](AI_HANDOFF.md) / [인계 기록](HANDOFF_LOG.md) 필수. [음원·채보 정밀 분석기 v2](AUDIO_CHART_INSPECTOR.md) Unity batch 및 기존 CI에서 일반곡+튜토리얼 실제 PCM·판정·발사 시각 비교. 자동 보고서와 실제 음악성/플레이 검수는 구별.
+
+
+## 2026-12-04 — 곡별 전 구간 설계 및 확장형 제작 검수
+[곡별 설계 인덱스](SongDesign/README.md) / [공통 제작 계약](SongDesign/STANDARDS.md). 전곡 및 신규곡의 독립 제작·이벤트 단위 설계·검수 후보. Unity 변경·출시 합격과 별개.
