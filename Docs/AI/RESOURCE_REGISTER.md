@@ -62,3 +62,19 @@
 | PrintActionPrimary.png | 256×64 | 선곡 시작 / 결과 재도전 | e9f6634887cbe70302674e0b1920d9dfda83c238 |
 | PrintActionSecondary.png | 256×64 | 결과 곡 선택 | e43b9e2b7b83c3f3d67ab075b2c3a0bad5e68adc |
 | PrintSongSelection.png | 384×80 | 선곡의 현재 선택 행 | 2ea6ababc14ffd13e43e390d8c1c1a84c2ff82a4 |
+
+## 2026-12-04 — 외부 효과음 출처 및 크레딧 등록
+
+| 항목 | 기록 |
+|---|---|
+| 관리 ID | AUD-EXT-001 |
+| 유형 | 외부 효과음 (스토리/UI 작업 중 다운로드; 정확한 사용처 미확정) |
+| 제작자 | Lightningbulb |
+| 출처 | Pixabay |
+| 크레딧 원문 | Sound Effect by Lightningbulb from Pixabay |
+| 라이선스 | Pixabay Content License (다운로드 안내 및 [공식 요약](https://pixabay.com/service/license-summary/) 기준; 개별 음원 확인 필요) |
+| 확인된 증빙 | 사용자 제공 2026-12-04 다운로드 완료 팝업 캡처의 제작자/출처/크레딧 문자열 |
+| 음원 제목 / 원본 URL / 파일명 / SHA-256 / Unity GUID | 미확인 — 실제 파일 및 원본 페이지 확보 후 보완 |
+| 상태 | 출처 기록 완료, 개별 권리·사용처·Unity 적용 미검증(OPEN) |
+
+공식 라이선스 요약상 무료 이용, 저자 표기 생략 및 편집은 일반적으로 허용되며 독립 형태의 판매·배포는 금지된다. 별도 권리 및 금지 용도 조건을 확인하고 정식 게임에 통합하기 전 실제 개별 음원의 원본 URL과 파일 증빙을 확보한다. CC0로 분류하지 않는다. 사용자 요청에 따라 최종 크레딧에 위 원문을 표기할 대상으로 기록한다. 이 기록은 실제 음원 등록이나 게임 내 크레딧 반영 완료를 뜻하지 않는다.
