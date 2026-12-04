@@ -24,6 +24,26 @@ public sealed class RuruLocalizationEditModeTests
         Assert.AreEqual("PERFECT",Translate("PERFECT",language));
     }
 
+    [TestCase(0,"Esc: 돌아가기")]
+    [TestCase(1,"Esc: Back")]
+    [TestCase(2,"Esc: 戻る")]
+    public void SettingsBackHintUsesIdenticalShortcutTypography(int language,string expected)
+    {
+        Assert.IsTrue(Has("Esc: 돌아가기"));
+        Assert.AreEqual(expected,Translate("Esc: 돌아가기",language));
+        Assert.AreEqual(expected,Translate("esc를 누르면 돌아갑니다.",language));
+    }
+
+    [Test]
+    public void AllAuthoredSettingsBackHintsUseTheSameCanonicalCaption()
+    {
+        string yaml=System.IO.File.ReadAllText("Assets/Scene/TitleScene.unity");
+        const string token="m_text: \"Esc: \\uB3CC\\uC544\\uAC00\\uAE30\"";
+        Assert.AreEqual(6,System.Text.RegularExpressions.Regex.Matches(yaml,
+            System.Text.RegularExpressions.Regex.Escape(token)).Count);
+        StringAssert.DoesNotContain("m_text: \"esc\\uB97C ",yaml);
+    }
+
     [TestCase("Fleeting Melody")]
     [TestCase("瞬奏 -SHUNSOU-")]
     [TestCase("찰나의 연주")]

@@ -12,7 +12,7 @@ Display\n화면 설정	Display settings	画面設定
 Sound\n사운드 설정	Audio settings	サウンド設定
 Control\n조작 설정	Controls	操作設定
 Etc\n기타 설정	Other settings	その他の設定
-esc를 누르면 돌아갑니다.	Esc: Back	Esc：戻る
+Esc: 돌아가기	Esc: Back	Esc: 戻る
 노트의 속도	Note speed	ノーツ速度
 노트 속도	Note speed	ノーツ速度
 판정 타이밍 조정	Timing offset	判定調整
