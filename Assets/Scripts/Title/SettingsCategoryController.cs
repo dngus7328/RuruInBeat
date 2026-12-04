@@ -162,17 +162,22 @@ public class SettingsCategoryController : MonoBehaviour
     {
         if (languageButtons != null || page.Find("InterfaceLanguageRow") != null) return;
         var row=RuruConsoleUI.Region(page,"InterfaceLanguageRow",0f,0f,1f,1f);
-        RuruConsoleUI.Text(row,"Label","언어",.052f,.04f,.255f,.11f,30f,RuruConsoleUI.Paper);
+        var heading=RuruConsoleUI.Text(row,"Label","언어",.052f,.04f,.255f,.11f,30f,RuruConsoleUI.Paper);
+        heading.fontSizeMin=24f;
         string[] names={"한국어","English","日本語"};
         languageButtons=new Button[3];
         for(int i=0;i<3;i++)
         {
             int index=i; float left=.265f+i*.225f;
             languageButtons[i]=RuruConsoleUI.Key(row,"Language_"+i,names[i],left,.04f,left+.205f,.11f,false,()=>{
-                RuruLocale.SetLanguage((SongSelectLanguage)index); RefreshLanguageSelector();
+                RuruLocale.SetLanguage((SongSelectLanguage)index);
             });
             var label=languageButtons[i].GetComponentInChildren<TMP_Text>(true);
-            RuruLocale.PrepareFont(label.font, names[i]);
+            if(label!=null)
+            {
+                label.fontSizeMin=24f;
+                RuruConsoleUI.EnsureGlyphs(label.font,names[i]);
+            }
         }
         RuruLocale.LanguageChanged += RefreshLanguageSelector;
         RefreshLanguageSelector();

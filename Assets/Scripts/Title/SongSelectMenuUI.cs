@@ -771,12 +771,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         RuruLocale.Bind(ChildText("PageSubtitle"),"루루 인 비트");
         RuruLocale.Bind(ChildText("TrackListPanel/ListSubheading"),"클릭으로 선택 · 다시 클릭하면 시작");
         RuruLocale.Bind(ChildText("TrackListPanel/ListHeading"),"곡 목록");
-        SetPrototypeLabel("PageSubtitle",
-            "곡 선택  /  SELECT TRACK", "ARCADE RHYTHM / SONG SELECT");
-        SetPrototypeLabel("TrackListPanel/ListHeading", "TRACK LIST",
-            "BEAT CARTRIDGES");
-        SetPrototypeLabel("SelectedTrackPanel/InfoHeading",
-            "NOW SELECTED", "CARTRIDGE LOADED");
+        RuruLocale.Bind(ChildText("SelectedTrackPanel/InfoHeading"),"선택한 곡");
         var startLabel = playButton != null ? playButton.GetComponentInChildren<TMP_Text>(true) : null;
         if(startLabel != null) RuruLocale.Bind(startLabel,"게임 시작");
         var returnLabel = backButton != null ? backButton.GetComponentInChildren<TMP_Text>(true) : null;
@@ -805,18 +800,14 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         TMP_Text label = ChildText(path);
         if (label != null)
-            label.text = SongSelectLocalization.Get(interfaceLanguage, key);
+        {
+            string value=SongSelectLocalization.Get(interfaceLanguage,key);
+            RuruConsoleUI.EnsureGlyphs(label.font,value);
+            label.text=value;
+        }
     }
 
-    private void SetPrototypeLabel(string path, string original,
-        string replacement)
-    {
-        TMP_Text label = ChildText(path);
-        if (label != null && label.text.Trim() == original)
-            label.text = replacement;
-    }
-
-    private TMP_Text ChildText(string path)
+     private TMP_Text ChildText(string path)
     {
         Transform child = transform.Find(path);
         return child != null ? child.GetComponent<TMP_Text>() : null;
