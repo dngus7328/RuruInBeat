@@ -17,3 +17,6 @@
 ## 2026-12-04 / IMPACT-04
 - 사용자 승인: 레이저 외곽선 및 쏘는 이펙트, 타격감 강화 실제 구현. 기준/원복 ed1c1f2c749d35b255f6fb2f53858b8c24fa7ea5.
 - 수정: RuruLaserSweepWarning.cs, MouseModeBulletDirector.cs, MouseModeChartPlayer.cs, NoteSoundManager.cs, MouseRuntimeRulesEditModeTests.cs. 기존 실제 충돌/스케줄·음원·판정·저장 불변. 레이저 외곽 및 지속 머즐, 본체 확대 128/118/108%, 짧은 타격음 어택 추가. 기존 30ms 합성 어택의 청취/고밀도 믹스와 실제 Unity 영상 미검증. 신규 검사 추가, 실제 Unity NOT_RUN. 다음 AI는 최신 Actions 결과 및 개발자 패턴 테스트에서 예고→지속 발사→종료와 effectDisplay OFF, 타격음/타격 이펙트 가독성을 확인. 채보 PR 별도 유지.
+
+## 2026-12-04 / LASER-05
+- 사용자 실제 캡처 피드백으로 레이저 조형 재교정. 기준/원복 9527912512f809131fc00a7fbb6319f972586c3e. RuruLaserSweepWarning.cs, MouseModeBulletDirector.cs 및 EditMode 검사 수정. 실제 shared collision profile과 live collision block 이전 소스와 동일 확인 PASS; 색면·고정폭 경계·발사 방향으로 연결된 머즐 개선. 다른 타격감/음원/채보 데이터 유지. Unity 컴파일 및 실제 화면 NOT_RUN. 다음 AI: 실제 720/1080/1440p 레이저 경계와 머즐 연속성/스윕/효과 OFF 검수, 이전 커밋의 과도한 광택·비례 검은 테두리·분리된 아이콘 재도입 금지.

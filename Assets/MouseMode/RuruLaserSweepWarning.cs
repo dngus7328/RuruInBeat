@@ -83,35 +83,30 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
     {
         float z=Mathf.Abs(u);
         float a=v*Mathf.PI*2f;
-        Color shell=new Color(.86f,.23f,.40f,1f);
-        Color inner=new Color(1f,.54f,.56f,1f);
-        Color hot=new Color(1f,.96f,.83f,1f);
+        // Restrained flat colour bands, not a glossy organic cylinder.
+        Color outer=new Color(.66f,.18f,.32f,1f);
+        Color body=new Color(.95f,.35f,.46f,1f);
+        Color hot=new Color(1f,.94f,.82f,1f);
         Color ink=new Color(.141f,.114f,.204f,1f);
-        Color c=Color.Lerp(shell,inner,1f-Smooth(.30f,.93f,z));
-        float center=.025f*Mathf.Sin(a*2f)+.013f*Mathf.Sin(a*5f);
-        float coreWidth=.18f+.025f*Mathf.Sin(a*3f+.8f);
-        c=Color.Lerp(c,hot,Bell(u,center,coreWidth)*.92f);
-
-        // Stretched, interwoven streams. Their brightness envelopes vary
-        // along the beam; no oversized decorative drops or solid stripes.
-        float streams=0f;
-        for(int k=0;k<6;k++)
+        Color c=Color.Lerp(body,outer,Smooth(.62f,.90f,z));
+        // A straight, continuous core keeps the firing direction legible.
+        // Moving tapered streaks are parallel to the axis, not wavy veins.
+        float core=.22f+.025f*Mathf.Cos(a*3f);
+        c=Color.Lerp(c,new Color(1f,.68f,.59f,1f),1f-Smooth(.27f,.40f,z));
+        c=Color.Lerp(c,hot,1f-Smooth(core-.025f,core+.025f,z));
+        for(int k=0;k<4;k++)
         {
-            float sign=k%2==0?-1f:1f;
-            int band=k/2;
-            float lane=sign*(.27f+.23f*band)+
-                .065f*Mathf.Sin(a*(1f+band)+k*1.73f)+.022f*Mathf.Sin(a*5f+k);
-            float envelope=.5f+.5f*Mathf.Sin(a*(2f+band)+k*2.1f);
-            streams+=Bell(u,lane,.026f+.008f*band)*(.18f+.82f*envelope*envelope);
+            float lane=(k%2==0?-1f:1f)*(k<2?.48f:.70f);
+            float packet=Mathf.Repeat(v*(k<2?2f:3f)+k*.37f,1f);
+            float envelope=Smooth(0f,.12f,packet)*(1f-Smooth(.35f,.75f,packet));
+            float stripe=(1f-Smooth(.008f,.028f,Mathf.Abs(u-lane)))*envelope;
+            c=Color.Lerp(c,hot,stripe*(k<2?.72f:.43f));
         }
-        float ripple=.5f+.5f*Mathf.Sin(a*4f+u*8f+Mathf.Sin(a*2f)*1.4f);
-        c=Color.Lerp(c,hot,Mathf.Clamp01(streams*.34f+.055f*ripple*(1f-z)));
-        // A thin coral inner keyline followed by a solid ink boundary.
-        // Keep the boundary INSIDE the collision profile; no invisible
-        // dangerous margin or extra visible hit width.
-        c=Color.Lerp(c,new Color(1f,.68f,.68f,1f),Bell(z,.85f,.018f)*.72f);
-        c=Color.Lerp(c,ink,Smooth(.865f,.90f,z));
-        c.a=Mathf.Lerp(.94f,1f,Smooth(.78f,.90f,z))*(1f-Smooth(.993f,1.008f,z));
+        // UV edge strips are mapped to a bounded physical thickness below.
+        // No transparent shoulder or dark band swallowing the beam.
+        c=Color.Lerp(c,new Color(1f,.64f,.64f,1f),Bell(z,.905f,.009f)*.70f);
+        c=Color.Lerp(c,ink,Smooth(.92f,.945f,z));
+        c.a=1f;
         return c;
     }
 
@@ -138,12 +133,17 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
         vh.AddTriangle(i,i+1,i+2);vh.AddTriangle(i,i+2,i+3);
     }
 
+    public static float LiveEdgeWidth(float halfWidth)
+    {
+        return Mathf.Min(3.0f,Mathf.Max(0f,halfWidth)*.22f);
+    }
+
     private static void TexturedQuad(VertexHelper vh,Vector2 a,Vector2 b,Vector2 c,Vector2 d,
-        float va,float vb,Color tint)
+        float va,float vb,Color tint,float ua=0f,float ub=1f)
     {
         int i=vh.currentVertCount;
-        vh.AddVert(a,tint,new Vector2(0f,va));vh.AddVert(b,tint,new Vector2(1f,va));
-        vh.AddVert(c,tint,new Vector2(1f,vb));vh.AddVert(d,tint,new Vector2(0f,vb));
+        vh.AddVert(a,tint,new Vector2(ua,va));vh.AddVert(b,tint,new Vector2(ub,va));
+        vh.AddVert(c,tint,new Vector2(ub,vb));vh.AddVert(d,tint,new Vector2(ua,vb));
         vh.AddTriangle(i,i+1,i+2);vh.AddTriangle(i,i+2,i+3);
     }
 
@@ -218,8 +218,15 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
             Vector2 leftB=b-across*half,rightB=b+across*half;
             if(mode==2)
             {
-                TexturedQuad(vh,leftA,rightA,rightB,leftB,
-                    prevD/tileLength-uvShift,dist/tileLength-uvShift,liveTint);
+                // Three strips preserve the exact collision contour while
+                // preventing the ink edge from thickening on wide lasers.
+                float ea=LiveEdgeWidth(prevHalf),eb=LiveEdgeWidth(half);
+                Vector2 la=leftA+across*ea,ra=rightA-across*ea;
+                Vector2 lb=leftB+across*eb,rb=rightB-across*eb;
+                float va=prevD/tileLength-uvShift,vb=dist/tileLength-uvShift;
+                TexturedQuad(vh,leftA,la,lb,leftB,va,vb,liveTint,0f,.04f);
+                TexturedQuad(vh,la,ra,rb,lb,va,vb,liveTint,.04f,.96f);
+                TexturedQuad(vh,ra,rightA,rightB,rb,va,vb,liveTint,.96f,1f);
             }
             else if(mode==1)
             {

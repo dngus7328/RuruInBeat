@@ -2338,7 +2338,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             for(int i=0;i<attack.laserStreaks.Length;i++)
                 attack.laserStreaks[i]=MakeImage("BeamFlow"+i,attack.root,laserStreakSprite,Color.clear).GetComponent<Image>();
             attack.source=MakeImage("LaserEmitterRing",attack.root,laserMuzzleSprite,Color.white).GetComponent<Image>();
-            attack.muzzleCore=MakeImage("LaserEmitterCore",attack.root,DangerPelletSprite(2),Color.white).GetComponent<Image>();
+            attack.muzzleCore=MakeImage("LaserEmitterCore",attack.root,laserStreakSprite,Color.white).GetComponent<Image>();
         }
         else
         {
@@ -2684,23 +2684,23 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             firing&&motion?elapsed:0f);
         a.source.enabled=true;
         a.muzzleCore.enabled=true;
-        a.source.rectTransform.anchoredPosition=start;
-        a.muzzleCore.rectTransform.anchoredPosition=start;
-        // Keep the nozzle compact on the original enemy face, even for a
-        // very wide beam. Avoid the former two oversized concentric rings.
-        float muzzleSize=Mathf.Clamp(width*.26f,20f,37f);
+        // The emitter is a small transverse energy collar at the actual
+        // mouth; its bright axial tongue connects directly into the beam.
+        // No isolated diamond icon or spinning ring on the enemy's face.
+        float muzzleSize=Mathf.Clamp(RuruLaserSweepWarning.MouthHalfWidth(width)*2f,12f,22f);
         float pulse=motion&&firing?LaserEmitterPulse(elapsed):0f;
-        float ringSize=firing?muzzleSize*(1.08f+onset*.32f+pulse*.13f):
-            muzzleSize*Mathf.Lerp(1.30f,.82f,prep);
-        a.source.rectTransform.sizeDelta=Vector2.one*ringSize;
-        a.source.rectTransform.localRotation=Quaternion.Euler(0f,0f,
-            motion?(firing?elapsed*125f:prep*105f):0f);
-        a.source.color=firing?new Color(1f,.83f,.86f,.98f):
+        float rotation=Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg-90f;
+        float collar=firing?1f+onset*.25f+pulse*.08f:Mathf.Lerp(1.25f,.90f,prep);
+        a.source.rectTransform.anchoredPosition=start+direction*(firing?4f:1f);
+        a.source.rectTransform.sizeDelta=new Vector2(muzzleSize*1.35f,muzzleSize*.64f)*collar;
+        a.source.rectTransform.localRotation=Quaternion.Euler(0f,0f,rotation);
+        a.source.color=firing?new Color(1f,.72f,.62f,.96f):
             new Color(1f,.63f,.70f,Mathf.Lerp(.52f,.98f,prep));
-        a.muzzleCore.rectTransform.sizeDelta=Vector2.one*muzzleSize*
-            (firing?.54f+onset*.24f+pulse*.09f:Mathf.Lerp(.23f,.48f,prep));
-        a.muzzleCore.rectTransform.localRotation=Quaternion.Euler(0f,0f,45f);
-        a.muzzleCore.color=new Color(1f,.90f,.84f,firing?.94f:Mathf.Lerp(.24f,.85f,prep));
+        float tongue=firing?muzzleSize*(1.45f+onset*.50f+pulse*.18f):muzzleSize*.60f;
+        a.muzzleCore.rectTransform.anchoredPosition=start+direction*(firing?tongue*.36f:0f);
+        a.muzzleCore.rectTransform.sizeDelta=new Vector2(muzzleSize*(firing?.40f:.28f),tongue);
+        a.muzzleCore.rectTransform.localRotation=Quaternion.Euler(0f,0f,rotation);
+        a.muzzleCore.color=new Color(1f,.97f,.86f,firing?.98f:Mathf.Lerp(.24f,.85f,prep));
 
         if(a.sweepWarning!=null)
         {
@@ -2727,14 +2727,14 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 float dist=Mathf.Lerp(8f,near,travel*travel);
                 float half=RuruLaserSweepWarning.HalfWidthAt(width,length,dist);
                 float lane=i%2==0?-1f:1f;
-                float offset=half*lane*(.25f+.12f*(i/2));
+                float offset=half*lane*(.24f+.10f*(i/2));
                 float packetLength=Mathf.Min(Mathf.Lerp(9f,34f,travel),Mathf.Min(dist*.7f,Mathf.Max(0f,length-dist)*.7f));
                 streak.enabled=motion&&packetLength>1f;
                 if(!streak.enabled)continue;
                 streak.rectTransform.anchoredPosition=start+direction*dist+across*offset;
                 streak.rectTransform.localRotation=Quaternion.Euler(0f,0f,Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg-90f);
                 streak.rectTransform.sizeDelta=new Vector2(Mathf.Min(4f,half*.13f),packetLength);
-                streak.color=new Color(1f,.94f,.82f,.88f*Mathf.Sin(travel*Mathf.PI));
+                streak.color=new Color(1f,.94f,.82f,.72f*Mathf.Sin(travel*Mathf.PI));
             }
             // The full-width rendered path, and only the live interval,
             // remains authoritative for collision.
