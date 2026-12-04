@@ -27,11 +27,11 @@ public sealed class RuruSfx : MonoBehaviour
         new Spec(.010f,.85f,.32f,.30f),
         new Spec(.29f,1.19f,.40f,.15f),
         new Spec(.090f,.35f,.34f,.15f),
-        new Spec(.19f,.67f,.32f,.12f),
+        new Spec(.19f,.39f,.32f,.12f),
         new Spec(.012f,.55f,.38f,.15f),
         new Spec(.070f,.31f,.34f,.10f,true),
         new Spec(.012f,1.40f,.18f,.12f,true),
-        new Spec(.035f,.34f,.14f,.085f,true),
+        new Spec(.035f,.34f,.40f,.085f,true),
         new Spec(.080f,1.10f,.22f,.10f,true)
     };
     private static RuruSfx instance;
@@ -122,8 +122,21 @@ public sealed class RuruSfx : MonoBehaviour
         if(voice.volume>0f)voice.Play();
         return true;
     }
+    public static bool TryGetCountdownCue(string label,out Cue cue)
+    {
+        if(label=="GO!"||label=="GO")
+        {
+            cue=Cue.Go;
+            return true;
+        }
+        cue=Cue.Countdown;
+        // READY is a visual preparation stage, not an extra numeric beat.
+        return label=="3"||label=="2"||label=="1";
+    }
     public static void Countdown(string label)
-    {Play(label=="GO!"||label=="GO"?Cue.Go:Cue.Countdown);}
+    {
+        if(TryGetCountdownCue(label,out Cue cue))Play(cue);
+    }
     public static void TypeCharacters(TMP_Text text,int previous,int current)
     {
         if(text==null||current<=previous)return;

@@ -2947,27 +2947,22 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
             double remaining = -songSeconds;
             string cue=remaining>3d?"READY":remaining>2d?"3":remaining>1d?"2":remaining>0d?"1":"GO!";
-            if(lastCountdownCue!=cue)
-            {
-                lastCountdownCue=cue;
-                if(remaining>0d||songSeconds<.12d)RuruSfx.Countdown(cue);
-            }
+            bool phaseChanged=lastCountdownCue!=cue;
+            lastCountdownCue=cue;
 
             // The first playable note may be less than half a second into
             // the WAV. Dismiss GO before that hit rather than covering it.
             double firstHit = notes.Count > 0
                 ? notes[0].hitTime : double.PositiveInfinity;
-            if (songSeconds >= GoVisibleSeconds(firstHit))
-            {
-                countdownText.gameObject.SetActive(false);
-                return;
-            }
+            bool visible=songSeconds<GoVisibleSeconds(firstHit);
+            countdownText.text=cue;
+            countdownText.gameObject.SetActive(visible);
 
-            countdownText.gameObject.SetActive(
-                true
-            );
-
-            countdownText.text = cue;
+            // Numeric cues belong to an actual displayed number. GO remains
+            // tied to the scheduled music start even for very early notes.
+            if(phaseChanged&&(remaining>0d&&visible||
+                remaining<=0d&&songSeconds<.12d))
+                RuruSfx.Countdown(cue);
         }
 
         private Text CreateText(

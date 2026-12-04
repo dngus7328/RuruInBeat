@@ -62,6 +62,49 @@ public sealed class TitleButtonSpriteEditModeTests
     }
 
     [Test]
+    public void CountdownUsesOnlyThreeNumbersAndGo()
+    {
+        Type type=Type.GetType("RuruSfx, Assembly-CSharp");
+        Assert.NotNull(type);
+        var resolve=type.GetMethod("TryGetCountdownCue");
+        Assert.NotNull(resolve);
+        foreach(string label in new[]{"READY","","4","0"})
+        {
+            var args=new object[]{label,null};
+            Assert.IsFalse((bool)resolve.Invoke(null,args),label);
+        }
+        foreach(string label in new[]{"3","2","1","GO","GO!"})
+        {
+            var args=new object[]{label,null};
+            Assert.IsTrue((bool)resolve.Invoke(null,args),label);
+            Assert.AreEqual(label.StartsWith("GO")?"Go":"Countdown",args[1].ToString());
+        }
+        var specs=(Array)type.GetField("Specs",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+        var count=specs.GetValue(7);
+        Assert.AreEqual(.20f,(float)count.GetType().GetField("end").GetValue(count)-
+            (float)count.GetType().GetField("start").GetValue(count),.0001f);
+        var barrage=specs.GetValue(11);
+        Assert.AreEqual(.40f,(float)barrage.GetType().GetField("gain").GetValue(barrage),.0001f);
+        Assert.AreEqual(.085f,(float)barrage.GetType().GetField("gap").GetValue(barrage),.0001f);
+    }
+
+    [Test]
+    public void BarrageCueAllowsFirstPlayableFrameButRejectsOldLaunches()
+    {
+        Type type=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
+        Assert.NotNull(type);
+        var due=type.GetMethod("ShouldPlayBarrageLaunch");
+        Assert.NotNull(due);
+        Assert.IsFalse((bool)due.Invoke(null,new object[]{-.01d,-.4d}));
+        Assert.IsTrue((bool)due.Invoke(null,new object[]{.015d,-.4d}));
+        Assert.IsFalse((bool)due.Invoke(null,new object[]{1d,-.4d}));
+        Assert.IsFalse((bool)due.Invoke(null,new object[]{1.99d,2d}));
+        Assert.IsTrue((bool)due.Invoke(null,new object[]{2d,2d}));
+        Assert.IsTrue((bool)due.Invoke(null,new object[]{2.16d,2d}));
+        Assert.IsFalse((bool)due.Invoke(null,new object[]{2.30d,2d}));
+    }
+
+    [Test]
     public void VirusWarningContinuesOnlyThroughTheAuthoredReaction()
     {
         Type type=Type.GetType("RuruSfx, Assembly-CSharp");

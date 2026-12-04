@@ -270,14 +270,13 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
                         y = 0f;
 
-                        float appear =
-                            Mathf.Clamp01(time / 0.035f);
-
+                        // The number is readable on the same frame as its
+                        // sound. The existing scale pop and exit fade remain.
                         float fade = 1f - Smooth01(
                             (time - 0.82f) / 0.16f
                         );
 
-                        opacity = appear * fade;
+                        opacity = fade;
 
                         break;
                     }

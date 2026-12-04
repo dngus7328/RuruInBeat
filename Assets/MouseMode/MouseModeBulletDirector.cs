@@ -1563,7 +1563,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             if (!shot.initialized)
             {
                 shot.initialized = true;
-                if(!shot.burstFragment&&now-shot.launch<=.09d)RuruSfx.Play(RuruSfx.Cue.Barrage);
+                if(!shot.burstFragment&&ShouldPlayBarrageLaunch(now,shot.launch))RuruSfx.Play(RuruSfx.Cue.Barrage);
                 if (shot.aimedAtLaunch)
                 {
                     Vector2 target = pinoLocal - shot.start;
@@ -2084,7 +2084,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 continue;
             }
             if (!shot.body.gameObject.activeSelf) shot.body.gameObject.SetActive(true);
-            if(!shot.hasLastPosition&&now-shot.launchTime<=.09d)RuruSfx.Play(RuruSfx.Cue.Barrage);
+            if(!shot.hasLastPosition&&ShouldPlayBarrageLaunch(now,shot.launchTime))RuruSfx.Play(RuruSfx.Cue.Barrage);
 
             float x, y;
             if (now <= shot.impactTime)
@@ -2504,6 +2504,15 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             else UpdateBurst(a, firing, warningProgress, activeProgress, now, pinoLocal);
             if (failed) break;
         }
+    }
+
+    public static bool ShouldPlayBarrageLaunch(double now,double launch)
+    {
+        // Countdown suppresses all projectile presentation until song zero.
+        // A pre-zero scheduled projectile first becomes active at zero.
+        // Allow a late first frame, but never replay old volleys on a seek.
+        double audibleStart=Math.Max(0d,launch);
+        return now>=audibleStart&&now-audibleStart<=.25d;
     }
 
     public static bool ShouldPlayAttackImpact(double now,double fireStart,double fireEnd,bool bomb)
