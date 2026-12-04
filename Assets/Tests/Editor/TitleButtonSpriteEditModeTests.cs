@@ -43,6 +43,32 @@ public sealed class TitleButtonSpriteEditModeTests
     }
 
     [Test]
+    public void VirusWarningContinuesOnlyThroughTheAuthoredReaction()
+    {
+        Type type=Type.GetType("RuruSfx, Assembly-CSharp");
+        Type lineType=Type.GetType("StoryLine, Assembly-CSharp");
+        Assert.NotNull(type);
+        Assert.NotNull(lineType);
+        var match=type.GetMethod("IsErrorLine");
+        Assert.NotNull(match);
+        var asset=Resources.Load("TutorialStory");
+        Assert.NotNull(asset);
+        var lines=(Array)asset.GetType().GetField("opening").GetValue(asset);
+        var text=lineType.GetField("text");
+        int trigger=-1;
+        for(int i=0;i<lines.Length;i++)
+            if((string)text.GetValue(lines.GetValue(i))=="이건… 바이러스 반응?!")trigger=i;
+        Assert.Greater(trigger,0);
+        Assert.Less(trigger+2,lines.Length);
+        Assert.IsFalse((bool)match.Invoke(null,new object[]{lines.GetValue(trigger-1),false}));
+        Assert.IsTrue((bool)match.Invoke(null,new object[]{lines.GetValue(trigger),false}));
+        Assert.IsTrue((bool)match.Invoke(null,new object[]{lines.GetValue(trigger+1),true}));
+        Assert.IsFalse((bool)match.Invoke(null,new object[]{lines.GetValue(trigger+1),false}));
+        Assert.IsFalse((bool)match.Invoke(null,new object[]{lines.GetValue(trigger+2),true}));
+        Assert.IsFalse((bool)match.Invoke(null,new object[]{null,true}));
+    }
+
+    [Test]
     public void ExistingMenuButtonsHaveAllThreeArtworkReferences()
     {
         const string path = "Assets/Scene/TitleScene.unity";

@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Presentation-only one-shots. Never owns chart timing, music or judgement.
+// Presentation-only cues. Never owns chart timing, music or judgement.
 [DisallowMultipleComponent]
 public sealed class RuruSfx : MonoBehaviour
 {
@@ -36,6 +36,7 @@ public sealed class RuruSfx : MonoBehaviour
     };
     private static RuruSfx instance;
     private static bool unlockPending;
+    private MonoBehaviour errorOwner;
     private AudioSource[] voices;
     private AudioClip[] playable;
     private float[] last;
@@ -134,13 +135,60 @@ public sealed class RuruSfx : MonoBehaviour
             {Play(Cue.DialogueType);return;}
         }
     }
-    public static void ErrorLine(StoryLine line)
+    public static bool IsErrorLine(StoryLine line,bool continuing)
     {
-        // Exact existing Korean source cues, not translated text or keyword matches.
-        if(line!=null&&line.sound==null&&
-            ((line.speaker=="피노"&&line.text=="이건… 바이러스 반응?!")||
-              line.text=="점검 중인 피노의 옆에서 새로운 이상 신호가 튀어나왔다."))
-            Play(Cue.ErrorDiscovery);
+        // Match the original authored text, independently of display language.
+        if(line==null||line.sound!=null)return false;
+        return (line.speaker=="피노"&&
+            (line.text=="이건… 바이러스 반응?!"||
+             (continuing&&line.text=="큰일 나기 전에 처리해야겠어!")))||
+            line.text=="점검 중인 피노의 옆에서 새로운 이상 신호가 튀어나왔다.";
+    }
+    public static void ErrorLine(StoryLine line,MonoBehaviour owner)
+    {
+        if(instance==null)Install();
+        if(instance==null||owner==null)return;
+        bool continuing=instance.errorOwner==owner;
+        if(!IsErrorLine(line,continuing))
+        {
+            StopErrorLine(owner);
+            return;
+        }
+        instance.errorOwner=owner;
+        instance.RefreshErrorLoop();
+    }
+    public static void StopErrorLine(MonoBehaviour owner)
+    {
+        if(instance==null||instance.errorOwner!=owner)return;
+        instance.ClearErrorLoop();
+    }
+    private void ClearErrorLoop()
+    {
+        errorOwner=null;
+        var voice=voices?[(int)Cue.ErrorDiscovery];
+        if(voice==null)return;
+        voice.Stop();
+        voice.loop=false;
+    }
+    private void RefreshErrorLoop()
+    {
+        var voice=voices?[(int)Cue.ErrorDiscovery];
+        if(voice==null)return;
+        if(errorOwner==null||!errorOwner.isActiveAndEnabled)
+        {
+            if(voice.loop)ClearErrorLoop();
+            return;
+        }
+        if(!Application.isFocused||SceneLoadingTransition.IsLoading)
+        {
+            if(voice.isPlaying)voice.Stop();
+            return;
+        }
+        // The trimmed 0.84-second clip already has short edge fades.
+        // A single looping source keeps the interval independent of typing/FPS.
+        voice.volume=CurrentGain(Specs[(int)Cue.ErrorDiscovery].gain);
+        voice.loop=true;
+        if(!voice.isPlaying)voice.Play();
     }
     public static void Attach(Button button)
     {
@@ -152,6 +200,7 @@ public sealed class RuruSfx : MonoBehaviour
     private static void ButtonClicked(){Play(Cue.Click);}
     private void OnSceneLoaded(Scene scene,LoadSceneMode mode)
     {
+        ClearErrorLoop();
         StopAll();
         bound.RemoveWhere(button=>button==null);
         foreach(var root in scene.GetRootGameObjects())
@@ -194,6 +243,7 @@ public sealed class RuruSfx : MonoBehaviour
             v.volume=CurrentGain(Specs[i].gain);
             if(Specs[i].combat&&AudioListener.pause&&v.isPlaying)v.Stop();
         }
+        RefreshErrorLoop();
         if(SceneManager.GetActiveScene().name=="SongSelectScene")NotifyUnlock();
     }
     private void StopAll()

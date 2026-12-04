@@ -262,6 +262,7 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void OnDestroy()
     {
+        RuruSfx.StopErrorLine(this);
         if (checkpointOpen)
             RestoreGameplayClock();
         if (profileDisc != null) Destroy(profileDisc);
@@ -463,7 +464,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         RuruLocale.Bind(dialogueButtonLabel,introIndex == openingLines.Length - 1 ? "연습 시작" : "다음");
         ApplyStoryBackground(line, true);
         UpdatePortrait(line);
-        RuruSfx.ErrorLine(line);
+        RuruSfx.ErrorLine(line,this);
         StartDialogueReveal();
     }
 
@@ -522,6 +523,7 @@ public sealed class MouseTutorialController : MonoBehaviour
     {
         if(enteringPractice)yield break;
         enteringPractice=true;
+        RuruSfx.StopErrorLine(this);
         dialogueTools.StopAuto();
         dialogueTools.SetSkipAllowed(false);
         nextButton.interactable=false;
@@ -561,6 +563,7 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void BeginPractice()
     {
+        RuruSfx.StopErrorLine(this);
         dialogueOverlay.SetActive(false);
         guideRoot.SetActive(true);
         playStarted = true;
@@ -1171,6 +1174,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         // Do not run the after-tutorial story route or award a successful practice.
         changingScene=SceneLoadingTransition.Load(SongSelectScene);
         if(!changingScene)return;
+        RuruSfx.StopErrorLine(this);
         var save=SaveManager.Instance;
         if(save!=null&&save.Data!=null&&!save.Data.tutorialCompleted)
         {

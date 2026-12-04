@@ -36,6 +36,7 @@ public sealed class StorySceneController : MonoBehaviour
     private bool InPause => story!=null && !finished && index<story.lines.Length && story.lines[index]!=null && story.lines[index].kind==StoryLineKind.Pause;
     private void OpenLibrary()
     {
+        RuruSfx.StopErrorLine(this);
         readingFromLibrary=false;
         finished=true;
         dialogueTools.StopAuto();
@@ -91,12 +92,14 @@ public sealed class StorySceneController : MonoBehaviour
 
     private void OnDestroy()
     {
+        RuruSfx.StopErrorLine(this);
         if (nextButton != null) nextButton.onClick.RemoveListener(Next);
         if(editorPreview!=null)Destroy(editorPreview);
     }
 
     private void Begin(StoryData data)
     {
+        RuruSfx.StopErrorLine(this);
         story = data;
         dialogueTools.BeginHistorySection();
         dialogueTools.SetSkipAllowed(true);
@@ -185,7 +188,7 @@ public sealed class StorySceneController : MonoBehaviour
             soundSource.Stop();
             if (line.sound != null) soundSource.PlayOneShot(line.sound);
         }
-        RuruSfx.ErrorLine(line);
+        RuruSfx.ErrorLine(line,this);
     }
 
     public static Sprite Portrait(Sprite custom, Sprite[] common, int expression)
@@ -282,6 +285,7 @@ public sealed class StorySceneController : MonoBehaviour
                 else ShowLine();
                 return;
             }
+            RuruSfx.StopErrorLine(this);
             finished = true;
             if(readingFromLibrary){StoryFlow.MarkCompleted(story);OpenLibrary();return;}
             if (routed)
@@ -296,6 +300,7 @@ public sealed class StorySceneController : MonoBehaviour
     private void SkipStory()
     {
         if(leaving||finished||dialogueTools.Busy)return;
+        RuruSfx.StopErrorLine(this);
         dialogueTools.StopAuto();
         if(readingFromLibrary){OpenLibrary();return;}
         index=story.lines.Length-1;
