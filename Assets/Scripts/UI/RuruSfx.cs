@@ -31,7 +31,7 @@ public sealed class RuruSfx : MonoBehaviour
         new Spec(.012f,.55f,.38f,.15f),
         new Spec(.070f,.31f,.34f,.10f,true),
         new Spec(.012f,1.40f,.18f,.12f,true),
-        new Spec(.035f,.34f,.40f,.085f,true),
+        new Spec(.035f,.34f,.95f,.085f,true),
         new Spec(.080f,1.10f,.22f,.10f,true)
     };
     private static RuruSfx instance;
@@ -72,16 +72,27 @@ public sealed class RuruSfx : MonoBehaviour
             last[i]=-1000f;
             var raw=Resources.Load<AudioClip>("RuruSfx/"+((Cue)i).ToString());
             if(raw==null)continue;
-            playable[i]=Trim(raw,Specs[i]);
+            playable[i]=Trim(raw,Specs[i],(Cue)i);
             if(playable[i]==null)continue;
             var voice=gameObject.AddComponent<AudioSource>();
             voice.playOnAwake=false;voice.loop=false;voice.spatialBlend=0f;
             voice.ignoreListenerPause=!Specs[i].combat;
-            voice.priority=Specs[i].combat?160:100;
+            voice.priority=VoicePriority((Cue)i);
             voice.clip=playable[i];voices[i]=voice;
         }
     }
-    private static AudioClip Trim(AudioClip raw,Spec spec)
+    public static int VoicePriority(Cue cue)
+    {
+        // Keep barrage audible under simultaneous note and UI sounds.
+        return cue==Cue.Barrage?80:Specs[(int)cue].combat?160:100;
+    }
+    public static float PeakLimit(Cue cue)=>cue==Cue.Barrage?.85f:.70f;
+    public static float NormalizationGain(Cue cue,float peak)
+    {
+        if(peak<=.00001f)return 1f;
+        return Mathf.Min(cue==Cue.Barrage?4f:2.5f,PeakLimit(cue)/peak);
+    }
+    private static AudioClip Trim(AudioClip raw,Spec spec,Cue cue)
     {
         if(raw.samples<=0||raw.channels<=0)return null;
         if(raw.loadState==AudioDataLoadState.Unloaded)raw.LoadAudioData();
@@ -92,7 +103,7 @@ public sealed class RuruSfx : MonoBehaviour
         if(!raw.GetData(pcm,first))return null;
         float peak=0f;
         foreach(float v in pcm)peak=Mathf.Max(peak,Mathf.Abs(v));
-        float gain=peak>.00001f?Mathf.Min(2.5f,.70f/peak):1f;
+        float gain=NormalizationGain(cue,peak);
         int fadeIn=Mathf.Max(1,Mathf.RoundToInt(raw.frequency*.002f));
         int fadeOut=Mathf.Max(1,Mathf.RoundToInt(raw.frequency*Mathf.Min(.025f,(end-first)/(float)raw.frequency*.2f)));
         for(int n=0;n<frames;n++)

@@ -84,8 +84,37 @@ public sealed class TitleButtonSpriteEditModeTests
         Assert.AreEqual(.20f,(float)count.GetType().GetField("end").GetValue(count)-
             (float)count.GetType().GetField("start").GetValue(count),.0001f);
         var barrage=specs.GetValue(11);
-        Assert.AreEqual(.40f,(float)barrage.GetType().GetField("gain").GetValue(barrage),.0001f);
+        Assert.AreEqual(.95f,(float)barrage.GetType().GetField("gain").GetValue(barrage),.0001f);
         Assert.AreEqual(.085f,(float)barrage.GetType().GetField("gap").GetValue(barrage),.0001f);
+    }
+
+    [Test]
+    public void BarrageHasDedicatedGainAndPriorityWithoutChangingOtherCues()
+    {
+        Type type=Type.GetType("RuruSfx, Assembly-CSharp");
+        Assert.NotNull(type);
+        Type cue=type.GetNestedType("Cue");
+        var peakLimit=type.GetMethod("PeakLimit");
+        var gain=type.GetMethod("NormalizationGain");
+        var priority=type.GetMethod("VoicePriority");
+        var mix=type.GetMethod("MixGain");
+        foreach(string name in Enum.GetNames(cue))
+        {
+            object value=Enum.Parse(cue,name);
+            bool barrage=name=="Barrage";
+            float limit=barrage?.85f:.70f;
+            Assert.AreEqual(limit,(float)peakLimit.Invoke(null,new[]{value}),.0001f,name);
+            foreach(float input in new[]{.01f,.2f,.6f,1.4f})
+            {
+                float g=(float)gain.Invoke(null,new object[]{value,input});
+                Assert.LessOrEqual(g*input,limit+.0001f,name);
+                Assert.LessOrEqual(g,barrage?4f:2.5f,name);
+            }
+            int expected=barrage?80:(name=="Hit"||name=="Laser"||name=="Bomb")?160:100;
+            Assert.AreEqual(expected,(int)priority.Invoke(null,new[]{value}),name);
+        }
+        Assert.AreEqual(0f,(float)mix.Invoke(null,new object[]{1f,0f,.95f}),.0001f);
+        Assert.AreEqual(.2375f,(float)mix.Invoke(null,new object[]{.5f,.5f,.95f}),.0001f);
     }
 
     [Test]
