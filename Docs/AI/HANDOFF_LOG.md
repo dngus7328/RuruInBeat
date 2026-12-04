@@ -134,3 +134,6 @@
 
 ## 2026-12-04 — Pixabay 외부 효과음 출처 기록
 - 사용자 승인: 다운로드 캡처의 제작자와 출처를 GitHub 문서에 등록. [리소스 작업표](RESOURCE_REGISTER.md#2026-12-04--외부-효과음-출처-및-크레딧-등록)의 AUD-EXT-001에 Lightningbulb / Pixabay 및 크레딧 원문 등록(커밋 f6e7bcdae2397002b9cd45dc9ef1cdbc34b9a86d). Pixabay 공식 라이선스 요약 확인. 정확한 음원명·원본 URL·파일·사용처 미확인으로 OPEN 유지. 개별 권리 검수 및 실제 게임 크레딧 반영은 추후 승인 범위에서 수행. Unity 코드·씬·자산 변경 없음.
+
+## 2026-12-04 — 공통 버튼 클릭음 출처 및 파일 기록
+- 사용자 제공 Pixabay 다운로드 캡처와 `버튼클릭.mp3`에 대해 기존 외부 효과음 출처 등록 작업을 이어 수행. [리소스 작업표](RESOURCE_REGISTER.md#aud-ext-002--공통-ui-버튼-클릭음-2026-12-04)에 AUD-EXT-002 / Tommaso Motteran / Pixabay / 크레딧 원문 / 파일 SHA-256 및 MP3 실측 규격을 기록(커밋 81e67a8e5e0be6284285fab9eb61d10fd9734c6f). 원본 음원 제목·URL·개별 권리 및 Unity 연결/연타 검수 OPEN. 기존 AUD-EXT-001 보존. 문서만 갱신, 코드·씬·음원 자산 변경 없음.
