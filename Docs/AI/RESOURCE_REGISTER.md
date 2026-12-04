@@ -62,3 +62,54 @@
 | PrintActionPrimary.png | 256×64 | 선곡 시작 / 결과 재도전 | e9f6634887cbe70302674e0b1920d9dfda83c238 |
 | PrintActionSecondary.png | 256×64 | 결과 곡 선택 | e43b9e2b7b83c3f3d67ab075b2c3a0bad5e68adc |
 | PrintSongSelection.png | 384×80 | 선곡의 현재 선택 행 | 2ea6ababc14ffd13e43e390d8c1c1a84c2ff82a4 |
+
+## 2026-12-04 — 외부 효과음 출처 및 크레딧 등록
+
+| 항목 | 기록 |
+|---|---|
+| 관리 ID | AUD-EXT-001 |
+| 유형 | 외부 효과음 (스토리/UI 작업 중 다운로드; 정확한 사용처 미확정) |
+| 제작자 | Lightningbulb |
+| 출처 | Pixabay |
+| 크레딧 원문 | Sound Effect by Lightningbulb from Pixabay |
+| 라이선스 | Pixabay Content License (다운로드 안내 및 [공식 요약](https://pixabay.com/service/license-summary/) 기준; 개별 음원 확인 필요) |
+| 확인된 증빙 | 사용자 제공 2026-12-04 다운로드 완료 팝업 캡처의 제작자/출처/크레딧 문자열 |
+| 음원 제목 / 원본 URL / 파일명 / SHA-256 / Unity GUID | 미확인 — 실제 파일 및 원본 페이지 확보 후 보완 |
+| 상태 | 출처 기록 완료, 개별 권리·사용처·Unity 적용 미검증(OPEN) |
+
+공식 라이선스 요약상 무료 이용, 저자 표기 생략 및 편집은 일반적으로 허용되며 독립 형태의 판매·배포는 금지된다. 별도 권리 및 금지 용도 조건을 확인하고 정식 게임에 통합하기 전 실제 개별 음원의 원본 URL과 파일 증빙을 확보한다. CC0로 분류하지 않는다. 사용자 요청에 따라 최종 크레딧에 위 원문을 표기할 대상으로 기록한다. 이 기록은 실제 음원 등록이나 게임 내 크레딧 반영 완료를 뜻하지 않는다.
+
+### AUD-EXT-002 — 공통 UI 버튼 클릭음 (2026-12-04)
+
+| 항목 | 기록 |
+|---|---|
+| 제작자 | Tommaso Motteran (계정 TommasoMotteran) |
+| 출처 | Pixabay |
+| 크레딧 원문 | Sound Effect by Tommaso Motteran from Pixabay |
+| 라이선스 | Pixabay Content License ([공식 요약](https://pixabay.com/service/license-summary/)); 개별 원본 페이지 확인 필요 |
+| 사용자 제공 파일 | 버튼클릭.mp3 |
+| SHA-256 | `1bcfc6c60b9acbd7dfa6a3ea8828a0627b534965c6e03e47e9d829717482615a` |
+| 파일 규격 | MP3, 44.1 kHz, stereo, 256 kbps, 35108 bytes, 1.097초 |
+| 음향 관측 | 모노 PCM 10ms RMS 기준 최대 대비 -35dB 초과 구간 약 0.08~0.38초. 후행 저레벨 구간 존재; 실제 출력 지연 및 연타 검수 필요 |
+| 사용처 | 공통 유효 버튼 클릭(타이틀·설정·선곡·스토리·일시정지·결과), AUD-07 및 MOT-10 준수; 클릭당 1회, Hover/무효 클릭 무음 |
+| 증빙 | 사용자 제공 다운로드 팝업 캡처 및 MP3 직접 분석 |
+| 원본 음원 제목 / 개별 페이지 URL / Unity GUID | 미확인 |
+| 상태 | 출처 및 파일 식별 기록 완료; 개별 라이선스·Unity 적용 및 연타 QA OPEN |
+
+최종 크레딧에 위 출처 원문을 포함할 대상으로 기록한다. 파일 원본 보존, 무음 제거 등 편집 필요 여부는 적용 시 확인한다. 이 등록은 문서에 한정하며 MP3 자체를 공개 저장소에 업로드하거나 게임에 연결하지 않는다. AUD-EXT-001은 별도 항목으로 유지한다.
+
+### AUD-EXT-003 — 대사 넘기기 효과음 (2026-12-04)
+
+| 항목 | 기록 |
+|---|---|
+| 제작자 표기 | Dilip |
+| Pixabay 프로필 표시명 | Virtual Vibes |
+| 출처 | Pixabay |
+| 크레딧 원문 | Sound Effect by Dilip from Pixabay |
+| 라이선스 | Pixabay Content License ([공식 요약](https://pixabay.com/service/license-summary/)); 개별 원본 페이지 확인 필요 |
+| 용도 | 스토리·튜토리얼 대사/상황 지문의 다음 줄 진행용 후보(직전 대화의 리소스 확보 순서 기준); 글자별 타이핑음과 별도 |
+| 증빙 | 사용자 제공 2026-12-04 다운로드 팝업 캡처: 프로필 표시명 Virtual Vibes, 크레딧 원문 Dilip |
+| 음원 제목 / 원본 URL / 파일명 / SHA-256 / Unity GUID | 미확인 — 음원 파일 미첨부 |
+| 상태 | 출처 기록 완료; 정확한 사용처, 개별 권리 및 음향·Unity 검수 OPEN |
+
+최종 크레딧에는 다운로드 팝업의 원문을 우선 보존한다. 실제 다음 줄 진행 시에만 1회 재생하는 별도 효과음 후보이며, 기존 공통 버튼음 및 글자별 출력음과 중복 재생하지 않도록 연결 시 검수한다. 문서 등록만 수행하며 기존 AUD-EXT-001/002와 프로젝트 자산을 보존한다.

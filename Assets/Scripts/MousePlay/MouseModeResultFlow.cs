@@ -985,7 +985,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         if (!actionsReady || SceneLoadingTransition.IsLoading)
             return;
-        SceneLoadingTransition.Load("Mouse");
+        if(SceneLoadingTransition.Load("Mouse")&&resultKeyboardButtons!=null)
+            RuruMenuMotion.Accept(resultKeyboardButtons[0]);
     }
 
     private void ReturnToSongs()
@@ -995,6 +996,10 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         bool loaded = clearedForStory
             ? StoryFlow.Load(StoryTrigger.AfterSongClear, "SongSelectScene", storyChart)
             : SceneLoadingTransition.Load("SongSelectScene");
-        if (loaded) MouseModeSongSelection.Choose(null);
+        if (loaded)
+        {
+            if(resultKeyboardButtons!=null)RuruMenuMotion.Accept(resultKeyboardButtons[1]);
+            MouseModeSongSelection.Choose(null);
+        }
     }
 }

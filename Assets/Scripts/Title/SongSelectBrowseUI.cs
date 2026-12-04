@@ -29,6 +29,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     [SerializeField] private Vector2 filterOpenOffset = new Vector2(0f, 8f);
     private Vector2 filterRestPosition;
     private float filterEnter = 1f;
+    private bool filterClosing;
     [SerializeField] private Button[] levelChoices;
     [SerializeField] private TMP_Text[] levelChoiceCaptions;
     [SerializeField] private TMP_Text filterTitle;
@@ -268,25 +269,41 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     {
         if (filterPanel == null || !filterPanel.gameObject.activeSelf)
             return false;
-        filterPanel.gameObject.SetActive(false);
-        filterPanel.anchoredPosition = filterRestPosition;
-        filterEnter = 1f;
-        if (filterPanelGroup != null) filterPanelGroup.alpha = 1f;
+        if(!filterClosing)
+        {
+            if(RuruMenuMotion.Effects&&filterPanelGroup!=null)
+            {
+                filterClosing=true;filterPanelGroup.interactable=false;
+            }
+            else FinishFilterClose();
+        }
         return true;
+    }
+
+    private void FinishFilterClose()
+    {
+        filterClosing=false;
+        filterPanel.gameObject.SetActive(false);
+        filterPanel.anchoredPosition=filterRestPosition;
+        filterEnter=1f;
+        if(filterPanelGroup!=null){filterPanelGroup.alpha=1f;filterPanelGroup.interactable=true;}
     }
 
     private void ToggleFilterPanel()
     {
-        if(filterPanel == null)return;
-        bool open=!filterPanel.gameObject.activeSelf;
-        filterPanel.gameObject.SetActive(open);
-        if(open)
+        if(filterPanel==null)return;
+        if(filterPanel.gameObject.activeSelf&&!filterClosing){TryCloseFilterPanel();return;}
+        bool reopening=filterClosing;
+        filterClosing=false;
+        filterPanel.gameObject.SetActive(true);
+        filterPanel.SetAsLastSibling();
+        if(!reopening)filterEnter=RuruMenuMotion.Effects?0f:1f;
+        if(filterPanelGroup!=null)
         {
-            filterPanel.SetAsLastSibling();
-            filterEnter=0f;
-            if(filterPanelGroup!=null)filterPanelGroup.alpha=0f;
-            filterPanel.anchoredPosition=filterRestPosition+filterOpenOffset;
+            filterPanelGroup.interactable=true;
+            filterPanelGroup.alpha=1f-(1f-filterEnter)*(1f-filterEnter);
         }
+        filterPanel.anchoredPosition=filterRestPosition+filterOpenOffset*(1f-filterEnter);
     }
 
     public bool MountPreviewPreference(Button button)
@@ -445,9 +462,18 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
                 TryCloseFilterPanel();
         }
 
+        if(filterClosing&&filterPanel!=null&&filterPanel.gameObject.activeSelf)
+        {
+            filterEnter=RuruMenuMotion.Effects?Mathf.Max(0f,filterEnter-Time.unscaledDeltaTime/.10f):0f;
+            float eased=1f-(1f-filterEnter)*(1f-filterEnter);
+            if(filterPanelGroup!=null)filterPanelGroup.alpha=eased;
+            filterPanel.anchoredPosition=filterRestPosition+filterOpenOffset*(1f-eased);
+            if(filterEnter<=0f)FinishFilterClose();
+            return;
+        }
         if(filterPanel != null && filterPanel.gameObject.activeSelf && filterEnter<1f)
         {
-            filterEnter=Mathf.Min(1f,filterEnter+
+            filterEnter=!RuruMenuMotion.Effects?1f:Mathf.Min(1f,filterEnter+
                 Time.unscaledDeltaTime/.18f);
             float eased=1f-(1f-filterEnter)*(1f-filterEnter);
             filterPanel.anchoredPosition=

@@ -1,0 +1,391 @@
+{
+  "songId": "RhythmGameTheme_MOUSE",
+  "base": "27d3d7a4794d1f09371b58200e21d9327f929807",
+  "audioSha256": "17ffea6c38d61871b1141f68c5774128a73f793aacbfd358d7423cb348062aa8",
+  "oldNotes": 182,
+  "newNotes": 214,
+  "phrases": [
+    {
+      "phrase": "도입 선율의 끊긴 연결",
+      "added": [
+        {
+          "id": 237,
+          "seconds": 2.9279999944852495,
+          "kind": 0,
+          "position": {
+            "x": 0.4,
+            "y": 0.46
+          },
+          "measuredStrength": 0.867
+        },
+        {
+          "id": 238,
+          "seconds": 3.3490000117188448,
+          "kind": 1,
+          "position": {
+            "x": 0.58,
+            "y": 0.16
+          },
+          "measuredStrength": 1.024
+        },
+        {
+          "id": 239,
+          "seconds": 3.7710000048254066,
+          "kind": 0,
+          "position": {
+            "x": 0.7,
+            "y": 0.31
+          },
+          "measuredStrength": 0.864
+        },
+        {
+          "id": 240,
+          "seconds": 4.187000018612282,
+          "kind": 1,
+          "position": {
+            "x": 0.82,
+            "y": 0.385
+          },
+          "measuredStrength": 0.742
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "phrase": "반복 구절의 빠진 정박",
+      "added": [
+        {
+          "id": 241,
+          "seconds": 18.239999993814354,
+          "kind": 0,
+          "position": {
+            "x": 0.46,
+            "y": 0.76
+          },
+          "measuredStrength": 1.779
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "phrase": "긴 곡선 안의 음형 응답",
+      "added": [
+        {
+          "id": 242,
+          "seconds": 27.472000018263905,
+          "kind": 1,
+          "position": {
+            "x": 0.52,
+            "y": 0.61
+          },
+          "measuredStrength": 1.563
+        },
+        {
+          "id": 243,
+          "seconds": 28.309000003584476,
+          "kind": 0,
+          "position": {
+            "x": 0.64,
+            "y": 0.535
+          },
+          "measuredStrength": 1.593
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "phrase": "36초 선율의 짧은 변주",
+      "added": [
+        {
+          "id": 244,
+          "seconds": 36.693000009176636,
+          "kind": 0,
+          "position": {
+            "x": 0.46,
+            "y": 0.76
+          },
+          "measuredStrength": 1.837
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "phrase": "고조의 누락된 반복 타격",
+      "added": [
+        {
+          "id": 245,
+          "seconds": 46.736000017300164,
+          "kind": 0,
+          "position": {
+            "x": 0.46,
+            "y": 0.46
+          },
+          "measuredStrength": 1.539
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "phrase": "고정 레이저 앞뒤 리듬 응답 (회피 중 성긴 정박)",
+      "added": [
+        {
+          "id": 246,
+          "seconds": 51.75999998664981,
+          "kind": 0,
+          "position": {
+            "x": 0.4,
+            "y": 0.535
+          },
+          "measuredStrength": 1.549
+        },
+        {
+          "id": 247,
+          "seconds": 52.59699999918859,
+          "kind": 1,
+          "position": {
+            "x": 0.66,
+            "y": 0.55
+          },
+          "measuredStrength": 1.964
+        },
+        {
+          "id": 248,
+          "seconds": 53.43499997968381,
+          "kind": 0,
+          "position": {
+            "x": 0.49,
+            "y": 0.68
+          },
+          "measuredStrength": 1.45
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "phrase": "휠 해소 후 65~70초의 누락된 정박 악구 복원",
+      "added": [
+        {
+          "id": 249,
+          "seconds": 65.54700001834269,
+          "kind": 0,
+          "position": {
+            "x": 0.25,
+            "y": 0.56
+          },
+          "measuredStrength": 1.961
+        },
+        {
+          "id": 250,
+          "seconds": 65.96299999091414,
+          "kind": 1,
+          "position": {
+            "x": 0.36,
+            "y": 0.36
+          },
+          "measuredStrength": 2.084
+        },
+        {
+          "id": 251,
+          "seconds": 66.38400000805697,
+          "kind": 0,
+          "position": {
+            "x": 0.52,
+            "y": 0.385
+          },
+          "measuredStrength": 1.578
+        },
+        {
+          "id": 252,
+          "seconds": 66.80000001823636,
+          "kind": 1,
+          "position": {
+            "x": 0.64,
+            "y": 0.36
+          },
+          "measuredStrength": 2.232
+        },
+        {
+          "id": 253,
+          "seconds": 67.22100000363316,
+          "kind": 0,
+          "position": {
+            "x": 0.76,
+            "y": 0.56
+          },
+          "measuredStrength": 1.712
+        },
+        {
+          "id": 254,
+          "seconds": 67.63700002032253,
+          "kind": 1,
+          "position": {
+            "x": 0.64,
+            "y": 0.7
+          },
+          "measuredStrength": 2.022
+        },
+        {
+          "id": 255,
+          "seconds": 68.05299999528847,
+          "kind": 0,
+          "position": {
+            "x": 0.5,
+            "y": 0.7
+          },
+          "measuredStrength": 1.408
+        },
+        {
+          "id": 256,
+          "seconds": 68.4750000078055,
+          "kind": 1,
+          "position": {
+            "x": 0.36,
+            "y": 0.7
+          },
+          "measuredStrength": 2.202
+        },
+        {
+          "id": 257,
+          "seconds": 68.89099998277145,
+          "kind": 0,
+          "position": {
+            "x": 0.28,
+            "y": 0.535
+          },
+          "measuredStrength": 1.988
+        },
+        {
+          "id": 258,
+          "seconds": 69.30699999946081,
+          "kind": 1,
+          "position": {
+            "x": 0.4,
+            "y": 0.46
+          },
+          "measuredStrength": 1.752
+        },
+        {
+          "id": 259,
+          "seconds": 69.7230000161502,
+          "kind": 0,
+          "position": {
+            "x": 0.58,
+            "y": 0.16
+          },
+          "measuredStrength": 1.613
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "phrase": "물결 재현의 중간 정박",
+      "added": [
+        {
+          "id": 260,
+          "seconds": 81.39700001626984,
+          "kind": 0,
+          "position": {
+            "x": 0.4,
+            "y": 0.46
+          },
+          "measuredStrength": 1.468
+        },
+        {
+          "id": 261,
+          "seconds": 81.81299999409487,
+          "kind": 1,
+          "position": {
+            "x": 0.52,
+            "y": 0.535
+          },
+          "measuredStrength": 2.224
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "phrase": "집중 회피 직전과 해소 뒤 응답",
+      "added": [
+        {
+          "id": 262,
+          "seconds": 89.09299998023549,
+          "kind": 0,
+          "position": {
+            "x": 0.34,
+            "y": 0.55
+          },
+          "measuredStrength": 1.454
+        },
+        {
+          "id": 263,
+          "seconds": 92.21299998023548,
+          "kind": 1,
+          "position": {
+            "x": 0.62,
+            "y": 0.58
+          },
+          "measuredStrength": 1.271
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "phrase": "후반 반복 악구의 연결",
+      "added": [
+        {
+          "id": 264,
+          "seconds": 100.72500000438617,
+          "kind": 0,
+          "position": {
+            "x": 0.52,
+            "y": 0.385
+          },
+          "measuredStrength": 1.065
+        },
+        {
+          "id": 265,
+          "seconds": 105.8080000036944,
+          "kind": 1,
+          "position": {
+            "x": 0.4,
+            "y": 0.235
+          },
+          "measuredStrength": 0.883
+        },
+        {
+          "id": 266,
+          "seconds": 106.63999999479778,
+          "kind": 0,
+          "position": {
+            "x": 0.52,
+            "y": 0.31
+          },
+          "measuredStrength": 1.014
+        },
+        {
+          "id": 267,
+          "seconds": 107.77599999199204,
+          "kind": 1,
+          "position": {
+            "x": 0.64,
+            "y": 0.235
+          },
+          "measuredStrength": 1.697
+        },
+        {
+          "id": 268,
+          "seconds": 108.19199998918627,
+          "kind": 0,
+          "position": {
+            "x": 0.46,
+            "y": 0.685
+          },
+          "measuredStrength": 1.632
+        }
+      ],
+      "skipped": []
+    }
+  ],
+  "method": "Select repeated measured PCM accents in missing rhythm phrases; preserve wheel intervals, true attack-only peak and all existing events; place notes near authored flowing motifs",
+  "status": "DEVELOPMENT_PLAYTEST"
+}

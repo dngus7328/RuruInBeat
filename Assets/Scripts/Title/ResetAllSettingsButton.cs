@@ -86,16 +86,13 @@ public class ResetAllSettingsButton : MonoBehaviour
 
         if (confirmPanel != null)
         {
-            confirmPanel.SetActive(true);
+            RuruMenuFade.Open(confirmPanel);
         }
     }
 
     private void CancelReset()
     {
-        if (confirmPanel != null)
-        {
-            confirmPanel.SetActive(false);
-        }
+        RuruMenuFade.Close(confirmPanel);
     }
 
     // =========================================================
@@ -104,6 +101,7 @@ public class ResetAllSettingsButton : MonoBehaviour
 
     private void ConfirmReset()
     {
+        if(RuruMenuFade.IsClosing(confirmPanel))return;
         if (
             SaveManager.Instance == null ||
             SaveManager.Instance.Data == null
@@ -135,10 +133,7 @@ public class ResetAllSettingsButton : MonoBehaviour
         SaveManager.Instance.SaveNow();
 
         // 확인창만 닫음
-        if (confirmPanel != null)
-        {
-            confirmPanel.SetActive(false);
-        }
+        RuruMenuFade.Close(confirmPanel);
 
         Canvas.ForceUpdateCanvases();
     }

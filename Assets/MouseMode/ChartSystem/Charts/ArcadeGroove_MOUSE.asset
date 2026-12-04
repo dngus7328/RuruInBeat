@@ -62,6 +62,24 @@ MonoBehaviour:
       position: {x: 0.35, y: 0.46}
       endBeat: 3.836
       path: []
+    - id: 364
+      kind: 1
+      beat: 3.8372096
+      position: {x: 0.41, y: 0.615}
+      endBeat: 4.8372096
+      path: []
+    - id: 365
+      kind: 0
+      beat: 4.8478327
+      position: {x: 0.51, y: 0.16}
+      endBeat: 5.8478327
+      path: []
+    - id: 366
+      kind: 1
+      beat: 6.3321853
+      position: {x: 0.51, y: 0.55}
+      endBeat: 7.3321853
+      path: []
     - id: 3
       kind: 1
       beat: 7.828
@@ -85,6 +103,12 @@ MonoBehaviour:
       beat: 11.82
       position: {x: 0.81, y: 0.46}
       endBeat: 12.82
+      path: []
+    - id: 367
+      kind: 0
+      beat: 13.3146721
+      position: {x: 0.71, y: 0.81}
+      endBeat: 14.3146721
       path: []
     - id: 8
       kind: 0
@@ -389,6 +413,18 @@ MonoBehaviour:
       beat: 77.303
       position: {x: 0.75, y: 0.7}
       endBeat: 78.303
+      path: []
+    - id: 368
+      kind: 0
+      beat: 78.295458
+      position: {x: 0.46, y: 0.68}
+      endBeat: 79.295458
+      path: []
+    - id: 369
+      kind: 1
+      beat: 81.7940157
+      position: {x: 0.56, y: 0.615}
+      endBeat: 82.7940157
       path: []
     - id: 71
       kind: 0
@@ -736,11 +772,35 @@ MonoBehaviour:
       position: {x: 0.71, y: 0.33}
       endBeat: 160.842
       path: []
+    - id: 370
+      kind: 0
+      beat: 161.8302765
+      position: {x: 0.46, y: 0.55}
+      endBeat: 162.8302765
+      path: []
     - id: 143
       kind: 0
       beat: 162.842
       position: {x: 0.81, y: 0.46}
       endBeat: 163.842
+      path: []
+    - id: 371
+      kind: 1
+      beat: 170.3503946
+      position: {x: 0.41, y: 0.55}
+      endBeat: 171.3503946
+      path: []
+    - id: 372
+      kind: 0
+      beat: 171.3355965
+      position: {x: 0.48, y: 0.25}
+      endBeat: 172.3355965
+      path: []
+    - id: 373
+      kind: 1
+      beat: 172.3381333
+      position: {x: 0.51, y: 0.485}
+      endBeat: 173.3381333
       path: []
     - id: 159
       kind: 1
@@ -1182,6 +1242,18 @@ MonoBehaviour:
       position: {x: 0.57, y: 0.77}
       endBeat: 266.802
       path: []
+    - id: 374
+      kind: 0
+      beat: 270.0441201
+      position: {x: 0.41, y: 0.55}
+      endBeat: 271.0441201
+      path: []
+    - id: 375
+      kind: 1
+      beat: 271.8044139
+      position: {x: 0.51, y: 0.485}
+      endBeat: 272.8044139
+      path: []
     - id: 249
       kind: 0
       beat: 272.802
@@ -1491,6 +1563,12 @@ MonoBehaviour:
       beat: 342.8305
       position: {x: 0.55, y: 0.52}
       endBeat: 343.8305
+      path: []
+    - id: 376
+      kind: 0
+      beat: 353.3174793
+      position: {x: 0.51, y: 0.42}
+      endBeat: 354.3174793
       path: []
     - id: 333
       kind: 0

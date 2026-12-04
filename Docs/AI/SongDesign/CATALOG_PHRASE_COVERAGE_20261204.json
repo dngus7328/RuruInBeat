@@ -1,0 +1,1316 @@
+{
+  "base": "2c5ddb8efda8e7d2bc6ba92f14e7d1536dc21ddb",
+  "status": "DEVELOPMENT_PLAYTEST",
+  "method": "All six current charts compared to measured onset evidence from original uploaded audio, source hashes checked locally. Explicit phrase selections for missing attacks; no blanket filling of every beat. Preserve all existing notes, wheel endpoints, timing maps and attacks. Added wheel response patterns on RhythmGameTheme only. Actual listening and Unity runtime play not verified.",
+  "songs": [
+    {
+      "id": "BOOTBEAT_MOUSE_LV6",
+      "oldNotes": 175,
+      "newNotes": 200,
+      "added": 25,
+      "groups": [
+        {
+          "name": "첫 공명 응답",
+          "added": [
+            {
+              "id": 409,
+              "seconds": 12.736000009701055,
+              "kind": 0,
+              "position": {
+                "x": 0.31,
+                "y": 0.615
+              }
+            },
+            {
+              "id": 410,
+              "seconds": 13.413000012795472,
+              "kind": 1,
+              "position": {
+                "x": 0.5,
+                "y": 0.26
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "저역 반복",
+          "added": [
+            {
+              "id": 411,
+              "seconds": 17.952000011348773,
+              "kind": 1,
+              "position": {
+                "x": 0.36,
+                "y": 0.48
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "필인 뒤 복귀",
+          "added": [
+            {
+              "id": 412,
+              "seconds": 31.269000006972423,
+              "kind": 0,
+              "position": {
+                "x": 0.46,
+                "y": 0.485
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "35초 파동 해소 후 정박",
+          "added": [
+            {
+              "id": 413,
+              "seconds": 37.56799999470463,
+              "kind": 1,
+              "position": {
+                "x": 0.36,
+                "y": 0.48
+              }
+            },
+            {
+              "id": 414,
+              "seconds": 38.46899998495814,
+              "kind": 0,
+              "position": {
+                "x": 0.5,
+                "y": 0.26
+              }
+            },
+            {
+              "id": 415,
+              "seconds": 39.37100001044897,
+              "kind": 1,
+              "position": {
+                "x": 0.64,
+                "y": 0.48
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "휠 뒤 선율",
+          "added": [
+            {
+              "id": 416,
+              "seconds": 44.76299999567921,
+              "kind": 0,
+              "position": {
+                "x": 0.36,
+                "y": 0.48
+              }
+            },
+            {
+              "id": 417,
+              "seconds": 45.211000021421356,
+              "kind": 1,
+              "position": {
+                "x": 0.41,
+                "y": 0.68
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "폭발 앞뒤 응답",
+          "added": [
+            {
+              "id": 418,
+              "seconds": 54.17599998228147,
+              "kind": 1,
+              "position": {
+                "x": 0.36,
+                "y": 0.48
+              }
+            },
+            {
+              "id": 419,
+              "seconds": 55.07700001479732,
+              "kind": 0,
+              "position": {
+                "x": 0.51,
+                "y": 0.225
+              }
+            },
+            {
+              "id": 420,
+              "seconds": 55.9730000022609,
+              "kind": 0,
+              "position": {
+                "x": 0.64,
+                "y": 0.48
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "반주 회복",
+          "added": [
+            {
+              "id": 421,
+              "seconds": 57.76500002196099,
+              "kind": 0,
+              "position": {
+                "x": 0.46,
+                "y": 0.355
+              }
+            },
+            {
+              "id": 422,
+              "seconds": 61.344000010430946,
+              "kind": 1,
+              "position": {
+                "x": 0.51,
+                "y": 0.29
+              }
+            },
+            {
+              "id": 423,
+              "seconds": 62.240000005793995,
+              "kind": 0,
+              "position": {
+                "x": 0.64,
+                "y": 0.48
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "두 폭발 뒤 공명",
+          "added": [
+            {
+              "id": 424,
+              "seconds": 74.50700000932294,
+              "kind": 0,
+              "position": {
+                "x": 0.36,
+                "y": 0.48
+              }
+            },
+            {
+              "id": 425,
+              "seconds": 75.83999999229805,
+              "kind": 0,
+              "position": {
+                "x": 0.56,
+                "y": 0.16
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "좌우 반향",
+          "added": [
+            {
+              "id": 426,
+              "seconds": 82.29299998732147,
+              "kind": 0,
+              "position": {
+                "x": 0.41,
+                "y": 0.485
+              }
+            },
+            {
+              "id": 427,
+              "seconds": 82.73599998702493,
+              "kind": 1,
+              "position": {
+                "x": 0.51,
+                "y": 0.225
+              }
+            },
+            {
+              "id": 428,
+              "seconds": 84.51699999730025,
+              "kind": 1,
+              "position": {
+                "x": 0.61,
+                "y": 0.485
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "회피 절정 해소",
+          "added": [
+            {
+              "id": 429,
+              "seconds": 95.49899999683414,
+              "kind": 0,
+              "position": {
+                "x": 0.36,
+                "y": 0.48
+              }
+            },
+            {
+              "id": 430,
+              "seconds": 97.38100001084459,
+              "kind": 1,
+              "position": {
+                "x": 0.5,
+                "y": 0.26
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "후반 고음 응답",
+          "added": [
+            {
+              "id": 431,
+              "seconds": 104.91699998005626,
+              "kind": 0,
+              "position": {
+                "x": 0.31,
+                "y": 0.615
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "마지막 저역 응답",
+          "added": [
+            {
+              "id": 432,
+              "seconds": 120.3839999888758,
+              "kind": 0,
+              "position": {
+                "x": 0.41,
+                "y": 0.615
+              }
+            },
+            {
+              "id": 433,
+              "seconds": 121.26899999438048,
+              "kind": 1,
+              "position": {
+                "x": 0.51,
+                "y": 0.42
+              }
+            }
+          ],
+          "skipped": []
+        }
+      ],
+      "attackChanges": []
+    },
+    {
+      "id": "RhythmGameTheme_MOUSE",
+      "oldNotes": 214,
+      "newNotes": 240,
+      "added": 26,
+      "groups": [
+        {
+          "name": "도입 상승 선율",
+          "added": [
+            {
+              "id": 269,
+              "seconds": 1.242999991038531,
+              "kind": 0,
+              "position": {
+                "x": 0.26,
+                "y": 0.615
+              }
+            },
+            {
+              "id": 270,
+              "seconds": 2.0849999841450932,
+              "kind": 0,
+              "position": {
+                "x": 0.26,
+                "y": 0.16
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "첫 악구의 짧은 답",
+          "added": [
+            {
+              "id": 271,
+              "seconds": 13.20499999793197,
+              "kind": 1,
+              "position": {
+                "x": 0.26,
+                "y": 0.55
+              }
+            },
+            {
+              "id": 272,
+              "seconds": 22.016000002202546,
+              "kind": 0,
+              "position": {
+                "x": 0.41,
+                "y": 0.42
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "호형 선율 연결",
+          "added": [
+            {
+              "id": 273,
+              "seconds": 26.62900001688187,
+              "kind": 0,
+              "position": {
+                "x": 0.31,
+                "y": 0.55
+              }
+            },
+            {
+              "id": 274,
+              "seconds": 31.87199999030308,
+              "kind": 1,
+              "position": {
+                "x": 0.26,
+                "y": 0.485
+              }
+            },
+            {
+              "id": 275,
+              "seconds": 33.33899999659427,
+              "kind": 1,
+              "position": {
+                "x": 0.61,
+                "y": 0.225
+              }
+            },
+            {
+              "id": 276,
+              "seconds": 35.01899999659427,
+              "kind": 1,
+              "position": {
+                "x": 0.71,
+                "y": 0.29
+              }
+            },
+            {
+              "id": 277,
+              "seconds": 36.2720000042835,
+              "kind": 0,
+              "position": {
+                "x": 0.81,
+                "y": 0.42
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "휠 뒤 두 음 응답",
+          "added": [
+            {
+              "id": 278,
+              "seconds": 44.44300001590697,
+              "kind": 1,
+              "position": {
+                "x": 0.46,
+                "y": 0.68
+              }
+            },
+            {
+              "id": 279,
+              "seconds": 45.27499997968381,
+              "kind": 1,
+              "position": {
+                "x": 0.51,
+                "y": 0.29
+              }
+            },
+            {
+              "id": 280,
+              "seconds": 46.1119999922226,
+              "kind": 0,
+              "position": {
+                "x": 0.56,
+                "y": 0.485
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "두 번째 물결",
+          "added": [
+            {
+              "id": 281,
+              "seconds": 71.60000001823636,
+              "kind": 1,
+              "position": {
+                "x": 0.31,
+                "y": 0.55
+              }
+            },
+            {
+              "id": 282,
+              "seconds": 72.02100000363316,
+              "kind": 0,
+              "position": {
+                "x": 0.41,
+                "y": 0.485
+              }
+            },
+            {
+              "id": 283,
+              "seconds": 73.26900001197785,
+              "kind": 1,
+              "position": {
+                "x": 0.61,
+                "y": 0.225
+              }
+            },
+            {
+              "id": 284,
+              "seconds": 78.27200000989168,
+              "kind": 1,
+              "position": {
+                "x": 0.66,
+                "y": 0.42
+              }
+            },
+            {
+              "id": 285,
+              "seconds": 79.94100000363315,
+              "kind": 1,
+              "position": {
+                "x": 0.56,
+                "y": 0.355
+              }
+            },
+            {
+              "id": 286,
+              "seconds": 85.1469999954808,
+              "kind": 0,
+              "position": {
+                "x": 0.56,
+                "y": 0.615
+              }
+            },
+            {
+              "id": 287,
+              "seconds": 87.22700000934017,
+              "kind": 1,
+              "position": {
+                "x": 0.46,
+                "y": 0.615
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "회피 절정 마지막 답",
+          "added": [
+            {
+              "id": 288,
+              "seconds": 91.58900001349798,
+              "kind": 1,
+              "position": {
+                "x": 0.31,
+                "y": 0.55
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "재현의 후반 선율",
+          "added": [
+            {
+              "id": 289,
+              "seconds": 93.87199998432511,
+              "kind": 0,
+              "position": {
+                "x": 0.21,
+                "y": 0.68
+              }
+            },
+            {
+              "id": 290,
+              "seconds": 99.06100000992025,
+              "kind": 1,
+              "position": {
+                "x": 0.41,
+                "y": 0.42
+              }
+            },
+            {
+              "id": 291,
+              "seconds": 99.47699998778391,
+              "kind": 0,
+              "position": {
+                "x": 0.61,
+                "y": 0.29
+              }
+            },
+            {
+              "id": 292,
+              "seconds": 102.58699999470151,
+              "kind": 0,
+              "position": {
+                "x": 0.61,
+                "y": 0.29
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "마지막 호의 진입",
+          "added": [
+            {
+              "id": 293,
+              "seconds": 110.05899998357478,
+              "kind": 1,
+              "position": {
+                "x": 0.36,
+                "y": 0.55
+              }
+            },
+            {
+              "id": 294,
+              "seconds": 119.36500000882653,
+              "kind": 1,
+              "position": {
+                "x": 0.46,
+                "y": 0.485
+              }
+            }
+          ],
+          "skipped": []
+        }
+      ],
+      "attackChanges": [
+        {
+          "anchor": 8.224,
+          "cues": [
+            9.013,
+            9.856
+          ],
+          "patternId": "music_fan|source=0.22|lanes=9|flight=2.5|pulses=2|gapx=0.69|gapwidth=0.58|drift=0|curve=0.025|form=3|p1=2.0381702"
+        },
+        {
+          "anchor": 40.512,
+          "cues": [
+            41.717,
+            42.555
+          ],
+          "patternId": "music_fan|source=0.78|lanes=9|flight=2.5|pulses=2|gapx=0.31|gapwidth=0.58|drift=0|curve=-0.025|form=3|p1=2.0049792"
+        },
+        {
+          "anchor": 75.195,
+          "cues": [
+            75.979,
+            76.816
+          ],
+          "patternId": "music_fan|source=0.22|lanes=9|flight=2.5|pulses=2|gapx=0.68|gapwidth=0.56|drift=0|curve=0.025|form=3|p1=2.0060672"
+        }
+      ]
+    },
+    {
+      "id": "popn_dash",
+      "oldNotes": 199,
+      "newNotes": 220,
+      "added": 21,
+      "groups": [
+        {
+          "name": "첫 반동부터 직접 연주",
+          "added": [
+            {
+              "id": 291,
+              "seconds": 0.2609999832299178,
+              "kind": 0,
+              "position": {
+                "x": 0.31,
+                "y": 0.225
+              }
+            },
+            {
+              "id": 292,
+              "seconds": 0.5120000167700821,
+              "kind": 1,
+              "position": {
+                "x": 0.46,
+                "y": 0.29
+              }
+            },
+            {
+              "id": 293,
+              "seconds": 3.3009999999999997,
+              "kind": 0,
+              "position": {
+                "x": 0.46,
+                "y": 0.745
+              }
+            },
+            {
+              "id": 294,
+              "seconds": 4.292999983229918,
+              "kind": 1,
+              "position": {
+                "x": 0.54,
+                "y": 0.58
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "질주 반복",
+          "added": [
+            {
+              "id": 295,
+              "seconds": 17.519999983229916,
+              "kind": 0,
+              "position": {
+                "x": 0.31,
+                "y": 0.16
+              }
+            },
+            {
+              "id": 296,
+              "seconds": 22.933,
+              "kind": 0,
+              "position": {
+                "x": 0.46,
+                "y": 0.225
+              }
+            },
+            {
+              "id": 297,
+              "seconds": 23.44,
+              "kind": 1,
+              "position": {
+                "x": 0.46,
+                "y": 0.68
+              }
+            },
+            {
+              "id": 298,
+              "seconds": 32.635000000000005,
+              "kind": 0,
+              "position": {
+                "x": 0.46,
+                "y": 0.55
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "첫 공격 절정 해소",
+          "added": [
+            {
+              "id": 299,
+              "seconds": 36.02099998322991,
+              "kind": 0,
+              "position": {
+                "x": 0.32,
+                "y": 0.35
+              }
+            },
+            {
+              "id": 300,
+              "seconds": 36.527999983229925,
+              "kind": 1,
+              "position": {
+                "x": 0.5,
+                "y": 0.35
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "스윕 뒤 응답",
+          "added": [
+            {
+              "id": 301,
+              "seconds": 56.149,
+              "kind": 1,
+              "position": {
+                "x": 0.41,
+                "y": 0.225
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "휠 종료 후 빠진 질주 악구",
+          "added": [
+            {
+              "id": 302,
+              "seconds": 69.7280000167701,
+              "kind": 1,
+              "position": {
+                "x": 0.31,
+                "y": 0.485
+              }
+            },
+            {
+              "id": 303,
+              "seconds": 70.23500001677009,
+              "kind": 0,
+              "position": {
+                "x": 0.51,
+                "y": 0.355
+              }
+            },
+            {
+              "id": 304,
+              "seconds": 70.73600001677009,
+              "kind": 1,
+              "position": {
+                "x": 0.36,
+                "y": 0.68
+              }
+            },
+            {
+              "id": 305,
+              "seconds": 71.23700001677008,
+              "kind": 0,
+              "position": {
+                "x": 0.54,
+                "y": 0.58
+              }
+            },
+            {
+              "id": 306,
+              "seconds": 71.74400001677009,
+              "kind": 1,
+              "position": {
+                "x": 0.68,
+                "y": 0.35
+              }
+            },
+            {
+              "id": 307,
+              "seconds": 72.23999998322992,
+              "kind": 0,
+              "position": {
+                "x": 0.68,
+                "y": 0.68
+              }
+            },
+            {
+              "id": 308,
+              "seconds": 72.74699998322991,
+              "kind": 1,
+              "position": {
+                "x": 0.41,
+                "y": 0.16
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "마지막 반복",
+          "added": [
+            {
+              "id": 309,
+              "seconds": 99.904,
+              "kind": 1,
+              "position": {
+                "x": 0.31,
+                "y": 0.16
+              }
+            },
+            {
+              "id": 310,
+              "seconds": 113.97899998322991,
+              "kind": 1,
+              "position": {
+                "x": 0.56,
+                "y": 0.29
+              }
+            },
+            {
+              "id": 311,
+              "seconds": 114.86399998322992,
+              "kind": 1,
+              "position": {
+                "x": 0.41,
+                "y": 0.68
+              }
+            }
+          ],
+          "skipped": []
+        }
+      ],
+      "attackChanges": []
+    },
+    {
+      "id": "ArcadeGroove_MOUSE",
+      "oldNotes": 254,
+      "newNotes": 267,
+      "added": 13,
+      "groups": [
+        {
+          "name": "정박과 당김음 도입",
+          "added": [
+            {
+              "id": 364,
+              "seconds": 1.4990000148027491,
+              "kind": 1,
+              "position": {
+                "x": 0.41,
+                "y": 0.615
+              }
+            },
+            {
+              "id": 365,
+              "seconds": 1.851000017124749,
+              "kind": 0,
+              "position": {
+                "x": 0.51,
+                "y": 0.16
+              }
+            },
+            {
+              "id": 366,
+              "seconds": 2.3679999933242506,
+              "kind": 1,
+              "position": {
+                "x": 0.51,
+                "y": 0.55
+              }
+            },
+            {
+              "id": 367,
+              "seconds": 4.79999998403625,
+              "kind": 0,
+              "position": {
+                "x": 0.71,
+                "y": 0.81
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "레이저 앞뒤 문답",
+          "added": [
+            {
+              "id": 368,
+              "seconds": 27.37599999711273,
+              "kind": 0,
+              "position": {
+                "x": 0.46,
+                "y": 0.68
+              }
+            },
+            {
+              "id": 369,
+              "seconds": 28.592000013332747,
+              "kind": 1,
+              "position": {
+                "x": 0.56,
+                "y": 0.615
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "강세 전 짧은 상승",
+          "added": [
+            {
+              "id": 370,
+              "seconds": 56.31499999243178,
+              "kind": 0,
+              "position": {
+                "x": 0.46,
+                "y": 0.55
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "큰 대열 해소 뒤 반주",
+          "added": [
+            {
+              "id": 371,
+              "seconds": 59.26399999416239,
+              "kind": 1,
+              "position": {
+                "x": 0.41,
+                "y": 0.55
+              }
+            },
+            {
+              "id": 372,
+              "seconds": 59.605000009737886,
+              "kind": 0,
+              "position": {
+                "x": 0.48,
+                "y": 0.25
+              }
+            },
+            {
+              "id": 373,
+              "seconds": 59.952000014929716,
+              "kind": 1,
+              "position": {
+                "x": 0.51,
+                "y": 0.485
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "완화 구절의 선율 응답",
+          "added": [
+            {
+              "id": 374,
+              "seconds": 93.75999998758292,
+              "kind": 0,
+              "position": {
+                "x": 0.41,
+                "y": 0.55
+              }
+            },
+            {
+              "id": 375,
+              "seconds": 94.36800000139878,
+              "kind": 1,
+              "position": {
+                "x": 0.51,
+                "y": 0.485
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "최종 문답의 끝",
+          "added": [
+            {
+              "id": 376,
+              "seconds": 122.47500000252215,
+              "kind": 0,
+              "position": {
+                "x": 0.51,
+                "y": 0.42
+              }
+            }
+          ],
+          "skipped": []
+        }
+      ],
+      "attackChanges": []
+    },
+    {
+      "id": "FullBandHit_MOUSE",
+      "oldNotes": 310,
+      "newNotes": 318,
+      "added": 8,
+      "groups": [
+        {
+          "name": "도입 리드",
+          "added": [
+            {
+              "id": 484,
+              "seconds": 0.47999999752750955,
+              "kind": 0,
+              "position": {
+                "x": 0.21,
+                "y": 0.355
+              }
+            },
+            {
+              "id": 485,
+              "seconds": 0.8850000092196144,
+              "kind": 1,
+              "position": {
+                "x": 0.46,
+                "y": 0.225
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "첫 스윕의 안정된 리듬",
+          "added": [
+            {
+              "id": 486,
+              "seconds": 17.01299999886615,
+              "kind": 0,
+              "position": {
+                "x": 0.56,
+                "y": 0.16
+              }
+            },
+            {
+              "id": 487,
+              "seconds": 17.979000003982783,
+              "kind": 1,
+              "position": {
+                "x": 0.56,
+                "y": 0.355
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "합주 회피 구절 해소",
+          "added": [
+            {
+              "id": 488,
+              "seconds": 22.13300001592159,
+              "kind": 0,
+              "position": {
+                "x": 0.36,
+                "y": 0.55
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "후반 합주 끝의 응답",
+          "added": [
+            {
+              "id": 489,
+              "seconds": 82.9119999850395,
+              "kind": 1,
+              "position": {
+                "x": 0.28,
+                "y": 0.48
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "마지막 스윕의 강박",
+          "added": [
+            {
+              "id": 490,
+              "seconds": 116.03699998711288,
+              "kind": 1,
+              "position": {
+                "x": 0.21,
+                "y": 0.68
+              }
+            },
+            {
+              "id": 491,
+              "seconds": 116.66099999488547,
+              "kind": 0,
+              "position": {
+                "x": 0.31,
+                "y": 0.16
+              }
+            }
+          ],
+          "skipped": []
+        }
+      ],
+      "attackChanges": []
+    },
+    {
+      "id": "MabatakiNoSenritsu_MOUSE",
+      "oldNotes": 280,
+      "newNotes": 295,
+      "added": 15,
+      "groups": [
+        {
+          "name": "도입 고음 응답",
+          "added": [
+            {
+              "id": 462,
+              "seconds": 4.020999993788666,
+              "kind": 0,
+              "position": {
+                "x": 0.46,
+                "y": 0.485
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "첫 섬광 입력",
+          "added": [
+            {
+              "id": 463,
+              "seconds": 9.29100000576054,
+              "kind": 0,
+              "position": {
+                "x": 0.36,
+                "y": 0.355
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "회피 구절 마무리",
+          "added": [
+            {
+              "id": 464,
+              "seconds": 66.93299999570718,
+              "kind": 1,
+              "position": {
+                "x": 0.33,
+                "y": 0.36
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "스윕의 선율 응답",
+          "added": [
+            {
+              "id": 465,
+              "seconds": 74.39499999661322,
+              "kind": 1,
+              "position": {
+                "x": 0.31,
+                "y": 0.16
+              }
+            },
+            {
+              "id": 466,
+              "seconds": 75.0189999966132,
+              "kind": 0,
+              "position": {
+                "x": 0.56,
+                "y": 0.745
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "104초 선율 복귀",
+          "added": [
+            {
+              "id": 467,
+              "seconds": 103.50399999533606,
+              "kind": 0,
+              "position": {
+                "x": 0.41,
+                "y": 0.225
+              }
+            },
+            {
+              "id": 468,
+              "seconds": 103.81299999996557,
+              "kind": 1,
+              "position": {
+                "x": 0.66,
+                "y": 0.29
+              }
+            },
+            {
+              "id": 469,
+              "seconds": 104.12299999996557,
+              "kind": 0,
+              "position": {
+                "x": 0.56,
+                "y": 0.55
+              }
+            },
+            {
+              "id": 470,
+              "seconds": 104.43200000459507,
+              "kind": 1,
+              "position": {
+                "x": 0.56,
+                "y": 0.745
+              }
+            },
+            {
+              "id": 471,
+              "seconds": 104.73600000922457,
+              "kind": 0,
+              "position": {
+                "x": 0.46,
+                "y": 0.68
+              }
+            },
+            {
+              "id": 472,
+              "seconds": 105.05099999962043,
+              "kind": 1,
+              "position": {
+                "x": 0.36,
+                "y": 0.745
+              }
+            },
+            {
+              "id": 473,
+              "seconds": 105.35500000577376,
+              "kind": 0,
+              "position": {
+                "x": 0.31,
+                "y": 0.29
+              }
+            },
+            {
+              "id": 474,
+              "seconds": 105.66399999654377,
+              "kind": 1,
+              "position": {
+                "x": 0.71,
+                "y": 0.68
+              }
+            }
+          ],
+          "skipped": []
+        },
+        {
+          "name": "마지막 스윕의 선율",
+          "added": [
+            {
+              "id": 475,
+              "seconds": 116.7409999898591,
+              "kind": 1,
+              "position": {
+                "x": 0.36,
+                "y": 0.355
+              }
+            },
+            {
+              "id": 476,
+              "seconds": 117.66400000678054,
+              "kind": 0,
+              "position": {
+                "x": 0.56,
+                "y": 0.29
+              }
+            }
+          ],
+          "skipped": []
+        }
+      ],
+      "attackChanges": []
+    }
+  ]
+}

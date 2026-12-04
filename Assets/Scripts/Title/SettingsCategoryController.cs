@@ -101,7 +101,12 @@ public class SettingsCategoryController : MonoBehaviour
             }
         }
         RuruLocale.BindRoot(transform);
-        foreach(var category in categories) if(category.page!=null) RuruLocale.BindRoot(category.page.transform);
+        foreach(var category in categories)
+            if(category.page!=null)
+            {
+                RuruLocale.BindRoot(category.page.transform);
+                RuruMenuMotion.AttachTree(category.page.transform);
+            }
         RefreshSelected();
     }
 
@@ -497,11 +502,14 @@ public class SettingsCategoryController : MonoBehaviour
 
         // 현재 미리보기 제거
         HideFocus(focusIndex);
+        bool changed=selectedIndex!=index;
 
         selectedIndex = index;
         focusIndex = index;
 
         RefreshSelected();
+        if(changed&&categories[index].page!=null)
+            RuruMenuFade.Refresh(categories[index].page.transform,.30f);
 
         if (categories[index].button != null &&
             EventSystem.current != null)
