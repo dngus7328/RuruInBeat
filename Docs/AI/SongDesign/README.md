@@ -12,3 +12,16 @@
 | 찰나의 연주 | 14 | 13 | 268 | 13 | 34 | [설계](Songs/MabatakiNoSenritsu_MOUSE/DESIGN.md) | [데이터](Songs/MabatakiNoSenritsu_MOUSE/EVENTS.json) |
 
 첨부 원본 음원 분석 및 현재 원본 차트 기반. EVENTS는 원본 정확한 beat·휠 경로 및 개별 위치/공격 후보, Unity 직접 import용 아님. 악기 해석·음향 일치·통합 회피·가독성·Unity·실제 플레이 검증 이전에는 적용 금지. 구절 경계는 실제 마디로 확정하지 않는다. 기존 7곡은 제작 대상이지 신규곡 제한이 아니다.
+
+## 2026-12-04 — 음악 전개 중심 재설계 (최신 사용자 보완)
+기존 좌표 교정과 공격 후보가 곡별 음악 연출의 완료를 뜻하지 않는다. [음악 연출 우선 규칙](MUSIC_ORCHESTRATION_RULES.md) 및 아래 7곡의 독립 구절별 제작안이 최신 방향이다. 실제 악기 확인·전체 개별 이벤트·통합 회피·Unity 적용/검증은 별도.
+
+| 곡 | 전체 구절 | 음악 전개 설계 |
+|---|---:|---|
+| 레몬 소다 | 9 | [ORCHESTRATION](Songs/TUTORIAL_MOUSE/ORCHESTRATION.md) |
+| 시작의 박동 | 10 | [ORCHESTRATION](Songs/BOOTBEAT_MOUSE_LV6/ORCHESTRATION.md) |
+| 솜결의 맥박 | 12 | [ORCHESTRATION](Songs/RhythmGameTheme_MOUSE/ORCHESTRATION.md) |
+| 톡톡 튀는 질주 | 12 | [ORCHESTRATION](Songs/popn_dash/ORCHESTRATION.md) |
+| 엇박자의 춤 | 13 | [ORCHESTRATION](Songs/ArcadeGroove_MOUSE/ORCHESTRATION.md) |
+| 합주의 일격 | 13 | [ORCHESTRATION](Songs/FullBandHit_MOUSE/ORCHESTRATION.md) |
+| 찰나의 연주 | 13 | [ORCHESTRATION](Songs/MabatakiNoSenritsu_MOUSE/ORCHESTRATION.md) |

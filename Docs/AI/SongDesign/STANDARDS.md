@@ -11,3 +11,7 @@
 - 원본 marker와 실제 발사 시각 구분. tempo map을 이용한 seconds↔beat 변환, 레이저/일반탄 각도 기준 및 실제 속도·폭·경고 단위 확인. 지원되지 않는 공격은 구현 및 검증 전 BLOCKED. 검수된 후보만 실제 Unity asset과 Editor JSON 동시 수정. 중복 공격 추가 금지. 기존 songId/음원/레벨/판정/저장 보존.
 - 검수: 실제 PCM 0ms 목표와 사용자 ±80/105/130ms 판정 분리. 컴파일·입력 소비·가독성·전체 회피·해상도·FPS·정지/재개 및 실제 청취·플레이의 재미·피로·실패·난이도를 각각 기록. 후보를 VERIFIED로 승격하려면 증거 필요.
 - 신규 패턴 카드: patternId/version, units/range, cue mapping, deterministic generation, warning, collision, active bounds/cleanup, editor preview, regression, 실제 플레이 증거. 기존/신규곡에 개방.
+
+
+## 음악 전개 중심 보완
+[음악 연출 우선 규칙](MUSIC_ORCHESTRATION_RULES.md) 우선. 기본 정박과 실제 선율/타악기/지속음/강세 역할 교대, 동타·트릴·엇박 가독성, 처음부터 강한 음악과 점진적 상승 및 하이라이트의 차이를 곡별로 설계한다. 기존 위치·이벤트 수를 보존하기 위해 음악적 창작을 제한하지 않는다. 현재 7곡 ORCHESTRATION은 구절별 후보이지 완성 데이터가 아니다.
