@@ -23,6 +23,31 @@ public sealed class MouseRuntimeRulesEditModeTests
         return method.Invoke(null, args);
     }
 
+    [TestCase(0d,"PERFECT")]
+    [TestCase(79.9d,"PERFECT")]
+    [TestCase(-79.9d,"PERFECT")]
+    [TestCase(80.1d,"GREAT")]
+    [TestCase(-80.1d,"GREAT")]
+    [TestCase(104.9d,"GREAT")]
+    [TestCase(-104.9d,"GREAT")]
+    [TestCase(105.1d,"GOOD")]
+    [TestCase(-105.1d,"GOOD")]
+    [TestCase(129.9d,"GOOD")]
+    [TestCase(-129.9d,"GOOD")]
+    [TestCase(130.1d,"MISS")]
+    [TestCase(-130.1d,"MISS")]
+    public void PlayerTimingAllowanceIsSymmetricAndIndependentOfChartSync(double errorMs,string expected)
+    {
+        var player=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        float perfect=(float)player.GetField("DefaultPerfectWindow").GetRawConstantValue();
+        float great=(float)player.GetField("DefaultGreatWindow").GetRawConstantValue();
+        float good=(float)player.GetField("DefaultGoodWindow").GetRawConstantValue();
+        Assert.AreEqual(.080f,perfect);
+        Assert.AreEqual(.105f,great);
+        Assert.AreEqual(.130f,good);
+        Assert.AreEqual(expected,Call(player,"GradeForTimingError",errorMs/1000d,perfect,great,good));
+    }
+
     [Test]
     public void ProjectilesFollowTempoMapChangesInsteadOfFrozenOpeningBpm()
     {

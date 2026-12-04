@@ -133,9 +133,12 @@ namespace LuluInBeat.MouseMode.ChartSystem
         private const int MaxJudgedEchoes = 16;
 
         [Header("판정 시간 (초)")]
-        [SerializeField] private float perfectWindow = 0.05f;
-        [SerializeField] private float greatWindow = 0.09f;
-        [SerializeField] private float goodWindow = 0.13f;
+        public const float DefaultPerfectWindow = 0.080f;
+        public const float DefaultGreatWindow = 0.105f;
+        public const float DefaultGoodWindow = 0.130f;
+        [SerializeField] private float perfectWindow = DefaultPerfectWindow;
+        [SerializeField] private float greatWindow = DefaultGreatWindow;
+        [SerializeField] private float goodWindow = DefaultGoodWindow;
         [SerializeField] private float judgeOffsetSeconds = 0f;
 
         // Serialized chart timings never move for device/input latency.
@@ -1749,20 +1752,18 @@ namespace LuluInBeat.MouseMode.ChartSystem
             }
         }
 
-        private string GetJudgeResult(
-            double distance
-        )
+        public static string GradeForTimingError(double signedSeconds,float perfect,float great,float good)
         {
-            if (distance <= perfectWindow)
-                return "PERFECT";
-
-            if (distance <= greatWindow)
-                return "GREAT";
-
-            if (distance <= goodWindow)
-                return "GOOD";
-
+            double distance=Math.Abs(signedSeconds);
+            if (distance <= perfect) return "PERFECT";
+            if (distance <= great) return "GREAT";
+            if (distance <= good) return "GOOD";
             return "MISS";
+        }
+
+        private string GetJudgeResult(double distance)
+        {
+            return GradeForTimingError(distance,perfectWindow,greatWindow,goodWindow);
         }
 
         private static float GetJudgeScore(

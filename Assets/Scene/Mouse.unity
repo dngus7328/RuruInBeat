@@ -237,8 +237,8 @@ MonoBehaviour:
   showCompactHitPulse: 1
   useDistinctJudgementEffects: 1
   judgementBurstScale: 1
-  perfectWindow: 0.05
-  greatWindow: 0.09
+  perfectWindow: 0.08
+  greatWindow: 0.105
   goodWindow: 0.13
   judgeOffsetSeconds: 0
   penalizeEmptyClicks: 1

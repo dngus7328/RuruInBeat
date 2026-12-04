@@ -20,3 +20,7 @@
 
 ## 2026-12-04 / LASER-05
 - 사용자 실제 캡처 피드백으로 레이저 조형 재교정. 기준/원복 9527912512f809131fc00a7fbb6319f972586c3e. RuruLaserSweepWarning.cs, MouseModeBulletDirector.cs 및 EditMode 검사 수정. 실제 shared collision profile과 live collision block 이전 소스와 동일 확인 PASS; 색면·고정폭 경계·발사 방향으로 연결된 머즐 개선. 다른 타격감/음원/채보 데이터 유지. Unity 컴파일 및 실제 화면 NOT_RUN. 다음 AI: 실제 720/1080/1440p 레이저 경계와 머즐 연속성/스윕/효과 OFF 검수, 이전 커밋의 과도한 광택·비례 검은 테두리·분리된 아이콘 재도입 금지.
+
+## 2026-12-04 / JUDGE-WINDOW-06
+- 사용자 요청: 채보 실제 음악 0ms 싱크 목표, 플레이어 PERFECT 70~80ms 관대. 기준/원복 967c6934e91d0ddfbcf944760c1e7f13d2be2592. 코드 및 Mouse/Tutorial/Mouse_* 10씬 ±80/105/130ms 반영, 기존 130ms 소비/늦은 MISS 창 및 휠 버퍼 유지. 경계 회귀 추가. AGENTS/분석기/변경표 갱신.
+- 실제 PCM 보고서 재열람(47149257913, artifact 15746664804): TUTORIAL median -53.3ms, BOOTBEAT 0, FullBand -8, Arcade -54, popn -54.7, RhythmGameTheme -49.3, Mabataki -52. 양의 오차도 혼재. 0ms 교정 미완료; 이번에는 일괄 오프셋/채보/음원 변경 없음. HUD-결과 점수 차이는 피격당 10000점 결과 차감 vs HUD 리듬 점수, 이번 범위 미수정. Unity 검사 NOT_RUN. 다음 AI: 새 CI 확인, 실제 원본/후보 PCM·구절·개별 이벤트 근거로 싱크 교정 및 검수.
