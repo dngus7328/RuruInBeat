@@ -315,6 +315,58 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.IsNull(director.GetProperty("GrazeCount"));
     }
 
+    [TestCase("PERFECT",1.34f)]
+    [TestCase("GREAT",1.25f)]
+    [TestCase("GOOD",1.16f)]
+    [TestCase("MISS",1.10f)]
+    public void JudgementLabelGrowsBrieflyThenShrinksUntilRemoved(string grade,float peak)
+    {
+        var player=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        float Scale(float x)=>(float)Call(player,"JudgementLabelScale",grade,x);
+        Assert.Less(Scale(0f),peak);
+        Assert.AreEqual(peak,Scale(.14f),.0001f);
+        Assert.AreEqual(peak,Scale(.22f),.0001f);
+        float last=peak;
+        for(int i=23;i<=100;i++)
+        {
+            float current=Scale(i/100f);
+            Assert.LessOrEqual(current,last+.0001f);
+            Assert.GreaterOrEqual(current,.78f-.0001f);
+            last=current;
+        }
+        Assert.AreEqual(.78f,last,.0001f);
+    }
+
+    [TestCase(false,20,0)]
+    [TestCase(true,0,1)]
+    public void EmptyClickPolicyPreservesTutorialComboButPenalizesNormalPlay(
+        bool penalize,int expectedCombo,int expectedEmptyClicks)
+    {
+        var root=new UnityEngine.GameObject("EmptyClickPolicyTest");
+        root.SetActive(false);
+        try
+        {
+            var playerType=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+            var player=root.AddComponent(playerType);
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            playerType.GetField("penalizeEmptyClicks",flags).SetValue(player,penalize);
+            playerType.GetField("combo",flags).SetValue(player,20);
+            playerType.GetMethod("RegisterEmptyClick",flags).Invoke(player,null);
+            Assert.AreEqual(expectedCombo,playerType.GetProperty("Combo").GetValue(player));
+            Assert.AreEqual(expectedEmptyClicks,playerType.GetProperty("EmptyClickCount").GetValue(player));
+        }
+        finally{UnityEngine.Object.DestroyImmediate(root);}
+    }
+
+    [Test]
+    public void OnlyTutorialSceneDisablesEmptyClickPenalty()
+    {
+        StringAssert.Contains("  penalizeEmptyClicks: 0",
+            System.IO.File.ReadAllText("Assets/Scene/Tutorial.unity"));
+        StringAssert.Contains("  penalizeEmptyClicks: 1",
+            System.IO.File.ReadAllText("Assets/Scene/Mouse.unity"));
+    }
+
     [Test]
     public void JudgementRippleFadeIsContinuousAndMonotone()
     {

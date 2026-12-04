@@ -42,3 +42,6 @@
 
 ## 2026-12-04 / HUD-LIVE-SCORE-12
 - 사용자 요청: 결과창에서만 보이는 피격 감점을 인게임부터 표시. 기준/원복 4745ea4b6c6284614b8961a54941843e9d850148. MouseGameplayScoreComboHUD의 표시 원천을 동일 씬 MouseModeBulletDirector.FinalScore로 교체(미연결 시 기존 rhythm Score fallback). 새 피격 및 감소한 목표값은 기존 180ms 증가 롤을 즉시 취소; 동시 노트/피격도 순수 최종값으로 표시. 기존 CalculateBattleScore 10000점/피격, 0 하한, 헛클릭, 판정, 콤보, 정확도, 결과/저장 계산은 변경 없음. EditMode 실제 컴포넌트 getter 비교 및 롤 취소 경계 테스트 추가. Unity 실행 NOT_RUN.
+
+## 2026-12-04 / JUDGE-LABEL-TUTORIAL-13
+- 요청: 판정 글자 확대 후 축소, 튜토리얼 도중 강제 콤보 끊김 확인. 기준/원복 0ece905cd7456dff3dc9db0d25b32226800163ee. TutorialController 단계 전환은 콤보 초기화 없음; ChartPlayer.RegisterEmptyClick은 scene penalizeEmptyClicks=1이면 실제 노트 없는 클릭에도 콤보0 및 감점. 사용자 보고의 개별 입력 로그는 없어 원인 단정 불가. 튜토리얼만 Inspector penalizeEmptyClicks=0, 실제 노트 MISS/오입력/조기 소비 및 일반곡 헛클릭 규칙 유지. 모든 판정 label은 기존 수명/위 이동/알파/위치 및 timing line 유지, 기존 즉시 확대 후 85ms 복귀를 0~14% 수명 확대→22%까지 peak→78% 크기로 축소하는 연속 모션으로 변경. peak P134/G125/GOOD116/MISS110%, 시작 P/G/GOOD102 MISS94%, 가로 경계 여유 peak 반영. 기존 판정/채보/점수 공식 불변. 신규 회귀 테스트 추가, Unity 실행 및 사용자 재현 검증 NOT_RUN.

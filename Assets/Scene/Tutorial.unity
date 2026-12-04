@@ -240,7 +240,7 @@ MonoBehaviour:
   greatWindow: 0.105
   goodWindow: 0.13
   judgeOffsetSeconds: 0
-  penalizeEmptyClicks: 1
+  penalizeEmptyClicks: 0
   emptyClickPenalty: 1
   compensateLegacyInputFrameDelay: 1
   logEveryJudgement: 0

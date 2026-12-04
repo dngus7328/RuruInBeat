@@ -2999,11 +2999,12 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 feedbackBelowNoteGap -
                 21f;
 
-            float minX =
-                -noteLayer.rect.width * 0.5f + 105f;
-
-            float maxX =
-                noteLayer.rect.width * 0.5f - 105f;
+            // Reserve room for the label's largest animated scale, including
+            // the optional timing line. Keep the center at the judged note
+            // unless the label would extend past the play field.
+            float edgeMargin = 105f * JudgementLabelImpact(result);
+            float minX = Mathf.Min(0f, -noteLayer.rect.width * .5f + edgeMargin);
+            float maxX = Mathf.Max(0f, noteLayer.rect.width * .5f - edgeMargin);
 
             Text text = CreateText(
                 "Judge_" + result,
@@ -3043,9 +3044,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
                  result == "GOOD" ? 32f / 26f : 34f / 26f)));
 
             text.color = color;
-            // The text also punches on the first visible frame, rather than
-            // waiting for the next animation update.
-            rt.localScale=Vector3.one*JudgementLabelImpact(result);
+            // Visible from the judgement frame, then briefly grows and
+            // shrinks as it rises and fades. Each label owns its own scale.
+            rt.localScale=Vector3.one*JudgementLabelScale(result,0f);
 
             // One restrained error readout makes GREAT/GOOD useful for
             // practice without burying high-density patterns under labels.
@@ -3875,7 +3876,21 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         public static float JudgementLabelImpact(string grade)
         {
-            return grade=="PERFECT"?1.28f:grade=="GREAT"?1.15f:grade=="GOOD"?1.04f:.94f;
+            return grade=="PERFECT"?1.34f:grade=="GREAT"?1.25f:grade=="GOOD"?1.16f:1.10f;
+        }
+
+        public static float JudgementLabelScale(string grade,float progress)
+        {
+            float t=Mathf.Clamp01(progress);
+            float peak=JudgementLabelImpact(grade);
+            float initial=grade=="MISS"?.94f:1.02f;
+            if(t<.14f)
+            {
+                float u=t/.14f;
+                return Mathf.Lerp(initial,peak,1f-(1f-u)*(1f-u));
+            }
+            if(t<=.22f)return peak;
+            return Mathf.Lerp(peak,.78f,Mathf.SmoothStep(0f,1f,(t-.22f)/.78f));
         }
 
         private void UpdateFeedbacks(
@@ -3903,9 +3918,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     float rise = 24f;
                     feedback.rect.anchoredPosition =
                         feedback.startPosition + Vector2.up * rise * eased;
-                    float startScale=JudgementLabelImpact(feedback.result);
-                    float pop=Mathf.Clamp01(feedback.elapsed/.085f);
-                    feedback.rect.localScale=Vector3.one*Mathf.Lerp(startScale,1f,1f-(1f-pop)*(1f-pop));
+                    feedback.rect.localScale=Vector3.one*
+                        JudgementLabelScale(feedback.result,fraction);
                 }
 
                 if (feedback.text != null)
