@@ -15,6 +15,32 @@ public sealed class RuruStoryEditModeTests
     }
 
     [Test]
+    public void StoryDefaultMusicRespectsAuthoredOverridesAndVolume()
+    {
+        Type type=GameType("StorySceneController");
+        Assert.AreEqual("스토리씬BGM",type.GetField("DefaultMusicResource").GetRawConstantValue());
+        var fallback=AudioClip.Create("Default",4410,1,44100,false);
+        var authored=AudioClip.Create("Override",4410,1,44100,false);
+        try
+        {
+            var resolve=type.GetMethod("ResolveStoryMusic");
+            Assert.AreSame(fallback,resolve.Invoke(null,new object[]{null,fallback}));
+            Assert.AreSame(authored,resolve.Invoke(null,new object[]{authored,fallback}));
+            Assert.IsNull(resolve.Invoke(null,new object[]{null,null}));
+            var gain=type.GetMethod("StoryMusicGain");
+            foreach(float master in new[]{0f,.5f,1f})
+                foreach(float music in new[]{0f,.5f,1f})
+                    foreach(float fade in new[]{0f,.5f,1f})
+                        Assert.AreEqual(master*music*fade,(float)gain.Invoke(null,new object[]{master,music,fade}),.0001f);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(fallback);
+            UnityEngine.Object.DestroyImmediate(authored);
+        }
+    }
+
+    [Test]
     public void StorySceneAndEditableTutorialAssetsAreRegistered()
     {
         Assert.IsTrue(EditorBuildSettings.scenes.Any(s => s.enabled &&
