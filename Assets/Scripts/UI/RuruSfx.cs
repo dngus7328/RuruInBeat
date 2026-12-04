@@ -20,7 +20,7 @@ public sealed class RuruSfx : MonoBehaviour
     }
     // Measured source intervals, seconds. Original MP3s remain byte-identical.
     private static readonly Spec[] Specs={
-        new Spec(.075f,.36f,.33f,.045f),
+        new Spec(.092f,.19f,.33f,.045f),
         new Spec(.050f,.16f,.27f,.060f),
         new Spec(.055f,.098f,.35f,.045f),
         new Spec(.012f,.76f,.36f,.30f),

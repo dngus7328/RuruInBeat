@@ -178,3 +178,6 @@
 
 ## 2026-12-04 — 공통 버튼 클릭음 교체 후보 출처 기록
 - 사용자 피드백으로 기존 AUD-EXT-002 클릭음 교체 예정. 사용자 제공 Pixabay 다운로드 팝업(23:49:29) 근거로 [리소스 작업표](RESOURCE_REGISTER.md)에 AUD-EXT-014 / freesound_community / 크레딧 원문 등록(커밋 24e2309477d2505ad98265ad7b7e8ba0990b5bad). 신규 MP3 미첨부, 파일 식별·원본 URL·권리·청취·Unity 교체 검수 OPEN. 기존 AUD-EXT-002 및 RuruSfx 연결, 다른 음원·코드·씬 유지. 문서만 변경.
+
+## 2026-12-04 / SFX-04 — 공통 버튼 클릭음 교체
+- 사용자 첨부 버튼클릭(2).mp3 직접 FFmpeg 디코딩 및 SHA-256/Git blob 검증. 기준/원복 c83107695d5d6fa2f5c748e9e880a4fbb4a171b5. 기존 Assets/Sound/버튼클릭.mp3가 첨부와 동일 blob 23edb778336fe9c8af8c46b5bb0b07f1eb106e18임을 확인, Resources/RuruSfx/Click.mp3에 동일 blob 연결 및 기존 importer GUID 유지. 원음 0.480초/24kHz stereo, 주요 peak .107초. 기존 클릭 trim .075~.360→.092~.190초(98ms), gain .33 및 중복 간격 .045초 유지. 주요 타격까지 약 15ms. 런타임 trim 모의 PCM 최대 절대 피크 .231(전체/효과 100% 단독), 혼합 출력 별도. 타자음 .35, 오류 반복, 대사 넘김, 기존 버튼 이벤트·설정·씬/게임플레이 보존. AUD-EXT-014 파일 규격·출처 기록 갱신, 기존 AUD-EXT-002 이력 유지. 새 원본 해시 및 trim 회귀 검사 추가. trim 구간은 제작 판단. Unity 실행/혼합 청취 NOT_RUN, 개별 원본 URL 및 권리 OPEN.

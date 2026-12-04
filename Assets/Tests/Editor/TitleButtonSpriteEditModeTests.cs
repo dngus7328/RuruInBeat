@@ -43,6 +43,25 @@ public sealed class TitleButtonSpriteEditModeTests
     }
 
     [Test]
+    public void CommonClickUsesTheReplacementSourceAndShortAttack()
+    {
+        const string path="Assets/Resources/RuruSfx/Click.mp3";
+        using(var sha=System.Security.Cryptography.SHA256.Create())
+        {
+            string actual=BitConverter.ToString(sha.ComputeHash(System.IO.File.ReadAllBytes(path))).Replace("-","").ToLowerInvariant();
+            Assert.AreEqual("c0abf4a6e8910bbe86d2bb96ed2b1c6b221757e9e9b6f2292b93fea0db908dbf",actual);
+        }
+        Type type=Type.GetType("RuruSfx, Assembly-CSharp");
+        Assert.NotNull(type);
+        var specs=(Array)type.GetField("Specs",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+        var click=specs.GetValue(0);
+        Assert.AreEqual(.092f,(float)click.GetType().GetField("start").GetValue(click),.0001f);
+        Assert.AreEqual(.19f,(float)click.GetType().GetField("end").GetValue(click),.0001f);
+        Assert.AreEqual(.33f,(float)click.GetType().GetField("gain").GetValue(click),.0001f);
+        Assert.AreEqual(.045f,(float)click.GetType().GetField("gap").GetValue(click),.0001f);
+    }
+
+    [Test]
     public void VirusWarningContinuesOnlyThroughTheAuthoredReaction()
     {
         Type type=Type.GetType("RuruSfx, Assembly-CSharp");
