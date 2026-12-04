@@ -380,7 +380,12 @@ public sealed class MouseRuntimeRulesEditModeTests
             Assert.Less(edge.r,.2f);
             Assert.Less(other.r,.2f);
             Assert.Greater(core.r,.85f);
+            var shoulder=(UnityEngine.Color)Call(mesh,"EnergySample",.80f,v);
+            Assert.Greater(shoulder.r,.55f);
         }
+        Assert.AreEqual(3f,(float)Call(mesh,"LiveEdgeWidth",100f),.0001f);
+        Assert.AreEqual(3f,(float)Call(mesh,"LiveEdgeWidth",300f),.0001f);
+        Assert.LessOrEqual((float)Call(mesh,"LiveEdgeWidth",5f),1.1f+.0001f);
         var director=Resolve("MouseModeBulletDirector");
         Assert.AreNotEqual((float)Call(director,"LaserEmitterPulse",1f),
             (float)Call(director,"LaserEmitterPulse",1.04f));
