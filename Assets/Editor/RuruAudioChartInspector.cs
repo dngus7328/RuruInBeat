@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Security.Cryptography;
 using UnityEditor;
 using UnityEngine;
 using LuluInBeat.MouseMode.ChartSystem;
@@ -43,13 +44,39 @@ public sealed class RuruAudioChartInspector : EditorWindow
         public List<Attack> originalAttacks,candidateAttacks;
         public Metrics originalMetrics,candidateMetrics;
         public int spectrumBands,spectrumStride;
+        public string sourceFileSha256,chartAssetSha256,commit;
+        public SyncSummary noteSync,candidateNoteSync;
+        public List<ReleaseEvidence> releaseEvidence,candidateReleaseEvidence;
+        public SyncSummary releaseSync,candidateReleaseSync;
+        public List<WindowEvidence> windows;
         public float[] spectrumEdgesHz;
         public float spectrumFrameSeconds;
+    }
+    [Serializable] public sealed class SyncSummary
+    {
+        public int events,matched,within25ms,within50ms,within100ms,unmatched;
+        public bool hasMatched;
+        public float within25Fraction,within50Fraction,meanSignedMs,medianSignedMs,medianAbsoluteMs,p95AbsoluteMs,meanStrength;
+    }
+    [Serializable] public sealed class ReleaseEvidence
+    {
+        public int attackIndex,pellets;
+        public string patternId,status;
+        public float beat,seconds;
+        public bool matched;
+        public float onsetSeconds,deltaMs,strength,low,middle,high;
+    }
+    [Serializable] public sealed class WindowEvidence
+    {
+        public float startSeconds,endSeconds;
+        public SyncSummary notes,releases;
+        public int unmodeledOrPartialAttacks;
     }
     [Serializable] private sealed class Manifest
     {
         public string schema="ruru.audio-inspector.manifest.v1",status="IN_PROGRESS",generatedUtc;
         public int expected,completed;
+        public string commit,unityVersion,verification="STATIC_PCM_ONLY";
         public List<string> reports=new List<string>(),errors=new List<string>();
     }
     [SerializeField] private MouseModeChartAsset chart;
@@ -145,6 +172,14 @@ public sealed class RuruAudioChartInspector : EditorWindow
             spectrumBands=a.spectrumBands,spectrumStride=a.spectrumStride,spectrumEdgesHz=a.spectrumEdgesHz,
             spectrumFrameSeconds=a.hopSamples*a.spectrumStride/(float)a.sampleRate,spectrumFile=guid+".spectrum.csv"};
         r.originalMetrics=Measure(d,r.originalEvents,r.originalAttacks);
+        r.schema="ruru.audio-inspector.v2";
+        r.sourceFileSha256=FileSha256(a.audioPath);
+        r.chartAssetSha256=FileSha256(path);
+        r.commit=Environment.GetEnvironmentVariable("GITHUB_SHA")??"LOCAL_CHECKOUT";
+        r.noteSync=Summarize(r.originalEvents);
+        r.releaseEvidence=BuildReleases(d,a);
+        r.releaseSync=Summarize(r.releaseEvidence.Where(x=>x.pellets>0).Select(AsEvent));
+        r.windows=BuildWindows(a.duration,r.originalEvents,r.releaseEvidence,r.originalAttacks);
         string cp=Path.Combine("Reports/AudioChartRebuild",guid+".candidate.json");
         if(File.Exists(cp))
         {
@@ -158,11 +193,89 @@ public sealed class RuruAudioChartInspector : EditorWindow
                     r.candidateStatus="MATCHED_READ_ONLY: "+c.status;r.candidate=Copy(c.data);
                     r.candidateEvents=BuildEvents(r.candidate,a);r.candidateAttacks=RuruAudioChartRebuild.InspectAttackWindows(r.candidate,a.duration);
                     r.candidateMetrics=Measure(r.candidate,r.candidateEvents,r.candidateAttacks);
+                    r.candidateNoteSync=Summarize(r.candidateEvents);
+                    r.candidateReleaseEvidence=BuildReleases(r.candidate,a);
+                    r.candidateReleaseSync=Summarize(r.candidateReleaseEvidence.Where(x=>x.pellets>0).Select(AsEvent));
                 }
             }
             catch(Exception ex){r.candidateStatus="INVALID: "+ex.Message;r.candidate=null;r.candidateEvents=null;r.candidateAttacks=null;r.candidateMetrics=null;}
         }
         return r;
+    }
+    private static string FileSha256(string path)
+    {
+        using(var stream=File.OpenRead(path))
+        using(var sha=SHA256.Create())
+            return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
+    }
+    private static float Quantile(List<float> ordered,float q)
+    {
+        if(ordered.Count==0)return 0;
+        float i=(ordered.Count-1)*q;
+        return Mathf.Lerp(ordered[Mathf.FloorToInt(i)],ordered[Mathf.CeilToInt(i)],i-Mathf.Floor(i));
+    }
+    public static SyncSummary Summarize(IEnumerable<EventRow> input)
+    {
+        var rows=input.ToList();
+        var matched=rows.Where(x=>x.matched).ToList();
+        var signed=matched.Select(x=>x.deltaMs).OrderBy(x=>x).ToList();
+        var abs=signed.Select(x=>Mathf.Abs(x)).OrderBy(x=>x).ToList();
+        var s=new SyncSummary{events=rows.Count,matched=matched.Count,unmatched=rows.Count-matched.Count,hasMatched=matched.Count>0,
+            within25ms=abs.Count(x=>x<=25),within50ms=abs.Count(x=>x<=50),within100ms=abs.Count(x=>x<=100)};
+        if(rows.Count>0){s.within25Fraction=s.within25ms/(float)rows.Count;s.within50Fraction=s.within50ms/(float)rows.Count;}
+        if(s.hasMatched){s.meanSignedMs=signed.Average();s.medianSignedMs=Quantile(signed,.5f);s.medianAbsoluteMs=Quantile(abs,.5f);
+            s.p95AbsoluteMs=Quantile(abs,.95f);s.meanStrength=matched.Average(x=>x.strength);}
+        return s;
+    }
+    private static EventRow AsEvent(ReleaseEvidence r)=>new EventRow{matched=r.matched,deltaMs=r.deltaMs,strength=r.strength,seconds=r.seconds};
+    public static List<ReleaseEvidence> BuildReleases(MouseModeChartData d,Analysis a)
+    {
+        var rows=new List<ReleaseEvidence>();
+        if(d.attacks==null)return rows;
+        for(int i=0;i<d.attacks.Count;i++)
+        {
+            var attack=d.attacks[i];if(attack==null)continue;
+            var id=attack.patternId;
+            var pending=new List<ReleaseEvidence>();
+            try
+            {
+                if(!MouseModeBulletPatternLibrary.IsSupported(id))throw new InvalidOperationException("unsupported pattern");
+                var pellets=MouseModeBulletPatternLibrary.GenerateForChart(id,attack.beat,d);
+                if(pellets.Count==0)throw new InvalidOperationException("empty pattern");
+                float lead=MouseModeBulletPatternLibrary.AlignDanger(id)
+                    ?Mathf.Min(Mathf.Max(0,attack.beat),MouseModeBulletPatternLibrary.FirstRiskCrossingBeat(id)):0;
+                // Non-choreography patterns can have additional director-authored replies.
+                string status=MouseModeBulletPatternLibrary.UsesChoreography(id)?"LIBRARY_SCHEDULE":"PARTIAL_LIBRARY_SCHEDULE";
+                foreach(var wave in pellets.GroupBy(p=>p.atBeat).OrderBy(g=>g.Key))
+                {
+                    float beat=attack.beat+wave.Key-lead,t=Sec(d,beat);
+                    var row=new ReleaseEvidence{attackIndex=i,patternId=id,beat=beat,seconds=t,pellets=wave.Count(),status=status};
+                    var o=RuruAudioChartAnalysis.Nearest(a,t,.15f);
+                    if(o!=null){row.matched=true;row.onsetSeconds=o.seconds;row.deltaMs=(t-o.seconds)*1000;row.strength=o.strength;row.low=o.low;row.middle=o.middle;row.high=o.high;}
+                    pending.Add(row);
+                }
+                rows.AddRange(pending);
+            }
+            catch(Exception ex)
+            {
+                rows.Add(new ReleaseEvidence{attackIndex=i,patternId=id,beat=attack.beat,seconds=Sec(d,attack.beat),status="UNMODELED: "+ex.Message});
+            }
+        }
+        return rows.OrderBy(x=>x.seconds).ThenBy(x=>x.attackIndex).ToList();
+    }
+    private static List<WindowEvidence> BuildWindows(float duration,List<EventRow> notes,List<ReleaseEvidence> releases,List<Attack> attacks)
+    {
+        var result=new List<WindowEvidence>();
+        for(float start=0;start<duration;start+=4f)
+        {
+            float end=Mathf.Min(start+4,duration);
+            var windowReleases=releases.Where(x=>x.seconds>=start&&x.seconds<end).ToList();
+            result.Add(new WindowEvidence{startSeconds=start,endSeconds=end,
+                notes=Summarize(notes.Where(x=>x.seconds>=start&&x.seconds<end)),
+                releases=Summarize(windowReleases.Where(x=>x.pellets>0).Select(AsEvent)),
+                unmodeledOrPartialAttacks=windowReleases.Where(x=>x.status!="LIBRARY_SCHEDULE").Select(x=>x.attackIndex).Distinct().Count()});
+        }
+        return result;
     }
     private bool Fresh()
     {
@@ -238,7 +351,7 @@ public sealed class RuruAudioChartInspector : EditorWindow
     private void OnGUI()
     {
         if(EditorApplication.isPlayingOrWillChangePlaymode){EditorGUILayout.HelpBox("Play Mode를 종료한 후 사용하세요.",MessageType.Info);return;}
-        if(catalog==null){try{catalog=RuruAudioChartRebuild.CurrentSongs();}catch(Exception ex){catalog=new List<MouseModeChartAsset>();notice=ex.Message;}}
+        if(catalog==null){try{catalog=AuditSongs();}catch(Exception ex){catalog=new List<MouseModeChartAsset>();notice=ex.Message;}}
         scroll=EditorGUILayout.BeginScrollView(scroll);
         EditorGUILayout.BeginHorizontal();
         if(GUILayout.Button("카탈로그 갱신"))catalog=null;
@@ -248,7 +361,7 @@ public sealed class RuruAudioChartInspector : EditorWindow
         if(catalog!=null&&catalog.Count>0)
         {
             int old=catalog.IndexOf(chart)+1;
-            int next=EditorGUILayout.Popup("일반 수록곡",old,new[]{"곡 선택"}.Concat(catalog.Select(x=>MouseModeSongSelection.DisplayTitle(x)+" · Lv."+x.data.level)).ToArray());
+            int next=EditorGUILayout.Popup("전체 곡 (튜토리얼 포함)",old,new[]{"곡 선택"}.Concat(catalog.Select(x=>MouseModeSongSelection.DisplayTitle(x)+" · Lv."+x.data.level)).ToArray());
             if(next!=old){ResetData();chart=next==0?null:catalog[next-1];}
         }
         var asset=(MouseModeChartAsset)EditorGUILayout.ObjectField("차트 에셋",chart,typeof(MouseModeChartAsset),false);
@@ -418,27 +531,63 @@ public sealed class RuruAudioChartInspector : EditorWindow
         }
         catch(Exception ex){notice=ex.Message;Debug.LogException(ex);}
     }
+    private static List<MouseModeChartAsset> AuditSongs()
+    {
+        var songs=RuruAudioChartRebuild.CurrentSongs();
+        if(songs.Count==0)throw new InvalidOperationException("일반 수록곡 없음");
+        var tutorial=AssetDatabase.LoadAssetAtPath<MouseModeChartAsset>("Assets/MouseMode/ChartSystem/Charts/TUTORIAL_MOUSE.asset");
+        if(tutorial==null||tutorial.data==null||tutorial.song==null)throw new InvalidOperationException("Tutorial chart/audio missing.");
+        if(!songs.Contains(tutorial))songs.Insert(0,tutorial);
+        return songs;
+    }
+    private static Manifest ExportAudit(string folder,bool interactive)
+    {
+        Directory.CreateDirectory(folder);
+        var m=new Manifest{generatedUtc=DateTime.UtcNow.ToString("o",Inv),commit=Environment.GetEnvironmentVariable("GITHUB_SHA")??"LOCAL_CHECKOUT",unityVersion=Application.unityVersion};
+        string manifestPath=Path.Combine(folder,"manifest.json");
+        try
+        {
+            var songs=AuditSongs();m.expected=songs.Count;
+            for(int i=0;i<songs.Count;i++)
+            {
+                if(interactive&&EditorUtility.DisplayCancelableProgressBar("전곡 정밀 분석",songs[i].displayTitle+" ("+(i+1)+"/"+songs.Count+")",i/(float)songs.Count))break;
+                try
+                {
+                    var r=Analyze(songs[i]);WriteReport(folder,r);m.reports.Add(r.guid+".inspection.json");m.completed++;
+                    Debug.Log("RURU_AUDIO_SYNC "+r.songId+" "+JsonUtility.ToJson(r.noteSync)+" release "+JsonUtility.ToJson(r.releaseSync));
+                }
+                catch(Exception ex){m.errors.Add(songs[i].name+": "+ex.ToString());Debug.LogWarning(ex.ToString());}
+            }
+        }
+        catch(Exception ex){m.errors.Add(ex.ToString());}
+        finally
+        {
+            if(interactive)EditorUtility.ClearProgressBar();
+            m.status=m.expected>0&&m.completed==m.expected&&m.errors.Count==0?"COMPLETE_STATIC":"PARTIAL_OR_ERROR";
+            File.WriteAllText(manifestPath,JsonUtility.ToJson(m,true),new UTF8Encoding(false));
+        }
+        return m;
+    }
     private void ExportAll()
     {
         Stop();
         try
         {
-            var songs=RuruAudioChartRebuild.CurrentSongs();
-            if(songs.Count==0)throw new InvalidOperationException("일반 수록곡 없음");
-            lastFolder=NewFolder();
-            var m=new Manifest{expected=songs.Count,generatedUtc=DateTime.UtcNow.ToString("o",Inv)};
-            for(int i=0;i<songs.Count;i++)
-            {
-                if(EditorUtility.DisplayCancelableProgressBar("전곡 정밀 분석",songs[i].displayTitle+" ("+(i+1)+"/"+songs.Count+")",i/(float)songs.Count))break;
-                try{var r=Analyze(songs[i]);WriteReport(lastFolder,r);m.reports.Add(r.guid+".inspection.json");m.completed++;}
-                catch(Exception ex){m.errors.Add(songs[i].name+": "+ex.Message);Debug.LogException(ex);}
-            }
-            m.status=m.completed==m.expected?"COMPLETE_STATIC":"PARTIAL_OR_ERROR";
-            File.WriteAllText(Path.Combine(lastFolder,"manifest.json"),JsonUtility.ToJson(m,true),new UTF8Encoding(false));
+            lastFolder=NewFolder();var m=ExportAudit(lastFolder,true);
             notice="보고서 "+m.completed+"/"+m.expected+"곡 · "+m.status+" · "+lastFolder;
         }
         catch(Exception ex){notice=ex.Message;Debug.LogException(ex);}
-        finally{EditorUtility.ClearProgressBar();}
+    }
+    // Unity -batchmode -nographics -projectPath . -executeMethod RuruAudioChartInspector.RunBatchAudit -quit
+    public static void RunBatchAudit()
+    {
+        string folder=Environment.GetEnvironmentVariable("RURU_AUDIO_AUDIT_DIR");
+        if(string.IsNullOrWhiteSpace(folder))folder=Path.Combine("artifacts","audio-sync");
+        // A unique subfolder prevents a stale report from being mistaken for this run.
+        folder=Path.Combine(folder,DateTime.UtcNow.ToString("yyyyMMdd_HHmmssfff",Inv)+"_"+Guid.NewGuid().ToString("N").Substring(0,6));
+        var m=ExportAudit(folder,false);
+        if(m.status!="COMPLETE_STATIC")throw new InvalidOperationException("Audio audit incomplete: "+folder+" "+string.Join("; ",m.errors));
+        Debug.Log("RURU_AUDIO_SYNC_COMPLETE "+folder+" "+m.completed+"/"+m.expected);
     }
     public static void RunSyntheticChecks()
     {
@@ -453,6 +602,8 @@ public sealed class RuruAudioChartInspector : EditorWindow
         var rows=BuildEvents(d,a);
         if(rows.Count!=3||Mathf.Abs(rows[0].seconds-.5f)>.00001f||Mathf.Abs(rows[2].seconds-1.5f)>.00001f)
             throw new Exception("Chart timing or wheel endpoints invalid");
+        var summary=Summarize(new[]{new EventRow{matched=true,deltaMs=-20,strength=.5f},new EventRow{matched=true,deltaMs=40,strength=1},new EventRow{matched=false}});
+        if(summary.events!=3||summary.matched!=2||summary.within25ms!=1||summary.within50ms!=2||summary.unmatched!=1||Mathf.Abs(summary.medianSignedMs-10)>.001f||Mathf.Abs(summary.within50Fraction-2f/3f)>.001f)throw new Exception("Sync summary denominator/sign invalid");
         int band=Enumerable.Range(0,a.spectrumBands).OrderByDescending(b=>a.spectrumDb[20*a.spectrumBands+b]).First();
         if(a.spectrumEdgesHz[band]>1000||a.spectrumEdgesHz[band+1]<1000)throw new Exception("1 kHz band mismatch");
     }

@@ -201,7 +201,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             public RectTransform rollingMark;
             public Image wheelInputRing;
             public float wheelInputFlash;
-            public RectTransform wheelPulseBody, wheelPulseInner;
+            public RectTransform wheelPulseOutline, wheelPulseBody, wheelPulseInner;
             public float wheelBodyPulse, wheelBodyStrength;
             public int wheelMiddleMask;
             public int wheelMiddleCount;
@@ -263,6 +263,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             public Vector3 baseScale;
             public string grade;
             public float size, elapsed, duration, side;
+            public bool optionalMotion, wheel;
         }
         private readonly List<JudgedEcho> judgedEchoes = new List<JudgedEcho>(MaxJudgedEchoes);
 
@@ -1907,7 +1908,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 CreateEssentialJudgementEffect(note, result);
                 if (score > 0f && showHitPop && continuingWheel)
                     PulseWheelBody(note, allowEffects ?
-                        (result=="PERFECT"?.24f:result=="GREAT"?.14f:.06f) : .06f);
+                        (result=="PERFECT"?.18f:result=="GREAT"?.12f:.06f) : .06f);
                 if (distinct) CreateDistinctJudgementEffect(note, result);
             }
 
@@ -2134,7 +2135,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             note.approach.localScale =
                 Vector3.one * GetReadableApproachScale();
 
-            AddImage(
+            RectTransform darkOutline = AddImage(
                 root,
                 "DarkOutline",
                 circleSprite,
@@ -2237,6 +2238,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 MouseModeNoteKind.Wheel
             )
             {
+                note.wheelPulseOutline = darkOutline;
                 note.wheelPulseBody = colorBody;
                 note.wheelPulseInner = innerCircle;
                 RectTransform inputRing = AddImage(
@@ -3226,23 +3228,28 @@ namespace LuluInBeat.MouseMode.ChartSystem
         // Visual profiles are independent of scoring, collision and note timing.
         public static float JudgedEchoDuration(string grade)
         {
-            return grade == "PERFECT" ? .075f : grade == "GREAT" ? .095f : grade == "GOOD" ? .12f : .16f;
+            return grade == "PERFECT" ? .13f : grade == "GREAT" ? .12f : grade == "GOOD" ? .105f : .16f;
         }
 
         public static Vector2 JudgedEchoScale(string grade, float progress)
         {
             float t = Mathf.Clamp01(progress);
-            if (grade == "PERFECT")
-                // The actual note is removed rapidly; the separate hitburst
-                // provides the long tail. Never leave a readable ghost note.
-                return Vector2.Lerp(new Vector2(1.18f,1.12f),new Vector2(1.43f,1.43f),1f-(1f-t)*(1f-t));
-            if (grade == "GREAT")
-                return t < .24f
-                    ? Vector2.Lerp(new Vector2(1.04f,.90f),new Vector2(1.24f,1.13f),t/.24f)
-                    : Vector2.Lerp(new Vector2(1.24f,1.13f),new Vector2(1.08f,.98f),Mathf.SmoothStep(0f,1f,(t-.24f)/.76f));
-            if (grade == "GOOD")
-                return Vector2.Lerp(Vector2.one, new Vector2(.78f,.62f), Mathf.SmoothStep(0f,1f,t));
-            return Vector2.Lerp(Vector2.one, new Vector2(.40f,.20f), t*t);
+            if (grade == "MISS")
+                return Vector2.Lerp(Vector2.one, new Vector2(.40f,.20f), t*t);
+            float peak=grade=="PERFECT"?1.20f:grade=="GREAT"?1.12f:1.05f;
+            // Same-frame visible punch, a 26–33 ms expansion, then gentle
+            // recoil. All silhouette layers share the scale until fading.
+            float initial=1f+(peak-1f)*.60f;
+            float scale=t<.25f
+                ? Mathf.Lerp(initial,peak,1f-Mathf.Pow(1f-t/.25f,2f))
+                : Mathf.Lerp(peak,1f,Mathf.SmoothStep(0f,1f,(t-.25f)/.75f));
+            return Vector2.one*scale;
+        }
+
+        public static float JudgedEchoAlpha(string grade,float progress)
+        {
+            float hold=grade=="MISS"?.12f:.30f;
+            return 1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((progress-hold)/(1f-hold)));
         }
 
         private static void HideEchoChild(RectTransform root, string name)
@@ -3263,6 +3270,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 root.localScale = hitPops[i].baseScale;
                 hitPops.RemoveAt(i);
             }
+            if (note.wheelPulseOutline != null) note.wheelPulseOutline.localScale = Vector3.one;
             if (note.wheelPulseBody != null) note.wheelPulseBody.localScale = Vector3.one;
             if (note.wheelPulseInner != null) note.wheelPulseInner.localScale = Vector3.one;
             Vector2 center = root.anchoredPosition;
@@ -3310,7 +3318,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 bodyColor=bi!=null?bi.color:Color.clear,
                 innerColor=ii!=null?ii.color:Color.clear,
                 glyphs=glyphs.ToArray(), glyphColors=colors.ToArray(),
-                grade=grade, duration=JudgedEchoDuration(grade),
+                grade=grade, duration=OptionalEffectsEnabled()||grade=="MISS"?JudgedEchoDuration(grade):.085f,
+                optionalMotion=OptionalEffectsEnabled(), wheel=note.data.kind==MouseModeNoteKind.Wheel,
                 size=Mathf.Max(1f,root.rect.width),
                 side=note.data.kind==MouseModeNoteKind.Left?-1f:
                     note.data.kind==MouseModeNoteKind.Right?1f:Mathf.Sign(currentScrollDirection)
@@ -3326,19 +3335,18 @@ namespace LuluInBeat.MouseMode.ChartSystem
             bool perfect=e.grade=="PERFECT", great=e.grade=="GREAT", miss=e.grade=="MISS";
             Color ink=JudgementColor(e.grade);
             Vector2 scale=JudgedEchoScale(e.grade,t);
+            if(!e.optionalMotion&&!miss)scale=Vector2.Lerp(Vector2.one,scale,.35f);
             e.root.localScale=Vector3.Scale(e.baseScale,new Vector3(scale.x,scale.y,1f));
             float eased=1f-(1f-t)*(1f-t);
-            e.root.anchoredPosition=e.center+(miss?new Vector2(e.side*.045f,-.16f)*e.size*t*t:
-                great?new Vector2(e.side*.045f,.025f)*e.size*eased:Vector2.zero);
+            e.root.anchoredPosition=e.center+(miss?new Vector2(e.side*.045f,-.16f)*e.size*t*t:Vector2.zero);
             e.root.localRotation=Quaternion.Euler(0f,0f,miss?e.side*9f*t:
-                great?-e.side*5f*Mathf.Sin(Mathf.PI*t):0f);
-            // Keep the first impact frames fully opaque, then dissolve the
-            // core before the larger shell so the next note stays legible.
-            float hold=perfect?.08f:great?.10f:.12f;
-            e.group.alpha=1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((t-hold)/(1f-hold)));
-            if(e.outline!=null) e.outline.localScale=Vector3.one*Mathf.Lerp(1f,perfect?1.08f:great?1.12f:miss?.82f:1.20f,eased);
-            if(e.body!=null) e.body.localScale=Vector3.one*Mathf.Lerp(1f,perfect?.72f:great?.86f:miss?.60f:.64f,eased);
-            if(e.inner!=null) e.inner.localScale=Vector3.one*Mathf.Lerp(1f,perfect?.38f:great?.65f:.32f,eased);
+                e.optionalMotion&&e.wheel?e.side*12f*Mathf.Sin(Mathf.PI*t):0f);
+            // Preserve the complete note silhouette during the punch.
+            // The root alpha, not a shrinking core, clears successful notes.
+            e.group.alpha=JudgedEchoAlpha(e.grade,t);
+            if(e.outline!=null) e.outline.localScale=Vector3.one*(miss?Mathf.Lerp(1f,.82f,eased):1f);
+            if(e.body!=null) e.body.localScale=Vector3.one*(miss?Mathf.Lerp(1f,.60f,eased):1f);
+            if(e.inner!=null) e.inner.localScale=Vector3.one*(miss?Mathf.Lerp(1f,.32f,eased):1f);
             if(e.bodyImage!=null)
             {
                 Color target=miss?Color.Lerp(new Color32(103,87,104,255),ink,t):
@@ -3349,7 +3357,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 e.innerImage.color=Color.Lerp(e.innerColor,perfect?Color.Lerp(ink,Color.white,.65f):ink,
                     (perfect?.85f:great?.55f:.25f)*(1f-t));
             if(e.outlineImage!=null) e.outlineImage.color=Color.Lerp(e.outlineColor,ink,miss?.36f*t:.20f*eased);
-            float fade=1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(t/(miss?.55f:.30f)));
+            float fade=miss?1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(t/.55f)):1f;
             for(int i=0;i<e.glyphs.Length;i++)
             {
                 if(e.glyphs[i]==null)continue;
@@ -3388,19 +3396,23 @@ namespace LuluInBeat.MouseMode.ChartSystem
         private static void PulseWheelBody(ActiveNote note,float strength)
         {
             if(note==null||note.wheelPulseBody==null)return;
-            note.wheelBodyPulse=.11f;
+            float remaining=Mathf.Clamp01(note.wheelBodyPulse/.13f);
+            strength=Mathf.Max(strength,note.wheelBodyStrength*remaining*remaining);
+            note.wheelBodyPulse=.13f;
             note.wheelBodyStrength=strength;
+            if(note.wheelPulseOutline!=null)note.wheelPulseOutline.localScale=Vector3.one*(1f+strength);
             note.wheelPulseBody.localScale=Vector3.one*(1f+strength);
-            if(note.wheelPulseInner!=null)note.wheelPulseInner.localScale=Vector3.one*(1f-strength*.40f);
+            if(note.wheelPulseInner!=null)note.wheelPulseInner.localScale=Vector3.one*(1f+strength);
         }
 
         private static void UpdateWheelBodyPulse(ActiveNote note,float dt)
         {
             if(note.wheelBodyPulse<=0f)return;
             note.wheelBodyPulse=Mathf.Max(0f,note.wheelBodyPulse-Mathf.Max(0f,dt));
-            float t=note.wheelBodyPulse/.11f, impact=note.wheelBodyStrength*t*t;
+            float t=note.wheelBodyPulse/.13f, impact=note.wheelBodyStrength*t*t;
+            if(note.wheelPulseOutline!=null)note.wheelPulseOutline.localScale=Vector3.one*(1f+impact);
             if(note.wheelPulseBody!=null)note.wheelPulseBody.localScale=Vector3.one*(1f+impact);
-            if(note.wheelPulseInner!=null)note.wheelPulseInner.localScale=Vector3.one*(1f-impact*.40f);
+            if(note.wheelPulseInner!=null)note.wheelPulseInner.localScale=Vector3.one*(1f+impact);
         }
 
         // Anti-aliased, flat broken-rim texture; no glow or full-screen flash.
@@ -4042,6 +4054,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             note.orderLabel = null;
             note.orderBadge = null;
             note.visualPriorityGroup = null;
+            note.wheelPulseOutline = null;
             note.wheelPulseBody = null;
             note.wheelPulseInner = null;
             note.wheelBodyPulse = 0f;
