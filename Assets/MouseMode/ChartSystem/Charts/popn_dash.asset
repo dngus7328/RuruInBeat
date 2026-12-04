@@ -48,15 +48,15 @@ MonoBehaviour:
       path: []
     - id: 4
       kind: 1
-      beat: 5.018858
+      beat: 4.9234503
       position: {x: 0.45, y: 0.52}
-      endBeat: 6.018858
+      endBeat: 5.9234503
       path: []
     - id: 5
-      kind: 1
-      beat: 7.022426
+      kind: 0
+      beat: 6.9270183
       position: {x: 0.44, y: 0.28}
-      endBeat: 8.022426
+      endBeat: 7.9270183
       path: []
     - id: 7
       kind: 0
@@ -524,18 +524,24 @@ MonoBehaviour:
       path: []
     - id: 120
       kind: 0
-      beat: 100.087632
+      beat: 100.2459807
       position: {x: 0.4, y: 0.4}
-      endBeat: 101.087632
+      endBeat: 101.2459807
+      path: []
+    - id: 290
+      kind: 1
+      beat: 100.4904637
+      position: {x: 0.51, y: 0.34}
+      endBeat: 101.4904637
       path: []
     - id: 122
-      kind: 1
-      beat: 101.084115
+      kind: 0
+      beat: 100.989368
       position: {x: 0.45, y: 0.7}
-      endBeat: 102.084115
+      endBeat: 101.989368
       path: []
     - id: 123
-      kind: 0
+      kind: 1
       beat: 101.592958
       position: {x: 0.66, y: 0.45}
       endBeat: 102.592958
@@ -1155,9 +1161,9 @@ MonoBehaviour:
       path: []
     - id: 265
       kind: 1
-      beat: 211.047138
+      beat: 210.9510633
       position: {x: 0.8, y: 0.6}
-      endBeat: 212.047138
+      endBeat: 211.9510633
       path: []
     - id: 267
       kind: 1
@@ -1179,9 +1185,9 @@ MonoBehaviour:
       path: []
     - id: 271
       kind: 1
-      beat: 214.047189
+      beat: 213.95244
       position: {x: 0.35, y: 0.7}
-      endBeat: 215.047189
+      endBeat: 214.95244
       path: []
     - id: 272
       kind: 0
@@ -1190,10 +1196,10 @@ MonoBehaviour:
       endBeat: 215.545431
       path: []
     - id: 273
-      kind: 1
-      beat: 215.054274
+      kind: 0
+      beat: 214.9581993
       position: {x: 0.3, y: 0.45}
-      endBeat: 216.054274
+      endBeat: 215.9581993
       path: []
     - id: 274
       kind: 2
@@ -1267,20 +1273,22 @@ MonoBehaviour:
       endBeat: 237.033433
       path: []
     attacks:
-    - beat: 0.757301
-      patternId: pop_twinfan|choreo=1|phrase=4|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.5|flip=0|mass=1.8|wavesync=0,-0.0018,0.2297,0.0036,0.0018|relief=0.35
-    - beat: 12.524288
-      patternId: pop_ribbon|choreo=1|shape=3|waves=2|lanes=7|cadence=1|flight=3|source=0.36|flip=1|mass=1.8|wavesync=0,0.0177|relief=0.35
+    - beat: 0.661893
+      patternId: music_fan|source=0.25|lanes=11|flight=2.08705|pulses=2|gapx=0.66|gapwidth=0.47|drift=0|p1=0.7533257
+    - beat: 13.9454693
+      patternId: music_fan|source=0.75|lanes=13|flight=2.1864334|pulses=2|gapx=0.32|gapwidth=0.44|drift=0.03|p1=3.99521
     - beat: 24.047388
       patternId: burst|x=0.31|y=0.34|source=0.22|travel=0.58|radius=0.62|count=24|rings=2|warning=2.02742|duration=1.4
-    - beat: 29.05114
-      patternId: pop_echo|choreo=1|shape=2|waves=2|lanes=7|cadence=1|flight=3|source=0.64|flip=0|mass=1.8|wavesync=0,-0.0035|relief=0.35
+    - beat: 33.4723067
+      patternId: music_fan|source=0.25|lanes=15|flight=2.1864333|pulses=1|gapx=0.67|gapwidth=0.42|drift=-0.03
+    - beat: 39.9799273
+      patternId: music_fan|source=0.25|lanes=15|flight=2.1864334|pulses=1|gapx=0.67|gapwidth=0.42|drift=-0.03
     - beat: 44.072534
       patternId: laser|x=0.34|angle=-20|sweep=30|width=0.094|warning=1.86841|duration=2.00357
     - beat: 53.072689
       patternId: burst|x=0.7|y=0.37|source=0.78|travel=0.58|radius=0.62|count=26|rings=2|warning=2.02742|duration=1.4
-    - beat: 58.839506
-      patternId: pop_pinwheel|choreo=1|phrase=6|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.36|flip=0|mass=1.8|wavesync=0,0.0177,0.0009,-0.0008,0.0036,-0.0026,0.0062|relief=0.35
+    - beat: 62.9951197
+      patternId: music_fan|source=0.5|lanes=19|flight=2.1864333|pulses=1|gapx=0.34|gapwidth=0.42|drift=0
     - beat: 67.850328
       patternId: music_fan|source=0.35|lanes=35|flight=2.047297|pulses=3|gapx=0.66|gapwidth=0.31|drift=-0.025|p1=0.996484|p2=1.749147
     - beat: 74.592493
@@ -1289,8 +1297,8 @@ MonoBehaviour:
       patternId: laser|x=0.63|angle=0|width=0.045|warning=1.84853|duration=1.7889
     - beat: 89.836572
       patternId: music_fan|source=0.65|lanes=17|flight=2|pulses=3|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.007084|p2=1.759748
-    - beat: 95.094547
-      patternId: pop_pinwheel|choreo=1|shape=4|waves=2|lanes=7|cadence=1|flight=3|source=0.5|flip=0|mass=1.8|wavesync=0,-0.0035|relief=0.26
+    - beat: 100.4904637
+      patternId: music_fan|source=0.75|lanes=13|flight=2.3852|pulses=2|gapx=0.34|gapwidth=0.48|drift=0|p1=3.2657363
     - beat: 109.08772
       patternId: laser|x=0.66|angle=20|sweep=-28|width=0.105|warning=1.86841|duration=2.50181
     - beat: 119.095026
@@ -1299,23 +1307,23 @@ MonoBehaviour:
       patternId: laser|x=0.37|angle=-8|width=0.045|warning=1.84853|duration=1.7889
     - beat: 131.582873
       patternId: music_fan|source=0.35|lanes=17|flight=2|pulses=2|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=2.003568
-    - beat: 138.081218
-      patternId: pop_pendulum|choreo=1|phrase=1|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.5|flip=1|mass=1.8|wavesync=0,-0.0035,0.0036
-    - beat: 151.841238
-      patternId: pop_ribbon|choreo=1|waves=2|lanes=7|cadence=1|flight=3|source=0.36|flip=0|gesture=6|wavesync=0,-0.0141|relief=0.35
+    - beat: 142.7462693
+      patternId: music_fan|source=0.25|lanes=21|flight=2.14668|pulses=3|gapx=0.68|gapwidth=0.4|drift=-0.035|p1=2.236125|p2=4.239693
+    - beat: 148.979592
+      patternId: music_fan|source=0.25|lanes=21|flight=2.14668|pulses=2|gapx=0.68|gapwidth=0.4|drift=-0.035|p1=2.003568
     - beat: 160.586906
       patternId: music_fan|source=0.66|lanes=33|flight=2.106927|pulses=5|gapx=0.32|gapwidth=0.31|drift=0.025|p1=0.47704|p2=1.240304|p3=1.982366|p4=2.480608
-    - beat: 167.063983
-      patternId: pop_echo|choreo=1|shape=2|waves=2|lanes=7|cadence=1|flight=3|source=0.64|flip=1|mass=1.8|wavesync=0,0.0071|relief=0.26
-    - beat: 175.841519
-      patternId: pop_twinfan|choreo=1|shape=0|waves=2|lanes=7|cadence=1|flight=3|source=0.5|flip=0|mass=1.8|wavesync=0,-0.0353|relief=0.35
+    - beat: 171.97292
+      patternId: music_fan|source=0.75|lanes=13|flight=2.2858167|pulses=1|gapx=0.32|gapwidth=0.48|drift=0
+    - beat: 176.9659387
+      patternId: music_fan|source=0.25|lanes=15|flight=2.1864333|pulses=1|gapx=0.66|gapwidth=0.44|drift=0
     - beat: 185.064292
       patternId: burst|x=0.33|y=0.38|source=0.22|travel=0.58|radius=0.62|count=26|rings=2|warning=2.02742|duration=1.4
     - beat: 197.064631
       patternId: laser|x=0.5|angle=0|width=0.045|warning=1.84853|duration=1.7889
-    - beat: 207.050669
-      patternId: pop_pinwheel|choreo=1|waves=2|lanes=9|cadence=1|flight=3|source=0.64|flip=0|gesture=2|wavesync=0,0.0071|relief=0.35
+    - beat: 210.696642
+      patternId: music_fan|source=0.75|lanes=9|flight=2.7827333|pulses=1|gapx=0.33|gapwidth=0.58|drift=0
     - beat: 216.050757
       patternId: music_fan|source=0.65|lanes=17|flight=2|pulses=5|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.007084|p2=2.003568|p3=3.000052|p4=3.996535
-    - beat: 223.54552
-      patternId: pop_pendulum|choreo=1|phrase=1|waves=3|spokes=11|cadence=1.053463|flight=3|source=0.64|flip=0|mass=1.8|wavesync=0,0.0177,0.2474|relief=0.26
+    - beat: 230.446098
+      patternId: music_fan|source=0.5|lanes=13|flight=2.2858167|pulses=1|gapx=0.65|gapwidth=0.49|drift=0

@@ -65,3 +65,7 @@
 ## 2026-12-04 / SONG-ORCHESTRATION-12
 - 사용자 보완: 정박 중심, 실제 피아노·리드 음형에 채보, 실제 드럼·킥 필에 탄막, 지속음·휴지에 W와 여유, 악센트 강세 변화/하이라이트에 맞춘 단계적 공격, 동타·트릴·엇박을 읽히는 기믹으로. 기존 좌표 교정 및 탄환 밀도 수정만으로 완료 아님.
 - 첨부 7곡 원본 SHA-256 재확인, 기존 온셋 및 추가 HPSS 혼합음원 성분 분석으로 82구절별 H/P 시점 후보. [최신 연출 규칙](SongDesign/MUSIC_ORCHESTRATION_RULES.md), 곡별 ORCHESTRATION.md 7개. 실제 악기명/음표는 미확정, 구절별 개별 이벤트 추가 확정과 런타임 변환/통합 회피/실제 Unity 및 플레이 필요. 이전 PR #67 실제 좌표 수정본 유지; 이번 커밋은 문서만. main 미병합.
+
+
+## 2026-12-04 / ORCHESTRATION-RUNTIME-13
+- 사용자 요청: 실제 음악 중심 패턴 제작 진행. PR #67의 ORCHESTRATION.md 실제 음향 후보를 tempo map으로 변환하여 일반 6곡 실제 공격 및 일부 리듬 악구 개정. `music_fan`의 선택적 곡률 추가(기본 0으로 기존 동작 유지). 기존 휠/레벨/판정/저장 보존, 튜토리얼 별도. [개별 변경 및 근거](SongDesign/ORCHESTRATION_RUNTIME_PASS_20261204.json). YAML/Editor parity 및 새 노트 국소 표시 검사 통과, 실제 PCM/통합 회피/Unity CI 결과 확인 필요. main 미병합. 원복 046062fee8bc56729747f6e9dac3fc170eac5f9e.

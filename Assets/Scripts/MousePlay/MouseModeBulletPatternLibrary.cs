@@ -968,8 +968,12 @@ public static class MouseModeBulletPatternLibrary
                 float target=Mathf.Lerp(lo,hi,i/(float)(lanes-1));
                 if(Mathf.Abs(target-gap)<opening*.5f)continue;
                 float dx=(target-source)*2f,dy=-.54f;
+                // Optional authored curve, zero by default. A full sine cycle
+                // returns to the intended target on the lower risk line.
+                float curve=Mathf.Clamp(GetParameter(encoded,"curve",0f),-.075f,.075f);
                 Add(result,at,source,ChoreographySourceY,Mathf.Atan2(dy,dx)*Mathf.Rad2Deg,
-                    Mathf.Sqrt(dx*dx+dy*dy)/flight,row%2,flight*3f);
+                    Mathf.Sqrt(dx*dx+dy*dy)/flight,row%2,flight*3f,
+                    wave:curve, freq:1f/flight);
             }
         }
         return NormalizeChoreography(result);
