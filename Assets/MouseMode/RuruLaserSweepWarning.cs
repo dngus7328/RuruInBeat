@@ -86,7 +86,7 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
         Color shell=new Color(.86f,.23f,.40f,1f);
         Color inner=new Color(1f,.54f,.56f,1f);
         Color hot=new Color(1f,.96f,.83f,1f);
-        Color ink=new Color(.43f,.105f,.25f,1f);
+        Color ink=new Color(.141f,.114f,.204f,1f);
         Color c=Color.Lerp(shell,inner,1f-Smooth(.30f,.93f,z));
         float center=.025f*Mathf.Sin(a*2f)+.013f*Mathf.Sin(a*5f);
         float coreWidth=.18f+.025f*Mathf.Sin(a*3f+.8f);
@@ -106,11 +106,12 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
         }
         float ripple=.5f+.5f*Mathf.Sin(a*4f+u*8f+Mathf.Sin(a*2f)*1.4f);
         c=Color.Lerp(c,hot,Mathf.Clamp01(streams*.34f+.055f*ripple*(1f-z)));
-        c=Color.Lerp(c,new Color(1f,.68f,.68f,1f),Bell(z,.91f,.025f)*.60f);
-        c=Color.Lerp(c,ink,Smooth(.95f,1f,z)*.55f);
-        float alpha=Mathf.Lerp(.78f,.97f,Bell(u,center,.42f));
-        alpha=Mathf.Max(alpha,Bell(z,.92f,.035f)*.96f);
-        c.a=alpha*(1f-Smooth(.985f,1f,z));
+        // A thin coral inner keyline followed by a solid ink boundary.
+        // Keep the boundary INSIDE the collision profile; no invisible
+        // dangerous margin or extra visible hit width.
+        c=Color.Lerp(c,new Color(1f,.68f,.68f,1f),Bell(z,.85f,.018f)*.72f);
+        c=Color.Lerp(c,ink,Smooth(.865f,.90f,z));
+        c.a=Mathf.Lerp(.94f,1f,Smooth(.78f,.90f,z))*(1f-Smooth(.993f,1.008f,z));
         return c;
     }
 
@@ -202,7 +203,7 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
         float flare=FlareLength(width,length);
         float prevD=0f,prevHalf=MouthHalfWidth(width);
         float tileLength=Mathf.Clamp(width*1.8f,180f,420f);
-        float uvShift=Mathf.Repeat(phase*2.4f,1f);
+        float uvShift=Mathf.Repeat(phase*3.1f,1f);
         Color edge=mode==1?new Color(1f,.61f,.68f,.76f+.20f*progress):
             new Color(1f,.76f,.52f,.72f);
         Color wash=new Color(.85f,.30f,.43f,.018f+.035f*progress);
