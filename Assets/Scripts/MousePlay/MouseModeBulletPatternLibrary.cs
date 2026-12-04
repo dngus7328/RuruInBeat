@@ -269,17 +269,56 @@ public static class MouseModeBulletPatternLibrary
         string encodedId, float attackBeat, MouseModeChartData chart)
     {
         List<Pellet> pellets = Generate(encodedId);
-        if (string.IsNullOrEmpty(encodedId) ||
-            !encodedId.StartsWith("pop_", StringComparison.Ordinal))
-            return pellets;
-
-        for (int i = 0; i < pellets.Count; i++)
+        if (!string.IsNullOrEmpty(encodedId) &&
+            encodedId.StartsWith("pop_", StringComparison.Ordinal))
         {
-            Pellet shot = pellets[i];
-            shot.atBeat = Mathf.Round(shot.atBeat * 4f) * .25f;
-            pellets[i] = shot;
+            for (int i = 0; i < pellets.Count; i++)
+            {
+                Pellet shot = pellets[i];
+                shot.atBeat = Mathf.Round(shot.atBeat * 4f) * .25f;
+                pellets[i] = shot;
+            }
         }
+        // Song-authored offsets are applied only after the legacy chart
+        // schedule has been generated (including pop quarter-beat snapping).
+        // Each simultaneous volley stays intact; trajectory/lifetime are
+        // unchanged. The editor and live director share this method.
+        if (!ApplyAuthoredWaveTiming(encodedId, pellets))
+            Debug.LogError("Invalid authored wavesync: " + encodedId);
         return pellets;
+    }
+
+    public static bool ApplyAuthoredWaveTiming(string encodedId,List<Pellet> pellets)
+    {
+        if(string.IsNullOrEmpty(encodedId))return true;
+        string value=null;
+        foreach(string part in encodedId.Split('|'))
+            if(part.StartsWith("wavesync=",StringComparison.Ordinal))
+                value=part.Substring("wavesync=".Length);
+        if(value==null)return true;
+        var groups=new SortedSet<float>();
+        foreach(Pellet p in pellets)groups.Add(p.atBeat);
+        string[] fields=value.Split(',');
+        if(fields.Length!=groups.Count)return false;
+        var map=new Dictionary<float,float>();
+        int i=0;float previous=float.NegativeInfinity;
+        foreach(float at in groups)
+        {
+            if(!float.TryParse(fields[i++],NumberStyles.Float,CultureInfo.InvariantCulture,out float shift)||
+                float.IsNaN(shift)||float.IsInfinity(shift)||Mathf.Abs(shift)>4f)
+                return false;
+            float next=at+shift;
+            if(next<0f||next<=previous+.00001f)return false;
+            map.Add(at,next);
+            previous=next;
+        }
+        for(int p=0;p<pellets.Count;p++)
+        {
+            Pellet shot=pellets[p];
+            shot.atBeat=map[shot.atBeat];
+            pellets[p]=shot;
+        }
+        return true;
     }
 
     public static List<Pellet> Generate(string id)

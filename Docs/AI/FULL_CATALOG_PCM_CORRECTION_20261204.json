@@ -1,0 +1,157 @@
+{
+  "schema": "ruru.full-catalog.measured-onset-correction.v1",
+  "baseCommit": "fe2b449f4b7929577a9b1b8254ba161de77a17bf",
+  "branchBase": "4b230af38d72dbae4e87d23c89229744225578c8",
+  "sourceUnityRun": 47149257913,
+  "sourceArtifact": 15746664804,
+  "sourceCommit": "0d4fe6c898386324da3c91cb0397ce186982ec5e",
+  "method": "Use actual Unity PCM 24000Hz / 128-sample hop. Estimate dominant timing displacement independently per song, select measured onsets with sequence optimization using accent strength, phase and relative interval cost; preserve chord groups and protect short intervals. Remove only unsupported/conflicting tap events; preserve all wheels and input types of retained notes. Assign nearby non-overlapping positions, keeping wheel paths; convert measured frame times through existing tempo map to asset beats. Map distinct library launch groups to measured accent times with per-volley offsets; preserve trajectories. Special laser/burst marker is real fire cue. Mabataki opening silent pre-roll attack relocated to first 12 observed accents. No exact human-perceived onset claim.",
+  "songs": [
+    {
+      "id": "BOOTBEAT_MOUSE_LV6",
+      "level": 4,
+      "before": 193,
+      "after": 193,
+      "notes": 186,
+      "phaseMs": 0,
+      "dropped": [],
+      "positionsMoved": 25,
+      "releaseGroups": 51,
+      "specialCues": 11,
+      "originalBlob": "5794c010411fb3629959312389ef3509a09f08d6",
+      "assetBlob": "de65c7e57a562f01fabf6eab29f675ccbedfdc12",
+      "sourceChartSha256": "4d5cb58af9d3615066da836b7e931f556dd20e6e9063f753d73e34b98b414b45",
+      "sourceAudioSha256": "04d8d7a91d47e102a85c1f348d275fb9808add715ef0e2b7fd24440cd68278a5",
+      "targetFrameFNV32": "beb8849b"
+    },
+    {
+      "id": "RhythmGameTheme_MOUSE",
+      "level": 5,
+      "before": 202,
+      "after": 202,
+      "notes": 193,
+      "phaseMs": 58,
+      "dropped": [],
+      "positionsMoved": 94,
+      "releaseGroups": 64,
+      "specialCues": 6,
+      "originalBlob": "aa8cba09402e84db249b46fc5d185e485df85c24",
+      "assetBlob": "d34f76d9a03bae582772fb71364ec4d13edea7e3",
+      "sourceChartSha256": "10530ec7de626394572720f10e21a8d99591df94de62515676d209534bd8211f",
+      "sourceAudioSha256": "17ffea6c38d61871b1141f68c5774128a73f793aacbfd358d7423cb348062aa8",
+      "targetFrameFNV32": "5738a079"
+    },
+    {
+      "id": "popn_dash",
+      "level": 8,
+      "before": 220,
+      "after": 218,
+      "notes": 208,
+      "phaseMs": 56,
+      "dropped": [
+        285,
+        287
+      ],
+      "positionsMoved": 144,
+      "releaseGroups": 39,
+      "specialCues": 9,
+      "originalBlob": "f7fb941ff2a3cf3ce237ff56ca14ef3d1b8ac5da",
+      "assetBlob": "9e1538f2d9c97e37774db551c23e15bcb0ac1aed",
+      "sourceChartSha256": "6969a2a542592217286b4b4efcec2a37b3b50ec1d8558f48779207490bdf879d",
+      "sourceAudioSha256": "4da342346e878685ee04598dd1464e7cc6e0768faeea3b1f7e47676810285509",
+      "targetFrameFNV32": "7e586cf4"
+    },
+    {
+      "id": "ArcadeGroove_MOUSE",
+      "level": 9,
+      "before": 279,
+      "after": 277,
+      "notes": 266,
+      "phaseMs": 56,
+      "dropped": [
+        354,
+        360
+      ],
+      "positionsMoved": 165,
+      "releaseGroups": 39,
+      "specialCues": 9,
+      "originalBlob": "f4335781ad9fd1798c80f57f160a1fb05e66563d",
+      "assetBlob": "0e5f977ba2babf371ca4a129ca186881ab713de1",
+      "sourceChartSha256": "afb9fbe3b79203c35dceb66e32cd07ef2fbfe7a04e6029be5b7de66969fd6673",
+      "sourceAudioSha256": "a899f89e621ee198576ce32053f727f6ef12a60d9a5f62cf48593606046fa65d",
+      "targetFrameFNV32": "1de729e5"
+    },
+    {
+      "id": "FullBandHit_MOUSE",
+      "level": 13,
+      "before": 340,
+      "after": 333,
+      "notes": 321,
+      "phaseMs": 8,
+      "dropped": [
+        42,
+        72,
+        141,
+        221,
+        225,
+        255,
+        466
+      ],
+      "positionsMoved": 215,
+      "releaseGroups": 45,
+      "specialCues": 15,
+      "originalBlob": "cf216f63216a2e093cdada97eebf0c812a7caaad",
+      "assetBlob": "019f9bbe453c642d9a367ef00ddf4204b205e896",
+      "sourceChartSha256": "e12020f4f1851abfe35a61fb1c540b5b79ba75c17be3106af080fa5dd401f32f",
+      "sourceAudioSha256": "4c943069bd2ac7d80721feadbdcce31eced15a21f8e14e33194f2dd2d9038557",
+      "targetFrameFNV32": "020589f4"
+    },
+    {
+      "id": "MabatakiNoSenritsu_MOUSE",
+      "level": 14,
+      "before": 308,
+      "after": 304,
+      "notes": 291,
+      "phaseMs": 56,
+      "dropped": [
+        10,
+        164,
+        337,
+        454
+      ],
+      "positionsMoved": 181,
+      "releaseGroups": 49,
+      "specialCues": 19,
+      "originalBlob": "d819910049c565801ab9917c5fb0cdcc5f989483",
+      "assetBlob": "9f8412fd9e0a375efcdd3fda069a4e7177239875",
+      "sourceChartSha256": "d3e7cc8cdd7b7964bfd66617ff0f02ba5427cf138bc58093407bd63a3a95cea3",
+      "sourceAudioSha256": "083363f09e53721e6f447ec80a42121eb519336c011d051e6c3142e17b361ef2",
+      "targetFrameFNV32": "cc0c7873"
+    },
+    {
+      "id": "TUTORIAL_MOUSE",
+      "level": 1,
+      "before": 56,
+      "after": 56,
+      "notes": 51,
+      "releaseGroups": 11,
+      "specialCues": 0,
+      "assetBlob": "e10304f1b331c79f575420c24be56d222363cdf6",
+      "priorCandidate": "4b230af38d72dbae4e87d23c89229744225578c8",
+      "phaseMs": 53
+    }
+  ],
+  "geometry": {
+    "method": "Python independent path approximation using 105.8px body plus 3px safety, two-pass Chaikin, note spawn lead 2.8s and .13s late lifetime, 1500x720 and 1792x859. General six 0 overlapping pairs after independent pair sweep. Existing wheel paths preserved. Actual Unity verification pending."
+  },
+  "verification": {
+    "sourceUnityPcm": "PASS",
+    "sourceBlobMatch": "PASS",
+    "candidateConstruction": "PASS",
+    "newUnityPcm": "NOT_RUN",
+    "sweptCollision": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "humanPlay": "NOT_RUN",
+    "scopeLimitation": "Unmodeled special secondary rings, legacy director replies, dynamic change/acceleration/release sound and laser end are not included in measured library/marker cue claim. Actual perceived music, difficulty, safety and playing feel not certified. Prior PR66 CI had unrelated and existing failures; do not merge until new validation reviewed."
+  }
+}

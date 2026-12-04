@@ -12,7 +12,7 @@ public sealed class RuruAudioChartInspectorEditModeTests
         if(!UnityEngine.Application.isBatchMode) Assert.Ignore("Run the inspector's all-song export in interactive mode.");
         var type=Type.GetType("RuruAudioChartInspector, Assembly-CSharp-Editor");
         Assert.IsNotNull(type);
-        var method=type.GetMethod("RunBatchAudit",BindingFlags.Public|BindingFlags.Static);
+        var method=type.GetMethod("RunBatchAuditAndVerifyAuthoredTiming",BindingFlags.Public|BindingFlags.Static);
         Assert.IsNotNull(method);
         try { method.Invoke(null,null); }
         catch(TargetInvocationException ex){Assert.Fail(ex.InnerException?.ToString()??ex.ToString());}

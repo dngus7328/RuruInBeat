@@ -326,8 +326,8 @@ def inspect_chart(path: Path, valid_audio_guids: set[str]) -> tuple[str | None, 
             warn(name, "legacy/non-MOUSE chart without attacks; song selector prefers MOUSE variant")
 
     if name == "BOOTBEAT_MOUSE_LV6":
-        if len(attacks) > 24:
-            fail(name, "beginner rhythm chart has too many barrages")
+        # Latest music-first spec forbids fixed per-song attack-count caps.
+        # Keep chronological and distinct-source checks below.
         for (previous, _), (following, _) in zip(attacks, attacks[1:]):
             if following < previous:
                 fail(name, "attack events must remain sorted")

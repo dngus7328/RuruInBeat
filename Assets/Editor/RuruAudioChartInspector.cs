@@ -239,6 +239,18 @@ public sealed class RuruAudioChartInspector : EditorWindow
             var pending=new List<ReleaseEvidence>();
             try
             {
+                // For special attacks the director uses the chart marker itself
+                // as fireStart. Report that cue separately, not as a library pellet.
+                string key=(id??"").Split('|')[0];
+                if(key=="laser"||key=="burst")
+                {
+                    float time=Sec(d,attack.beat);
+                    var cue=new ReleaseEvidence{attackIndex=i,patternId=id,beat=attack.beat,seconds=time,status="SPECIAL_FIRE_CUE"};
+                    var hit=RuruAudioChartAnalysis.Nearest(a,time,.15f);
+                    if(hit!=null){cue.matched=true;cue.onsetSeconds=hit.seconds;cue.deltaMs=(time-hit.seconds)*1000;cue.strength=hit.strength;cue.low=hit.low;cue.middle=hit.middle;cue.high=hit.high;}
+                    rows.Add(cue);
+                    continue;
+                }
                 if(!MouseModeBulletPatternLibrary.IsSupported(id))throw new InvalidOperationException("unsupported pattern");
                 var pellets=MouseModeBulletPatternLibrary.GenerateForChart(id,attack.beat,d);
                 if(pellets.Count==0)throw new InvalidOperationException("empty pattern");
@@ -579,7 +591,9 @@ public sealed class RuruAudioChartInspector : EditorWindow
         catch(Exception ex){notice=ex.Message;Debug.LogException(ex);}
     }
     // Unity -batchmode -nographics -projectPath . -executeMethod RuruAudioChartInspector.RunBatchAudit -quit
-    public static void RunBatchAudit()
+    public static void RunBatchAudit(){RunBatchAuditCore(false);}
+    public static void RunBatchAuditAndVerifyAuthoredTiming(){RunBatchAuditCore(true);}
+    private static void RunBatchAuditCore(bool verify)
     {
         string folder=Environment.GetEnvironmentVariable("RURU_AUDIO_AUDIT_DIR");
         if(string.IsNullOrWhiteSpace(folder))folder=Path.Combine("artifacts","audio-sync");
@@ -588,6 +602,22 @@ public sealed class RuruAudioChartInspector : EditorWindow
         var m=ExportAudit(folder,false);
         if(m.status!="COMPLETE_STATIC")throw new InvalidOperationException("Audio audit incomplete: "+folder+" "+string.Join("; ",m.errors));
         Debug.Log("RURU_AUDIO_SYNC_COMPLETE "+folder+" "+m.completed+"/"+m.expected);
+        if(!verify)return;
+        // This is an authoring gate, not the player's 80/105/130ms judgment.
+        // Allow at most one analysis hop plus floating-point tolerance.
+        var problems=new List<string>();
+        foreach(string file in m.reports)
+        {
+            var report=JsonUtility.FromJson<Report>(File.ReadAllText(Path.Combine(folder,file)));
+            float limit=1000f*report.analysis.hopSamples/report.analysis.sampleRate+.2f;
+            var bad=report.originalEvents.Where(e=>!e.matched||Mathf.Abs(e.deltaMs)>limit).ToList();
+            var release=report.releaseEvidence.Where(e=>e.pellets>0||e.status=="SPECIAL_FIRE_CUE").ToList();
+            var badRelease=release.Where(e=>!e.matched||Mathf.Abs(e.deltaMs)>limit).ToList();
+            Debug.Log("RURU_AUTHORED_TIMING "+report.songId+" events="+report.originalEvents.Count+" off="+bad.Count+" cues="+release.Count+" off="+badRelease.Count+" limitMs="+limit);
+            if(bad.Count>0||badRelease.Count>0)
+                problems.Add(report.songId+" notes="+bad.Count+" cues="+badRelease.Count);
+        }
+        if(problems.Count>0)throw new InvalidOperationException("Authored timing exceeds one PCM analysis hop: "+string.Join("; ",problems));
     }
     public static void RunSyntheticChecks()
     {
