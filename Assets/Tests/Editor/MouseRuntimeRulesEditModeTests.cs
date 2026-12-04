@@ -318,9 +318,9 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.AreEqual(1f,(float)Call(ribbon,"TrailVisibility",150f,100f,30f),.0001f);
     }
 
-    [TestCase("PERFECT", .13f, 1.20f)]
-    [TestCase("GREAT", .12f, 1.12f)]
-    [TestCase("GOOD", .105f, 1.05f)]
+    [TestCase("PERFECT", .14f, 1.28f)]
+    [TestCase("GREAT", .13f, 1.18f)]
+    [TestCase("GOOD", .11f, 1.08f)]
     public void SuccessfulJudgedBodyHasFullSilhouettePunch(string grade,float duration,float peak)
     {
         Type player=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
@@ -331,6 +331,7 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.Greater(start.x,1f);
         Assert.AreEqual(peak,maximum.x,.0001f);
         Assert.AreEqual(maximum.x,maximum.y,.0001f);
+        Assert.AreEqual(maximum,Call(player,"JudgedEchoScale",grade,.32f));
         Assert.AreEqual(UnityEngine.Vector2.one,end);
         Assert.AreEqual(1f,(float)Call(player,"JudgedEchoAlpha",grade,.25f),.0001f);
         Assert.AreEqual(0f,(float)Call(player,"JudgedEchoAlpha",grade,1f),.0001f);
@@ -363,6 +364,41 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.IsTrue((bool)Call(director,"ShouldPlayAttackImpact",1d,1d,2d,bomb));
         Assert.IsFalse((bool)Call(director,"ShouldPlayAttackImpact",1.2d,1d,2d,bomb));
         Assert.AreEqual(bomb,(bool)Call(director,"ShouldPlayAttackImpact",1.05d,1d,1.04d,bomb));
+    }
+
+    [Test]
+    public void LaserLiveEdgeIsOpaqueDarkAndMuzzleContinues()
+    {
+        var mesh=Resolve("RuruLaserSweepWarning");
+        for(int i=0;i<16;i++)
+        {
+            float v=i/16f;
+            var edge=(UnityEngine.Color)Call(mesh,"EnergySample",.96f,v);
+            var other=(UnityEngine.Color)Call(mesh,"EnergySample",-.96f,v);
+            var core=(UnityEngine.Color)Call(mesh,"EnergySample",0f,v);
+            Assert.Greater(edge.a,.97f);
+            Assert.Less(edge.r,.2f);
+            Assert.Less(other.r,.2f);
+            Assert.Greater(core.r,.85f);
+        }
+        var director=Resolve("MouseModeBulletDirector");
+        Assert.AreNotEqual((float)Call(director,"LaserEmitterPulse",1f),
+            (float)Call(director,"LaserEmitterPulse",1.04f));
+    }
+
+    [Test]
+    public void AccentReservesOriginalGainBudgetAndOnlySuccessfulStrongGrades()
+    {
+        var manager=Resolve("NoteSoundManager");
+        var grade=manager.GetNestedType("NoteJudgement");
+        foreach(string name in new[]{"Perfect","Great","Good","Miss"})
+        {
+            object g=Enum.Parse(grade,name);
+            float accent=(float)Call(manager,"ImpactAccentGain",.8f,g);
+            Assert.That(accent,Is.InRange(0f,.8f));
+            Assert.AreEqual(0f,(float)Call(manager,"ImpactAccentGain",0f,g));
+            Assert.AreEqual(name=="Perfect"||name=="Great",accent>0f);
+        }
     }
 
     [Test]

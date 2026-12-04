@@ -65,6 +65,7 @@ public class NoteSoundManager : MonoBehaviour
     public const float RightTapPitch = 1.12f;
     private AudioSource source;
     private AudioSource rightTapSource;
+    private AudioClip impactAccent;
 
     public static float GetPlaybackPitch(NoteSoundType type, NoteJudgement judgement)
     {
@@ -80,6 +81,7 @@ public class NoteSoundManager : MonoBehaviour
         source.spatialBlend = 0f;
         LoadBuiltInPalette();
         PreloadJudgementClips();
+        impactAccent=BuildImpactAccent();
         var rightVoice = new GameObject("RightTapAudio", typeof(AudioSource));
         rightVoice.transform.SetParent(transform, false);
         rightTapSource = rightVoice.GetComponent<AudioSource>();
@@ -214,8 +216,44 @@ public class NoteSoundManager : MonoBehaviour
         if (clips == null) return;
         bool rightVoice = GetPlaybackPitch(noteType, judgement) != 1f && rightTapSource != null;
         if (rightVoice) SyncRightTapSource();
-        Play(clips.Get(judgement), JudgementGain(noteVolume, judgement), false, rightVoice ? rightTapSource : source);
+        AudioClip clip=clips.Get(judgement);
+        AudioSource voice=rightVoice?rightTapSource:source;
+        float gain=JudgementGain(noteVolume,judgement);
+        float accent=clip!=null&&impactAccent!=null?ImpactAccentGain(gain,judgement):0f;
+        // Reserve the same gain budget for the accent, preserving volume
+        // controls and the source's mixer/pitch. No additional judge event.
+        Play(clip,gain-accent,false,voice);
+        if(accent>0f)Play(impactAccent,accent,false,voice);
     }
+
+    public static float ImpactAccentGain(float gain,NoteJudgement judgement)
+    {
+        return Mathf.Clamp01(gain)*(judgement==NoteJudgement.Perfect?.14f:
+            judgement==NoteJudgement.Great?.07f:0f);
+    }
+
+    private static AudioClip BuildImpactAccent()
+    {
+        const int rate=48000,count=1440;
+        var samples=new float[count];
+        uint state=173u;float last=0f;
+        for(int i=0;i<count;i++)
+        {
+            float time=i/(float)rate;
+            state=unchecked(state*1664525u+1013904223u);
+            float noise=((state>>8)/16777215f)*2f-1f;
+            float high=(noise-last)*.5f;last=noise;
+            float envelope=Mathf.Min(1f,time/.0006f)*Mathf.Exp(-time*175f)*
+                Mathf.Clamp01((count-1-i)/96f);
+            samples[i]=envelope*(.48f*Mathf.Sin(2f*Mathf.PI*1850f*time)+.28f*high+
+                .20f*Mathf.Sin(2f*Mathf.PI*(690f*time-3400f*time*time)));
+        }
+        var clip=AudioClip.Create("RuruShortHitAccent",count,1,rate,false);
+        clip.SetData(samples,0);
+        return clip;
+    }
+
+    private void OnDestroy(){if(impactAccent!=null)Destroy(impactAccent);}
 
     // Preserve original clips and the user volume controls. Only the per-hit gain changes.
     public static float JudgementGain(float baseVolume, NoteJudgement judgement)

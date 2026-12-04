@@ -1908,7 +1908,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 CreateEssentialJudgementEffect(note, result);
                 if (score > 0f && showHitPop && continuingWheel)
                     PulseWheelBody(note, allowEffects ?
-                        (result=="PERFECT"?.18f:result=="GREAT"?.12f:.06f) : .06f);
+                        (result=="PERFECT"?.23f:result=="GREAT"?.16f:.08f) : .06f);
                 if (distinct) CreateDistinctJudgementEffect(note, result);
             }
 
@@ -3228,7 +3228,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
         // Visual profiles are independent of scoring, collision and note timing.
         public static float JudgedEchoDuration(string grade)
         {
-            return grade == "PERFECT" ? .13f : grade == "GREAT" ? .12f : grade == "GOOD" ? .105f : .16f;
+            return grade == "PERFECT" ? .14f : grade == "GREAT" ? .13f : grade == "GOOD" ? .11f : .16f;
         }
 
         public static Vector2 JudgedEchoScale(string grade, float progress)
@@ -3236,19 +3236,19 @@ namespace LuluInBeat.MouseMode.ChartSystem
             float t = Mathf.Clamp01(progress);
             if (grade == "MISS")
                 return Vector2.Lerp(Vector2.one, new Vector2(.40f,.20f), t*t);
-            float peak=grade=="PERFECT"?1.20f:grade=="GREAT"?1.12f:1.05f;
-            // Same-frame visible punch, a 26–33 ms expansion, then gentle
-            // recoil. All silhouette layers share the scale until fading.
-            float initial=1f+(peak-1f)*.60f;
-            float scale=t<.25f
-                ? Mathf.Lerp(initial,peak,1f-Mathf.Pow(1f-t/.25f,2f))
-                : Mathf.Lerp(peak,1f,Mathf.SmoothStep(0f,1f,(t-.25f)/.75f));
+            float peak=grade=="PERFECT"?1.28f:grade=="GREAT"?1.18f:1.08f;
+            // Same-frame punch, brief purely visual dwell at maximum size,
+            // then recoil while fading. Never pause chart/audio/inputs.
+            float initial=1f+(peak-1f)*.72f;
+            float scale=t<.18f
+                ? Mathf.Lerp(initial,peak,1f-Mathf.Pow(1f-t/.18f,2f))
+                : t<=.32f?peak:Mathf.Lerp(peak,1f,Mathf.SmoothStep(0f,1f,(t-.32f)/.68f));
             return Vector2.one*scale;
         }
 
         public static float JudgedEchoAlpha(string grade,float progress)
         {
-            float hold=grade=="MISS"?.12f:.30f;
+            float hold=grade=="MISS"?.12f:.32f;
             return 1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((progress-hold)/(1f-hold)));
         }
 
@@ -3534,22 +3534,22 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 // Instant ivory strike at the exact judged center; then a
                 // crisp, rapidly opening gold outer print.
                 AddJudgementVfxPart(center,impactStarSprite,WithAlpha(Color.Lerp(ink,Color.white,.72f),1f),
-                    unit*(strong?1.04f:.82f),unit*(strong?1.58f:1.42f),
+                    unit*(strong?.88f:.82f),unit*(strong?1.40f:1.42f),
                     Vector2.zero,Vector2.zero,0f,strong?.106f:.084f);
                 AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.98f),
-                    unit*.92f,unit*1.96f,Vector2.zero,Vector2.zero,0f,.195f);
+                    unit*1.16f,unit*1.96f,Vector2.zero,Vector2.zero,0f,.155f);
             }
             else if(result=="GREAT")
             {
                 AddJudgementVfxPart(center,impactStarSprite,WithAlpha(Color.Lerp(ink,Color.white,.45f),.95f),
                     unit*.72f,unit*1.22f,Vector2.zero,Vector2.zero,45f,.075f);
                 AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.91f),
-                    unit*.94f,unit*1.68f,Vector2.zero,Vector2.zero,0f,.165f);
+                    unit*1.08f,unit*1.68f,Vector2.zero,Vector2.zero,0f,.145f);
             }
             else
             {
                 AddJudgementVfxPart(center,impactRimSprite,WithAlpha(ink,.92f),
-                    unit*.94f,unit*1.38f,Vector2.zero,Vector2.zero,0f,.16f);
+                    unit*1.03f,unit*1.38f,Vector2.zero,Vector2.zero,0f,.12f);
                 AddJudgementVfxPart(center,circleSprite,WithAlpha(ink,.46f),
                     unit*.72f,unit*.24f,Vector2.zero,Vector2.zero,0f,.12f);
             }
@@ -3581,7 +3581,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 // follow the same expanding impulse. No second solid star.
                 Color accent=Color.Lerp(ink,NoteColor(note.data.kind),.38f);
                 AddJudgementVfxPart(center,impactRimSprite,WithAlpha(accent,.46f),
-                    unit*1.08f,unit*2.14f,Vector2.zero,Vector2.zero,0f,.185f,.022f);
+                    unit*1.22f,unit*2.14f,Vector2.zero,Vector2.zero,0f,.16f,.018f);
                 for(int i=0;i<2;i++)
                     AddJudgementVfxPart(center,JudgementArcSprite(),WithAlpha(accent,.64f),
                         unit*1.18f,unit*1.86f,Vector2.zero,Vector2.zero,
@@ -3609,8 +3609,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     Vector2 piece=new Vector2(size*(major?.48f:.19f),size*(major?.32f:.16f));
                     AddJudgementVfxPart(center,major?impactBladeSprite:impactShardSprite,
                         WithAlpha(Color.Lerp(ink,Color.white,major?.30f:.08f),1f),
-                        piece,new Vector2(piece.x*.24f,piece.y*.12f),dir*size*.39f,dir*size*(major?.54f:.46f),
-                        angle,major?.155f:.18f,major?0f:.010f,side*(major?8f:25f));
+                        piece,new Vector2(piece.x*.24f,piece.y*.12f),dir*size*.53f,dir*size*(major?.83f:.69f),
+                        angle,major?.13f:.15f,major?0f:.008f,side*(major?8f:25f));
                 }
             }
             else if(result=="GREAT")

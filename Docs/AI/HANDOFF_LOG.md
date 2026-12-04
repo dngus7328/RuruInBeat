@@ -13,3 +13,7 @@
 - 검증: 실제 소스·씬 구조 대조, 신규 함수 경계 검사 추가. Unity 컴파일/영상 및 실제 플레이 NOT_RUN. 기존 자동 PCM 검사 7/7 생성 성공(실행 47149257913), 기존 EditMode 436/445 및 PlayMode 6/7, 음악성/채보 수정은 별도. 다음 AI: 신규 Actions 및 개발자 검수로 실제 타격/휠/레이저·폭탄/효과 OFF/일시정지/좌표 불변 확인 후 채보 교정 계속.
 
 - 후속 소스 점검: 휠의 ColorBody/InnerCircle/DarkOutline은 실제 형제 레이어. 확대 시 어두운 외곽선까지 동일 배율로 유지하도록 보완, 소멸/파괴 시 원복. 원복 83b6cc1e6d3e7f9cb5e6104dd46b96de2cbceaef. Unity 검수 대기.
+
+## 2026-12-04 / IMPACT-04
+- 사용자 승인: 레이저 외곽선 및 쏘는 이펙트, 타격감 강화 실제 구현. 기준/원복 ed1c1f2c749d35b255f6fb2f53858b8c24fa7ea5.
+- 수정: RuruLaserSweepWarning.cs, MouseModeBulletDirector.cs, MouseModeChartPlayer.cs, NoteSoundManager.cs, MouseRuntimeRulesEditModeTests.cs. 기존 실제 충돌/스케줄·음원·판정·저장 불변. 레이저 외곽 및 지속 머즐, 본체 확대 128/118/108%, 짧은 타격음 어택 추가. 기존 30ms 합성 어택의 청취/고밀도 믹스와 실제 Unity 영상 미검증. 신규 검사 추가, 실제 Unity NOT_RUN. 다음 AI는 최신 Actions 결과 및 개발자 패턴 테스트에서 예고→지속 발사→종료와 effectDisplay OFF, 타격음/타격 이펙트 가독성을 확인. 채보 PR 별도 유지.
