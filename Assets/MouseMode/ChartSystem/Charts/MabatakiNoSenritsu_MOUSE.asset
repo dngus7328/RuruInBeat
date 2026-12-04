@@ -181,25 +181,25 @@ MonoBehaviour:
     - id: 460
       kind: 0
       beat: 41.0095701
-      position: {x: 0.44, y: 0.34}
+      position: {x: 0.24, y: 0.55}
       endBeat: 42.0095701
       path: []
     - id: 461
       kind: 1
       beat: 41.6777504
-      position: {x: 0.62, y: 0.36}
+      position: {x: 0.45, y: 0.55}
       endBeat: 42.6777504
       path: []
     - id: 37
       kind: 0
       beat: 44.549533
-      position: {x: 0.35, y: 0.46}
+      position: {x: 0.24, y: 0.82}
       endBeat: 45.549533
       path: []
     - id: 38
       kind: 1
       beat: 45.908166
-      position: {x: 0.35, y: 0.16}
+      position: {x: 0.45, y: 0.82}
       endBeat: 46.908166
       path: []
     - id: 40
