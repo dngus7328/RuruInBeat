@@ -65,3 +65,42 @@
 
 ## 2026-12-04 / LOCALE-18 — 한국어 원문 우선 현지화
 - 사용자 정정: 한국어 기존 문장형을 유지하고 영어·일본어를 맞출 것. LOCALE-17의 단문형 결정 폐기. 기준/원복 a79b594bfd628ffa9dd02536cf59dc057528083b. TitleScene 여섯 안내 원문 복원, Captions 영어·일본어 완전한 문장 적용, 이전 단문형 키만 호환 alias 유지. AGENTS/QA 기준을 한국어 원문 우선으로 교체하고 회귀 테스트 기대값 수정. 레이아웃·나머지 번역·게임 기능 유지. 정적 검증 PASS, Unity 실행 및 화면 확인 NOT_RUN.
+
+
+
+## 2026-12-04 / SONG-DESIGN-10
+- 사용자 요청: 전곡 첫 음~끝 음 위치·각·속도·공격·악기 대응 설계, 향후 신규곡 확장. 기준 5e11f63586ce6c5d974f183b69dad477c08164db, 별도 review 브랜치.
+- 첨부 음원 PCM 분석 및 곡별 후보와 현재 원본 chart 대조. 82 구절, 1386 클릭, 67 휠, 183 공격; 정확한 원본 beat 및 휠 경로 보존, 위치 후보 checksum PASS. 기존 Assets/판정/레벨/저장 유지.
+- [검수](SongDesign/REVIEW.json): 구절 연속성·좌표 전달 PASS. 큰 시선 도약, 복수 공격 회피 교집합, 음향 악기 및 실제 패턴 변환, Unity/실제 플레이 미검증. 실제 음악 구절 확인 및 통합 위험/입력/가독성 검수 후 검증된 구간만 Unity에 적용. main 미병합.
+
+
+## 2026-12-04 / SONG-DESIGN-11
+- 사용자 구현 재개 요청. PR #67 기준 913aa3afbc0782912b1b0aba2fb30a52621da31b에서 일반 6곡 실제 asset/Editor JSON의 노트 공간 배치를 후보와 기존 값, 실제 노트 크기 및 휠 경로를 대조해 교정. 튜토리얼/입력/beat/휠/레벨/저장/씬 불변. ArcadeGroove 121.60초 CI 수평 경로 실패의 인접 mix_echo에 기존 relief를 적용, 개별 발사 시각 보존 의도. 나머지 공격은 검증되지 않은 후보로 무조건 교체하지 않음.
+- 사전 Unity CI 47282634525: PCM 7/7 보고서 생성, EditMode 468/479, PlayMode 실패. [구현 전후 근사 검수](SongDesign/IMPLEMENTATION_REVIEW.json). 사후 CI 및 실제 통합 충돌/악기 확인/사람 플레이는 미완료. 검수 브랜치만 수정.
+
+- 후속 공간 교정: [GEOMETRY_REFINEMENT.json](SongDesign/GEOMETRY_REFINEMENT.json). 빠른 연속 입력의 진행을 유지하는 시간순 탐색, 시작의 박동 반복 위치 팔레트 축소, 고레벨 겹침·도약 최소화. 검사 개선된 곡만 실제 asset/JSON 반영. 시간/휠/공격 보존. Unity 및 사람 플레이 합격 아님.
+
+- 고레벨 국소 교정: [HIGH_LEVEL_LOCAL_REPAIR.json](SongDesign/HIGH_LEVEL_LOCAL_REPAIR.json). 겹침·짧은 시간 도약 발생점만 좌표/위치 교환으로 교정. 시간/입력/휠/공격 보존. 실제 Unity 및 플레이 검수 미완료.
+
+
+## 2026-12-04 / SONG-ORCHESTRATION-12
+- 사용자 보완: 정박 중심, 실제 피아노·리드 음형에 채보, 실제 드럼·킥 필에 탄막, 지속음·휴지에 W와 여유, 악센트 강세 변화/하이라이트에 맞춘 단계적 공격, 동타·트릴·엇박을 읽히는 기믹으로. 기존 좌표 교정 및 탄환 밀도 수정만으로 완료 아님.
+- 첨부 7곡 원본 SHA-256 재확인, 기존 온셋 및 추가 HPSS 혼합음원 성분 분석으로 82구절별 H/P 시점 후보. [최신 연출 규칙](SongDesign/MUSIC_ORCHESTRATION_RULES.md), 곡별 ORCHESTRATION.md 7개. 실제 악기명/음표는 미확정, 구절별 개별 이벤트 추가 확정과 런타임 변환/통합 회피/실제 Unity 및 플레이 필요. 이전 PR #67 실제 좌표 수정본 유지; 이번 커밋은 문서만. main 미병합.
+
+
+## 2026-12-04 / ORCHESTRATION-RUNTIME-13
+- 사용자 요청: 실제 음악 중심 패턴 제작 진행. PR #67의 ORCHESTRATION.md 실제 음향 후보를 tempo map으로 변환하여 일반 6곡 실제 공격 및 일부 리듬 악구 개정. `music_fan`의 선택적 곡률 추가(기본 0으로 기존 동작 유지). 기존 휠/레벨/판정/저장 보존, 튜토리얼 별도. [개별 변경 및 근거](SongDesign/ORCHESTRATION_RUNTIME_PASS_20261204.json). YAML/Editor parity 및 새 노트 국소 표시 검사 통과, 실제 PCM/통합 회피/Unity CI 결과 확인 필요. main 미병합. 원복 046062fee8bc56729747f6e9dac3fc170eac5f9e.
+
+
+## 2026-12-04 / ORCHESTRATION-RUNTIME-14A
+- 실제 동타 렌더링: 1ms 이내 L/R 한 쌍만 연결 이중 선 표시, 별도 75ms 연속음은 별도 순서/현재 판정으로 표시. 실제 기존 입력/판정창/점수/커서 규칙은 보존. 판정/리셋 시 연결 제거. 실제 음악 발사 `music_fan` 선택 form 1 방사형, 2 속도차 층, 3 양방향 곡선 구현. form 0 기본 유지. 테스트 2개 추가. 실제 Unity 미실행. 원복 e21c51592161178f827659d1212b5ba16c3f7072.
+
+- ORCHESTRATION-RUNTIME-14B: 일반 6곡 각 3개 공격에 실제 motion form 1~3 연결. 전체 노트·휠·공격 marker beat/기존 소스/위험 틈 및 판정 유지, JSON/asset 일치 및 비의도 변경 0 확인. [변경 내역](SongDesign/RUNTIME_FORMS_20261204.json). 형태별 실제 회피 경로 및 Unity 실행 검수 필요. main 미병합.
+
+
+## 2026-12-04 / ORCHESTRATION-RUNTIME-15
+- 사용자 요청: 제작 중심으로 진행, 실제 플레이 검수는 사용자 담당. 곡별 구절의 다이아/선율 호/반동 트릴/당김음 지그재그/수평 동타/섬광 교대 배치 실제 Editor JSON 및 Unity asset 개정. [개별 구절](SongDesign/AUTHORED_GESTURES_20261204.json). 기존 판정 시간/휠/공격 유지. 추가 동타는 기존 124.688초 R에 같은 시각 L을 배치하는 제작 판단. 원복 4b3f7ec7b7c9326edad469fd5bcefd38f4e9f7dc. 검수 브랜치에 적용.
+
+
+## 2026-12-04 / SONG-DESIGN-MAIN
+- 사용자 승인에 따라 PR #67의 채보·탄막 구현을 main에 개발용 플레이 후보로 병합 요청. 최신 main의 다국어 UI 변경을 함께 보존. 실제 플레이 검수는 사용자 담당. 기존 작업 이력 및 원복 기준 유지.

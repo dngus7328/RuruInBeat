@@ -1,0 +1,1065 @@
+{
+  "schema": "ruru.song-design-review.v1",
+  "status": "DESIGN_CANDIDATE_NOT_IMPORTABLE",
+  "songId": "TUTORIAL_MOUSE",
+  "title": "레몬 소다",
+  "level": 1,
+  "durationSeconds": 90.76,
+  "sourceChart": "Assets/MouseMode/ChartSystem/Charts/TUTORIAL_MOUSE.asset",
+  "sourceBlob": "e10304f1b331c79f575420c24be56d222363cdf6",
+  "sourceCommit": "5e11f63586ce6c5d974f183b69dad477c08164db",
+  "sourceAudioSha256": "55b26bc8604cc7d589fc7b543eadf2ed47f5dac5e4f577fc09edfcb86cb27267",
+  "timing": {
+    "bpm": 100,
+    "beatZeroSeconds": 0.073,
+    "tempoChanges": []
+  },
+  "coordinateConvention": "normalized top-left; angle 0=down positive toward right; px/s reference 1792x860; runtime conversion required",
+  "segments": [
+    {
+      "id": 1,
+      "startSeconds": 0,
+      "endSeconds": 6,
+      "name": "왼쪽 클릭 첫 악구",
+      "role": "R"
+    },
+    {
+      "id": 2,
+      "startSeconds": 6,
+      "endSeconds": 14,
+      "name": "왼쪽 반복 응답",
+      "role": "R"
+    },
+    {
+      "id": 3,
+      "startSeconds": 14,
+      "endSeconds": 28,
+      "name": "좌클릭 마무리·우클릭 반전",
+      "role": "R"
+    },
+    {
+      "id": 4,
+      "startSeconds": 28,
+      "endSeconds": 42,
+      "name": "우클릭 순환·휠 진입",
+      "role": "R"
+    },
+    {
+      "id": 5,
+      "startSeconds": 42,
+      "endSeconds": 52,
+      "name": "휠의 왕복 선율",
+      "role": "W"
+    },
+    {
+      "id": 6,
+      "startSeconds": 52,
+      "endSeconds": 62,
+      "name": "휠 종료와 회피 실습",
+      "role": "D"
+    },
+    {
+      "id": 7,
+      "startSeconds": 62,
+      "endSeconds": 72,
+      "name": "탄막 실습에서 종합으로",
+      "role": "D"
+    },
+    {
+      "id": 8,
+      "startSeconds": 72,
+      "endSeconds": 82,
+      "name": "종합 입력·탄막 교대",
+      "role": "C"
+    },
+    {
+      "id": 9,
+      "startSeconds": 82,
+      "endSeconds": 90.76,
+      "name": "마지막 입력과 해소",
+      "role": "R"
+    }
+  ],
+  "notes": [
+    {
+      "id": 1,
+      "kind": 0,
+      "beat": 4.509444,
+      "endBeat": 5.509444,
+      "position": {
+        "x": 0.25,
+        "y": 0.3
+      },
+      "path": [],
+      "hitSeconds": 2.778666,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.3
+      }
+    },
+    {
+      "id": 2,
+      "kind": 0,
+      "beat": 5.505,
+      "endBeat": 6.505,
+      "position": {
+        "x": 0.43,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 3.376,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.43,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 3,
+      "kind": 0,
+      "beat": 8.500556,
+      "endBeat": 9.500556,
+      "position": {
+        "x": 0.61,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 5.173334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.61,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 4,
+      "kind": 0,
+      "beat": 9.505,
+      "endBeat": 10.505,
+      "position": {
+        "x": 0.75,
+        "y": 0.42
+      },
+      "path": [],
+      "hitSeconds": 5.776,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.42
+      }
+    },
+    {
+      "id": 5,
+      "kind": 0,
+      "beat": 10.500556,
+      "endBeat": 11.500556,
+      "position": {
+        "x": 0.75,
+        "y": 0.67
+      },
+      "path": [],
+      "hitSeconds": 6.373334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.67
+      }
+    },
+    {
+      "id": 6,
+      "kind": 0,
+      "beat": 12.509444,
+      "endBeat": 13.509444,
+      "position": {
+        "x": 0.57,
+        "y": 0.73
+      },
+      "path": [],
+      "hitSeconds": 7.578666,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 7,
+      "kind": 0,
+      "beat": 13.505,
+      "endBeat": 14.505,
+      "position": {
+        "x": 0.39,
+        "y": 0.73
+      },
+      "path": [],
+      "hitSeconds": 8.176,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.39,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 8,
+      "kind": 0,
+      "beat": 16.500556,
+      "endBeat": 17.500556,
+      "position": {
+        "x": 0.25,
+        "y": 0.58
+      },
+      "path": [],
+      "hitSeconds": 9.973334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.58
+      }
+    },
+    {
+      "id": 9,
+      "kind": 0,
+      "beat": 17.505,
+      "endBeat": 18.505,
+      "position": {
+        "x": 0.25,
+        "y": 0.3
+      },
+      "path": [],
+      "hitSeconds": 10.576,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.3
+      }
+    },
+    {
+      "id": 10,
+      "kind": 0,
+      "beat": 19.505,
+      "endBeat": 20.505,
+      "position": {
+        "x": 0.43,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 11.776,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.43,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 11,
+      "kind": 0,
+      "beat": 20.500556,
+      "endBeat": 21.500556,
+      "position": {
+        "x": 0.61,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 12.373334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.61,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 12,
+      "kind": 0,
+      "beat": 21.505,
+      "endBeat": 22.505,
+      "position": {
+        "x": 0.75,
+        "y": 0.42
+      },
+      "path": [],
+      "hitSeconds": 12.976,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.42
+      }
+    },
+    {
+      "id": 13,
+      "kind": 0,
+      "beat": 23.505,
+      "endBeat": 24.505,
+      "position": {
+        "x": 0.75,
+        "y": 0.67
+      },
+      "path": [],
+      "hitSeconds": 14.176,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.67
+      }
+    },
+    {
+      "id": 14,
+      "kind": 0,
+      "beat": 24.500556,
+      "endBeat": 25.500556,
+      "position": {
+        "x": 0.57,
+        "y": 0.73
+      },
+      "path": [],
+      "hitSeconds": 14.773334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 15,
+      "kind": 0,
+      "beat": 25.505,
+      "endBeat": 26.505,
+      "position": {
+        "x": 0.39,
+        "y": 0.73
+      },
+      "path": [],
+      "hitSeconds": 15.376,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.39,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 16,
+      "kind": 0,
+      "beat": 28.500556,
+      "endBeat": 29.500556,
+      "position": {
+        "x": 0.25,
+        "y": 0.58
+      },
+      "path": [],
+      "hitSeconds": 17.173334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.58
+      }
+    },
+    {
+      "id": 17,
+      "kind": 0,
+      "beat": 29.505,
+      "endBeat": 30.505,
+      "position": {
+        "x": 0.25,
+        "y": 0.3
+      },
+      "path": [],
+      "hitSeconds": 17.776,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.3
+      }
+    },
+    {
+      "id": 18,
+      "kind": 0,
+      "beat": 31.496111,
+      "endBeat": 32.496111,
+      "position": {
+        "x": 0.43,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 18.970667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.43,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 19,
+      "kind": 0,
+      "beat": 32.500556,
+      "endBeat": 33.500556,
+      "position": {
+        "x": 0.61,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 19.573334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.61,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 20,
+      "kind": 0,
+      "beat": 33.505,
+      "endBeat": 34.505,
+      "position": {
+        "x": 0.75,
+        "y": 0.42
+      },
+      "path": [],
+      "hitSeconds": 20.176,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.42
+      }
+    },
+    {
+      "id": 21,
+      "kind": 1,
+      "beat": 39.496111,
+      "endBeat": 40.496111,
+      "position": {
+        "x": 0.75,
+        "y": 0.3
+      },
+      "path": [],
+      "hitSeconds": 23.770667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.3
+      }
+    },
+    {
+      "id": 22,
+      "kind": 1,
+      "beat": 40.509444,
+      "endBeat": 41.509444,
+      "position": {
+        "x": 0.57,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 24.378666,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 23,
+      "kind": 1,
+      "beat": 41.505,
+      "endBeat": 42.505,
+      "position": {
+        "x": 0.39,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 24.976,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.39,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 24,
+      "kind": 1,
+      "beat": 43.496111,
+      "endBeat": 44.496111,
+      "position": {
+        "x": 0.25,
+        "y": 0.42
+      },
+      "path": [],
+      "hitSeconds": 26.170667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.42
+      }
+    },
+    {
+      "id": 25,
+      "kind": 1,
+      "beat": 45.496111,
+      "endBeat": 46.496111,
+      "position": {
+        "x": 0.25,
+        "y": 0.67
+      },
+      "path": [],
+      "hitSeconds": 27.370667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.67
+      }
+    },
+    {
+      "id": 26,
+      "kind": 1,
+      "beat": 46.500556,
+      "endBeat": 47.500556,
+      "position": {
+        "x": 0.43,
+        "y": 0.73
+      },
+      "path": [],
+      "hitSeconds": 27.973334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.43,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 27,
+      "kind": 1,
+      "beat": 47.505,
+      "endBeat": 48.505,
+      "position": {
+        "x": 0.61,
+        "y": 0.73
+      },
+      "path": [],
+      "hitSeconds": 28.576,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.61,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 28,
+      "kind": 1,
+      "beat": 48.509444,
+      "endBeat": 49.509444,
+      "position": {
+        "x": 0.75,
+        "y": 0.58
+      },
+      "path": [],
+      "hitSeconds": 29.178666,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.58
+      }
+    },
+    {
+      "id": 29,
+      "kind": 1,
+      "beat": 49.496111,
+      "endBeat": 50.496111,
+      "position": {
+        "x": 0.75,
+        "y": 0.3
+      },
+      "path": [],
+      "hitSeconds": 29.770667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.3
+      }
+    },
+    {
+      "id": 30,
+      "kind": 1,
+      "beat": 51.496111,
+      "endBeat": 52.496111,
+      "position": {
+        "x": 0.57,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 30.970667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 31,
+      "kind": 1,
+      "beat": 52.500556,
+      "endBeat": 53.500556,
+      "position": {
+        "x": 0.39,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 31.573334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.39,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 32,
+      "kind": 1,
+      "beat": 53.496111,
+      "endBeat": 54.496111,
+      "position": {
+        "x": 0.25,
+        "y": 0.42
+      },
+      "path": [],
+      "hitSeconds": 32.170667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.42
+      }
+    },
+    {
+      "id": 33,
+      "kind": 1,
+      "beat": 55.505,
+      "endBeat": 56.505,
+      "position": {
+        "x": 0.25,
+        "y": 0.67
+      },
+      "path": [],
+      "hitSeconds": 33.376,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.67
+      }
+    },
+    {
+      "id": 34,
+      "kind": 1,
+      "beat": 56.500556,
+      "endBeat": 57.500556,
+      "position": {
+        "x": 0.43,
+        "y": 0.73
+      },
+      "path": [],
+      "hitSeconds": 33.973334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.43,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 35,
+      "kind": 1,
+      "beat": 57.496111,
+      "endBeat": 58.496111,
+      "position": {
+        "x": 0.61,
+        "y": 0.73
+      },
+      "path": [],
+      "hitSeconds": 34.570667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.61,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 40,
+      "kind": 0,
+      "beat": 111.496111,
+      "endBeat": 112.496111,
+      "position": {
+        "x": 0.25,
+        "y": 0.3
+      },
+      "path": [],
+      "hitSeconds": 66.970667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.3
+      }
+    },
+    {
+      "id": 41,
+      "kind": 1,
+      "beat": 112.500556,
+      "endBeat": 113.500556,
+      "position": {
+        "x": 0.43,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 67.573334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.43,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 42,
+      "kind": 0,
+      "beat": 114.500556,
+      "endBeat": 115.500556,
+      "position": {
+        "x": 0.61,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 68.773334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.61,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 43,
+      "kind": 1,
+      "beat": 116.500556,
+      "endBeat": 117.500556,
+      "position": {
+        "x": 0.75,
+        "y": 0.42
+      },
+      "path": [],
+      "hitSeconds": 69.973334,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.42
+      }
+    },
+    {
+      "id": 45,
+      "kind": 0,
+      "beat": 129.496111,
+      "endBeat": 130.496111,
+      "position": {
+        "x": 0.75,
+        "y": 0.67
+      },
+      "path": [],
+      "hitSeconds": 77.770667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.67
+      }
+    },
+    {
+      "id": 46,
+      "kind": 1,
+      "beat": 131.496111,
+      "endBeat": 132.496111,
+      "position": {
+        "x": 0.57,
+        "y": 0.73
+      },
+      "path": [],
+      "hitSeconds": 78.970667,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.57,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 47,
+      "kind": 0,
+      "beat": 133.496111,
+      "endBeat": 134.496111,
+      "position": {
+        "x": 0.39,
+        "y": 0.73
+      },
+      "path": [],
+      "hitSeconds": 80.170667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.39,
+        "y": 0.73
+      }
+    },
+    {
+      "id": 48,
+      "kind": 1,
+      "beat": 143.505,
+      "endBeat": 144.505,
+      "position": {
+        "x": 0.25,
+        "y": 0.3
+      },
+      "path": [],
+      "hitSeconds": 86.176,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.25,
+        "y": 0.3
+      }
+    },
+    {
+      "id": 49,
+      "kind": 0,
+      "beat": 144.500556,
+      "endBeat": 145.500556,
+      "position": {
+        "x": 0.43,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 86.773334,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.43,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 50,
+      "kind": 1,
+      "beat": 145.505,
+      "endBeat": 146.505,
+      "position": {
+        "x": 0.61,
+        "y": 0.27
+      },
+      "path": [],
+      "hitSeconds": 87.376,
+      "input": "R",
+      "proposedPosition": {
+        "x": 0.61,
+        "y": 0.27
+      }
+    },
+    {
+      "id": 51,
+      "kind": 0,
+      "beat": 147.496111,
+      "endBeat": 148.496111,
+      "position": {
+        "x": 0.75,
+        "y": 0.42
+      },
+      "path": [],
+      "hitSeconds": 88.570667,
+      "input": "L",
+      "proposedPosition": {
+        "x": 0.75,
+        "y": 0.42
+      }
+    }
+  ],
+  "wheels": [
+    {
+      "id": 36,
+      "kind": 2,
+      "beat": 63.496111,
+      "endBeat": 65.496111,
+      "position": {
+        "x": 0.27,
+        "y": 0.3
+      },
+      "path": [
+        {
+          "x": 0.27,
+          "y": 0.3
+        },
+        {
+          "x": 0.4,
+          "y": 0.26
+        },
+        {
+          "x": 0.55,
+          "y": 0.26
+        },
+        {
+          "x": 0.73,
+          "y": 0.3
+        }
+      ],
+      "startSeconds": 38.170667,
+      "endSeconds": 39.370667,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 37,
+      "kind": 2,
+      "beat": 68.500556,
+      "endBeat": 71.505,
+      "position": {
+        "x": 0.73,
+        "y": 0.7
+      },
+      "path": [
+        {
+          "x": 0.73,
+          "y": 0.7
+        },
+        {
+          "x": 0.58,
+          "y": 0.74
+        },
+        {
+          "x": 0.42,
+          "y": 0.74
+        },
+        {
+          "x": 0.27,
+          "y": 0.7
+        }
+      ],
+      "startSeconds": 41.173334,
+      "endSeconds": 42.976,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 38,
+      "kind": 2,
+      "beat": 73.496111,
+      "endBeat": 75.496111,
+      "position": {
+        "x": 0.27,
+        "y": 0.3
+      },
+      "path": [
+        {
+          "x": 0.27,
+          "y": 0.3
+        },
+        {
+          "x": 0.4,
+          "y": 0.26
+        },
+        {
+          "x": 0.55,
+          "y": 0.26
+        },
+        {
+          "x": 0.73,
+          "y": 0.3
+        }
+      ],
+      "startSeconds": 44.170667,
+      "endSeconds": 45.370667,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 39,
+      "kind": 2,
+      "beat": 79.496111,
+      "endBeat": 81.505,
+      "position": {
+        "x": 0.73,
+        "y": 0.7
+      },
+      "path": [
+        {
+          "x": 0.73,
+          "y": 0.7
+        },
+        {
+          "x": 0.58,
+          "y": 0.74
+        },
+        {
+          "x": 0.42,
+          "y": 0.74
+        },
+        {
+          "x": 0.27,
+          "y": 0.7
+        }
+      ],
+      "startSeconds": 47.770667,
+      "endSeconds": 48.976,
+      "status": "PRESERVE_SOURCE"
+    },
+    {
+      "id": 44,
+      "kind": 2,
+      "beat": 123.496111,
+      "endBeat": 126.500556,
+      "position": {
+        "x": 0.27,
+        "y": 0.3
+      },
+      "path": [
+        {
+          "x": 0.27,
+          "y": 0.3
+        },
+        {
+          "x": 0.4,
+          "y": 0.26
+        },
+        {
+          "x": 0.55,
+          "y": 0.26
+        },
+        {
+          "x": 0.73,
+          "y": 0.3
+        }
+      ],
+      "startSeconds": 74.170667,
+      "endSeconds": 75.973334,
+      "status": "PRESERVE_SOURCE"
+    }
+  ],
+  "attacks": [
+    {
+      "id": 1,
+      "sourceBeat": 89.996111,
+      "sourcePatternId": "mix_arc|choreo=1|shape=2|waves=3|lanes=7|cadence=2|flight=4.5|source=0.5|wavesync=0,0.00889,0.00889",
+      "sourceMarkerSeconds": 54.070667,
+      "status": "PRESERVE_TUTORIAL"
+    },
+    {
+      "id": 2,
+      "sourceBeat": 99.996111,
+      "sourcePatternId": "mix_arc|choreo=1|shape=4|waves=3|lanes=9|cadence=2|flight=4.5|source=0.5|flip=1|wavesync=0,0,0",
+      "sourceMarkerSeconds": 60.070667,
+      "status": "PRESERVE_TUTORIAL"
+    },
+    {
+      "id": 3,
+      "sourceBeat": 119.996111,
+      "sourcePatternId": "mix_arc|choreo=1|shape=3|waves=2|lanes=7|cadence=2|flight=4.5|source=0.38|wavesync=0,0",
+      "sourceMarkerSeconds": 72.070667,
+      "status": "PRESERVE_TUTORIAL"
+    },
+    {
+      "id": 4,
+      "sourceBeat": 135.996111,
+      "sourcePatternId": "mix_arc|choreo=1|shape=0|waves=3|lanes=7|cadence=2|flight=4.5|source=0.62|wavesync=0,0,0",
+      "sourceMarkerSeconds": 81.670667,
+      "status": "PRESERVE_TUTORIAL"
+    }
+  ],
+  "qa": {
+    "contiguousTimeline": "PASS",
+    "positionChecksum": "ad7dfb27",
+    "bodyOverlapPairsWithin1_75SecondsAt112px": 0,
+    "largeJumpPairsWithin350msOver450px": 0,
+    "geometryScope": "tap centers only",
+    "instrumentIdentification": "NOT_RUN",
+    "runtimeConversion": "BLOCKED",
+    "unity": "NOT_RUN",
+    "humanPlay": "NOT_RUN"
+  }
+}

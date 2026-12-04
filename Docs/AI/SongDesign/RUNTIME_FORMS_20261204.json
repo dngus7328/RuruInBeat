@@ -1,0 +1,210 @@
+{
+  "base": "de26fe7882746d1421ebe6adc7a13f44b1a1f074",
+  "status": "IMPLEMENTED_REVIEW",
+  "forms": {
+    "1": "constant speed radial",
+    "2": "alternating travel time layers",
+    "3": "opposed ribbons"
+  },
+  "songs": [
+    {
+      "id": "BOOTBEAT_MOUSE_LV6",
+      "changes": [
+        {
+          "seconds": 18.747000015356374,
+          "beat": 41.226023,
+          "from": "music_fan|source=0.5|lanes=17|flight=3.2081257|pulses=3|gapx=0.66|gapwidth=0.46|drift=-0.04|p1=2.489063|p2=6.0290638",
+          "to": "music_fan|source=0.5|lanes=17|flight=3.2081257|pulses=3|gapx=0.66|gapwidth=0.46|drift=-0.04|p1=2.489063|p2=6.0290638|form=1",
+          "form": 1,
+          "reason": "공명하는 원호"
+        },
+        {
+          "seconds": 67.70099999458478,
+          "beat": 150.2000994,
+          "from": "music_fan|source=0.5|lanes=15|flight=3.1368957|pulses=2|gapx=0.62|gapwidth=0.48|drift=0|p1=0.2508523",
+          "to": "music_fan|source=0.5|lanes=15|flight=3.1368957|pulses=2|gapx=0.62|gapwidth=0.48|drift=0|p1=0.2508523|form=2",
+          "form": 2,
+          "reason": "짧은 두 겹 반향"
+        },
+        {
+          "seconds": 117.96299999863847,
+          "beat": 263.5397214,
+          "from": "music_fan|source=0.5|lanes=21|flight=3.1786901|pulses=1|gapx=0.36|gapwidth=0.45|drift=0",
+          "to": "music_fan|source=0.5|lanes=21|flight=3.1786901|pulses=1|gapx=0.36|gapwidth=0.45|drift=0|form=1",
+          "form": 1,
+          "reason": "마지막 확장 파동"
+        }
+      ],
+      "notesPreserved": true,
+      "attackBeatsPreserved": true,
+      "assetEditorParity": true
+    },
+    {
+      "id": "RhythmGameTheme_MOUSE",
+      "changes": [
+        {
+          "seconds": 3.55199999448525,
+          "beat": 8.4756936,
+          "from": "music_fan|source=0.18|lanes=11|flight=3.8684133|pulses=1|gapx=0.68|gapwidth=0.56|drift=0|curve=0.045",
+          "to": "music_fan|source=0.18|lanes=11|flight=3.8684133|pulses=1|gapx=0.68|gapwidth=0.56|drift=0|curve=0.045|form=3",
+          "form": 3,
+          "reason": "서로 반대 방향으로 유영"
+        },
+        {
+          "seconds": 78.48000001823635,
+          "beat": 188.3186245,
+          "from": "music_fan|source=0.18|lanes=15|flight=3.7150565|pulses=1|gapx=0.66|gapwidth=0.48|drift=-0.03|curve=0.06",
+          "to": "music_fan|source=0.18|lanes=15|flight=3.7150565|pulses=1|gapx=0.66|gapwidth=0.48|drift=-0.03|curve=0.06|form=3",
+          "form": 3,
+          "reason": "긴 물결의 반전"
+        },
+        {
+          "seconds": 101.34399999539329,
+          "beat": 243.3299277,
+          "from": "music_fan|source=0.82|lanes=17|flight=3.6139675|pulses=2|gapx=0.33|gapwidth=0.45|drift=0.02|curve=-0.055|p1=2.0045473",
+          "to": "music_fan|source=0.82|lanes=17|flight=3.6139675|pulses=2|gapx=0.33|gapwidth=0.45|drift=0.02|curve=-0.055|p1=2.0045473|form=3",
+          "form": 3,
+          "reason": "강해진 양방향 리본"
+        }
+      ],
+      "notesPreserved": true,
+      "attackBeatsPreserved": true,
+      "assetEditorParity": true
+    },
+    {
+      "id": "popn_dash",
+      "changes": [
+        {
+          "seconds": 7.322999983229917,
+          "beat": 13.9454693,
+          "from": "music_fan|source=0.75|lanes=13|flight=2.1864334|pulses=2|gapx=0.32|gapwidth=0.44|drift=0.03|p1=3.99521",
+          "to": "music_fan|source=0.75|lanes=13|flight=2.1864334|pulses=2|gapx=0.32|gapwidth=0.44|drift=0.03|p1=3.99521|form=2",
+          "form": 2,
+          "reason": "시간차 반동"
+        },
+        {
+          "seconds": 32.00000001677008,
+          "beat": 62.9951197,
+          "from": "music_fan|source=0.5|lanes=19|flight=2.1864333|pulses=1|gapx=0.34|gapwidth=0.42|drift=0",
+          "to": "music_fan|source=0.5|lanes=19|flight=2.1864333|pulses=1|gapx=0.34|gapwidth=0.42|drift=0|form=1",
+          "form": 1,
+          "reason": "질주 진입의 방사"
+        },
+        {
+          "seconds": 72.12299998322992,
+          "beat": 142.7462693,
+          "from": "music_fan|source=0.25|lanes=21|flight=2.14668|pulses=3|gapx=0.68|gapwidth=0.4|drift=-0.035|p1=2.236125|p2=4.239693",
+          "to": "music_fan|source=0.25|lanes=21|flight=2.14668|pulses=3|gapx=0.68|gapwidth=0.4|drift=-0.035|p1=2.236125|p2=4.239693|form=2",
+          "form": 2,
+          "reason": "연속 질주"
+        }
+      ],
+      "notesPreserved": true,
+      "attackBeatsPreserved": true,
+      "assetEditorParity": true
+    },
+    {
+      "id": "ArcadeGroove_MOUSE",
+      "changes": [
+        {
+          "seconds": 35.01299999590462,
+          "beat": 100.2857736,
+          "from": "music_fan|source=0.76|lanes=15|flight=3.1780705|pulses=2|gapx=0.33|gapwidth=0.47|drift=0.025|p1=0.988091",
+          "to": "music_fan|source=0.76|lanes=15|flight=3.1780705|pulses=2|gapx=0.33|gapwidth=0.47|drift=0.025|p1=0.988091|form=2",
+          "form": 2,
+          "reason": "엇박 반향"
+        },
+        {
+          "seconds": 63.75499999243178,
+          "beat": 183.3255897,
+          "from": "music_fan|source=0.5|lanes=23|flight=3.0336128|pulses=3|gapx=0.67|gapwidth=0.41|drift=-0.02|p1=2.0021844|p2=4.0043689",
+          "to": "music_fan|source=0.5|lanes=23|flight=3.0336128|pulses=3|gapx=0.67|gapwidth=0.41|drift=-0.02|p1=2.0021844|p2=4.0043689|form=2",
+          "form": 2,
+          "reason": "겹치는 문답"
+        },
+        {
+          "seconds": 119.03500000568307,
+          "beat": 343.3369608,
+          "from": "music_fan|source=0.24|lanes=17|flight=3.4235458|pulses=3|gapx=0.67|gapwidth=0.49|drift=0|p1=1.9961013|p2=3.4960785",
+          "to": "music_fan|source=0.24|lanes=17|flight=3.4235458|pulses=3|gapx=0.67|gapwidth=0.49|drift=0|p1=1.9961013|p2=3.4960785|form=2",
+          "form": 2,
+          "reason": "최종 시간차 대열"
+        }
+      ],
+      "notesPreserved": true,
+      "attackBeatsPreserved": true,
+      "assetEditorParity": true
+    },
+    {
+      "id": "FullBandHit_MOUSE",
+      "changes": [
+        {
+          "seconds": 10.688000005567766,
+          "beat": 33.9668824,
+          "from": "music_fan|source=0.5|lanes=9|flight=3.0469279|pulses=5|gapx=0.32|gapwidth=0.53|drift=0.065|p1=0.2565834|p2=0.5131668|p3=0.7697502|p4=1.0263336",
+          "to": "music_fan|source=0.5|lanes=9|flight=3.0469279|pulses=5|gapx=0.32|gapwidth=0.53|drift=0.065|p1=0.2565834|p2=0.5131668|p3=0.7697502|p4=1.0263336|form=2",
+          "form": 2,
+          "reason": "드럼 필의 겹반향"
+        },
+        {
+          "seconds": 70.12800000609214,
+          "beat": 221.0033036,
+          "from": "music_fan|source=0.78|lanes=25|flight=3.325|pulses=3|gapx=0.32|gapwidth=0.41|drift=0.02|p1=3.2775|p2=4.0026666",
+          "to": "music_fan|source=0.78|lanes=25|flight=3.325|pulses=3|gapx=0.32|gapwidth=0.41|drift=0.02|p1=3.2775|p2=4.0026666|form=1",
+          "form": 1,
+          "reason": "합주 확장"
+        },
+        {
+          "seconds": 78.97099999556582,
+          "beat": 249.0061369,
+          "from": "music_fan|source=0.22|lanes=27|flight=3.4833333|pulses=1|gapx=0.68|gapwidth=0.39|drift=0",
+          "to": "music_fan|source=0.22|lanes=27|flight=3.4833333|pulses=1|gapx=0.68|gapwidth=0.39|drift=0|form=1",
+          "form": 1,
+          "reason": "회피 절정"
+        }
+      ],
+      "notesPreserved": true,
+      "attackBeatsPreserved": true,
+      "assetEditorParity": true
+    },
+    {
+      "id": "MabatakiNoSenritsu_MOUSE",
+      "changes": [
+        {
+          "seconds": 17.733000002559418,
+          "beat": 75.2344977,
+          "from": "music_fan|source=0.2|lanes=21|flight=4.507888|pulses=2|gapx=0.69|gapwidth=0.43|drift=-0.025|p1=6.8262304",
+          "to": "music_fan|source=0.2|lanes=21|flight=4.507888|pulses=2|gapx=0.69|gapwidth=0.43|drift=-0.025|p1=6.8262304|form=2",
+          "form": 2,
+          "reason": "빠른 문답"
+        },
+        {
+          "seconds": 34.21299999063529,
+          "beat": 145.3975406,
+          "from": "music_fan|source=0.2|lanes=25|flight=4.752132|pulses=2|gapx=0.68|gapwidth=0.4|drift=-0.025|curve=0.045|p1=11.590882",
+          "to": "music_fan|source=0.2|lanes=25|flight=4.752132|pulses=2|gapx=0.68|gapwidth=0.4|drift=-0.025|curve=0.045|p1=11.590882|form=3",
+          "form": 3,
+          "reason": "곡선 교차"
+        },
+        {
+          "seconds": 127.20500000373085,
+          "beat": 544.3280317,
+          "from": "music_fan|source=0.8|lanes=29|flight=4.5071035|pulses=4|gapx=0.32|gapwidth=0.41|drift=0.015|curve=-0.025|p1=10.6566994|p2=11.3024287|p3=13.3392927",
+          "to": "music_fan|source=0.8|lanes=29|flight=4.5071035|pulses=4|gapx=0.32|gapwidth=0.41|drift=0.015|curve=-0.025|p1=10.6566994|p2=11.3024287|p3=13.3392927|form=2",
+          "form": 2,
+          "reason": "마지막 연속 섬광"
+        }
+      ],
+      "notesPreserved": true,
+      "attackBeatsPreserved": true,
+      "assetEditorParity": true
+    }
+  ],
+  "qa": {
+    "assetEditorParity": "PASS",
+    "allNoteDataPreserved": "PASS",
+    "attackMarkerTimesPreserved": "PASS",
+    "actualUnity": "NOT_RUN",
+    "humanPlay": "NOT_RUN"
+  }
+}

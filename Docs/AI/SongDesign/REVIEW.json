@@ -1,0 +1,90 @@
+{
+  "base": "5e11f63586ce6c5d974f183b69dad477c08164db",
+  "status": "REVIEW_ONLY",
+  "songs": [
+    {
+      "songId": "TUTORIAL_MOUSE",
+      "level": 1,
+      "segments": 9,
+      "taps": 46,
+      "wheels": 5,
+      "attacks": 4,
+      "overlap": 0,
+      "fast": 0,
+      "checksum": "ad7dfb27"
+    },
+    {
+      "songId": "BOOTBEAT_MOUSE_LV6",
+      "level": 4,
+      "segments": 10,
+      "taps": 168,
+      "wheels": 7,
+      "attacks": 32,
+      "overlap": 0,
+      "fast": 1,
+      "checksum": "e8a1312f"
+    },
+    {
+      "songId": "RhythmGameTheme_MOUSE",
+      "level": 5,
+      "segments": 12,
+      "taps": 173,
+      "wheels": 9,
+      "attacks": 24,
+      "overlap": 0,
+      "fast": 0,
+      "checksum": "844dbb46"
+    },
+    {
+      "songId": "popn_dash",
+      "level": 8,
+      "segments": 12,
+      "taps": 188,
+      "wheels": 10,
+      "attacks": 26,
+      "overlap": 0,
+      "fast": 3,
+      "checksum": "6fab8724"
+    },
+    {
+      "songId": "ArcadeGroove_MOUSE",
+      "level": 9,
+      "segments": 13,
+      "taps": 244,
+      "wheels": 11,
+      "attacks": 29,
+      "overlap": 0,
+      "fast": 9,
+      "checksum": "906354f2"
+    },
+    {
+      "songId": "FullBandHit_MOUSE",
+      "level": 13,
+      "segments": 13,
+      "taps": 299,
+      "wheels": 12,
+      "attacks": 34,
+      "overlap": 0,
+      "fast": 34,
+      "checksum": "a131778d"
+    },
+    {
+      "songId": "MabatakiNoSenritsu_MOUSE",
+      "level": 14,
+      "segments": 13,
+      "taps": 268,
+      "wheels": 13,
+      "attacks": 34,
+      "overlap": 0,
+      "fast": 20,
+      "checksum": "d9b744b4"
+    }
+  ],
+  "knownDefects": [
+    "large tap jumps",
+    "individual gaps can conflict",
+    "instrument identification not verified",
+    "runtime conversion blocked",
+    "Unity and human play NOT_RUN"
+  ]
+}
