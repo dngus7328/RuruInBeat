@@ -968,12 +968,23 @@ public static class MouseModeBulletPatternLibrary
                 float target=Mathf.Lerp(lo,hi,i/(float)(lanes-1));
                 if(Mathf.Abs(target-gap)<opening*.5f)continue;
                 float dx=(target-source)*2f,dy=-.54f;
-                // Optional authored curve, zero by default. A full sine cycle
-                // returns to the intended target on the lower risk line.
+                // The authored release beat and target gap are shared, but
+                // each form has a different silhouette and arrival rhythm.
+                // form=0 preserves the original equal-arrival trajectory.
+                int form=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"form",0f)),0,3);
+                float distance=Mathf.Sqrt(dx*dx+dy*dy);
+                float travel=flight;
                 float curve=Mathf.Clamp(GetParameter(encoded,"curve",0f),-.075f,.075f);
+                if(form==1) // radial: same speed, spreading circular wavefront
+                    travel=flight*distance/.78f;
+                else if(form==2) // echo: alternating fast and slow lanes
+                    travel=flight*((i+row)%2==0?.88f:1.16f);
+                else if(form==3) // two opposed flowing ribbons
+                    curve=(target<gap?-1f:1f)*((row%2==0)?1f:-1f)*
+                        Mathf.Max(.025f,Mathf.Abs(curve));
                 Add(result,at,source,ChoreographySourceY,Mathf.Atan2(dy,dx)*Mathf.Rad2Deg,
-                    Mathf.Sqrt(dx*dx+dy*dy)/flight,row%2,flight*3f,
-                    wave:curve, freq:1f/flight);
+                    distance/travel,row%2,Mathf.Max(flight,travel)*3f,
+                    wave:curve, freq:1f/travel);
             }
         }
         return NormalizeChoreography(result);

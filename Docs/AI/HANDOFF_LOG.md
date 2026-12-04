@@ -69,3 +69,7 @@
 
 ## 2026-12-04 / ORCHESTRATION-RUNTIME-13
 - 사용자 요청: 실제 음악 중심 패턴 제작 진행. PR #67의 ORCHESTRATION.md 실제 음향 후보를 tempo map으로 변환하여 일반 6곡 실제 공격 및 일부 리듬 악구 개정. `music_fan`의 선택적 곡률 추가(기본 0으로 기존 동작 유지). 기존 휠/레벨/판정/저장 보존, 튜토리얼 별도. [개별 변경 및 근거](SongDesign/ORCHESTRATION_RUNTIME_PASS_20261204.json). YAML/Editor parity 및 새 노트 국소 표시 검사 통과, 실제 PCM/통합 회피/Unity CI 결과 확인 필요. main 미병합. 원복 046062fee8bc56729747f6e9dac3fc170eac5f9e.
+
+
+## 2026-12-04 / ORCHESTRATION-RUNTIME-14A
+- 실제 동타 렌더링: 1ms 이내 L/R 한 쌍만 연결 이중 선 표시, 별도 75ms 연속음은 별도 순서/현재 판정으로 표시. 실제 기존 입력/판정창/점수/커서 규칙은 보존. 판정/리셋 시 연결 제거. 실제 음악 발사 `music_fan` 선택 form 1 방사형, 2 속도차 층, 3 양방향 곡선 구현. form 0 기본 유지. 테스트 2개 추가. 실제 Unity 미실행. 원복 e21c51592161178f827659d1212b5ba16c3f7072.

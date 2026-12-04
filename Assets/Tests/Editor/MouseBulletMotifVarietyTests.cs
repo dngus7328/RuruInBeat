@@ -1433,4 +1433,52 @@ public sealed class MouseBulletMotifVarietyTests
         Assert.IsNotNull(Type.GetType("MouseBootSequenceUI, Assembly-CSharp")
             .GetMethod("TryCloseForTutorial"));
     }
+
+    [Test]
+    public void AuthoredChordsDoNotGroupFastSeparateOnsets()
+    {
+        Type player=Type.GetType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer, Assembly-CSharp");
+        Assert.IsNotNull(player);
+        var chord=player.GetMethod("IsAuthoredChord");
+        var order=player.GetMethod("NextRhythmSequenceNumber");
+        Assert.IsTrue((bool)chord.Invoke(null,new object[]{0,10d,1,10d}));
+        Assert.IsTrue((bool)chord.Invoke(null,new object[]{1,10d,0,10.0005d}));
+        Assert.IsFalse((bool)chord.Invoke(null,new object[]{0,10d,1,10.075d}));
+        Assert.IsFalse((bool)chord.Invoke(null,new object[]{0,10d,0,10d}));
+        Assert.IsFalse((bool)chord.Invoke(null,new object[]{0,10d,2,10d}));
+        Assert.AreEqual(3,(int)order.Invoke(null,new object[]{10d,10d,3}));
+        Assert.AreEqual(4,(int)order.Invoke(null,new object[]{10.075d,10d,3}));
+    }
+
+    [Test]
+    public void MusicFanFormsPreserveAuthoredReleasesAndHaveDistinctMotion()
+    {
+        var generate=PatternType.GetMethod("Generate");
+        string id="music_fan|source=0.5|lanes=17|flight=4|pulses=3|gapx=0.65|gapwidth=0.38|drift=-0.03|p1=0.625|p2=1.75";
+        var basis=(IList)generate.Invoke(null,new object[]{id});
+        var explicitDefault=(IList)generate.Invoke(null,new object[]{id+"|form=0"});
+        Assert.AreEqual(basis.Count,explicitDefault.Count);
+        Assert.Greater(basis.Count,0);
+        var type=basis[0].GetType();
+        var at=type.GetField("atBeat"); var speed=type.GetField("speed");
+        var origin=type.GetField("origin"); var wave=type.GetField("wave");
+        var angle=type.GetField("angle");
+        for(int i=0;i<basis.Count;i++)Assert.AreEqual(basis[i],explicitDefault[i]);
+        for(int form=1;form<=3;form++)
+        {
+            var shots=(IList)generate.Invoke(null,new object[]{id+"|form="+form});
+            Assert.AreEqual(basis.Count,shots.Count);
+            bool changed=false;
+            for(int i=0;i<shots.Count;i++)
+            {
+                Assert.AreEqual(at.GetValue(basis[i]),at.GetValue(shots[i]));
+                Assert.AreEqual(origin.GetValue(basis[i]),origin.GetValue(shots[i]));
+                Assert.AreEqual(angle.GetValue(basis[i]),angle.GetValue(shots[i]));
+                Assert.Greater((float)speed.GetValue(shots[i]),0f);
+                changed |= !speed.GetValue(basis[i]).Equals(speed.GetValue(shots[i])) ||
+                    !wave.GetValue(basis[i]).Equals(wave.GetValue(shots[i]));
+            }
+            Assert.IsTrue(changed,"Form must change the actual motion, not just the name.");
+        }
+    }
 }

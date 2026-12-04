@@ -191,6 +191,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
             public double inputErrorMilliseconds = double.NaN;
 
             public RectTransform root;
+            public ActiveNote chordMate;
+            public RectTransform chordRailA, chordRailB;
             public Text orderLabel;
             public Image orderBadge;
             public CanvasGroup visualPriorityGroup;
@@ -959,6 +961,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 (a, b) => a.hitTime.CompareTo(b.hitTime)
             );
 
+            PairAuthoredChords();
+
             Debug.Log("[Mouse Chart] CURRENT SONG ID=" + chart.songId +
                 " / notes=" + notes.Count +
                 " / firstHit=" + (notes.Count > 0 ? notes[0].hitTime.ToString("F3") : "NONE") +
@@ -1324,7 +1328,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                         note,
                         songSeconds,
                         EffectiveNoteLead(chart),
-                        note.hitTime - nextVisibleHit <= 0.075d,
+                        IsSameAuthoredHit(note.hitTime, nextVisibleHit),
                         queueNumber,
                         wheelInProgress
                     );
@@ -1358,6 +1362,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 }
             }
 
+            UpdateChordLinks(songSeconds);
             if (visualOrderDirty)
             {
                 RefreshVisibleNoteOrder();
@@ -2009,16 +2014,101 @@ namespace LuluInBeat.MouseMode.ChartSystem
             wheelGuideLayer.SetSiblingIndex(approachRingLayer != null ? 1 : 0);
         }
 
-        // A same-beat left/right pair is one visual step, not two
-        // conflicting order numbers. The 75ms grouping matches the existing
-        // simultaneous-hit emphasis used by the approach rings.
+        // Only an authored simultaneous hit shares an order number.
+        // Close but distinct onsets (including 75 ms fills) are separate steps.
+        public static bool IsSameAuthoredHit(double a, double b)
+        {
+            return !double.IsNaN(a) && !double.IsNaN(b) &&
+                !double.IsInfinity(a) && !double.IsInfinity(b) &&
+                Math.Abs(a-b) <= .001d;
+        }
+
+        public static bool IsAuthoredChord(int firstKind, double firstTime,
+            int secondKind, double secondTime)
+        {
+            return ((firstKind == 0 && secondKind == 1) ||
+                    (firstKind == 1 && secondKind == 0)) &&
+                   IsSameAuthoredHit(firstTime, secondTime);
+        }
+
         public static int NextRhythmSequenceNumber(
             double hitSeconds, double precedingBeat, int precedingIndex)
         {
-            if (precedingIndex <= 0 ||
-                hitSeconds - precedingBeat > .075d)
-                return precedingIndex + 1;
-            return precedingIndex;
+            return precedingIndex <= 0 || !IsSameAuthoredHit(hitSeconds, precedingBeat)
+                ? precedingIndex + 1 : precedingIndex;
+        }
+
+        private void PairAuthoredChords()
+        {
+            for (int i=0; i<notes.Count; i++)
+            {
+                ActiveNote a=notes[i];
+                if (a.chordMate!=null || a.data.kind!=MouseModeNoteKind.Left) continue;
+                // Sorted timeline: only search the exact same onset group.
+                for (int j=i-1;j>=0 && IsSameAuthoredHit(notes[j].hitTime,a.hitTime);j--)
+                {
+                    ActiveNote b=notes[j];
+                    if (b.chordMate==null && IsAuthoredChord((int)a.data.kind,a.hitTime,(int)b.data.kind,b.hitTime))
+                    { a.chordMate=b; b.chordMate=a; break; }
+                }
+                if (a.chordMate!=null) continue;
+                for (int j=i+1;j<notes.Count && IsSameAuthoredHit(notes[j].hitTime,a.hitTime);j++)
+                {
+                    ActiveNote b=notes[j];
+                    if (b.chordMate==null && IsAuthoredChord((int)a.data.kind,a.hitTime,(int)b.data.kind,b.hitTime))
+                    { a.chordMate=b; b.chordMate=a; break; }
+                }
+            }
+        }
+
+        private void UpdateChordLinks(double songSeconds)
+        {
+            foreach (ActiveNote left in notes)
+            {
+                if (left.data.kind!=MouseModeNoteKind.Left || left.chordMate==null) continue;
+                ActiveNote right=left.chordMate;
+                if (left.finished || right.finished || left.root==null || right.root==null)
+                { ClearChordLink(left); continue; }
+                EnsureApproachRingLayer();
+                if (approachRingLayer==null || squareSprite==null) continue;
+                if (left.chordRailA==null)
+                {
+                    left.chordRailA=AddImage(approachRingLayer,"ChordRailA",squareSprite,Color.white,1f);
+                    left.chordRailB=AddImage(approachRingLayer,"ChordRailB",squareSprite,Color.white,1f);
+                    left.chordRailA.SetAsFirstSibling();
+                    left.chordRailB.SetAsFirstSibling();
+                }
+                Vector2 a=left.root.anchoredPosition,b=right.root.anchoredPosition;
+                Vector2 delta=b-a;
+                float length=delta.magnitude;
+                if (length<.01f) { left.chordRailA.gameObject.SetActive(false);left.chordRailB.gameObject.SetActive(false);continue; }
+                Vector2 side=new Vector2(-delta.y,delta.x)/length;
+                float angle=Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg;
+                float size=GetVisualNoteSize();
+                float opacity=Mathf.Min(left.visualPriorityGroup!=null?left.visualPriorityGroup.alpha:1f,
+                    right.visualPriorityGroup!=null?right.visualPriorityGroup.alpha:1f);
+                float near=Mathf.Clamp01((.5f-(float)(left.hitTime-songSeconds))/.5f);
+                Color ink=new Color(.95f,.91f,1f,opacity*Mathf.Lerp(.45f,.92f,near));
+                for (int rail=0;rail<2;rail++)
+                {
+                    RectTransform rt=rail==0?left.chordRailA:left.chordRailB;
+                    rt.gameObject.SetActive(true);
+                    rt.anchoredPosition=(a+b)*.5f+side*(rail==0?-1f:1f)*size*.035f;
+                    rt.sizeDelta=new Vector2(length,Mathf.Max(1.5f,size*.018f));
+                    rt.localRotation=Quaternion.Euler(0f,0f,angle);
+                    rt.GetComponent<Image>().color=ink;
+                }
+            }
+        }
+
+        private void ClearChordLink(ActiveNote note)
+        {
+            ActiveNote owner=note.data.kind==MouseModeNoteKind.Left?note:note.chordMate;
+            if (owner==null) return;
+            if (owner.chordRailA!=null) { owner.chordRailA.gameObject.SetActive(false);Destroy(owner.chordRailA.gameObject); }
+            if (owner.chordRailB!=null) { owner.chordRailB.gameObject.SetActive(false);Destroy(owner.chordRailB.gameObject); }
+            owner.chordRailA=null;
+            owner.chordRailB=null;
         }
 
         private void UpdateInputOrderLabel(
@@ -4056,6 +4146,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             ActiveNote note
         )
         {
+            ClearChordLink(note);
             if (note.approach != null)
                 Destroy(note.approach.gameObject);
             if (note.root != null)
