@@ -137,3 +137,6 @@
 
 ## 2026-12-04 — 공통 버튼 클릭음 출처 및 파일 기록
 - 사용자 제공 Pixabay 다운로드 캡처와 `버튼클릭.mp3`에 대해 기존 외부 효과음 출처 등록 작업을 이어 수행. [리소스 작업표](RESOURCE_REGISTER.md#aud-ext-002--공통-ui-버튼-클릭음-2026-12-04)에 AUD-EXT-002 / Tommaso Motteran / Pixabay / 크레딧 원문 / 파일 SHA-256 및 MP3 실측 규격을 기록(커밋 81e67a8e5e0be6284285fab9eb61d10fd9734c6f). 원본 음원 제목·URL·개별 권리 및 Unity 연결/연타 검수 OPEN. 기존 AUD-EXT-001 보존. 문서만 갱신, 코드·씬·음원 자산 변경 없음.
+
+## 2026-12-04 — 대사 넘기기 효과음 출처 기록
+- 사용자 제공 Pixabay 다운로드 팝업 캡처의 출처를 기존 등록 작업에 이어 [리소스 작업표](RESOURCE_REGISTER.md#aud-ext-003--대사-넘기기-효과음-2026-12-04)에 AUD-EXT-003으로 등록(커밋 e22897750f03fd52be181632f42f0979f22c7f94). 프로필 표시명 Virtual Vibes, 크레딧 원문 Sound Effect by Dilip from Pixabay를 구별해 보존. 직전 리소스 확보 순서상 대사 넘기기 후보로 분류; 파일 미첨부 및 원본 URL·개별 권리·사용처 확정·Unity 검수 OPEN. 기존 기록·코드·씬·음원 자산 보존.
