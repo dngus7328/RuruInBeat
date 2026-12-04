@@ -58,3 +58,5 @@
 - 사전 Unity CI 47282634525: PCM 7/7 보고서 생성, EditMode 468/479, PlayMode 실패. [구현 전후 근사 검수](SongDesign/IMPLEMENTATION_REVIEW.json). 사후 CI 및 실제 통합 충돌/악기 확인/사람 플레이는 미완료. 검수 브랜치만 수정.
 
 - 후속 공간 교정: [GEOMETRY_REFINEMENT.json](SongDesign/GEOMETRY_REFINEMENT.json). 빠른 연속 입력의 진행을 유지하는 시간순 탐색, 시작의 박동 반복 위치 팔레트 축소, 고레벨 겹침·도약 최소화. 검사 개선된 곡만 실제 asset/JSON 반영. 시간/휠/공격 보존. Unity 및 사람 플레이 합격 아님.
+
+- 고레벨 국소 교정: [HIGH_LEVEL_LOCAL_REPAIR.json](SongDesign/HIGH_LEVEL_LOCAL_REPAIR.json). 겹침·짧은 시간 도약 발생점만 좌표/위치 교환으로 교정. 시간/입력/휠/공격 보존. 실제 Unity 및 플레이 검수 미완료.
