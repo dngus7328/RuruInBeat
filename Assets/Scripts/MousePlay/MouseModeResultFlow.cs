@@ -428,6 +428,14 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
     }
 
+    // The center failure notice is a transient reveal, not a second
+    // permanent status. Cross the handoff at zero alpha to keep one message.
+    public static float FailedHeadingAlpha(bool failed,bool motion,float rankProgress,float outcomeProgress)
+        => failed&&motion ? Ease(rankProgress*3f)*(1f-Ease(outcomeProgress/.22f)) : 0f;
+
+    public static float OutcomeCaptionAlpha(bool failed,bool motion,float outcomeProgress)
+        => failed&&motion ? Ease((outcomeProgress-.22f)/.78f) : Ease(outcomeProgress*2.8f);
+
     private void ApplyReveal(float elapsed)
     {
         int shown=ScoreAtRevealTime(finalScore,elapsed);
@@ -444,7 +452,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             rankReveal.alpha=rankTime<0f?0f:Ease(p*3f);
             rankReveal.transform.localScale=Vector3.one*(fullMotion?RankRevealScale(finalRank,p)*(1f+.045f*beat):1f);
         }
-        if(outcomeReveal!=null)outcomeReveal.alpha=Ease(q*2.8f);
+        bool failedOutcome=achievement=="FAILED";
+        if(outcomeReveal!=null)outcomeReveal.alpha=OutcomeCaptionAlpha(failedOutcome,fullMotion,q);
         if(outcomeMotion!=null)
         {
             outcomeMotion.anchoredPosition=outcomeRest+(fullMotion?AchievementOffset(achievement,q):Vector2.zero);
@@ -469,7 +478,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(scoreFill!=null)
             scoreFill.GetComponent<Image>().color=Color.Lerp(RankColor(finalRank),achievementColor,beat*.55f);
         if(failedOverlay!=null)
-            failedOverlay.color=WithAlpha(failedOverlay.color,finalRank=="F"?Ease(q):0f);
+            failedOverlay.color=WithAlpha(failedOverlay.color,FailedHeadingAlpha(failedOutcome,fullMotion,p,q));
         if(portraitMotion!=null)
         {
             float t=Mathf.Clamp01(elapsed/PortraitSlideSeconds);

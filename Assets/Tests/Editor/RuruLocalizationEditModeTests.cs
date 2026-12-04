@@ -160,7 +160,7 @@ public sealed class RuruLocalizationEditModeTests
     public void TranslationTablesHaveUniqueCompleteKeysAndBundledJapaneseGlyphCoverage()
     {
         var seen=new HashSet<string>(StringComparer.Ordinal);
-        var japanese=new HashSet<char>();
+        var required=new HashSet<char>();
         foreach(string path in new[]{"Localization/Captions","Localization/Narrative"})
         {
             var asset=Resources.Load<TextAsset>(path);
@@ -173,21 +173,34 @@ public sealed class RuruLocalizationEditModeTests
                 Assert.AreEqual(3,fields.Length,line);
                 Assert.IsTrue(seen.Add(fields[0]),"Duplicate: "+fields[0]);
                 Assert.IsNotEmpty(fields[1],fields[0]); Assert.IsNotEmpty(fields[2],fields[0]);
-                foreach(char c in fields[2])
-                    if(!char.IsWhiteSpace(c)&&c!='\\')japanese.Add(c);
+                // Include the approved Korean source and both translations,
+                // including original-language proper names in Japanese credits.
+                foreach(string field in fields)
+                    foreach(char c in field.Replace("\\n","\n"))
+                        if(!char.IsWhiteSpace(c))required.Add(c);
             }
         }
         var source=Resources.Load<Font>("Localization/MPLUS1p-Bold");
         Assert.NotNull(source);
         Assert.NotNull(Resources.Load<TextAsset>("Localization/MPLUS1p-OFL"));
-        var font=TMP_FontAsset.CreateFontAsset(source);
+        // Test the actual primary font plus the production Japanese fallback,
+        // not the Japanese font in isolation. Use a transient atlas to avoid
+        // writing new glyphs into the project's serialized font asset.
+        var ui=Type.GetType("RuruConsoleUI, Assembly-CSharp",true);
+        var primary=(TMP_FontAsset)ui.GetMethod("Font").Invoke(null,new object[]{false});
+        Assert.NotNull(primary);
+        Assert.NotNull(primary.sourceFontFile,"Paperlogy source font");
+        var font=TMP_FontAsset.CreateFontAsset(primary.sourceFontFile);
         Assert.NotNull(font);
         try
         {
             font.isMultiAtlasTexturesEnabled=true;
-            string missing;
-            string chars=new string(new List<char>(japanese).ToArray())+"日本語";
-            Assert.IsTrue(font.TryAddCharacters(chars,out missing),"Missing Japanese glyphs: "+missing);
+            string chars=new string(new List<char>(required).ToArray())+"日本語";
+            Locale.GetMethod("PrepareFont").Invoke(null,new object[]{font,chars});
+            Assert.IsNotEmpty(font.fallbackFontAssetTable,"Japanese runtime fallback");
+            uint[] missing;
+            Assert.IsTrue(font.HasCharacters(chars,out missing,true,true),
+                "Missing glyphs in combined production fonts: "+string.Join(",",missing??Array.Empty<uint>()));
         }
         finally{UnityEngine.Object.DestroyImmediate(font);}
     }

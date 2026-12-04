@@ -540,8 +540,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             selectedSongBackdrop=DeckImage(background.transform,"SelectedSongBackdrop",0,0,1,1,null);
             if (!sceneLayoutBaked) selectedSongBackdrop.color=new Color(1f,1f,1f,.36f);
             selectedSongBackdrop.preserveAspect = true;
-            RuruConsoleUI.Strip(background.transform,"LeftScrim",0,0,.535f,1,new Color32(27,20,42,165));
-            RuruConsoleUI.Strip(background.transform,"BrowseSurface",.535f,0,1,1,new Color32(31,24,46,248));
+            RuruConsoleUI.Strip(background.transform,"LeftScrim",0,0,.535f,1,new Color32(27,20,42,166));
+            RuruConsoleUI.Strip(background.transform,"BrowseSurface",.535f,0,1,1,new Color32(31,24,46,247));
             RuruConsoleUI.Strip(background.transform,"CompositionDivider",.534f,0,.535f,1,new Color32(144,119,184,70));
         }
         foreach(Transform child in transform)

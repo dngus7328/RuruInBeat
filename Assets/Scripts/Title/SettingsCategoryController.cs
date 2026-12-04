@@ -69,9 +69,9 @@ public class SettingsCategoryController : MonoBehaviour
                 var tab=categories[i].button.transform as RectTransform;
                 if(tab!=null && tab.anchorMin==tab.anchorMax)
                 {
+                    // The sidebar art includes dividers between the authored
+                    // slots. Compact the faces without moving their centers.
                     tab.sizeDelta=new Vector2(390f,122f);
-                    tab.anchoredPosition=new Vector2(tab.anchoredPosition.x,
-                        -8f+(categories.Length-1-2*i)*69f);
                 }
             }
 

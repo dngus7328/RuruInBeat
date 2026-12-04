@@ -23,6 +23,25 @@ public sealed class MouseModeResultFlowEditModeTests
     }
 
     [Test]
+    public void FailedNoticeHandsOffToOnePersistentResultCaption()
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
+        var heading=type.GetMethod("FailedHeadingAlpha");
+        var outcome=type.GetMethod("OutcomeCaptionAlpha");
+        for(int i=0;i<=100;i++)
+        {
+            float q=i/100f;
+            float a=(float)heading.Invoke(null,new object[]{true,true,1f,q});
+            float b=(float)outcome.Invoke(null,new object[]{true,true,q});
+            Assert.IsTrue(a==0f||b==0f,"Two simultaneous FAILED captions at "+q);
+        }
+        Assert.AreEqual(1f,(float)heading.Invoke(null,new object[]{true,true,1f,0f}));
+        Assert.AreEqual(0f,(float)heading.Invoke(null,new object[]{true,true,1f,1f}));
+        Assert.AreEqual(1f,(float)outcome.Invoke(null,new object[]{true,true,1f}));
+        Assert.AreEqual(0f,(float)heading.Invoke(null,new object[]{true,false,1f,0f}));
+    }
+
+    [Test]
     public void PatternBrowserSeparatesLibrarySongAndCustomAndSearchesFullEncoding()
     {
         var browser=Type.GetType("RuruDeveloperQAWindow, Assembly-CSharp-Editor");

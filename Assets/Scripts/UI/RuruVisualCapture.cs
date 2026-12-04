@@ -50,6 +50,20 @@ public sealed class RuruVisualCapture : MonoBehaviour
             title.SetInputEnabled(true); title.OpenSettings();
             yield return new WaitForSecondsRealtime(.7f);
             yield return Shot("02-settings");
+            var originalLanguage=RuruLocale.Current;
+            try
+            {
+                foreach(var language in new[]{SongSelectLanguage.Korean,SongSelectLanguage.English,SongSelectLanguage.Japanese})
+                {
+                    RuruLocale.SetLanguage(language,false);
+                    yield return null;
+                    yield return Shot("02-settings-"+language.ToString().ToLowerInvariant());
+                }
+            }
+            finally
+            {
+                RuruLocale.SetLanguage(originalLanguage,false);
+            }
         }
         yield return Load("SongSelectScene"); yield return Shot("03-song-select");
         yield return Load("Tutorial"); yield return new WaitForSecondsRealtime(2f);
