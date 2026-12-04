@@ -62,3 +62,6 @@
 
 ## 2026-12-04 / LOCALE-17 — 뒤로 가기 표기 통일
 - 사용자 3언어 설정 화면 직접 비교: 한국어 문장형, 영어 ASCII 콜론, 일본어 전각 콜론의 불일치. 원복 e9bfbfad6e4d4e0720458ac6f865df4303d96bd0. 실제 TitleScene의 여섯 동일 안내 문구를 canonical source Esc: 돌아가기 로 교체하고 Captions 3열을 Esc: 돌아가기 / Esc: Back / Esc: 戻る 로 통일. 기존 원문은 RuruLocale exact alias로 호환. 키 이름/공백/구두점 동일 규칙을 AGENTS 및 QA에 추가. 실제 씬 6개 및 세 언어 정확 문자열 회귀 테스트 추가. 언어 버튼·레이아웃·게임 기능·저장·곡 데이터 유지. 정적 문자열/행 검증 PASS; 새 Unity 실행/화면 캡처 NOT_RUN.
+
+## 2026-12-04 / LOCALE-18 — 한국어 원문 우선 현지화
+- 사용자 정정: 한국어 기존 문장형을 유지하고 영어·일본어를 맞출 것. LOCALE-17의 단문형 결정 폐기. 기준/원복 a79b594bfd628ffa9dd02536cf59dc057528083b. TitleScene 여섯 안내 원문 복원, Captions 영어·일본어 완전한 문장 적용, 이전 단문형 키만 호환 alias 유지. AGENTS/QA 기준을 한국어 원문 우선으로 교체하고 회귀 테스트 기대값 수정. 레이아웃·나머지 번역·게임 기능 유지. 정적 검증 PASS, Unity 실행 및 화면 확인 NOT_RUN.

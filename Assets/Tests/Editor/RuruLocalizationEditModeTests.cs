@@ -24,12 +24,12 @@ public sealed class RuruLocalizationEditModeTests
         Assert.AreEqual("PERFECT",Translate("PERFECT",language));
     }
 
-    [TestCase(0,"Esc: 돌아가기")]
-    [TestCase(1,"Esc: Back")]
-    [TestCase(2,"Esc: 戻る")]
-    public void SettingsBackHintUsesIdenticalShortcutTypography(int language,string expected)
+    [TestCase(0,"esc를 누르면 돌아갑니다.")]
+    [TestCase(1,"Press esc to go back.")]
+    [TestCase(2,"escを押すと戻ります。")]
+    public void SettingsBackHintPreservesKoreanSentenceStyle(int language,string expected)
     {
-        Assert.IsTrue(Has("Esc: 돌아가기"));
+        Assert.IsTrue(Has("esc를 누르면 돌아갑니다."));
         Assert.AreEqual(expected,Translate("Esc: 돌아가기",language));
         Assert.AreEqual(expected,Translate("esc를 누르면 돌아갑니다.",language));
     }
@@ -38,10 +38,10 @@ public sealed class RuruLocalizationEditModeTests
     public void AllAuthoredSettingsBackHintsUseTheSameCanonicalCaption()
     {
         string yaml=System.IO.File.ReadAllText("Assets/Scene/TitleScene.unity");
-        const string token="m_text: \"Esc: \\uB3CC\\uC544\\uAC00\\uAE30\"";
+        const string token="m_text: \"esc\\uB97C \\uB204\\uB974\\uBA74 \\uB3CC\\uC544\\uAC11\\uB2C8\\uB2E4.\"";
         Assert.AreEqual(6,System.Text.RegularExpressions.Regex.Matches(yaml,
             System.Text.RegularExpressions.Regex.Escape(token)).Count);
-        StringAssert.DoesNotContain("m_text: \"esc\\uB97C ",yaml);
+        StringAssert.DoesNotContain("m_text: \"Esc: ",yaml);
     }
 
     [TestCase("Fleeting Melody")]

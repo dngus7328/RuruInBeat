@@ -69,7 +69,7 @@ public static class RuruLocale
     }
 
     private static string CanonicalCaption(string source)=>
-        source=="esc를 누르면 돌아갑니다." ? "Esc: 돌아가기" : source;
+        source=="Esc: 돌아가기" ? "esc를 누르면 돌아갑니다." : source;
 
     public static bool HasTranslation(string source)=>!string.IsNullOrEmpty(source)&&Table.ContainsKey(CanonicalCaption(source));
     public static string TranslateFor(string source,int language)
