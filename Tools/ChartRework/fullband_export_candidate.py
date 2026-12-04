@@ -7,6 +7,7 @@ matching .json/.asset changes in the authoritative repository.
 """
 from __future__ import annotations
 import json
+import math
 from pathlib import Path
 from bootbeat_tempo import beat_to_seconds
 from fullband_music_structure_audit import ROOT
@@ -57,7 +58,15 @@ def main():
     old=json.loads(JSON.read_text(encoding="utf-8"))
     notes=[clean(n) for n in result["notes"]]
     assert len(notes)==result["summary"]["newNotes"],"note count"
-    assert len(notes)>=400 and len(notes)<=700, "unexpected chart size"
+    # Music-led authoring has no fixed note quota. Validate the actual
+    # generated content and its musical evidence instead.
+    assert notes, "empty chart"
+    assert result["summary"]["oldNotes"]==len(old["notes"]), "stale source chart"
+    duration=float(result["summary"]["musicDuration"])
+    assert math.isfinite(duration) and duration>0, "invalid audio duration"
+    assert all(n["kind"] in (0,1,2) for n in notes), "invalid note kind"
+    for kind in (0,1,2):
+        assert sum(n["kind"]==kind for n in notes)==result["summary"]["kindCounts"][str(kind)], "kind count mismatch"
     def wheel_signature(n):
         return (round(float(n["beat"]),6), round(float(n["endBeat"]),6),
                 tuple((round(float(p["x"]),6),round(float(p["y"]),6)) for p in n["path"]))
@@ -68,13 +77,17 @@ def main():
     for n in notes:
         at=float(beat_to_seconds(old,n["beat"]))
         assert at>=.0, ("early note",n["id"])
-        assert at<=129.0, ("late note",n["id"],at)
+        assert math.isfinite(at) and at<=duration+.01, ("late note",n["id"],at)
+        assert all(0<=n["position"][k]<=1 for k in ("x","y")), ("invalid position",n["id"])
         if n["kind"]!=2:
             source=result["notes"][n["id"]-1]["atSeconds"]
             assert abs(at-source)<.002, ("audio mismatch",n["id"],at,source)
         else:
             assert n["endBeat"]>n["beat"]
             assert len(n["path"])>=2
+            end=float(beat_to_seconds(old,n["endBeat"]))
+            assert math.isfinite(end) and at<end<=duration+.01, ("wheel outside song",n["id"],end)
+            assert all(0<=p[k]<=1 for p in n["path"] for k in ("x","y")), ("invalid wheel path",n["id"])
         times.append(at)
     assert all(right>=left for left,right in zip(times,times[1:])), "notes not sorted"
     new=dict(old,notes=notes)
