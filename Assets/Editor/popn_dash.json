@@ -11,276 +11,276 @@
     {
       "id": 1,
       "kind": 0,
-      "beat": 1.509964,
+      "beat": 1.428,
       "position": {
         "x": 0.22,
         "y": 0.6
       },
-      "endBeat": 2.509964,
+      "endBeat": 2.428,
       "path": []
     },
     {
       "id": 2,
       "kind": 1,
-      "beat": 3.004689,
+      "beat": 2.928,
       "position": {
         "x": 0.35,
         "y": 0.7
       },
-      "endBeat": 4.004689,
+      "endBeat": 3.928,
       "path": []
     },
     {
       "id": 3,
       "kind": 0,
-      "beat": 4.011774,
+      "beat": 3.928,
       "position": {
         "x": 0.33,
         "y": 0.44
       },
-      "endBeat": 5.011774,
+      "endBeat": 4.928,
       "path": []
     },
     {
       "id": 4,
       "kind": 1,
-      "beat": 4.9234503,
+      "beat": 4.92925,
       "position": {
         "x": 0.45,
         "y": 0.52
       },
-      "endBeat": 5.9234503,
+      "endBeat": 5.92925,
       "path": []
     },
     {
       "id": 5,
       "kind": 0,
-      "beat": 6.9270183,
+      "beat": 6.93175,
       "position": {
         "x": 0.44,
         "y": 0.28
       },
-      "endBeat": 7.927018299999999,
+      "endBeat": 7.93175,
       "path": []
     },
     {
       "id": 7,
       "kind": 0,
-      "beat": 9.036595,
+      "beat": 8.93425,
       "position": {
         "x": 0.55,
         "y": 0.16
       },
-      "endBeat": 10.036595,
+      "endBeat": 9.93425,
       "path": []
     },
     {
       "id": 8,
       "kind": 0,
-      "beat": 10.033079,
+      "beat": 9.9355,
       "position": {
         "x": 0.65,
         "y": 0.16
       },
-      "endBeat": 11.033079,
+      "endBeat": 10.9355,
       "path": []
     },
     {
       "id": 10,
       "kind": 1,
-      "beat": 11.029563,
+      "beat": 10.93675,
       "position": {
         "x": 0.65,
         "y": 0.52
       },
-      "endBeat": 12.029563,
+      "endBeat": 11.93675,
       "path": []
     },
     {
       "id": 11,
       "kind": 1,
-      "beat": 11.527804,
+      "beat": 11.437375,
       "position": {
         "x": 0.45,
         "y": 0.52
       },
-      "endBeat": 12.527804,
+      "endBeat": 12.437375,
       "path": []
     },
     {
       "id": 12,
       "kind": 0,
-      "beat": 12.026046,
+      "beat": 11.938,
       "position": {
         "x": 0.35,
         "y": 0.46
       },
-      "endBeat": 13.026046,
+      "endBeat": 12.938,
       "path": []
     },
     {
       "id": 13,
       "kind": 1,
-      "beat": 12.524288,
+      "beat": 12.438625,
       "position": {
         "x": 0.47,
         "y": 0.33
       },
-      "endBeat": 13.524288,
+      "endBeat": 13.438625,
       "path": []
     },
     {
       "id": 14,
       "kind": 1,
-      "beat": 13.033131,
+      "beat": 12.93925,
       "position": {
         "x": 0.55,
         "y": 0.52
       },
-      "endBeat": 14.033131,
+      "endBeat": 13.93925,
       "path": []
     },
     {
       "id": 16,
       "kind": 0,
-      "beat": 14.040215,
+      "beat": 13.9405,
       "position": {
         "x": 0.71,
         "y": 0.33
       },
-      "endBeat": 15.040215,
+      "endBeat": 14.9405,
       "path": []
     },
     {
       "id": 18,
       "kind": 0,
-      "beat": 15.53494,
+      "beat": 15.442375,
       "position": {
         "x": 0.81,
         "y": 0.46
       },
-      "endBeat": 16.53494,
+      "endBeat": 16.442375,
       "path": []
     },
     {
       "id": 21,
       "kind": 1,
-      "beat": 17.040267,
+      "beat": 16.94425,
       "position": {
         "x": 0.7,
         "y": 0.62
       },
-      "endBeat": 18.040267,
+      "endBeat": 17.94425,
       "path": []
     },
     {
       "id": 22,
       "kind": 1,
-      "beat": 18.03675,
+      "beat": 17.9455,
       "position": {
         "x": 0.58,
         "y": 0.75
       },
-      "endBeat": 19.03675,
+      "endBeat": 18.9455,
       "path": []
     },
     {
       "id": 24,
       "kind": 1,
-      "beat": 19.033234,
+      "beat": 18.94675,
       "position": {
         "x": 0.45,
         "y": 0.52
       },
-      "endBeat": 20.033234,
+      "endBeat": 19.94675,
       "path": []
     },
     {
       "id": 25,
       "kind": 1,
-      "beat": 19.542076,
+      "beat": 19.447375,
       "position": {
         "x": 0.34,
         "y": 0.75
       },
-      "endBeat": 20.542076,
+      "endBeat": 20.447375,
       "path": []
     },
     {
       "id": 26,
       "kind": 0,
-      "beat": 20.050919,
+      "beat": 19.948,
       "position": {
         "x": 0.25,
         "y": 0.52
       },
-      "endBeat": 21.050919,
+      "endBeat": 20.948,
       "path": []
     },
     {
       "id": 27,
       "kind": 0,
-      "beat": 20.549161,
+      "beat": 20.448625,
       "position": {
         "x": 0.23,
         "y": 0.33
       },
-      "endBeat": 21.549161,
+      "endBeat": 21.448625,
       "path": []
     },
     {
       "id": 28,
       "kind": 1,
-      "beat": 21.047403,
+      "beat": 20.94925,
       "position": {
         "x": 0.35,
         "y": 0.46
       },
-      "endBeat": 22.047403,
+      "endBeat": 21.94925,
       "path": []
     },
     {
       "id": 29,
       "kind": 1,
-      "beat": 21.545644,
+      "beat": 21.449875,
       "position": {
         "x": 0.47,
         "y": 0.33
       },
-      "endBeat": 22.545644,
+      "endBeat": 22.449875,
       "path": []
     },
     {
       "id": 30,
       "kind": 0,
-      "beat": 22.043886,
+      "beat": 21.9505,
       "position": {
         "x": 0.59,
         "y": 0.46
       },
-      "endBeat": 23.043886,
+      "endBeat": 22.9505,
       "path": []
     },
     {
       "id": 31,
       "kind": 1,
-      "beat": 22.542128,
+      "beat": 22.451125,
       "position": {
         "x": 0.71,
         "y": 0.33
       },
-      "endBeat": 23.542128,
+      "endBeat": 23.451125,
       "path": []
     },
     {
       "id": 32,
       "kind": 2,
-      "beat": 23.04037,
+      "beat": 22.95175,
       "position": {
         "x": 0.18,
         "y": 0.135032
       },
-      "endBeat": 29.051074,
+      "endBeat": 28.95925,
       "path": [
         {
           "x": 0.18,
@@ -307,309 +307,309 @@
     {
       "id": 33,
       "kind": 1,
-      "beat": 29.549316,
+      "beat": 29.459875,
       "position": {
         "x": 0.75,
         "y": 0.52
       },
-      "endBeat": 30.549316,
+      "endBeat": 30.459875,
       "path": []
     },
     {
       "id": 34,
       "kind": 0,
-      "beat": 30.047558,
+      "beat": 29.9605,
       "position": {
         "x": 0.65,
         "y": 0.52
       },
-      "endBeat": 31.047558,
+      "endBeat": 30.9605,
       "path": []
     },
     {
       "id": 36,
       "kind": 0,
-      "beat": 31.065243,
+      "beat": 30.96175,
       "position": {
         "x": 0.55,
         "y": 0.7
       },
-      "endBeat": 32.065243,
+      "endBeat": 31.96175,
       "path": []
     },
     {
       "id": 38,
       "kind": 0,
-      "beat": 32.061726,
+      "beat": 31.963,
       "position": {
         "x": 0.22,
         "y": 0.6
       },
-      "endBeat": 33.061726,
+      "endBeat": 32.963,
       "path": []
     },
     {
       "id": 40,
       "kind": 1,
-      "beat": 33.05821,
+      "beat": 32.96425,
       "position": {
         "x": 0.25,
         "y": 0.34
       },
-      "endBeat": 34.05821,
+      "endBeat": 33.96425,
       "path": []
     },
     {
       "id": 43,
       "kind": 0,
-      "beat": 35.061778,
+      "beat": 34.96675,
       "position": {
         "x": 0.33,
         "y": 0.44
       },
-      "endBeat": 36.061778,
+      "endBeat": 35.96675,
       "path": []
     },
     {
       "id": 44,
       "kind": 1,
-      "beat": 35.570621,
+      "beat": 35.467375,
       "position": {
         "x": 0.45,
         "y": 0.52
       },
-      "endBeat": 36.570621,
+      "endBeat": 36.467375,
       "path": []
     },
     {
       "id": 45,
       "kind": 0,
-      "beat": 36.079463,
+      "beat": 35.968,
       "position": {
         "x": 0.44,
         "y": 0.28
       },
-      "endBeat": 37.079463,
+      "endBeat": 36.968,
       "path": []
     },
     {
       "id": 46,
       "kind": 0,
-      "beat": 36.567104,
+      "beat": 36.468625,
       "position": {
         "x": 0.55,
         "y": 0.28
       },
-      "endBeat": 37.567104,
+      "endBeat": 37.468625,
       "path": []
     },
     {
       "id": 47,
       "kind": 0,
-      "beat": 37.065346,
+      "beat": 36.96925,
       "position": {
         "x": 0.65,
         "y": 0.34
       },
-      "endBeat": 38.065346,
+      "endBeat": 37.96925,
       "path": []
     },
     {
       "id": 48,
       "kind": 1,
-      "beat": 38.083031,
+      "beat": 37.9705,
       "position": {
         "x": 0.75,
         "y": 0.34
       },
-      "endBeat": 39.083031,
+      "endBeat": 38.9705,
       "path": []
     },
     {
       "id": 49,
       "kind": 1,
-      "beat": 38.570672,
+      "beat": 38.471125,
       "position": {
         "x": 0.77,
         "y": 0.6
       },
-      "endBeat": 39.570672,
+      "endBeat": 39.471125,
       "path": []
     },
     {
       "id": 50,
       "kind": 0,
-      "beat": 39.068914,
+      "beat": 38.97175,
       "position": {
         "x": 0.66,
         "y": 0.6
       },
-      "endBeat": 40.068914,
+      "endBeat": 39.97175,
       "path": []
     },
     {
       "id": 51,
       "kind": 1,
-      "beat": 39.567156,
+      "beat": 39.472375,
       "position": {
         "x": 0.55,
         "y": 0.76
       },
-      "endBeat": 40.567156,
+      "endBeat": 40.472375,
       "path": []
     },
     {
       "id": 52,
       "kind": 1,
-      "beat": 40.075999,
+      "beat": 39.973,
       "position": {
         "x": 0.44,
         "y": 0.76
       },
-      "endBeat": 41.075999,
+      "endBeat": 40.973,
       "path": []
     },
     {
       "id": 53,
       "kind": 1,
-      "beat": 40.563639,
+      "beat": 40.473625,
       "position": {
         "x": 0.35,
         "y": 0.84
       },
-      "endBeat": 41.563639,
+      "endBeat": 41.473625,
       "path": []
     },
     {
       "id": 54,
       "kind": 0,
-      "beat": 41.061881,
+      "beat": 40.97425,
       "position": {
         "x": 0.22,
         "y": 0.6
       },
-      "endBeat": 42.061881,
+      "endBeat": 41.97425,
       "path": []
     },
     {
       "id": 55,
       "kind": 0,
-      "beat": 41.570724,
+      "beat": 41.474875,
       "position": {
         "x": 0.33,
         "y": 0.6
       },
-      "endBeat": 42.570724,
+      "endBeat": 42.474875,
       "path": []
     },
     {
       "id": 56,
       "kind": 0,
-      "beat": 42.079567,
+      "beat": 41.9755,
       "position": {
         "x": 0.25,
         "y": 0.34
       },
-      "endBeat": 43.079567,
+      "endBeat": 42.9755,
       "path": []
     },
     {
       "id": 57,
       "kind": 1,
-      "beat": 42.567208,
+      "beat": 42.476125,
       "position": {
         "x": 0.44,
         "y": 0.44
       },
-      "endBeat": 43.567208,
+      "endBeat": 43.476125,
       "path": []
     },
     {
       "id": 58,
       "kind": 1,
-      "beat": 43.065449,
+      "beat": 42.97675,
       "position": {
         "x": 0.35,
         "y": 0.16
       },
-      "endBeat": 44.065449,
+      "endBeat": 43.97675,
       "path": []
     },
     {
       "id": 59,
       "kind": 1,
-      "beat": 43.563691,
+      "beat": 43.477375,
       "position": {
         "x": 0.55,
         "y": 0.28
       },
-      "endBeat": 44.563691,
+      "endBeat": 44.477375,
       "path": []
     },
     {
       "id": 66,
       "kind": 1,
-      "beat": 47.072585,
+      "beat": 46.981,
       "position": {
         "x": 0.66,
         "y": 0.44
       },
-      "endBeat": 48.072585,
+      "endBeat": 47.981,
       "path": []
     },
     {
       "id": 68,
       "kind": 0,
-      "beat": 48.07967,
+      "beat": 47.982,
       "position": {
         "x": 0.75,
         "y": 0.34
       },
-      "endBeat": 49.07967,
+      "endBeat": 48.982,
       "path": []
     },
     {
       "id": 69,
       "kind": 1,
-      "beat": 49.076153,
+      "beat": 48.983,
       "position": {
         "x": 0.77,
         "y": 0.6
       },
-      "endBeat": 50.076153,
+      "endBeat": 49.983,
       "path": []
     },
     {
       "id": 71,
       "kind": 0,
-      "beat": 50.10444,
+      "beat": 49.984,
       "position": {
         "x": 0.65,
         "y": 0.7
       },
-      "endBeat": 51.10444,
+      "endBeat": 50.984,
       "path": []
     },
     {
       "id": 72,
       "kind": 1,
-      "beat": 50.58148,
+      "beat": 50.4845,
       "position": {
         "x": 0.55,
         "y": 0.76
       },
-      "endBeat": 51.58148,
+      "endBeat": 51.4845,
       "path": []
     },
     {
       "id": 73,
       "kind": 2,
-      "beat": 51.079721,
+      "beat": 50.985,
       "position": {
         "x": 0.84,
         "y": 0.335073
       },
-      "endBeat": 59.083393,
+      "endBeat": 58.99125,
       "path": [
         {
           "x": 0.84,
@@ -636,100 +636,100 @@
     {
       "id": 74,
       "kind": 1,
-      "beat": 59.592235,
+      "beat": 59.491625,
       "position": {
         "x": 0.23,
         "y": 0.33
       },
-      "endBeat": 60.592235,
+      "endBeat": 60.491625,
       "path": []
     },
     {
       "id": 75,
       "kind": 1,
-      "beat": 60.090477,
+      "beat": 59.992,
       "position": {
         "x": 0.35,
         "y": 0.46
       },
-      "endBeat": 61.090477,
+      "endBeat": 60.992,
       "path": []
     },
     {
       "id": 77,
       "kind": 0,
-      "beat": 61.086961,
+      "beat": 60.99275,
       "position": {
         "x": 0.47,
         "y": 0.33
       },
-      "endBeat": 62.086961,
+      "endBeat": 61.99275,
       "path": []
     },
     {
       "id": 79,
       "kind": 1,
-      "beat": 62.094045,
+      "beat": 61.9935,
       "position": {
         "x": 0.59,
         "y": 0.46
       },
-      "endBeat": 63.094045,
+      "endBeat": 62.9935,
       "path": []
     },
     {
       "id": 81,
       "kind": 1,
-      "beat": 63.090529,
+      "beat": 62.99425,
       "position": {
         "x": 0.71,
         "y": 0.33
       },
-      "endBeat": 64.090529,
+      "endBeat": 63.99425,
       "path": []
     },
     {
       "id": 84,
       "kind": 1,
-      "beat": 65.094097,
+      "beat": 64.99575,
       "position": {
         "x": 0.75,
         "y": 0.52
       },
-      "endBeat": 66.094097,
+      "endBeat": 65.99575,
       "path": []
     },
     {
       "id": 85,
       "kind": 0,
-      "beat": 65.84676,
+      "beat": 65.7463125,
       "position": {
         "x": 0.65,
         "y": 0.7
       },
-      "endBeat": 66.84676,
+      "endBeat": 66.7463125,
       "path": []
     },
     {
       "id": 87,
       "kind": 1,
-      "beat": 67.087064,
+      "beat": 66.99725,
       "position": {
         "x": 0.55,
         "y": 0.7
       },
-      "endBeat": 68.087064,
+      "endBeat": 67.99725,
       "path": []
     },
     {
       "id": 97,
       "kind": 2,
-      "beat": 73.59601,
+      "beat": 73.498,
       "position": {
         "x": 0.18,
         "y": 0.135097
       },
-      "endBeat": 79.596113,
+      "endBeat": 79.498875,
       "path": [
         {
           "x": 0.18,
@@ -756,133 +756,133 @@
     {
       "id": 98,
       "kind": 1,
-      "beat": 80.083754,
+      "beat": 79.999,
       "position": {
         "x": 0.25,
         "y": 0.35
       },
-      "endBeat": 81.083754,
+      "endBeat": 80.999,
       "path": []
     },
     {
       "id": 99,
       "kind": 0,
-      "beat": 80.847018,
+      "beat": 80.7491875,
       "position": {
         "x": 0.36,
         "y": 0.5
       },
-      "endBeat": 81.847018,
+      "endBeat": 81.7491875,
       "path": []
     },
     {
       "id": 100,
       "kind": 0,
-      "beat": 81.58908,
+      "beat": 81.499375,
       "position": {
         "x": 0.46,
         "y": 0.35
       },
-      "endBeat": 82.58908,
+      "endBeat": 82.499375,
       "path": []
     },
     {
       "id": 103,
       "kind": 0,
-      "beat": 83.094406,
+      "beat": 82.99975,
       "position": {
         "x": 0.57,
         "y": 0.5
       },
-      "endBeat": 84.094406,
+      "endBeat": 83.99975,
       "path": []
     },
     {
       "id": 105,
       "kind": 0,
-      "beat": 84.09089,
+      "beat": 84,
       "position": {
         "x": 0.65,
         "y": 0.34
       },
-      "endBeat": 85.09089,
+      "endBeat": 85,
       "path": []
     },
     {
       "id": 106,
       "kind": 1,
-      "beat": 85.097975,
+      "beat": 85,
       "position": {
         "x": 0.75,
         "y": 0.52
       },
-      "endBeat": 86.097975,
+      "endBeat": 86,
       "path": []
     },
     {
       "id": 107,
       "kind": 0,
-      "beat": 86.105059,
+      "beat": 86,
       "position": {
         "x": 0.7,
         "y": 0.7
       },
-      "endBeat": 87.105059,
+      "endBeat": 87,
       "path": []
     },
     {
       "id": 108,
       "kind": 1,
-      "beat": 86.5927,
+      "beat": 86.5,
       "position": {
         "x": 0.55,
         "y": 0.84
       },
-      "endBeat": 87.5927,
+      "endBeat": 87.5,
       "path": []
     },
     {
       "id": 109,
       "kind": 1,
-      "beat": 87.090942,
+      "beat": 87,
       "position": {
         "x": 0.48,
         "y": 0.72
       },
-      "endBeat": 88.090942,
+      "endBeat": 88,
       "path": []
     },
     {
       "id": 110,
       "kind": 1,
-      "beat": 88.098026,
+      "beat": 88,
       "position": {
         "x": 0.45,
         "y": 0.52
       },
-      "endBeat": 89.098026,
+      "endBeat": 89,
       "path": []
     },
     {
       "id": 111,
       "kind": 0,
-      "beat": 88.596268,
+      "beat": 88.5,
       "position": {
         "x": 0.26,
         "y": 0.72
       },
-      "endBeat": 89.596268,
+      "endBeat": 89.5,
       "path": []
     },
     {
       "id": 112,
       "kind": 2,
-      "beat": 89.09451,
+      "beat": 89,
       "position": {
         "x": 0.865,
         "y": 0.335112
       },
-      "endBeat": 95.094613,
+      "endBeat": 94.9985,
       "path": [
         {
           "x": 0.865,
@@ -909,56 +909,56 @@
     {
       "id": 113,
       "kind": 0,
-      "beat": 95.592855,
+      "beat": 95.49825,
       "position": {
         "x": 0.25,
         "y": 0.35
       },
-      "endBeat": 96.592855,
+      "endBeat": 96.49825,
       "path": []
     },
     {
       "id": 114,
       "kind": 1,
-      "beat": 96.091096,
+      "beat": 95.998,
       "position": {
         "x": 0.25,
         "y": 0.7
       },
-      "endBeat": 97.091096,
+      "endBeat": 96.998,
       "path": []
     },
     {
       "id": 115,
       "kind": 1,
-      "beat": 96.84376,
+      "beat": 96.747625,
       "position": {
         "x": 0.35,
         "y": 0.7
       },
-      "endBeat": 97.84376,
+      "endBeat": 97.747625,
       "path": []
     },
     {
       "id": 117,
       "kind": 0,
-      "beat": 98.094665,
+      "beat": 97.997,
       "position": {
         "x": 0.55,
         "y": 0.52
       },
-      "endBeat": 99.094665,
+      "endBeat": 98.997,
       "path": []
     },
     {
       "id": 119,
       "kind": 1,
-      "beat": 99.091148,
+      "beat": 98.9965,
       "position": {
         "x": 0.35,
         "y": 0.16
       },
-      "endBeat": 100.091148,
+      "endBeat": 99.9965,
       "path": []
     },
     {
@@ -975,243 +975,243 @@
     {
       "id": 290,
       "kind": 1,
-      "beat": 100.4904637,
+      "beat": 100.495875,
       "position": {
         "x": 0.735,
         "y": 0.13
       },
-      "endBeat": 101.4904637,
+      "endBeat": 101.495875,
       "path": []
     },
     {
       "id": 122,
       "kind": 0,
-      "beat": 100.989368,
+      "beat": 100.99575,
       "position": {
         "x": 0.64,
         "y": 0.32
       },
-      "endBeat": 101.989368,
+      "endBeat": 101.99575,
       "path": []
     },
     {
       "id": 123,
       "kind": 1,
-      "beat": 101.592958,
+      "beat": 101.495625,
       "position": {
         "x": 0.735,
         "y": 0.32
       },
-      "endBeat": 102.592958,
+      "endBeat": 102.495625,
       "path": []
     },
     {
       "id": 124,
       "kind": 0,
-      "beat": 102.0912,
+      "beat": 101.9955,
       "position": {
         "x": 0.64,
         "y": 0.51
       },
-      "endBeat": 103.0912,
+      "endBeat": 102.9955,
       "path": []
     },
     {
       "id": 125,
       "kind": 0,
-      "beat": 102.589441,
+      "beat": 102.495375,
       "position": {
         "x": 0.75,
         "y": 0.52
       },
-      "endBeat": 103.589441,
+      "endBeat": 103.495375,
       "path": []
     },
     {
       "id": 126,
       "kind": 1,
-      "beat": 103.087683,
+      "beat": 102.99525,
       "position": {
         "x": 0.6,
         "y": 0.73
       },
-      "endBeat": 104.087683,
+      "endBeat": 103.99525,
       "path": []
     },
     {
       "id": 127,
       "kind": 0,
-      "beat": 104.084167,
+      "beat": 103.995,
       "position": {
         "x": 0.54,
         "y": 0.56
       },
-      "endBeat": 105.084167,
+      "endBeat": 104.995,
       "path": []
     },
     {
       "id": 128,
       "kind": 1,
-      "beat": 104.59301,
+      "beat": 104.494875,
       "position": {
         "x": 0.36,
         "y": 0.74
       },
-      "endBeat": 105.59301,
+      "endBeat": 105.494875,
       "path": []
     },
     {
       "id": 129,
       "kind": 1,
-      "beat": 105.091251,
+      "beat": 104.99475,
       "position": {
         "x": 0.24,
         "y": 0.6
       },
-      "endBeat": 106.091251,
+      "endBeat": 105.99475,
       "path": []
     },
     {
       "id": 130,
       "kind": 0,
-      "beat": 105.589493,
+      "beat": 105.494625,
       "position": {
         "x": 0.3,
         "y": 0.34
       },
-      "endBeat": 106.589493,
+      "endBeat": 106.494625,
       "path": []
     },
     {
       "id": 131,
       "kind": 0,
-      "beat": 106.087735,
+      "beat": 105.9945,
       "position": {
         "x": 0.42,
         "y": 0.45
       },
-      "endBeat": 107.087735,
+      "endBeat": 106.9945,
       "path": []
     },
     {
       "id": 132,
       "kind": 1,
-      "beat": 106.585977,
+      "beat": 106.494375,
       "position": {
         "x": 0.45,
         "y": 0.7
       },
-      "endBeat": 107.585977,
+      "endBeat": 107.494375,
       "path": []
     },
     {
       "id": 133,
       "kind": 0,
-      "beat": 107.094819,
+      "beat": 106.99425,
       "position": {
         "x": 0.66,
         "y": 0.45
       },
-      "endBeat": 108.094819,
+      "endBeat": 107.99425,
       "path": []
     },
     {
       "id": 134,
       "kind": 1,
-      "beat": 107.593061,
+      "beat": 107.494125,
       "position": {
         "x": 0.78,
         "y": 0.34
       },
-      "endBeat": 108.593061,
+      "endBeat": 108.494125,
       "path": []
     },
     {
       "id": 135,
       "kind": 1,
-      "beat": 108.091303,
+      "beat": 107.994,
       "position": {
         "x": 0.72,
         "y": 0.62
       },
-      "endBeat": 109.091303,
+      "endBeat": 108.994,
       "path": []
     },
     {
       "id": 136,
       "kind": 0,
-      "beat": 108.589545,
+      "beat": 108.494125,
       "position": {
         "x": 0.6,
         "y": 0.73
       },
-      "endBeat": 109.589545,
+      "endBeat": 109.494125,
       "path": []
     },
     {
       "id": 143,
       "kind": 0,
-      "beat": 112.087838,
+      "beat": 111.995,
       "position": {
         "x": 0.48,
         "y": 0.64
       },
-      "endBeat": 113.087838,
+      "endBeat": 112.995,
       "path": []
     },
     {
       "id": 145,
       "kind": 1,
-      "beat": 113.084322,
+      "beat": 112.99525,
       "position": {
         "x": 0.36,
         "y": 0.74
       },
-      "endBeat": 114.084322,
+      "endBeat": 113.99525,
       "path": []
     },
     {
       "id": 147,
       "kind": 0,
-      "beat": 114.091406,
+      "beat": 113.9955,
       "position": {
         "x": 0.24,
         "y": 0.6
       },
-      "endBeat": 115.091406,
+      "endBeat": 114.9955,
       "path": []
     },
     {
       "id": 149,
       "kind": 1,
-      "beat": 115.098491,
+      "beat": 114.99575,
       "position": {
         "x": 0.3,
         "y": 0.34
       },
-      "endBeat": 116.098491,
+      "endBeat": 115.99575,
       "path": []
     },
     {
       "id": 150,
       "kind": 0,
-      "beat": 115.586131,
+      "beat": 115.495875,
       "position": {
         "x": 0.42,
         "y": 0.45
       },
-      "endBeat": 116.586131,
+      "endBeat": 116.495875,
       "path": []
     },
     {
       "id": 151,
       "kind": 2,
-      "beat": 116.084373,
+      "beat": 115.996,
       "position": {
         "x": 0.18,
         "y": 0.135151
       },
-      "endBeat": 124.088045,
+      "endBeat": 123.994,
       "path": [
         {
           "x": 0.18,
@@ -1238,122 +1238,122 @@
     {
       "id": 152,
       "kind": 0,
-      "beat": 124.586286,
+      "beat": 124.49375,
       "position": {
         "x": 0.25,
         "y": 0.35
       },
-      "endBeat": 125.586286,
+      "endBeat": 125.49375,
       "path": []
     },
     {
       "id": 153,
       "kind": 0,
-      "beat": 125.084528,
+      "beat": 124.9935,
       "position": {
         "x": 0.36,
         "y": 0.5
       },
-      "endBeat": 126.084528,
+      "endBeat": 125.9935,
       "path": []
     },
     {
       "id": 154,
       "kind": 1,
-      "beat": 125.58277,
+      "beat": 125.49325,
       "position": {
         "x": 0.46,
         "y": 0.35
       },
-      "endBeat": 126.58277,
+      "endBeat": 126.49325,
       "path": []
     },
     {
       "id": 155,
       "kind": 1,
-      "beat": 126.081012,
+      "beat": 125.993,
       "position": {
         "x": 0.55,
         "y": 0.52
       },
-      "endBeat": 127.081012,
+      "endBeat": 126.993,
       "path": []
     },
     {
       "id": 156,
       "kind": 1,
-      "beat": 126.589854,
+      "beat": 126.49275,
       "position": {
         "x": 0.68,
         "y": 0.35
       },
-      "endBeat": 127.589854,
+      "endBeat": 127.49275,
       "path": []
     },
     {
       "id": 157,
       "kind": 0,
-      "beat": 127.088096,
+      "beat": 126.9925,
       "position": {
         "x": 0.75,
         "y": 0.52
       },
-      "endBeat": 128.088096,
+      "endBeat": 127.9925,
       "path": []
     },
     {
       "id": 158,
       "kind": 0,
-      "beat": 128.08458,
+      "beat": 127.992,
       "position": {
         "x": 0.7,
         "y": 0.7
       },
-      "endBeat": 129.08458,
+      "endBeat": 128.992,
       "path": []
     },
     {
       "id": 160,
       "kind": 1,
-      "beat": 129.091664,
+      "beat": 128.9915,
       "position": {
         "x": 0.64,
         "y": 0.56
       },
-      "endBeat": 130.091664,
+      "endBeat": 129.9915,
       "path": []
     },
     {
       "id": 162,
       "kind": 1,
-      "beat": 130.088148,
+      "beat": 129.991,
       "position": {
         "x": 0.48,
         "y": 0.72
       },
-      "endBeat": 131.088148,
+      "endBeat": 130.991,
       "path": []
     },
     {
       "id": 163,
       "kind": 0,
-      "beat": 130.58639,
+      "beat": 130.49075,
       "position": {
         "x": 0.37,
         "y": 0.58
       },
-      "endBeat": 131.58639,
+      "endBeat": 131.49075,
       "path": []
     },
     {
       "id": 164,
       "kind": 2,
-      "beat": 131.084631,
+      "beat": 130.9905,
       "position": {
         "x": 0.89,
         "y": 0.335164
       },
-      "endBeat": 137.084735,
+      "endBeat": 136.9875,
       "path": [
         {
           "x": 0.89,
@@ -1380,221 +1380,221 @@
     {
       "id": 179,
       "kind": 0,
-      "beat": 145.077805,
+      "beat": 144.9835,
       "position": {
         "x": 0.35,
         "y": 0.34
       },
-      "endBeat": 146.077805,
+      "endBeat": 145.9835,
       "path": []
     },
     {
       "id": 181,
       "kind": 1,
-      "beat": 146.074288,
+      "beat": 145.983,
       "position": {
         "x": 0.45,
         "y": 0.52
       },
-      "endBeat": 147.074288,
+      "endBeat": 146.983,
       "path": []
     },
     {
       "id": 183,
       "kind": 1,
-      "beat": 147.081373,
+      "beat": 146.9825,
       "position": {
         "x": 0.47,
         "y": 0.33
       },
-      "endBeat": 148.081373,
+      "endBeat": 147.9825,
       "path": []
     },
     {
       "id": 185,
       "kind": 0,
-      "beat": 148.077857,
+      "beat": 147.982,
       "position": {
         "x": 0.59,
         "y": 0.46
       },
-      "endBeat": 149.077857,
+      "endBeat": 148.982,
       "path": []
     },
     {
       "id": 186,
       "kind": 1,
-      "beat": 149.07434,
+      "beat": 148.9815,
       "position": {
         "x": 0.71,
         "y": 0.33
       },
-      "endBeat": 150.07434,
+      "endBeat": 149.9815,
       "path": []
     },
     {
       "id": 187,
       "kind": 0,
-      "beat": 149.572582,
+      "beat": 149.48125,
       "position": {
         "x": 0.81,
         "y": 0.46
       },
-      "endBeat": 150.572582,
+      "endBeat": 150.48125,
       "path": []
     },
     {
       "id": 188,
       "kind": 0,
-      "beat": 150.081425,
+      "beat": 149.981,
       "position": {
         "x": 0.7,
         "y": 0.62
       },
-      "endBeat": 151.081425,
+      "endBeat": 150.981,
       "path": []
     },
     {
       "id": 189,
       "kind": 1,
-      "beat": 150.569065,
+      "beat": 150.48075,
       "position": {
         "x": 0.55,
         "y": 0.7
       },
-      "endBeat": 151.569065,
+      "endBeat": 151.48075,
       "path": []
     },
     {
       "id": 190,
       "kind": 1,
-      "beat": 151.077908,
+      "beat": 150.9805,
       "position": {
         "x": 0.46,
         "y": 0.62
       },
-      "endBeat": 152.077908,
+      "endBeat": 151.9805,
       "path": []
     },
     {
       "id": 191,
       "kind": 1,
-      "beat": 151.565549,
+      "beat": 151.48025,
       "position": {
         "x": 0.35,
         "y": 0.7
       },
-      "endBeat": 152.565549,
+      "endBeat": 152.48025,
       "path": []
     },
     {
       "id": 192,
       "kind": 0,
-      "beat": 152.074392,
+      "beat": 151.98,
       "position": {
         "x": 0.22,
         "y": 0.62
       },
-      "endBeat": 153.074392,
+      "endBeat": 152.98,
       "path": []
     },
     {
       "id": 193,
       "kind": 1,
-      "beat": 152.572633,
+      "beat": 152.47975,
       "position": {
         "x": 0.25,
         "y": 0.34
       },
-      "endBeat": 153.572633,
+      "endBeat": 153.47975,
       "path": []
     },
     {
       "id": 194,
       "kind": 0,
-      "beat": 153.070875,
+      "beat": 152.9795,
       "position": {
         "x": 0.35,
         "y": 0.46
       },
-      "endBeat": 154.070875,
+      "endBeat": 153.9795,
       "path": []
     },
     {
       "id": 196,
       "kind": 1,
-      "beat": 154.067359,
+      "beat": 153.979,
       "position": {
         "x": 0.47,
         "y": 0.33
       },
-      "endBeat": 155.067359,
+      "endBeat": 154.979,
       "path": []
     },
     {
       "id": 198,
       "kind": 1,
-      "beat": 155.074443,
+      "beat": 154.9785,
       "position": {
         "x": 0.59,
         "y": 0.46
       },
-      "endBeat": 156.074443,
+      "endBeat": 155.9785,
       "path": []
     },
     {
       "id": 200,
       "kind": 0,
-      "beat": 156.070927,
+      "beat": 155.978,
       "position": {
         "x": 0.71,
         "y": 0.33
       },
-      "endBeat": 157.070927,
+      "endBeat": 156.978,
       "path": []
     },
     {
       "id": 202,
       "kind": 1,
-      "beat": 157.078011,
+      "beat": 156.9775,
       "position": {
         "x": 0.81,
         "y": 0.46
       },
-      "endBeat": 158.078011,
+      "endBeat": 157.9775,
       "path": []
     },
     {
       "id": 204,
       "kind": 0,
-      "beat": 158.074495,
+      "beat": 157.977,
       "position": {
         "x": 0.7,
         "y": 0.62
       },
-      "endBeat": 159.074495,
+      "endBeat": 158.977,
       "path": []
     },
     {
       "id": 205,
       "kind": 1,
-      "beat": 158.583338,
+      "beat": 158.47675,
       "position": {
         "x": 0.58,
         "y": 0.75
       },
-      "endBeat": 159.583338,
+      "endBeat": 159.47675,
       "path": []
     },
     {
       "id": 206,
       "kind": 2,
-      "beat": 159.070978,
+      "beat": 158.9765,
       "position": {
         "x": 0.18,
         "y": 0.135206
       },
-      "endBeat": 167.064049,
+      "endBeat": 166.9725,
       "path": [
         {
           "x": 0.18,
@@ -1621,133 +1621,133 @@
     {
       "id": 207,
       "kind": 0,
-      "beat": 167.562291,
+      "beat": 167.47225,
       "position": {
         "x": 0.22,
         "y": 0.6
       },
-      "endBeat": 168.562291,
+      "endBeat": 168.47225,
       "path": []
     },
     {
       "id": 208,
       "kind": 0,
-      "beat": 168.071133,
+      "beat": 167.972,
       "position": {
         "x": 0.35,
         "y": 0.7
       },
-      "endBeat": 169.071133,
+      "endBeat": 168.972,
       "path": []
     },
     {
       "id": 209,
       "kind": 0,
-      "beat": 168.813196,
+      "beat": 168.721625,
       "position": {
         "x": 0.33,
         "y": 0.44
       },
-      "endBeat": 169.813196,
+      "endBeat": 169.721625,
       "path": []
     },
     {
       "id": 210,
       "kind": 1,
-      "beat": 169.565859,
+      "beat": 169.47125,
       "position": {
         "x": 0.44,
         "y": 0.44
       },
-      "endBeat": 170.565859,
+      "endBeat": 170.47125,
       "path": []
     },
     {
       "id": 211,
       "kind": 0,
-      "beat": 170.318522,
+      "beat": 170.220875,
       "position": {
         "x": 0.45,
         "y": 0.16
       },
-      "endBeat": 171.318522,
+      "endBeat": 171.220875,
       "path": []
     },
     {
       "id": 212,
       "kind": 1,
-      "beat": 171.060584,
+      "beat": 170.9705,
       "position": {
         "x": 0.55,
         "y": 0.28
       },
-      "endBeat": 172.060584,
+      "endBeat": 171.9705,
       "path": []
     },
     {
       "id": 214,
       "kind": 0,
-      "beat": 172.067669,
+      "beat": 171.97,
       "position": {
         "x": 0.65,
         "y": 0.34
       },
-      "endBeat": 173.067669,
+      "endBeat": 172.97,
       "path": []
     },
     {
       "id": 215,
       "kind": 0,
-      "beat": 172.809731,
+      "beat": 172.7198125,
       "position": {
         "x": 0.75,
         "y": 0.34
       },
-      "endBeat": 173.809731,
+      "endBeat": 173.7198125,
       "path": []
     },
     {
       "id": 216,
       "kind": 1,
-      "beat": 173.562394,
+      "beat": 173.469625,
       "position": {
         "x": 0.77,
         "y": 0.6
       },
-      "endBeat": 174.562394,
+      "endBeat": 174.469625,
       "path": []
     },
     {
       "id": 217,
       "kind": 0,
-      "beat": 174.071237,
+      "beat": 173.9695,
       "position": {
         "x": 0.66,
         "y": 0.6
       },
-      "endBeat": 175.071237,
+      "endBeat": 174.9695,
       "path": []
     },
     {
       "id": 218,
       "kind": 1,
-      "beat": 174.569478,
+      "beat": 174.469375,
       "position": {
         "x": 0.55,
         "y": 0.76
       },
-      "endBeat": 175.569478,
+      "endBeat": 175.469375,
       "path": []
     },
     {
       "id": 219,
       "kind": 1,
-      "beat": 175.057119,
+      "beat": 174.96925,
       "position": {
         "x": 0.55,
         "y": 0.52
       },
-      "endBeat": 176.057119,
+      "endBeat": 175.96925,
       "path": []
     },
     {
@@ -1764,111 +1764,111 @@
     {
       "id": 221,
       "kind": 1,
-      "beat": 176.064204,
+      "beat": 175.969,
       "position": {
         "x": 0.25,
         "y": 0.7
       },
-      "endBeat": 177.064204,
+      "endBeat": 176.969,
       "path": []
     },
     {
       "id": 222,
       "kind": 0,
-      "beat": 177.060687,
+      "beat": 176.96875,
       "position": {
         "x": 0.45,
         "y": 0.7
       },
-      "endBeat": 178.060687,
+      "endBeat": 177.96875,
       "path": []
     },
     {
       "id": 224,
       "kind": 0,
-      "beat": 178.067772,
+      "beat": 177.9685,
       "position": {
         "x": 0.35,
         "y": 0.34
       },
-      "endBeat": 179.067772,
+      "endBeat": 178.9685,
       "path": []
     },
     {
       "id": 226,
       "kind": 1,
-      "beat": 179.064255,
+      "beat": 178.96825,
       "position": {
         "x": 0.44,
         "y": 0.44
       },
-      "endBeat": 180.064255,
+      "endBeat": 179.96825,
       "path": []
     },
     {
       "id": 227,
       "kind": 1,
-      "beat": 180.060739,
+      "beat": 179.968,
       "position": {
         "x": 0.45,
         "y": 0.16
       },
-      "endBeat": 181.060739,
+      "endBeat": 180.968,
       "path": []
     },
     {
       "id": 229,
       "kind": 1,
-      "beat": 181.067823,
+      "beat": 180.968,
       "position": {
         "x": 0.55,
         "y": 0.28
       },
-      "endBeat": 182.067823,
+      "endBeat": 181.968,
       "path": []
     },
     {
       "id": 231,
       "kind": 0,
-      "beat": 182.064307,
+      "beat": 181.968,
       "position": {
         "x": 0.66,
         "y": 0.44
       },
-      "endBeat": 183.064307,
+      "endBeat": 182.968,
       "path": []
     },
     {
       "id": 232,
       "kind": 1,
-      "beat": 182.562549,
+      "beat": 182.468,
       "position": {
         "x": 0.75,
         "y": 0.52
       },
-      "endBeat": 183.562549,
+      "endBeat": 183.468,
       "path": []
     },
     {
       "id": 233,
       "kind": 1,
-      "beat": 183.06079,
+      "beat": 182.968,
       "position": {
         "x": 0.65,
         "y": 0.7
       },
-      "endBeat": 184.06079,
+      "endBeat": 183.968,
       "path": []
     },
     {
       "id": 234,
       "kind": 2,
-      "beat": 183.569633,
+      "beat": 183.468,
       "position": {
         "x": 0.84,
         "y": 0.335234
       },
-      "endBeat": 189.559135,
+      "endBeat": 189.468,
       "path": [
         {
           "x": 0.84,
@@ -1895,177 +1895,177 @@
     {
       "id": 235,
       "kind": 0,
-      "beat": 190.067978,
+      "beat": 189.968,
       "position": {
         "x": 0.45,
         "y": 0.52
       },
-      "endBeat": 191.067978,
+      "endBeat": 190.968,
       "path": []
     },
     {
       "id": 236,
       "kind": 1,
-      "beat": 190.56622,
+      "beat": 190.468,
       "position": {
         "x": 0.215,
         "y": 0.424
       },
-      "endBeat": 191.56622,
+      "endBeat": 191.468,
       "path": []
     },
     {
       "id": 237,
       "kind": 1,
-      "beat": 191.064462,
+      "beat": 190.968,
       "position": {
         "x": 0.25,
         "y": 0.7
       },
-      "endBeat": 192.064462,
+      "endBeat": 191.968,
       "path": []
     },
     {
       "id": 238,
       "kind": 1,
-      "beat": 191.562704,
+      "beat": 191.468,
       "position": {
         "x": 0.45,
         "y": 0.84
       },
-      "endBeat": 192.562704,
+      "endBeat": 192.468,
       "path": []
     },
     {
       "id": 239,
       "kind": 0,
-      "beat": 192.060945,
+      "beat": 191.968,
       "position": {
         "x": 0.57,
         "y": 0.5
       },
-      "endBeat": 193.060945,
+      "endBeat": 192.968,
       "path": []
     },
     {
       "id": 240,
       "kind": 0,
-      "beat": 192.559187,
+      "beat": 192.468,
       "position": {
         "x": 0.68,
         "y": 0.35
       },
-      "endBeat": 193.559187,
+      "endBeat": 193.468,
       "path": []
     },
     {
       "id": 241,
       "kind": 1,
-      "beat": 193.06803,
+      "beat": 192.968,
       "position": {
         "x": 0.79,
         "y": 0.5
       },
-      "endBeat": 194.06803,
+      "endBeat": 193.968,
       "path": []
     },
     {
       "id": 242,
       "kind": 1,
-      "beat": 193.555671,
+      "beat": 193.468,
       "position": {
         "x": 0.75,
         "y": 0.7
       },
-      "endBeat": 194.555671,
+      "endBeat": 194.468,
       "path": []
     },
     {
       "id": 243,
       "kind": 0,
-      "beat": 194.552154,
+      "beat": 194.468,
       "position": {
         "x": 0.65,
         "y": 0.7
       },
-      "endBeat": 195.552154,
+      "endBeat": 195.468,
       "path": []
     },
     {
       "id": 244,
       "kind": 0,
-      "beat": 195.060997,
+      "beat": 194.968,
       "position": {
         "x": 0.55,
         "y": 0.7
       },
-      "endBeat": 196.060997,
+      "endBeat": 195.968,
       "path": []
     },
     {
       "id": 245,
       "kind": 0,
-      "beat": 195.56984,
+      "beat": 195.468,
       "position": {
         "x": 0.37,
         "y": 0.58
       },
-      "endBeat": 196.56984,
+      "endBeat": 196.468,
       "path": []
     },
     {
       "id": 246,
       "kind": 1,
-      "beat": 196.05748,
+      "beat": 195.968,
       "position": {
         "x": 0.26,
         "y": 0.72
       },
-      "endBeat": 197.05748,
+      "endBeat": 196.968,
       "path": []
     },
     {
       "id": 248,
       "kind": 0,
-      "beat": 197.064565,
+      "beat": 196.96725,
       "position": {
         "x": 0.25,
         "y": 0.35
       },
-      "endBeat": 198.064565,
+      "endBeat": 197.96725,
       "path": []
     },
     {
       "id": 251,
       "kind": 1,
-      "beat": 199.057532,
+      "beat": 198.96575,
       "position": {
         "x": 0.35,
         "y": 0.34
       },
-      "endBeat": 200.057532,
+      "endBeat": 199.96575,
       "path": []
     },
     {
       "id": 252,
       "kind": 1,
-      "beat": 199.555774,
+      "beat": 199.465375,
       "position": {
         "x": 0.46,
         "y": 0.35
       },
-      "endBeat": 200.555774,
+      "endBeat": 200.465375,
       "path": []
     },
     {
       "id": 253,
       "kind": 2,
-      "beat": 200.054016,
+      "beat": 199.965,
       "position": {
         "x": 0.18,
         "y": 0.135253
       },
-      "endBeat": 204.061152,
+      "endBeat": 203.962,
       "path": [
         {
           "x": 0.18,
@@ -2092,188 +2092,188 @@
     {
       "id": 254,
       "kind": 0,
-      "beat": 204.559394,
+      "beat": 204.461625,
       "position": {
         "x": 0.55,
         "y": 0.52
       },
-      "endBeat": 205.559394,
+      "endBeat": 205.461625,
       "path": []
     },
     {
       "id": 255,
       "kind": 1,
-      "beat": 205.555877,
+      "beat": 205.460875,
       "position": {
         "x": 0.45,
         "y": 0.52
       },
-      "endBeat": 206.555877,
+      "endBeat": 206.460875,
       "path": []
     },
     {
       "id": 256,
       "kind": 0,
-      "beat": 206.054119,
+      "beat": 205.9605,
       "position": {
         "x": 0.55,
         "y": 0.84
       },
-      "endBeat": 207.054119,
+      "endBeat": 206.9605,
       "path": []
     },
     {
       "id": 257,
       "kind": 0,
-      "beat": 206.552361,
+      "beat": 206.460125,
       "position": {
         "x": 0.35,
         "y": 0.7
       },
-      "endBeat": 207.552361,
+      "endBeat": 207.460125,
       "path": []
     },
     {
       "id": 258,
       "kind": 1,
-      "beat": 207.050602,
+      "beat": 206.95975,
       "position": {
         "x": 0.3,
         "y": 0.45
       },
-      "endBeat": 208.050602,
+      "endBeat": 207.95975,
       "path": []
     },
     {
       "id": 259,
       "kind": 1,
-      "beat": 207.548844,
+      "beat": 207.459375,
       "position": {
         "x": 0.4,
         "y": 0.31
       },
-      "endBeat": 208.548844,
+      "endBeat": 208.459375,
       "path": []
     },
     {
       "id": 260,
       "kind": 0,
-      "beat": 208.057687,
+      "beat": 207.959,
       "position": {
         "x": 0.51,
         "y": 0.26
       },
-      "endBeat": 209.057687,
+      "endBeat": 208.959,
       "path": []
     },
     {
       "id": 262,
       "kind": 1,
-      "beat": 209.054171,
+      "beat": 208.95825,
       "position": {
         "x": 0.62,
         "y": 0.31
       },
-      "endBeat": 210.054171,
+      "endBeat": 209.95825,
       "path": []
     },
     {
       "id": 263,
       "kind": 0,
-      "beat": 210.050654,
+      "beat": 209.9575,
       "position": {
         "x": 0.72,
         "y": 0.45
       },
-      "endBeat": 211.050654,
+      "endBeat": 210.9575,
       "path": []
     },
     {
       "id": 265,
       "kind": 1,
-      "beat": 210.9510633,
+      "beat": 210.95675,
       "position": {
         "x": 0.8,
         "y": 0.6
       },
-      "endBeat": 211.9510633,
+      "endBeat": 211.95675,
       "path": []
     },
     {
       "id": 267,
       "kind": 1,
-      "beat": 212.043621,
+      "beat": 211.956,
       "position": {
         "x": 0.69,
         "y": 0.73
       },
-      "endBeat": 213.043621,
+      "endBeat": 212.956,
       "path": []
     },
     {
       "id": 269,
       "kind": 1,
-      "beat": 213.050706,
+      "beat": 212.9555,
       "position": {
         "x": 0.57,
         "y": 0.77
       },
-      "endBeat": 214.050706,
+      "endBeat": 213.9555,
       "path": []
     },
     {
       "id": 270,
       "kind": 0,
-      "beat": 213.548947,
+      "beat": 213.45525,
       "position": {
         "x": 0.45,
         "y": 0.77
       },
-      "endBeat": 214.548947,
+      "endBeat": 214.45525,
       "path": []
     },
     {
       "id": 271,
       "kind": 1,
-      "beat": 213.95244,
+      "beat": 213.955,
       "position": {
         "x": 0.35,
         "y": 0.7
       },
-      "endBeat": 214.95244,
+      "endBeat": 214.955,
       "path": []
     },
     {
       "id": 272,
       "kind": 0,
-      "beat": 214.545431,
+      "beat": 214.45475,
       "position": {
         "x": 0.22,
         "y": 0.6
       },
-      "endBeat": 215.545431,
+      "endBeat": 215.45475,
       "path": []
     },
     {
       "id": 273,
       "kind": 0,
-      "beat": 214.9581993,
+      "beat": 214.9545,
       "position": {
         "x": 0.3,
         "y": 0.45
       },
-      "endBeat": 215.9581993,
+      "endBeat": 215.9545,
       "path": []
     },
     {
       "id": 274,
       "kind": 2,
-      "beat": 215.552516,
+      "beat": 215.45425,
       "position": {
         "x": 0.865,
         "y": 0.335274
       },
-      "endBeat": 223.545586,
+      "endBeat": 223.451125,
       "path": [
         {
           "x": 0.865,
@@ -2300,78 +2300,78 @@
     {
       "id": 275,
       "kind": 0,
-      "beat": 224.563271,
+      "beat": 224.450875,
       "position": {
         "x": 0.15,
         "y": 0.52
       },
-      "endBeat": 225.563271,
+      "endBeat": 225.450875,
       "path": []
     },
     {
       "id": 276,
       "kind": 0,
-      "beat": 225.040311,
+      "beat": 224.95075,
       "position": {
         "x": 0.36,
         "y": 0.5
       },
-      "endBeat": 226.040311,
+      "endBeat": 225.95075,
       "path": []
     },
     {
       "id": 277,
       "kind": 0,
-      "beat": 227.043879,
+      "beat": 226.95025,
       "position": {
         "x": 0.46,
         "y": 0.35
       },
-      "endBeat": 228.043879,
+      "endBeat": 227.95025,
       "path": []
     },
     {
       "id": 280,
       "kind": 0,
-      "beat": 229.036846,
+      "beat": 228.95,
       "position": {
         "x": 0.55,
         "y": 0.52
       },
-      "endBeat": 230.036846,
+      "endBeat": 229.95,
       "path": []
     },
     {
       "id": 281,
       "kind": 1,
-      "beat": 230.043931,
+      "beat": 229.95,
       "position": {
         "x": 0.65,
         "y": 0.34
       },
-      "endBeat": 231.043931,
+      "endBeat": 230.95,
       "path": []
     },
     {
       "id": 283,
       "kind": 1,
-      "beat": 231.040414,
+      "beat": 230.95,
       "position": {
         "x": 0.75,
         "y": 0.52
       },
-      "endBeat": 232.040414,
+      "endBeat": 231.95,
       "path": []
     },
     {
       "id": 284,
       "kind": 0,
-      "beat": 232.036898,
+      "beat": 231.95,
       "position": {
         "x": 0.65,
         "y": 0.7
       },
-      "endBeat": 233.036898,
+      "endBeat": 232.95,
       "path": []
     },
     {
