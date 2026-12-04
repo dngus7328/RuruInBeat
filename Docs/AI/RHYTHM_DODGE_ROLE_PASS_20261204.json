@@ -1,0 +1,465 @@
+{
+  "schema": "ruru.catalog.rhythm-dodge-roles.v1",
+  "base": "672106e1fd98d8b711dd362ed939c10fc0cfcaa7",
+  "source": {
+    "artifact": 15746664804,
+    "run": 47149257913,
+    "pcmRate": 24000,
+    "hop": 128,
+    "previousRealUnityPcmRun": 47271324423,
+    "job": 144834356070,
+    "previousAll7WithinOneHop": true
+  },
+  "scope": "six normal charts, tutorial untouched",
+  "wheelOnsetFrames": {
+    "BOOTBEAT_MOUSE_LV6": [
+      [
+        61,
+        7761,
+        7846,
+        7930
+      ],
+      [
+        110,
+        13238,
+        13301,
+        13384
+      ],
+      [
+        121,
+        14805
+      ],
+      [
+        154,
+        18467
+      ]
+    ],
+    "RhythmGameTheme_MOUSE": [
+      [
+        40,
+        4333,
+        4413,
+        4491,
+        4569
+      ],
+      [
+        117,
+        11791,
+        11869,
+        11947
+      ],
+      [
+        181,
+        17961,
+        18039,
+        18117,
+        18194
+      ],
+      [
+        209,
+        20762,
+        20839,
+        20917,
+        20995
+      ]
+    ],
+    "popn_dash": [
+      [
+        97,
+        7094,
+        7189
+      ],
+      [
+        112,
+        8532,
+        8627,
+        8698
+      ],
+      [
+        164,
+        12470,
+        12659
+      ],
+      [
+        274,
+        20438,
+        20533,
+        20627,
+        20721,
+        20815
+      ]
+    ],
+    "ArcadeGroove_MOUSE": [
+      [
+        47,
+        3873,
+        3970,
+        4068
+      ],
+      [
+        95,
+        6898,
+        6996,
+        7093
+      ],
+      [
+        131,
+        9237,
+        9335,
+        9531,
+        9628
+      ],
+      [
+        218,
+        15370,
+        15467,
+        15564
+      ],
+      [
+        231,
+        16602
+      ],
+      [
+        291,
+        20582,
+        20680,
+        20777,
+        20874
+      ],
+      [
+        352,
+        23973,
+        24070,
+        24167,
+        24263,
+        24360
+      ]
+    ],
+    "FullBandHit_MOUSE": [
+      [
+        113,
+        5512,
+        5587,
+        5707,
+        5767,
+        5887
+      ],
+      [
+        166,
+        8039,
+        8128,
+        8218,
+        8307,
+        8397
+      ],
+      [
+        188,
+        9456,
+        9559,
+        9648,
+        9737,
+        9826
+      ],
+      [
+        234,
+        11670,
+        11848,
+        11936
+      ],
+      [
+        274,
+        13682,
+        13771
+      ]
+    ],
+    "MabatakiNoSenritsu_MOUSE": [
+      [
+        90,
+        5327,
+        5387,
+        5461,
+        5610,
+        5654,
+        5714
+      ],
+      [
+        143,
+        8903,
+        8962,
+        9035,
+        9108,
+        9167,
+        9284
+      ],
+      [
+        189,
+        10983,
+        11041,
+        11129
+      ],
+      [
+        384,
+        20975,
+        21033,
+        21119,
+        21177
+      ]
+    ]
+  },
+  "focusOnsetFrames": {
+    "BOOTBEAT_MOUSE_LV6": [
+      [
+        6665,
+        6707,
+        6749,
+        6791,
+        6854,
+        6918
+      ],
+      [
+        17428,
+        17470,
+        17512,
+        17594,
+        17657,
+        17720
+      ]
+    ],
+    "RhythmGameTheme_MOUSE": [
+      [
+        16753,
+        16831,
+        16909,
+        16987,
+        17065
+      ]
+    ],
+    "popn_dash": [
+      [
+        6458,
+        6552,
+        6623
+      ],
+      [
+        15206,
+        15251,
+        15323,
+        15393,
+        15440
+      ]
+    ],
+    "ArcadeGroove_MOUSE": [
+      [
+        10731,
+        10796,
+        10828,
+        10894,
+        10959
+      ]
+    ],
+    "FullBandHit_MOUSE": [
+      [
+        3700,
+        3774,
+        3850,
+        3925
+      ],
+      [
+        14984,
+        15043,
+        15117,
+        15176,
+        15206,
+        15280
+      ]
+    ],
+    "MabatakiNoSenritsu_MOUSE": [
+      [
+        12092,
+        12133,
+        12209,
+        12268,
+        12297,
+        12355
+      ]
+    ]
+  },
+  "existingPhraseFocus": {
+    "RhythmGameTheme_MOUSE": [
+      160.138533
+    ],
+    "popn_dash": [
+      138.081218
+    ],
+    "ArcadeGroove_MOUSE": [
+      347.025106
+    ],
+    "MabatakiNoSenritsu_MOUSE": [
+      442.997714
+    ]
+  },
+  "songs": [
+    {
+      "id": "BOOTBEAT_MOUSE_LV6",
+      "judgements": [
+        193,
+        182
+      ],
+      "attacks": [
+        28,
+        32
+      ],
+      "relieved": 14,
+      "bombsRelieved": 4,
+      "removed": [
+        282,
+        283,
+        284,
+        285,
+        286,
+        355,
+        356,
+        357,
+        358,
+        359,
+        360
+      ]
+    },
+    {
+      "id": "RhythmGameTheme_MOUSE",
+      "judgements": [
+        202,
+        191
+      ],
+      "attacks": [
+        20,
+        24
+      ],
+      "relieved": 12,
+      "removed": [
+        119,
+        121,
+        122,
+        124,
+        125,
+        126,
+        127,
+        128,
+        166,
+        167,
+        173
+      ]
+    },
+    {
+      "id": "popn_dash",
+      "judgements": [
+        218,
+        208
+      ],
+      "attacks": [
+        22,
+        26
+      ],
+      "relieved": 10,
+      "removed": [
+        89,
+        165,
+        166,
+        167,
+        168,
+        170,
+        172,
+        174,
+        176,
+        178
+      ]
+    },
+    {
+      "id": "ArcadeGroove_MOUSE",
+      "judgements": [
+        277,
+        266
+      ],
+      "attacks": [
+        22,
+        29
+      ],
+      "relieved": 11,
+      "removed": [
+        48,
+        146,
+        318,
+        320,
+        322,
+        324,
+        325,
+        327,
+        329,
+        331,
+        353
+      ]
+    },
+    {
+      "id": "FullBandHit_MOUSE",
+      "judgements": [
+        333,
+        323
+      ],
+      "attacks": [
+        29,
+        34
+      ],
+      "relieved": 12,
+      "removed": [
+        77,
+        78,
+        79,
+        189,
+        190,
+        301,
+        303,
+        317,
+        318,
+        319
+      ]
+    },
+    {
+      "id": "MabatakiNoSenritsu_MOUSE",
+      "judgements": [
+        304,
+        294
+      ],
+      "attacks": [
+        30,
+        34
+      ],
+      "relieved": 9,
+      "removed": [
+        144,
+        145,
+        209,
+        335,
+        339,
+        342,
+        345,
+        347,
+        350,
+        385
+      ]
+    }
+  ],
+  "checks": {
+    "retainedNotesAndAllWheelEndpoints": "identical serialized values",
+    "newWheels": "28 measured accent sequences, 97 launch groups; approximate lower-field exit before endpoint",
+    "focus": "9 upgraded full-width fans and 4 existing phrase focus sections; tap removal from estimated risk intervals",
+    "relief": "explicit per-chart parameter, every release group retained and original trajectories sampled",
+    "judgementWindow": "unchanged",
+    "wheelScore": "unchanged",
+    "wheelTick": "existing sample +25% gain, no extra triggers",
+    "staticConstruction": "PASS",
+    "newUnityPCM": "NOT_RUN",
+    "actualSweptCollision": "NOT_RUN",
+    "humanListeningAndPlay": "NOT_RUN",
+    "knownBaselineFailures": "previous Unity EditMode 451/463; ArcadeGroove and Mabataki reachability failures, PlayMode failed; earlier PCM gate passed for every chart. New QA required."
+  }
+}

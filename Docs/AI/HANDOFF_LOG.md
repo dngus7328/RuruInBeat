@@ -36,3 +36,6 @@
 
 ## 2026-12-04 / FULL-CATALOG-MAIN-10
 - 사용자 명시 요청으로 PR #66의 전곡 수정안을 main에 병합(995d83d59324e54f43fceb55a87c3f5ae59d2115). 원복 기준 fe2b449f4b7929577a9b1b8254ba161de77a17bf; 병합 직전 main 일치 확인. 정적 데이터 및 Chromium PASS(47271324428); 외부 음원 exporter 수정 이후 재검사 및 실제 Unity PCM/회피/PlayMode 검수 미확정, 실제 청취·손 플레이 NOT_RUN. 개발용 적용이며 출시 합격이 아니다. 다음 AI는 실패 로그의 구체 원인 및 음악/회피 검증부터 보완. PR65는 별도 미병합 유지.
+
+## 2026-12-04 / RHYTHM-DODGE-ROLE-11
+- 사용자 실플레이 피드백 반영: 리듬/회피 부담 분리, 휠 음악 표현 보완, 회피 집중 탄막 강화. 기준/원복 672106e1fd98d8b711dd362ed939c10fc0cfcaa7. 일반곡 6개 asset+Editor JSON 변경, `GenerateForChart`의 explicit relief 및 회귀, 기존 휠 tick +25% gain, [실제 PCM 프레임과 데이터 근거](RHYTHM_DODGE_ROLE_PASS_20261204.json). 28개 휠 구간에 97개 발사 악센트, 집중 fan 9개/기존 phrase 4개, 클릭63개 감소, 나머지 노트 및 모든 휠의 실제 시각/좌표와 판정 저장 규칙 그대로. 68개 공격 발사 그룹 보존/개별 탄 궤도 표본 감소, 폭탄4개 감소. 실제 데이터 작성 시 발사/도달/퇴장 범위는 근사, 충돌 합격으로 간주 금지. 이전 Unity PCM gate 7곡 PASS(47271324423, 144834356070), EditMode 451/463 및 PlayMode FAIL; Arcade/Mabataki 안전경로 등 기존 결함. 새 CI에서 음악 시각/경로/가독성 및 추가 wheel 공격의 간섭 여부 확인. 청취/손 플레이 NOT_RUN. 실제 레벨/튜토리얼/설정 불변. main 적용은 사용자 이전 직접 반영 요구를 따른 개발용 적용.

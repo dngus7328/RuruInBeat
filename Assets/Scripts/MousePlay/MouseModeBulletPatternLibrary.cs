@@ -285,7 +285,38 @@ public static class MouseModeBulletPatternLibrary
         // unchanged. The editor and live director share this method.
         if (!ApplyAuthoredWaveTiming(encodedId, pellets))
             Debug.LogError("Invalid authored wavesync: " + encodedId);
+        // Explicit, chart-authored rhythm-focus relief. Keep all authored
+        // release groups, original risk lead and retained trajectories.
+        // Generate() is deliberately unchanged for lead calculation.
+        ApplyRhythmFocusRelief(pellets,GetParameter(encodedId,"relief",1f));
         return pellets;
+    }
+
+    public static void ApplyRhythmFocusRelief(List<Pellet> pellets,float fraction)
+    {
+        if(pellets==null||pellets.Count==0||fraction>=.999f)return;
+        fraction=Mathf.Clamp(fraction,.15f,1f);
+        var waves=new SortedDictionary<float,List<Pellet>>();
+        foreach(Pellet pellet in pellets)
+        {
+            if(!waves.TryGetValue(pellet.atBeat,out var group))
+            {
+                group=new List<Pellet>();
+                waves.Add(pellet.atBeat,group);
+            }
+            group.Add(pellet);
+        }
+        pellets.Clear();
+        foreach(var wave in waves.Values)
+        {
+            // Even sampling retains the occupied angular extent without
+            // filling any previously open sector. At least one shot remains.
+            wave.Sort((a,b)=>a.angle.CompareTo(b.angle));
+            int keep=Mathf.Clamp(Mathf.RoundToInt(wave.Count*fraction),1,wave.Count);
+            if(keep==1){pellets.Add(wave[wave.Count/2]);continue;}
+            for(int i=0;i<keep;i++)
+                pellets.Add(wave[Mathf.RoundToInt(i*(wave.Count-1f)/(keep-1))]);
+        }
     }
 
     public static bool ApplyAuthoredWaveTiming(string encodedId,List<Pellet> pellets)

@@ -267,7 +267,9 @@ public class NoteSoundManager : MonoBehaviour
     /// <summary>롱노트 유지 틱이 발생했을 때만 호출.</summary>
     public void PlayLongHoldTick()
     {
-        Play(longHoldTick, holdVolume);
+        // Existing scroll feedback should remain audible during sustained
+        // phrases; keep the same clip, tick throttle and user hitsound gain.
+        Play(longHoldTick, Mathf.Clamp01(holdVolume * 1.25f));
     }
 
     /// <summary>피노가 실제로 피격되었을 때만 호출.</summary>

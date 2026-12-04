@@ -53,6 +53,29 @@ public sealed class MouseBulletMotifVarietyTests
     }
 
     [Test]
+    public void RhythmFocusReliefPreservesEveryReleaseAndExistingTrajectory()
+    {
+        var generate=PatternType.GetMethod("GenerateForChart",BindingFlags.Public|BindingFlags.Static);
+        var lead=PatternType.GetMethod("FirstRiskCrossingBeat",BindingFlags.Public|BindingFlags.Static);
+        string id="mix_arc|choreo=1|shape=0|waves=3|lanes=9|cadence=2|flight=4.5|source=0.5|mass=2.1|wavesync=0,0.125,-0.125";
+        var original=(IList)generate.Invoke(null,new object[]{id,16f,null});
+        var adjusted=(IList)generate.Invoke(null,new object[]{id+"|relief=0.35",16f,null});
+        Assert.Greater(adjusted.Count,0);
+        Assert.Less(adjusted.Count,original.Count);
+        var field=original[0].GetType().GetField("atBeat");
+        var before=new HashSet<float>();var after=new HashSet<float>();
+        foreach(object shot in original)before.Add((float)field.GetValue(shot));
+        foreach(object shot in adjusted)
+        {
+            Assert.IsTrue(original.Contains(shot),"Relief cannot create a new hazard or move a shot.");
+            after.Add((float)field.GetValue(shot));
+        }
+        Assert.IsTrue(before.SetEquals(after),"No musical release may disappear.");
+        Assert.AreEqual((float)lead.Invoke(null,new object[]{id}),
+            (float)lead.Invoke(null,new object[]{id+"|relief=0.35"}),.0001f);
+    }
+
+    [Test]
     public void DenseMusicalCurtainKeepsReleaseTimesAndOpensActualGap()
     {
         var generate=PatternType.GetMethod("Generate");
