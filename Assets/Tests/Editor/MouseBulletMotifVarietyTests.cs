@@ -30,6 +30,29 @@ public sealed class MouseBulletMotifVarietyTests
     }
 
     [Test]
+    public void AuthoredWaveOffsetsPreserveVolleyGeometryAndRejectInvalidSchedule()
+    {
+        var generate=PatternType.GetMethod("Generate");
+        var apply=PatternType.GetMethod("ApplyAuthoredWaveTiming");
+        string id="mix_arc|choreo=1|shape=2|waves=3|lanes=7|cadence=2|flight=4.5|source=0.5";
+        var original=(IList)generate.Invoke(null,new object[]{id});
+        var adjusted=(IList)generate.Invoke(null,new object[]{id});
+        Assert.IsFalse((bool)apply.Invoke(null,new object[]{id+"|wavesync=0,0",adjusted}));
+        for(int i=0;i<original.Count;i++)Assert.AreEqual(original[i],adjusted[i]);
+        Assert.IsTrue((bool)apply.Invoke(null,new object[]{id+"|wavesync=0,0.125,-0.125",adjusted}));
+        var field=original[0].GetType().GetField("atBeat");
+        for(int i=0;i<original.Count;i++)
+        {
+            float before=(float)field.GetValue(original[i]);
+            float after=(float)field.GetValue(adjusted[i]);
+            Assert.AreEqual(before+(before==0f?0f:before==2f?.125f:-.125f),after,.0001f);
+            object restored=adjusted[i];
+            field.SetValue(restored,before);
+            Assert.AreEqual(original[i],restored,"Only release timing may change.");
+        }
+    }
+
+    [Test]
     public void DenseMusicalCurtainKeepsReleaseTimesAndOpensActualGap()
     {
         var generate=PatternType.GetMethod("Generate");
@@ -1282,7 +1305,7 @@ public sealed class MouseBulletMotifVarietyTests
         Assert.AreEqual(51,so.FindProperty("data.notes").arraySize);
         var attacks=so.FindProperty("data.attacks");
         Assert.AreEqual(4,attacks.arraySize);
-        var expectedBeats=new[]{90f,100f,120f,136f};
+        var expectedBeats=new[]{89.996111f,99.996111f,119.996111f,135.996111f};
         var expectedCounts=new[]{11,18,6,12};
         var expectedWaves=new[]{3,3,2,3};
         var generate=PatternType.GetMethod("Generate",new[]{typeof(string)});
@@ -1369,7 +1392,7 @@ public sealed class MouseBulletMotifVarietyTests
         CollectionAssert.AreEqual(new[]{0,20,15,4,0,12},counts);
         Assert.AreEqual(7,combinedMask);
         Assert.AreEqual(56,judgements);
-        Assert.AreEqual(4.5f,notes.GetArrayElementAtIndex(0).FindPropertyRelative("beat").floatValue,.001f);
+        Assert.AreEqual(4.509444f,notes.GetArrayElementAtIndex(0).FindPropertyRelative("beat").floatValue,.0001f);
         var eventBeats=new List<float>();
         for(int i=0;i<notes.arraySize;i++)
         {
@@ -1383,7 +1406,7 @@ public sealed class MouseBulletMotifVarietyTests
             Assert.GreaterOrEqual((eventBeats[i]-eventBeats[i-1])*.6f,.4999f);
         for(int i=2;i<eventBeats.Count;i++)
             Assert.GreaterOrEqual((eventBeats[i]-eventBeats[i-2])*.6f,.9999f);
-        foreach(float beat in eventBeats)Assert.AreEqual(.5f,beat-Mathf.Floor(beat),.0001f,"Lemon Soda repeated half-beat phase.");
+        foreach(float beat in eventBeats)Assert.AreEqual(.5f,beat-Mathf.Floor(beat),.02f,"Lemon Soda measured recurring half-beat phase.");
         Assert.IsNotNull(Type.GetType("MouseBootSequenceUI, Assembly-CSharp")
             .GetMethod("TryCloseForTutorial"));
     }
