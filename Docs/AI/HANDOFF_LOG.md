@@ -110,3 +110,6 @@
 
 ## 2026-12-04 / UI-RESOURCE-02 — 실제 사용 조작부 인쇄형 그래픽
 - 사용자: 기능보다 리소스 문제 집중. 원복 1593b02919fc84b081e988bc5f2cd80a04eeaeb3. 실제 Unity 선곡/결과 캡처 artifact 15827489169, 타이틀 캡처 및 기존 TitleKeyMain/Alt·StudioPrimary/Secondary·StudioRow/Focus 실제 PNG 직접 비교. DJMAX RESPECT V 선곡(게임샷) 및 UNBEATABLE 선곡 실화면에서 선택 1행 강조와 나머지 정보 위계 참조; 타 게임 그래픽 복제 없음. 신규 독립 RGBA 3종: PrintActionPrimary/Secondary 256×64, PrintSongSelection 384×80. 9-slice 20, 중앙 pivot, 100 PPU, 압축 없음. 타이틀의 각진 조형/겹친 색면에서 독자적인 사선 절단면/핑크·라벤더 인쇄 포인트를 직접 제작. 기존 일반 행은 평면 유지. 실제 선곡 시작/선택 행, 결과 재도전/곡 선택에 기존 Graphic만 연결; 설정·타이틀·원화·재킷·다국어·정렬·버튼 콜백/상태·채보/탄막·저장 불변. PNG 규격/실캡처 기반 정적 재합성 확인, Unity 재캡처·실제 조작 NOT_RUN. 전체 UI 리소스 최종 완료 아님.
+
+## 2026-12-04 / UI-POLISH-03 — 사용자 일시정지 배치 원복
+- 사용자 지적: 일시정지 위치 변경 원치 않음. UI-POLISH-01의 일반곡 일시정지 배치 변경만 철회. fc3a06f785c19e4e299c0f3d728693b0f710385f의 Mouse.unity RectTransform 5개(메뉴·제목·3개 행동) 원문 그대로 복원, 다른 직렬화 블록 불변 검증. 현재 원복 기준 557f08701c7d72baa47cf3a9f8fa22e5d4e01459. 기존 리소스·현지화·결과·선곡 및 게임 기능 유지. AGENTS/QA에 리소스 작업 중 기존 사용자 배치 변경 금지 명시. Unity 재실행 NOT_RUN.
