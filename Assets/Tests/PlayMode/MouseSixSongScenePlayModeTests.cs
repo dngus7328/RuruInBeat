@@ -63,6 +63,71 @@ public sealed class MouseSixSongScenePlayModeTests
     }
 
     [UnityTest]
+    public IEnumerator TitleAcceptedActionStaysHighlightedWhileMenuInputIsLocked()
+    {
+        yield return SceneManager.LoadSceneAsync("TitleScene", LoadSceneMode.Single);
+        yield return null;
+        var type=RuntimeType("TitleMenuController");
+        var menu=UnityEngine.Object.FindObjectOfType(type) as MonoBehaviour;
+        Assert.NotNull(menu);
+        var intro=UnityEngine.Object.FindObjectOfType(RuntimeType("TitleIntroAnimation")) as MonoBehaviour;
+        if(intro!=null)intro.StopAllCoroutines();
+        var animationType=RuntimeType("TitleButtonAnimation");
+        var buttons=new[]{
+            (UnityEngine.UI.Button)Field(type,"startButton").GetValue(menu),
+            (UnityEngine.UI.Button)Field(type,"settingsButton").GetValue(menu),
+            (UnityEngine.UI.Button)Field(type,"exitButton").GetValue(menu)
+        };
+        var enable=type.GetMethod("SetInputEnabled");
+        var keep=type.GetMethod("KeepActionSelection",BindingFlags.Instance|BindingFlags.NonPublic);
+        Assert.NotNull(keep);
+        enable.Invoke(menu,new object[]{true});
+        Invoke(menu,"SelectStartButton");
+
+        void AssertVisual(int expected,bool locked)
+        {
+            for(int i=0;i<buttons.Length;i++)
+            {
+                var button=buttons[i];
+                var animation=button.GetComponent(animationType);
+                Assert.AreEqual(i==expected,Field(animationType,"selected").GetValue(animation),button.name);
+                var sprite=(Sprite)Field(animationType,i==expected?"selectedSprite":"normalSprite").GetValue(animation);
+                var face=(UnityEngine.UI.Image)Field(animationType,"face").GetValue(animation);
+                Assert.AreSame(sprite,face.sprite,button.name);
+                if(locked)Assert.IsFalse(button.IsInteractable(),button.name);
+            }
+        }
+
+        // Exercise the same lock used after a successful StartGame load,
+        // without changing the user's tutorial completion or loading a song.
+        keep.Invoke(menu,new object[]{buttons[0]});
+        enable.Invoke(menu,new object[]{false});
+        yield return null;
+        AssertVisual(0,true);
+        enable.Invoke(menu,new object[]{true});
+        Invoke(menu,"SelectStartButton");
+        AssertVisual(0,false);
+
+        // Real modal entry and exit paths; focus may move inside either modal.
+        buttons[1].onClick.Invoke();
+        yield return null;
+        AssertVisual(1,true);
+        Invoke(menu,"CloseSettings");
+        yield return null;
+        AssertVisual(1,false);
+        buttons[2].onClick.Invoke();
+        yield return null;
+        AssertVisual(2,true);
+        var exit=Field(type,"exitConfirmController").GetValue(menu);
+        Invoke(exit,"CloseConfirm");
+        yield return null;
+        AssertVisual(2,false);
+        foreach(var button in buttons)
+            Assert.IsFalse((bool)Field(animationType,"actionSelection").GetValue(button.GetComponent(animationType)),
+                "Modal return must release the visual latch.");
+    }
+
+    [UnityTest]
     public IEnumerator SettingsLanguageButtonsUpdateRealTitleAndPersistToIsolatedSave()
     {
         yield return SceneManager.LoadSceneAsync("TitleScene", LoadSceneMode.Single);

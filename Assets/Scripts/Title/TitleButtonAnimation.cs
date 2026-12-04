@@ -42,6 +42,7 @@ public class TitleButtonAnimation : MonoBehaviour,
     private CanvasGroup visibilityGroup;
     private bool selected;
     private bool introSelection;
+    private bool actionSelection;
     private bool pressed;
     private float selectionMotion;
     private float pressMotion;
@@ -118,6 +119,15 @@ public class TitleButtonAnimation : MonoBehaviour,
         }
     }
 
+    // An accepted menu action retains its visual highlight while input is
+    // locked or EventSystem focus moves to a modal. No input is enabled here.
+    public void SetActionSelection(bool value)
+    {
+        if (actionSelection == value) return;
+        actionSelection = value;
+        RefreshSelection();
+    }
+
     private void OnEnable()
     {
         if (button == null) return;
@@ -128,6 +138,7 @@ public class TitleButtonAnimation : MonoBehaviour,
     {
         hasPreviousGeometry = false;
         introSelection = false;
+        actionSelection = false;
         selected = false;
         pressed = false;
         selectionMotion = pressMotion = submitRemaining = 0f;
@@ -143,7 +154,7 @@ public class TitleButtonAnimation : MonoBehaviour,
         if (button == null) return;
         bool focused = button.IsInteractable() && EventSystem.current != null &&
             EventSystem.current.currentSelectedGameObject == gameObject;
-        SetSelected(introSelection || focused);
+        SetSelected(introSelection || actionSelection || focused);
     }
 
     private void Update()
@@ -387,7 +398,7 @@ public class TitleButtonAnimation : MonoBehaviour,
 
     public void OnDeselect(BaseEventData eventData)
     {
-        SetSelected(introSelection);
+        SetSelected(introSelection || actionSelection);
     }
 
     public void PlaySubmitFeedback()

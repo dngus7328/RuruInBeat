@@ -219,6 +219,29 @@ public class TitleMenuController : MonoBehaviour
                 button.gameObject
             );
         }
+
+        // Transfer the visual latch back to ordinary EventSystem focus
+        // only after the selected menu item has regained input.
+        if (EventSystem.current != null)
+            foreach (var item in menuButtons)
+            {
+                if (item == null) continue;
+                var animation = item.GetComponent<TitleButtonAnimation>();
+                if (animation != null) animation.SetActionSelection(false);
+            }
+    }
+
+    private void KeepActionSelection(Button accepted)
+    {
+        if (accepted == null || menuButtons == null) return;
+        for (int i = 0; i < menuButtons.Length; i++)
+        {
+            var item = menuButtons[i];
+            if (item == null) continue;
+            if (item == accepted) currentIndex = i;
+            var animation = item.GetComponent<TitleButtonAnimation>();
+            if (animation != null) animation.SetActionSelection(item == accepted);
+        }
     }
 
     private void PressCurrentButton()
@@ -370,7 +393,11 @@ public class TitleMenuController : MonoBehaviour
         bool loaded = needsTutorial
             ? StoryFlow.Load(StoryTrigger.BeforeTutorial, destination)
             : SceneLoadingTransition.Load(destination);
-        if (loaded) SetInputEnabled(false);
+        if (loaded)
+        {
+            KeepActionSelection(startButton);
+            SetInputEnabled(false);
+        }
     }
 
     public void OpenSettings()
@@ -389,6 +416,7 @@ public class TitleMenuController : MonoBehaviour
             return;
         }
 
+        KeepActionSelection(settingsButton);
         settingsOpened = true;
         RefreshMenuInteractability();
 
@@ -442,7 +470,8 @@ public class TitleMenuController : MonoBehaviour
             return;
         }
 
-        // 뒤의 타이틀 메뉴 입력 정지
+        // 뒤의 타이틀 메뉴 입력 정지 (선택된 버튼의 시각 강조는 유지)
+        KeepActionSelection(exitButton);
         SetInputEnabled(false);
 
         exitConfirmController
