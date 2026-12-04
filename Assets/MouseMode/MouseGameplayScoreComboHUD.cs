@@ -9,6 +9,8 @@ using UnityEngine.UI;
 public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
 {
     [SerializeField] private MouseModeChartPlayer chartPlayer;
+    private MouseModeBulletDirector bulletDirector;
+    private int displayedHitCount = -1;
     [SerializeField] private TMP_FontAsset preferredFont;
     [Header("HUD objects (separate editable children)")]
     [SerializeField] private TMP_Text comboValue;
@@ -35,6 +37,7 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
     {
         if (gameObject.scene.name != "Mouse" && gameObject.scene.name != "Tutorial") return;
         ResolveChartPlayer();
+        ResolveBattleDirector();
         RectTransform root = GetOrCreateReadoutRoot(transform);
         bootSequence = FindObjectOfType<MouseBootSequenceUI>(true);
         readoutVisibility = root.GetComponent<CanvasGroup>();
@@ -102,8 +105,8 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
         return combo>0 && hudRevealed ? Mathf.Clamp01(opacity) : 0f;
     }
 
-    // Display-only interpolation. The chart player remains the sole score
-    // authority, including penalties, final result and persisted records.
+    // Display-only interpolation. The director's FinalScore combines
+    // rhythm score and actual hits, just as the result flow does.
     public static int ScoreRollValue(int from, int target, float seconds)
     {
         from = Mathf.Max(0, from);
@@ -216,6 +219,32 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
             if (candidate.gameObject.scene == gameObject.scene) { chartPlayer = candidate; break; }
     }
 
+    private void Start()
+    {
+        ResolveBattleDirector();
+    }
+
+    private void ResolveBattleDirector()
+    {
+        if (bulletDirector != null) return;
+        foreach (var candidate in FindObjectsOfType<MouseModeBulletDirector>(true))
+            if (candidate.gameObject.scene == gameObject.scene)
+            { bulletDirector = candidate; break; }
+    }
+
+    private int ReadBattleScore()
+    {
+        return bulletDirector != null ? bulletDirector.FinalScore :
+            chartPlayer != null ? chartPlayer.Score : 0;
+    }
+
+    public static bool SnapScoreRoll(int score, int visible, int oldTarget, int hits, int oldHits)
+    {
+        // A hit must cancel a pending roll even if its new target is still
+        // above the visible number or a note scored in the same frame.
+        return score < visible || score < oldTarget || hits > oldHits;
+    }
+
     private void RefreshSongReadout()
     {
         if (songTitle == null || chartPlayer == null) return;
@@ -234,12 +263,14 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
     {
         if (comboValue == null || scoreValue == null) return;
         int combo = chartPlayer != null ? chartPlayer.Combo : 0;
-        int score = chartPlayer != null ? chartPlayer.Score : 0;
+        int score = ReadBattleScore();
+        int hits = bulletDirector != null ? bulletDirector.HitCount : 0;
         int perfect=chartPlayer!=null?chartPlayer.PerfectCount:0;
         // Start each new target at the last visible integer. Rapid notes
         // interrupt the roll without a queue, jump or accumulated delay.
-        // A deduction below the visible score and resets snap immediately.
-        if (force || !animate || displayedScore < 0 || score < displayedScore)
+        // Deductions and new hits cancel the pending roll immediately.
+        if (force || !animate || displayedScore < 0 ||
+            SnapScoreRoll(score, displayedScore, scoreRollTarget, hits, displayedHitCount))
         {
             scoreRollFrom = scoreRollTarget = score;
             scoreRollElapsed = ScoreRollDuration;
@@ -275,5 +306,6 @@ public sealed class MouseGameplayScoreComboHUD : MonoBehaviour
             if (combo <= 0 && centerComboVisibility != null) centerComboVisibility.alpha=0f;
         }
         displayedPerfect=perfect;
+        displayedHitCount=hits;
     }
 }

@@ -449,6 +449,48 @@ public sealed class MouseRuntimeRulesEditModeTests
         Assert.AreEqual(1f,(float)Call(hud,"ComboPulseScale",.18f),.0001f);
     }
 
+    [TestCase(800000,0,800000)]
+    [TestCase(800000,2,780000)]
+    [TestCase(5000,1,0)]
+    public void HudReadsTheSameBattleScoreAsResults(int rhythm,int hits,int expected)
+    {
+        var root=new UnityEngine.GameObject("ScoreReadoutTest");
+        root.SetActive(false);
+        try
+        {
+            var playerType=Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+            var directorType=Resolve("MouseModeBulletDirector");
+            var hudType=Resolve("MouseGameplayScoreComboHUD");
+            var player=root.AddComponent(playerType);
+            var director=root.AddComponent(directorType);
+            var hud=root.AddComponent(hudType);
+            const BindingFlags fields=BindingFlags.Instance|BindingFlags.NonPublic;
+            playerType.GetField("totalJudgeCount",fields).SetValue(player,100);
+            playerType.GetField("earnedScore",fields).SetValue(player,rhythm/10000f);
+            directorType.GetField("chartPlayer",fields).SetValue(director,player);
+            directorType.GetProperty("HitCount").GetSetMethod(true).Invoke(director,new object[]{hits});
+            hudType.GetField("chartPlayer",fields).SetValue(hud,player);
+            hudType.GetField("bulletDirector",fields).SetValue(hud,director);
+            int result=(int)directorType.GetProperty("FinalScore").GetValue(director);
+            Assert.AreEqual(expected,result);
+            Assert.AreEqual(result,hudType.GetMethod("ReadBattleScore",fields).Invoke(hud,null));
+            Assert.AreEqual(rhythm,playerType.GetProperty("Score").GetValue(player));
+        }
+        finally { UnityEngine.Object.DestroyImmediate(root); }
+    }
+
+    [TestCase(790000,800000,800000,1,0,true)]
+    [TestCase(790000,760000,800000,1,0,true)]
+    [TestCase(805000,790000,800000,1,0,true)]
+    [TestCase(790000,760000,800000,0,0,true)]
+    [TestCase(810000,800000,800000,1,1,false)]
+    public void HudCancelsScoreRollOnDeductionEvenDuringRapidNotes(
+        int score,int visible,int target,int hits,int oldHits,bool expected)
+    {
+        Assert.AreEqual(expected,Call(Resolve("MouseGameplayScoreComboHUD"),
+            "SnapScoreRoll",score,visible,target,hits,oldHits));
+    }
+
     [TestCase(60)]
     [TestCase(120)]
     [TestCase(144)]
