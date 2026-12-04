@@ -31,6 +31,7 @@ public class TitleMenuController : MonoBehaviour
     private int currentIndex = 0;
     private bool settingsOpened = false;
     private bool inputEnabled = true;
+    public bool CanFloatLogo => inputEnabled && !settingsOpened && !SceneLoadingTransition.IsLoading;
 
     private void Awake()
     {
@@ -87,6 +88,7 @@ public class TitleMenuController : MonoBehaviour
             settingsPanel.SetActive(false);
         }
         RefreshMenuInteractability();
+        ApplyMenuSelection();
         // The authored static title/settings captions are registered once, not polled.
         foreach(var root in gameObject.scene.GetRootGameObjects()) RuruLocale.BindRoot(root.transform);
     }
@@ -118,11 +120,7 @@ public class TitleMenuController : MonoBehaviour
         {
             SelectCurrentButton();
         }
-        else if (startButton != null)
-        {
-            var animation = startButton.GetComponent<TitleButtonAnimation>();
-            if (animation != null) animation.SetIntroSelection(true);
-        }
+        else ApplyMenuSelection();
     }
 
     private void PrepareTitleMusic()
@@ -264,28 +262,50 @@ public class TitleMenuController : MonoBehaviour
             );
         }
 
-        // Transfer the visual latch back to ordinary EventSystem focus
-        // only after the selected menu item has regained input.
-        if (EventSystem.current != null)
-            foreach (var item in menuButtons)
-            {
-                if (item == null) continue;
-                var animation = item.GetComponent<TitleButtonAnimation>();
-                if (animation != null) animation.SetActionSelection(false);
-            }
+        ApplyMenuSelection();
+    }
+
+    // The menu owns one persistent visual selection, independent of
+    // EventSystem focus and interactability (including modal input locks).
+    private void ApplyMenuSelection()
+    {
+        if(menuButtons==null||menuButtons.Length==0)return;
+        currentIndex=Mathf.Clamp(currentIndex,0,menuButtons.Length-1);
+        if(menuButtons[currentIndex]==null||!menuButtons[currentIndex].gameObject.activeInHierarchy)
+        {
+            for(int n=0;n<menuButtons.Length;n++)
+                if(menuButtons[n]!=null&&menuButtons[n].gameObject.activeInHierarchy)
+                {currentIndex=n;break;}
+        }
+        for(int n=0;n<menuButtons.Length;n++)
+        {
+            var item=menuButtons[n];
+            if(item==null)continue;
+            var animation=item.GetComponent<TitleButtonAnimation>();
+            if(animation!=null)animation.SetMenuSelection(n==currentIndex);
+        }
+    }
+
+    private void LateUpdate()
+    {
+        // Accept ordinary keyboard/controller focus only when it is another
+        // valid title button. A null or modal focus never clears selection.
+        if(inputEnabled&&!settingsOpened&&!SceneLoadingTransition.IsLoading&&EventSystem.current!=null&&menuButtons!=null)
+        {
+            var focused=EventSystem.current.currentSelectedGameObject;
+            for(int n=0;n<menuButtons.Length;n++)
+                if(menuButtons[n]!=null&&menuButtons[n].gameObject==focused&&menuButtons[n].IsInteractable())
+                {currentIndex=n;break;}
+        }
+        ApplyMenuSelection();
     }
 
     private void KeepActionSelection(Button accepted)
     {
         if (accepted == null || menuButtons == null) return;
-        for (int i = 0; i < menuButtons.Length; i++)
-        {
-            var item = menuButtons[i];
-            if (item == null) continue;
-            if (item == accepted) currentIndex = i;
-            var animation = item.GetComponent<TitleButtonAnimation>();
-            if (animation != null) animation.SetActionSelection(item == accepted);
-        }
+        for(int n=0;n<menuButtons.Length;n++)
+            if(menuButtons[n]==accepted){currentIndex=n;break;}
+        ApplyMenuSelection();
     }
 
     private void PressCurrentButton()
@@ -400,12 +420,7 @@ public class TitleMenuController : MonoBehaviour
         currentIndex = 0;
         SelectCurrentButton();
 
-        // Transfer the intro's visual preview to the real EventSystem selection.
-        if (startButton != null)
-        {
-            var animation = startButton.GetComponent<TitleButtonAnimation>();
-            if (animation != null) animation.SetIntroSelection(false);
-        }
+        ApplyMenuSelection();
     }
 
     public void StartGame()

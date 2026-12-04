@@ -43,6 +43,8 @@ public class TitleButtonAnimation : MonoBehaviour,
     private bool selected;
     private bool introSelection;
     private bool actionSelection;
+    private bool menuOwnsSelection;
+    private bool menuSelected;
     private bool pressed;
     private float selectionMotion;
     private float pressMotion;
@@ -100,8 +102,9 @@ public class TitleButtonAnimation : MonoBehaviour,
             }
         }
         releaseElapsed = releaseDuration;
+        RefreshSelection();
         ApplyFace();
-        HideBurst();
+        if(!selected)HideBurst();
         UpdateDecorations(false);
     }
 
@@ -125,6 +128,14 @@ public class TitleButtonAnimation : MonoBehaviour,
     {
         if (actionSelection == value) return;
         actionSelection = value;
+        RefreshSelection();
+    }
+
+    public void SetMenuSelection(bool value)
+    {
+        if(menuOwnsSelection&&menuSelected==value)return;
+        menuOwnsSelection=true;
+        menuSelected=value;
         RefreshSelection();
     }
 
@@ -154,7 +165,7 @@ public class TitleButtonAnimation : MonoBehaviour,
         if (button == null) return;
         bool focused = button.IsInteractable() && EventSystem.current != null &&
             EventSystem.current.currentSelectedGameObject == gameObject;
-        SetSelected(introSelection || actionSelection || focused);
+        SetSelected(menuOwnsSelection ? menuSelected : introSelection || actionSelection || focused);
     }
 
     private void Update()
@@ -393,12 +404,12 @@ public class TitleButtonAnimation : MonoBehaviour,
 
     public void OnSelect(BaseEventData eventData)
     {
-        if (button != null && button.IsInteractable()) SetSelected(true);
+        if (!menuOwnsSelection && button != null && button.IsInteractable()) SetSelected(true);
     }
 
     public void OnDeselect(BaseEventData eventData)
     {
-        SetSelected(introSelection || actionSelection);
+        SetSelected(menuOwnsSelection ? menuSelected : introSelection || actionSelection);
     }
 
     public void PlaySubmitFeedback()

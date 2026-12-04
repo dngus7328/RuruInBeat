@@ -10,6 +10,69 @@ using UnityEngine.SceneManagement;
 public sealed class TitleButtonSpriteEditModeTests
 {
     [Test]
+    public void TitleSelectionSurvivesLostFocusAndModalInputLock()
+    {
+        Type animation=Type.GetType("TitleButtonAnimation, Assembly-CSharp");
+        Type controller=Type.GetType("TitleMenuController, Assembly-CSharp");
+        Type button=Type.GetType("UnityEngine.UI.Button, UnityEngine.UI");
+        Type image=Type.GetType("UnityEngine.UI.Image, UnityEngine.UI");
+        Assert.NotNull(animation);Assert.NotNull(controller);
+        Assert.NotNull(button);Assert.NotNull(image);
+        const BindingFlags fields=BindingFlags.Instance|BindingFlags.NonPublic;
+        var root=new GameObject("SelectionRegression");
+        try
+        {
+            var owner=root.AddComponent(controller);
+            var buttons=Array.CreateInstance(button,3);
+            var views=new Component[3];
+            for(int n=0;n<3;n++)
+            {
+                var go=new GameObject("TestButton"+n,typeof(RectTransform),image,button);
+                go.transform.SetParent(root.transform,false);
+                buttons.SetValue(go.GetComponent(button),n);
+                views[n]=go.AddComponent(animation);
+                animation.GetMethod("Awake",fields).Invoke(views[n],null);
+            }
+            controller.GetField("menuButtons",fields).SetValue(owner,buttons);
+            var index=controller.GetField("currentIndex",fields);
+            var apply=controller.GetMethod("ApplyMenuSelection",fields);
+            var selected=animation.GetField("selected",fields);
+            for(int chosen=0;chosen<3;chosen++)
+            {
+                index.SetValue(owner,chosen);
+                apply.Invoke(owner,null);
+                for(int n=0;n<3;n++)
+                {
+                    button.GetProperty("interactable").SetValue(buttons.GetValue(n),false);
+                    animation.GetMethod("OnDeselect").Invoke(views[n],new object[]{null});
+                    Assert.AreEqual(n==chosen,(bool)selected.GetValue(views[n]));
+                }
+            }
+            views[2].gameObject.SetActive(false);
+            apply.Invoke(owner,null);
+            Assert.IsTrue((bool)selected.GetValue(views[0]));
+            Assert.IsFalse((bool)selected.GetValue(views[1]));
+        }
+        finally{UnityEngine.Object.DestroyImmediate(root);}
+    }
+
+    [Test]
+    public void LogoFloatIsCenteredBoundedAndPeriodic()
+    {
+        Type type=Type.GetType("TitleIntroAnimation, Assembly-CSharp");
+        Assert.NotNull(type);
+        var f=type.GetMethod("LogoFloatOffset");
+        Assert.NotNull(f);
+        Func<float,float> offset=x=>(float)f.Invoke(null,new object[]{x});
+        Assert.AreEqual(0f,offset(0f),.001f);
+        Assert.AreEqual(8f,offset(.6f),.001f);
+        Assert.AreEqual(0f,offset(1.2f),.001f);
+        Assert.AreEqual(-8f,offset(1.8f),.001f);
+        Assert.AreEqual(0f,offset(2.4f),.001f);
+        for(int n=0;n<100;n++)Assert.LessOrEqual(Mathf.Abs(offset(n*.037f)),8.001f);
+    }
+
+    [Test]
     public void TitleUsesTheSuppliedMainBgmAndMusicVolume()
     {
         const string path="Assets/Scene/TitleScene.unity";

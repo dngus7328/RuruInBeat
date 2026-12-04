@@ -32,6 +32,10 @@ public class TitleIntroAnimation : MonoBehaviour
     [Header("ÀÔ·Â")]
     [SerializeField] private TitleMenuController menuController;
 
+    private const float LogoFloatAmplitude=8f;
+    private const float LogoFloatPeriod=2.4f;
+    private float logoFloatElapsed;
+    private bool introComplete;
     private Vector2 logoTargetPosition;
     private Vector2 startTargetPosition;
     private Vector2 settingsTargetPosition;
@@ -142,6 +146,7 @@ public class TitleIntroAnimation : MonoBehaviour
             menuController.SetInputEnabled(true);
             menuController.SelectStartButton();
         }
+        introComplete=true;
     }
 
     private IEnumerator ReturningIntro()
@@ -179,6 +184,27 @@ public class TitleIntroAnimation : MonoBehaviour
             menuController.SetInputEnabled(true);
             menuController.SelectStartButton();
         }
+        introComplete=true;
+    }
+
+    public static float LogoFloatOffset(float elapsed)
+        =>LogoFloatAmplitude*Mathf.Sin(elapsed*2f*Mathf.PI/LogoFloatPeriod);
+
+    private void LateUpdate()
+    {
+        if(!introComplete||logoRect==null)return;
+        var save=SaveManager.Instance;
+        bool effects=save==null||save.Data==null||save.Data.effectDisplay;
+        if(!effects)
+        {
+            logoFloatElapsed=0f;
+            logoRect.anchoredPosition=logoTargetPosition;
+            return;
+        }
+        if(!Application.isFocused||SceneLoadingTransition.IsLoading||
+            (menuController!=null&&!menuController.CanFloatLogo))return;
+        logoFloatElapsed=Mathf.Repeat(logoFloatElapsed+Time.unscaledDeltaTime,LogoFloatPeriod);
+        logoRect.anchoredPosition=logoTargetPosition+Vector2.up*LogoFloatOffset(logoFloatElapsed);
     }
 
     private void PrepareElement(
