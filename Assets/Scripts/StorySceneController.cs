@@ -16,6 +16,9 @@ public sealed class StorySceneController : MonoBehaviour
     [SerializeField] private Button nextButton;
     [SerializeField] private AudioSource musicSource, soundSource;
 
+    public const string DefaultMusicResource = "스토리씬BGM";
+    private AudioClip defaultMusic;
+    private float musicFade;
     private StoryData story;
     private StoryData editorPreview;
     private RuruOriginalUITheme theme;
@@ -40,7 +43,7 @@ public sealed class StorySceneController : MonoBehaviour
         readingFromLibrary=false;
         finished=true;
         dialogueTools.StopAuto();
-        if(musicSource!=null)musicSource.Stop();
+        SetMusic(defaultMusic);
         if(soundSource!=null)soundSource.Stop();
         if(library==null) library=new RuruStoryLibraryUI(storyCanvas.transform,PlayEpisode,()=>{leaving=StoryFlow.Leave("SongSelectScene");});
         library.Show();
@@ -64,6 +67,7 @@ public sealed class StorySceneController : MonoBehaviour
             StoryFlow.Leave(directExitScene);
             return;
         }
+        PrepareStoryAudio();
         theme = Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
         titleLabel.gameObject.SetActive(false);
         dialogueTools=new RuruDialogueTools((RectTransform)nextButton.transform.parent,Next,SkipStory);
@@ -93,6 +97,8 @@ public sealed class StorySceneController : MonoBehaviour
     private void OnDestroy()
     {
         RuruSfx.StopErrorLine(this);
+        if(musicSource!=null)musicSource.Stop();
+        if(soundSource!=null)soundSource.Stop();
         if (nextButton != null) nextButton.onClick.RemoveListener(Next);
         if(editorPreview!=null)Destroy(editorPreview);
     }
@@ -108,12 +114,7 @@ public sealed class StorySceneController : MonoBehaviour
         index = 0;
         leftExpression = rightExpression = 1;
         finished = false;
-        if (musicSource != null)
-        {
-            musicSource.Stop();
-            musicSource.clip = story != null ? story.music : null;
-            if (musicSource.clip != null) musicSource.Play();
-        }
+        SetMusic(ResolveStoryMusic(story!=null?story.music:null,defaultMusic));
         if (soundSource != null) soundSource.Stop();
         if (story == null || !story.HasLines)
         {
@@ -177,7 +178,7 @@ public sealed class StorySceneController : MonoBehaviour
         if(motionActor!=null)motionOrigin=motionActor.rectTransform.anchoredPosition;
         pauseUntil=Time.unscaledTime+Mathf.Max(0f,line.holdSeconds);
         nextButton.interactable=!pause;
-        if(line.changeMusic&&musicSource!=null){musicSource.Stop();musicSource.clip=line.music;if(line.music!=null)musicSource.Play();}
+        if(line.changeMusic)SetMusic(line.music,true);
         RuruDialogueLayout.ShowStoryBackdrop(background,RuruDialogueLayout.StoryBackground(line,story.background),true);
         bool more = false;
         for (int i = index + 1; i < story.lines.Length; i++)
@@ -208,8 +209,53 @@ public sealed class StorySceneController : MonoBehaviour
         image.color = active ? Color.white : new Color(.68f,.64f,.73f,1f);
     }
 
+    public static AudioClip ResolveStoryMusic(AudioClip authored,AudioClip fallback)
+        =>authored!=null?authored:fallback;
+
+    public static float StoryMusicGain(float master,float music,float fade)
+        =>Mathf.Clamp01(master)*Mathf.Clamp01(music)*Mathf.Clamp01(fade);
+
+    private void PrepareStoryAudio()
+    {
+        if(musicSource==null)musicSource=gameObject.AddComponent<AudioSource>();
+        if(soundSource==null)soundSource=gameObject.AddComponent<AudioSource>();
+        musicSource.playOnAwake=false;
+        musicSource.loop=true;
+        musicSource.spatialBlend=0f;
+        musicSource.priority=32;
+        soundSource.playOnAwake=false;
+        soundSource.spatialBlend=0f;
+        defaultMusic=Resources.Load<AudioClip>(DefaultMusicResource);
+        if(defaultMusic==null)
+            Debug.LogWarning("[Story] Default BGM not imported: Assets/Resources/스토리씬BGM.mp3");
+        ApplyStoryVolumes();
+    }
+
+    private void SetMusic(AudioClip clip,bool restart=false)
+    {
+        if(musicSource==null)return;
+        if(!restart&&musicSource.clip==clip&&musicSource.isPlaying)return;
+        musicSource.Stop();
+        musicSource.clip=clip;
+        ApplyStoryVolumes();
+        if(clip!=null)musicSource.Play();
+    }
+
+    private void ApplyStoryVolumes()
+    {
+        var save=SaveManager.Instance;
+        float master=save!=null&&save.Data!=null?save.Data.masterVolume:1f;
+        float music=save!=null&&save.Data!=null?save.Data.musicVolume:1f;
+        float effects=save!=null&&save.Data!=null?save.Data.sfxVolume:1f;
+        if(musicSource!=null)musicSource.volume=StoryMusicGain(master,music,musicFade);
+        if(soundSource!=null)soundSource.volume=Mathf.Clamp01(master*effects);
+    }
+
     private void Update()
     {
+        bool audible=!leaving&&(!SceneLoadingTransition.IsLoading||SceneLoadingTransition.IsRevealing);
+        musicFade=Mathf.MoveTowards(musicFade,audible?1f:0f,Time.unscaledDeltaTime/.22f);
+        ApplyStoryVolumes();
         if (leaving) return;
         if(library!=null&&library.Visible){library.Tick();return;}
         if(motionRunning&&motionActor!=null)
@@ -238,12 +284,6 @@ public sealed class StorySceneController : MonoBehaviour
             return;
         }
         if(dialogueTools!=null){dialogueTools.HandleEscape(!finished || dialogueTools.Busy || RuruDialogueTools.SubmitPressed() || Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.A));dialogueTools.Tick(true,visible>=total,!finished);}
-        var save = SaveManager.Instance;
-        if (save != null && save.Data != null)
-        {
-            if (musicSource != null) musicSource.volume = Mathf.Clamp01(save.Data.masterVolume * save.Data.musicVolume);
-            if (soundSource != null) soundSource.volume = Mathf.Clamp01(save.Data.masterVolume * save.Data.sfxVolume);
-        }
         if (story == null || finished || visible >= total || (dialogueTools!=null&&dialogueTools.Busy)) return;
         elapsed += Time.unscaledDeltaTime;
         float step = Mathf.Max(.001f, story.secondsPerCharacter);
