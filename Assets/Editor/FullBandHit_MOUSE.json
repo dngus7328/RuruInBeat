@@ -3884,7 +3884,7 @@
     },
     {
       "beat": 33.9668824,
-      "patternId": "music_fan|source=0.5|lanes=9|flight=3.0469279|pulses=5|gapx=0.32|gapwidth=0.53|drift=0.065|p1=0.2565834|p2=0.5131668|p3=0.7697502|p4=1.0263336"
+      "patternId": "music_fan|source=0.5|lanes=9|flight=3.0469279|pulses=5|gapx=0.32|gapwidth=0.53|drift=0.065|p1=0.2565834|p2=0.5131668|p3=0.7697502|p4=1.0263336|form=2"
     },
     {
       "beat": 53.539024,
@@ -3944,7 +3944,7 @@
     },
     {
       "beat": 221.0033036,
-      "patternId": "music_fan|source=0.78|lanes=25|flight=3.325|pulses=3|gapx=0.32|gapwidth=0.41|drift=0.02|p1=3.2775|p2=4.0026666"
+      "patternId": "music_fan|source=0.78|lanes=25|flight=3.325|pulses=3|gapx=0.32|gapwidth=0.41|drift=0.02|p1=3.2775|p2=4.0026666|form=1"
     },
     {
       "beat": 230.005082,
@@ -3952,7 +3952,7 @@
     },
     {
       "beat": 249.0061369,
-      "patternId": "music_fan|source=0.22|lanes=27|flight=3.4833333|pulses=1|gapx=0.68|gapwidth=0.39|drift=0"
+      "patternId": "music_fan|source=0.22|lanes=27|flight=3.4833333|pulses=1|gapx=0.68|gapwidth=0.39|drift=0|form=1"
     },
     {
       "beat": 251.994416,

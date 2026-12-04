@@ -2240,7 +2240,7 @@
   "attacks": [
     {
       "beat": 8.4756936,
-      "patternId": "music_fan|source=0.18|lanes=11|flight=3.8684133|pulses=1|gapx=0.68|gapwidth=0.56|drift=0|curve=0.045"
+      "patternId": "music_fan|source=0.18|lanes=11|flight=3.8684133|pulses=1|gapx=0.68|gapwidth=0.56|drift=0|curve=0.045|form=3"
     },
     {
       "beat": 19.771461,
@@ -2304,7 +2304,7 @@
     },
     {
       "beat": 188.3186245,
-      "patternId": "music_fan|source=0.18|lanes=15|flight=3.7150565|pulses=1|gapx=0.66|gapwidth=0.48|drift=-0.03|curve=0.06"
+      "patternId": "music_fan|source=0.18|lanes=15|flight=3.7150565|pulses=1|gapx=0.66|gapwidth=0.48|drift=-0.03|curve=0.06|form=3"
     },
     {
       "beat": 200.8387948,
@@ -2328,7 +2328,7 @@
     },
     {
       "beat": 243.3299277,
-      "patternId": "music_fan|source=0.82|lanes=17|flight=3.6139675|pulses=2|gapx=0.33|gapwidth=0.45|drift=0.02|curve=-0.055|p1=2.0045473"
+      "patternId": "music_fan|source=0.82|lanes=17|flight=3.6139675|pulses=2|gapx=0.33|gapwidth=0.45|drift=0.02|curve=-0.055|p1=2.0045473|form=3"
     },
     {
       "beat": 265.2006468,

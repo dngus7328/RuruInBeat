@@ -1185,7 +1185,7 @@ MonoBehaviour:
       path: []
     attacks:
     - beat: 8.4756936
-      patternId: music_fan|source=0.18|lanes=11|flight=3.8684133|pulses=1|gapx=0.68|gapwidth=0.56|drift=0|curve=0.045
+      patternId: music_fan|source=0.18|lanes=11|flight=3.8684133|pulses=1|gapx=0.68|gapwidth=0.56|drift=0|curve=0.045|form=3
     - beat: 19.771461
       patternId: burst|x=0.3|y=0.32|source=0.22|travel=0.58|radius=0.47|count=22|rings=1|warning=2.46611|duration=1.4
     - beat: 31.8143148
@@ -1217,7 +1217,7 @@ MonoBehaviour:
     - beat: 180.44463
       patternId: burst|x=0.32|y=0.34|source=0.22|travel=0.58|radius=0.47|count=22|rings=1|warning=2.44467|duration=1.4
     - beat: 188.3186245
-      patternId: music_fan|source=0.18|lanes=15|flight=3.7150565|pulses=1|gapx=0.66|gapwidth=0.48|drift=-0.03|curve=0.06
+      patternId: music_fan|source=0.18|lanes=15|flight=3.7150565|pulses=1|gapx=0.66|gapwidth=0.48|drift=-0.03|curve=0.06|form=3
     - beat: 200.8387948
       patternId: music_fan|source=0.18|lanes=15|flight=3.7279231|pulses=1|gapx=0.66|gapwidth=0.48|drift=-0.03|curve=0.06
     - beat: 207.3422168
@@ -1229,7 +1229,7 @@ MonoBehaviour:
     - beat: 229.953428
       patternId: music_fan|source=0.35|lanes=13|flight=2|pulses=4|gapx=0.63|gapwidth=0.48|drift=-0.025|p1=1.002274|p2=2.004547|p3=2.993971
     - beat: 243.3299277
-      patternId: music_fan|source=0.82|lanes=17|flight=3.6139675|pulses=2|gapx=0.33|gapwidth=0.45|drift=0.02|curve=-0.055|p1=2.0045473
+      patternId: music_fan|source=0.82|lanes=17|flight=3.6139675|pulses=2|gapx=0.33|gapwidth=0.45|drift=0.02|curve=-0.055|p1=2.0045473|form=3
     - beat: 265.2006468
       patternId: music_fan|source=0.5|lanes=19|flight=3.3265027|pulses=2|gapx=0.65|gapwidth=0.46|drift=0|curve=0.055|p1=1.4684134
     - beat: 265.808129

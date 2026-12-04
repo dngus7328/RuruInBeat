@@ -73,3 +73,5 @@
 
 ## 2026-12-04 / ORCHESTRATION-RUNTIME-14A
 - 실제 동타 렌더링: 1ms 이내 L/R 한 쌍만 연결 이중 선 표시, 별도 75ms 연속음은 별도 순서/현재 판정으로 표시. 실제 기존 입력/판정창/점수/커서 규칙은 보존. 판정/리셋 시 연결 제거. 실제 음악 발사 `music_fan` 선택 form 1 방사형, 2 속도차 층, 3 양방향 곡선 구현. form 0 기본 유지. 테스트 2개 추가. 실제 Unity 미실행. 원복 e21c51592161178f827659d1212b5ba16c3f7072.
+
+- ORCHESTRATION-RUNTIME-14B: 일반 6곡 각 3개 공격에 실제 motion form 1~3 연결. 전체 노트·휠·공격 marker beat/기존 소스/위험 틈 및 판정 유지, JSON/asset 일치 및 비의도 변경 0 확인. [변경 내역](SongDesign/RUNTIME_FORMS_20261204.json). 형태별 실제 회피 경로 및 Unity 실행 검수 필요. main 미병합.

@@ -1647,7 +1647,7 @@ MonoBehaviour:
     - beat: 78.43356
       patternId: laser|x=0.58|angle=17|sweep=-34|width=0.1|warning=2.70448|duration=3.77476
     - beat: 100.2857736
-      patternId: music_fan|source=0.76|lanes=15|flight=3.1780705|pulses=2|gapx=0.33|gapwidth=0.47|drift=0.025|p1=0.988091
+      patternId: music_fan|source=0.76|lanes=15|flight=3.1780705|pulses=2|gapx=0.33|gapwidth=0.47|drift=0.025|p1=0.988091|form=2
     - beat: 105.417878
       patternId: music_fan|source=0.65|lanes=17|flight=2.254|pulses=3|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.510065|p2=3.004721
     - beat: 115.433615
@@ -1663,7 +1663,7 @@ MonoBehaviour:
     - beat: 179.749684
       patternId: laser|x=0.33|angle=-17|sweep=26|width=0.105|warning=2.71581|duration=2.51163
     - beat: 183.3255897
-      patternId: music_fan|source=0.5|lanes=23|flight=3.0336128|pulses=3|gapx=0.67|gapwidth=0.41|drift=-0.02|p1=2.0021844|p2=4.0043689
+      patternId: music_fan|source=0.5|lanes=23|flight=3.0336128|pulses=3|gapx=0.67|gapwidth=0.41|drift=-0.02|p1=2.0021844|p2=4.0043689|form=2
     - beat: 210.682298
       patternId: burst|x=0.29|y=0.37|source=0.22|travel=0.58|radius=0.62|count=28|rings=2|warning=2.94078|duration=1.4
     - beat: 220.400419
@@ -1687,7 +1687,7 @@ MonoBehaviour:
     - beat: 327.986129
       patternId: laser|x=0.63|angle=0|width=0.045|warning=2.582166|duration=2.611179
     - beat: 343.3369608
-      patternId: music_fan|source=0.24|lanes=17|flight=3.4235458|pulses=3|gapx=0.67|gapwidth=0.49|drift=0|p1=1.9961013|p2=3.4960785
+      patternId: music_fan|source=0.24|lanes=17|flight=3.4235458|pulses=3|gapx=0.67|gapwidth=0.49|drift=0|p1=1.9961013|p2=3.4960785|form=2
     - beat: 364.8299832
       patternId: music_fan|source=0.76|lanes=17|flight=3.3365372|pulses=1|gapx=0.33|gapwidth=0.46|drift=0
     - beat: 368.929571

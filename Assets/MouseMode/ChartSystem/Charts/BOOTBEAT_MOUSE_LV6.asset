@@ -1197,7 +1197,7 @@ MonoBehaviour:
     - beat: 35.460156
       patternId: music_fan|source=0.68|lanes=13|flight=3.0945462|pulses=3|gapx=0.33|gapwidth=0.47|drift=0.025|p1=0.5061794|p2=1.5074861
     - beat: 41.226023
-      patternId: music_fan|source=0.5|lanes=17|flight=3.2081257|pulses=3|gapx=0.66|gapwidth=0.46|drift=-0.04|p1=2.489063|p2=6.0290638
+      patternId: music_fan|source=0.5|lanes=17|flight=3.2081257|pulses=3|gapx=0.66|gapwidth=0.46|drift=-0.04|p1=2.489063|p2=6.0290638|form=1
     - beat: 54.967195
       patternId: laser|x=0.36|angle=-18|sweep=20|width=0.074|warning=2.2589|duration=2.25711
     - beat: 67.962803
@@ -1219,7 +1219,7 @@ MonoBehaviour:
     - beat: 134.956112
       patternId: music_fan|source=0.66|lanes=17|flight=4.5|pulses=4|gapx=0.62|gapwidth=0.43|drift=-0.035|p1=1.006012|p2=2.005467|p3=3.019872|wavesync=0,0.0074,-0.0015,-0.0015|relief=0.35
     - beat: 150.2000994
-      patternId: music_fan|source=0.5|lanes=15|flight=3.1368957|pulses=2|gapx=0.62|gapwidth=0.48|drift=0|p1=0.2508523
+      patternId: music_fan|source=0.5|lanes=15|flight=3.1368957|pulses=2|gapx=0.62|gapwidth=0.48|drift=0|p1=0.2508523|form=2
     - beat: 156.703484
       patternId: music_fan|source=0.65|lanes=13|flight=2|pulses=3|gapx=0.37|gapwidth=0.48|drift=0.025|p1=0.753257|p2=1.745642
     - beat: 163.462091
@@ -1247,7 +1247,7 @@ MonoBehaviour:
     - beat: 257.017107
       patternId: music_fan|source=0.36|lanes=23|flight=2.109924|pulses=3|gapx=0.65|gapwidth=0.42|drift=-0.035|p1=1.00429|p2=2.008597|wavesync=0,0,0
     - beat: 263.5397214
-      patternId: music_fan|source=0.5|lanes=21|flight=3.1786901|pulses=1|gapx=0.36|gapwidth=0.45|drift=0
+      patternId: music_fan|source=0.5|lanes=21|flight=3.1786901|pulses=1|gapx=0.36|gapwidth=0.45|drift=0|form=1
     - beat: 266.287642
       patternId: laser|x=0.22|angle=8|sweep=37|width=0.065|warning=3|duration=4.768661
     - beat: 266.287642
