@@ -201,7 +201,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             public RectTransform rollingMark;
             public Image wheelInputRing;
             public float wheelInputFlash;
-            public RectTransform wheelPulseBody, wheelPulseInner;
+            public RectTransform wheelPulseOutline, wheelPulseBody, wheelPulseInner;
             public float wheelBodyPulse, wheelBodyStrength;
             public int wheelMiddleMask;
             public int wheelMiddleCount;
@@ -2135,7 +2135,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             note.approach.localScale =
                 Vector3.one * GetReadableApproachScale();
 
-            AddImage(
+            RectTransform darkOutline = AddImage(
                 root,
                 "DarkOutline",
                 circleSprite,
@@ -2238,6 +2238,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 MouseModeNoteKind.Wheel
             )
             {
+                note.wheelPulseOutline = darkOutline;
                 note.wheelPulseBody = colorBody;
                 note.wheelPulseInner = innerCircle;
                 RectTransform inputRing = AddImage(
@@ -3269,6 +3270,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 root.localScale = hitPops[i].baseScale;
                 hitPops.RemoveAt(i);
             }
+            if (note.wheelPulseOutline != null) note.wheelPulseOutline.localScale = Vector3.one;
             if (note.wheelPulseBody != null) note.wheelPulseBody.localScale = Vector3.one;
             if (note.wheelPulseInner != null) note.wheelPulseInner.localScale = Vector3.one;
             Vector2 center = root.anchoredPosition;
@@ -3398,6 +3400,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             strength=Mathf.Max(strength,note.wheelBodyStrength*remaining*remaining);
             note.wheelBodyPulse=.13f;
             note.wheelBodyStrength=strength;
+            if(note.wheelPulseOutline!=null)note.wheelPulseOutline.localScale=Vector3.one*(1f+strength);
             note.wheelPulseBody.localScale=Vector3.one*(1f+strength);
             if(note.wheelPulseInner!=null)note.wheelPulseInner.localScale=Vector3.one*(1f+strength);
         }
@@ -3407,6 +3410,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             if(note.wheelBodyPulse<=0f)return;
             note.wheelBodyPulse=Mathf.Max(0f,note.wheelBodyPulse-Mathf.Max(0f,dt));
             float t=note.wheelBodyPulse/.13f, impact=note.wheelBodyStrength*t*t;
+            if(note.wheelPulseOutline!=null)note.wheelPulseOutline.localScale=Vector3.one*(1f+impact);
             if(note.wheelPulseBody!=null)note.wheelPulseBody.localScale=Vector3.one*(1f+impact);
             if(note.wheelPulseInner!=null)note.wheelPulseInner.localScale=Vector3.one*(1f+impact);
         }
@@ -4050,6 +4054,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             note.orderLabel = null;
             note.orderBadge = null;
             note.visualPriorityGroup = null;
+            note.wheelPulseOutline = null;
             note.wheelPulseBody = null;
             note.wheelPulseInner = null;
             note.wheelBodyPulse = 0f;

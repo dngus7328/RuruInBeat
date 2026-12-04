@@ -11,3 +11,5 @@
 - 사용자 요청: 타격감 먼저 개선, 레이저/폭탄 큰 공격 충격. 시작/원복 0d4fe6c898386324da3c91cb0397ce186982ec5e; 이 기록 포함 커밋. 레몬 소다 PR #65 및 모든 곡 데이터 불변.
 - 실제 Mouse/Tutorial Background leaf 및 chartPlayer 연결 확인. 기존 노트 종료 echo의 75ms 및 내부 급축소를 원인 후보로 확인. `MouseModeChartPlayer.cs`, `MouseModeBulletDirector.cs`, `MouseModeSongBackgroundUI.cs`의 시각 코드만 교정, `MouseRuntimeRulesEditModeTests.cs`의 이전 시각 목표를 신규 본체 확대/알파/충격 경계 테스트로 교체. 효과 OFF는 필수 약한 노트 반응만 남기고 대형 공격 흔들림 제거. 기존 사운드, 판정 및 공격 시간/충돌·저장 불변.
 - 검증: 실제 소스·씬 구조 대조, 신규 함수 경계 검사 추가. Unity 컴파일/영상 및 실제 플레이 NOT_RUN. 기존 자동 PCM 검사 7/7 생성 성공(실행 47149257913), 기존 EditMode 436/445 및 PlayMode 6/7, 음악성/채보 수정은 별도. 다음 AI: 신규 Actions 및 개발자 검수로 실제 타격/휠/레이저·폭탄/효과 OFF/일시정지/좌표 불변 확인 후 채보 교정 계속.
+
+- 후속 소스 점검: 휠의 ColorBody/InnerCircle/DarkOutline은 실제 형제 레이어. 확대 시 어두운 외곽선까지 동일 배율로 유지하도록 보완, 소멸/파괴 시 원복. 원복 83b6cc1e6d3e7f9cb5e6104dd46b96de2cbceaef. Unity 검수 대기.
