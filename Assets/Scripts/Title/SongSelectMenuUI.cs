@@ -951,6 +951,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         int target = Mathf.Clamp(pageIndex + direction, 0,
             PageCount - 1);
         if (target == pageIndex) return;
+        RuruSfx.Play(RuruSfx.Cue.Click);
         pageIndex = target;
         selectedIndex = target * PageSize;
         cartridgeClickArmed = false;
@@ -1132,6 +1133,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if (index < 0 || index >= matchedSongs.Count ||
             gameLaunchInProgress) return;
 
+        if(selectedIndex!=index)RuruSfx.Play(RuruSfx.Cue.Click);
         selectedIndex = index;
         pageIndex = selectedIndex / PageSize;
         difficultyIndex = 0;

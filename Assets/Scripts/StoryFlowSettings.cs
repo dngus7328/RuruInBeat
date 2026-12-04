@@ -106,8 +106,10 @@ public static class StoryFlow
         if(save.Data.completedStoryIds==null) save.Data.completedStoryIds=new List<string>();
         if(!save.Data.completedStoryIds.Contains(story.Id))
         {
+            int unlockedBefore=RuruSfx.UnlockedCount();
             save.Data.completedStoryIds.Add(story.Id);
             save.Save();
+            RuruSfx.CheckUnlock(unlockedBefore);
         }
     }
 

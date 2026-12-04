@@ -463,6 +463,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         RuruLocale.Bind(dialogueButtonLabel,introIndex == openingLines.Length - 1 ? "연습 시작" : "다음");
         ApplyStoryBackground(line, true);
         UpdatePortrait(line);
+        RuruSfx.ErrorLine(line);
         StartDialogueReveal();
     }
 
@@ -473,6 +474,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         if (dialogueTools != null && !dialogueTools.TryAcceptAction()) return;
         if (FinishCurrentDialogueReveal())
             return;
+        RuruSfx.Play(RuruSfx.Cue.DialogueNext);
         if (completed)
         {
             AdvanceClosing();
@@ -622,7 +624,9 @@ public sealed class MouseTutorialController : MonoBehaviour
                 {
                     visible += Time.unscaledDeltaTime * 20f;
                     if (advance) visible = count;
-                    profileText.maxVisibleCharacters = Mathf.Min(count, Mathf.FloorToInt(visible));
+                    int shown=Mathf.Min(count,Mathf.FloorToInt(visible));
+                    if(!advance)RuruSfx.TypeCharacters(profileText,profileText.maxVisibleCharacters,shown);
+                    profileText.maxVisibleCharacters = shown;
                     lineFinished = visible >= count;
                     autoWait = 0f;
                 }
@@ -632,6 +636,7 @@ public sealed class MouseTutorialController : MonoBehaviour
                     bool canAdvance = lineIndex != 0 || distanceMoved[0] >= 8f;
                     if (canAdvance && (advance || (auto && autoWait >= 1.8f)))
                     {
+                        RuruSfx.Play(RuruSfx.Cue.DialogueNext);
                         lineIndex++;
                         if (lineIndex >= lines.Count)
                         {
@@ -978,12 +983,14 @@ public sealed class MouseTutorialController : MonoBehaviour
         {
             if(dialogueTools!=null&&dialogueTools.Busy){yield return null;continue;}
             timer += Time.unscaledDeltaTime;
+            int before=visible;
             while (timer >= RuruDialogueLayout.SecondsPerCharacter && visible < total)
             {
                 timer -= RuruDialogueLayout.SecondsPerCharacter;
                 visible++;
                 dialogueText.maxVisibleCharacters = visible;
             }
+            RuruSfx.TypeCharacters(dialogueText,before,visible);
             yield return null;
         }
         dialogueText.maxVisibleCharacters = int.MaxValue;
@@ -1049,8 +1056,10 @@ public sealed class MouseTutorialController : MonoBehaviour
         SaveManager save = SaveManager.Instance;
         if (allStepsPassed && save != null && save.Data != null)
         {
+            int unlockedBefore=RuruSfx.UnlockedCount();
             save.Data.tutorialCompleted = true;
             save.Save();
+            if(!directPreview)RuruSfx.CheckUnlock(unlockedBefore);
         }
 
         guideRoot.SetActive(false);
@@ -1165,8 +1174,10 @@ public sealed class MouseTutorialController : MonoBehaviour
         var save=SaveManager.Instance;
         if(save!=null&&save.Data!=null&&!save.Data.tutorialCompleted)
         {
+            int unlockedBefore=RuruSfx.UnlockedCount();
             save.Data.tutorialSkipped=true;
             save.Save();
+            RuruSfx.CheckUnlock(unlockedBefore);
         }
     }
 

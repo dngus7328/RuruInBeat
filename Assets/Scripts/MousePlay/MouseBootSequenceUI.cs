@@ -173,6 +173,7 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
             Debug.Log("[Tutorial] Entering silent movement prelude", this);
             yield return tutorial.RunMovementPrelude();
             if (tutorial.IsLeavingPractice) yield break;
+            RuruSfx.Play(RuruSfx.Cue.MonitorClose);
             float closeElapsed = 0f;
             while (closeElapsed < .18f)
             {
@@ -195,6 +196,7 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         hudRevealStarted = true;
 
         // A short, horizontal power line appears in the screen center.
+        RuruSfx.Play(RuruSfx.Cue.MonitorOpen);
         float elapsed = 0f;
         while (elapsed < centerLineSeconds)
         {
@@ -600,6 +602,8 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         SetLineAlpha(bottomEdgeImage, 0.7f);
 
         // The screen closes toward the center, reversing the startup.
+        RuruSfx.StopCombat();
+        RuruSfx.Play(RuruSfx.Cue.MonitorClose);
         float elapsed = 0f;
         while (elapsed < powerOffSeconds)
         {

@@ -290,6 +290,7 @@ public sealed class MouseRhythmPauseUI : MonoBehaviour
 
             float duration = index == 3 ? goHoldSeconds : countStepSeconds;
             float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
+            if(elapsed<=0f)RuruSfx.Countdown(labels[index]);
             resumeText.text = labels[index];
             float pop = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / 0.22f), 3f);
             resumeRect.localScale = Vector3.one * Mathf.Lerp(1.16f, 1f, pop);

@@ -571,13 +571,16 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         string songId = selection != null && selection.data != null
             ? selection.data.songId : null;
         SaveManager save = SaveManager.Instance;
+        int unlockedBefore=RuruSfx.UnlockedCount();
         bool newBest = !failed && save != null &&
             save.RecordClearedSong(songId, score, chartPlayer.MaxCombo);
+        if(!failed)RuruSfx.CheckUnlock(unlockedBefore);
         int bestScore = save != null ? save.GetBestScore(songId) : score;
 
         PresentResult(selection,score,failed,newBest,bestScore,hitCount,
             perfect,great,good,miss,chartPlayer.MaxCombo,chartPlayer.EmptyClickCount,chartPlayer.AccuracyPercent,chartPlayer.TotalJudgementCount);
 
+        RuruSfx.StopCombat();
         chartPlayer.StopChart();
         if (bulletDirector != null)
             bulletDirector.enabled = false;
