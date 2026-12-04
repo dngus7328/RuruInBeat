@@ -27,6 +27,7 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
     public static RuruMenuMotion Attach(Button button)
     {
         if(!Application.isPlaying||button==null)return null;
+        RuruSfx.Attach(button);
         var existing=button.GetComponent<RuruMenuMotion>();
         if(existing!=null)return existing;
         if(button.GetComponent<TitleButtonAnimation>()!=null ||

@@ -1563,6 +1563,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             if (!shot.initialized)
             {
                 shot.initialized = true;
+                if(!shot.burstFragment&&now-shot.launch<=.09d)RuruSfx.Play(RuruSfx.Cue.Barrage);
                 if (shot.aimedAtLaunch)
                 {
                     Vector2 target = pinoLocal - shot.start;
@@ -2083,6 +2084,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 continue;
             }
             if (!shot.body.gameObject.activeSelf) shot.body.gameObject.SetActive(true);
+            if(!shot.hasLastPosition&&now-shot.launchTime<=.09d)RuruSfx.Play(RuruSfx.Cue.Barrage);
 
             float x, y;
             if (now <= shot.impactTime)
@@ -2464,7 +2466,10 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 bool bomb=a.spec.kind==AttackKind.Burst;
                 if ((bomb||a.spec.kind==AttackKind.Laser)&&
                     ShouldPlayAttackImpact(now,a.fireStart,a.fireEnd,bomb))
+                {
+                    RuruSfx.Play(bomb?RuruSfx.Cue.Bomb:RuruSfx.Cue.Laser);
                     PlayAttackImpact(bomb,a.fireStart,now);
+                }
             }
             if (now >= a.fireEnd)
             {

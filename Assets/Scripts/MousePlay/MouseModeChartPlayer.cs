@@ -410,6 +410,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             songAudio.volume=normal*gain;
         }
         private Text countdownText;
+        private string lastCountdownCue;
         private Font runtimeFont;
 
         private Texture2D circleTexture;
@@ -2879,6 +2880,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         private void CreateCountdownText()
         {
+            lastCountdownCue=null;
             if (runtimeFont == null)
             {
                 Debug.LogWarning(
@@ -2943,6 +2945,14 @@ namespace LuluInBeat.MouseMode.ChartSystem
             // Never reveal READY from the underlying legacy Text.
             countdownText.enabled = false;
 
+            double remaining = -songSeconds;
+            string cue=remaining>3d?"READY":remaining>2d?"3":remaining>1d?"2":remaining>0d?"1":"GO!";
+            if(lastCountdownCue!=cue)
+            {
+                lastCountdownCue=cue;
+                if(remaining>0d||songSeconds<.12d)RuruSfx.Countdown(cue);
+            }
+
             // The first playable note may be less than half a second into
             // the WAV. Dismiss GO before that hit rather than covering it.
             double firstHit = notes.Count > 0
@@ -2957,18 +2967,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 true
             );
 
-            double remaining = -songSeconds;
-
-            if (remaining > 3d)
-                countdownText.text = "READY";
-            else if (remaining > 2d)
-                countdownText.text = "3";
-            else if (remaining > 1d)
-                countdownText.text = "2";
-            else if (remaining > 0d)
-                countdownText.text = "1";
-            else
-                countdownText.text = "GO!";
+            countdownText.text = cue;
         }
 
         private Text CreateText(

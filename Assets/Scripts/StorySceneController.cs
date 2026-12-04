@@ -185,6 +185,7 @@ public sealed class StorySceneController : MonoBehaviour
             soundSource.Stop();
             if (line.sound != null) soundSource.PlayOneShot(line.sound);
         }
+        RuruSfx.ErrorLine(line);
     }
 
     public static Sprite Portrait(Sprite custom, Sprite[] common, int expression)
@@ -246,6 +247,7 @@ public sealed class StorySceneController : MonoBehaviour
         int count = Mathf.Min(total - visible, Mathf.FloorToInt(elapsed / step));
         if (count == 0) return;
         elapsed -= count * step;
+        RuruSfx.TypeCharacters(bodyLabel,visible,visible+count);
         visible += count;
         bodyLabel.maxVisibleCharacters = visible;
     }
@@ -269,6 +271,7 @@ public sealed class StorySceneController : MonoBehaviour
         if (!finished && story != null && story.HasLines)
         {
             var previous=story.lines[index];
+            if(!InPause)RuruSfx.Play(RuruSfx.Cue.DialogueNext);
             index++;
             SkipNullLines();
             if (index < story.lines.Length)

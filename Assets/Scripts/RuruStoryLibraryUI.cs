@@ -100,6 +100,7 @@ public sealed class RuruStoryLibraryUI
         selected=Mathf.Clamp(selected,0,Mathf.Max(0,episodes.Count-1));
         page=selected/PageSize;
         root.transform.SetAsLastSibling();RuruMenuFade.Open(root);
+        RuruSfx.NotifyUnlock();
         if(EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(null);
         Refresh();
     }

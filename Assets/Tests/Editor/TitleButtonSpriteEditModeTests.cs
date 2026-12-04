@@ -10,6 +10,19 @@ using UnityEngine.SceneManagement;
 public sealed class TitleButtonSpriteEditModeTests
 {
     [Test]
+    public void ProvidedSfxGainUsesExactlyMasterAndEffects()
+    {
+        Type type=Type.GetType("RuruSfx, Assembly-CSharp");
+        Assert.NotNull(type);
+        var gain=type.GetMethod("MixGain");
+        Assert.NotNull(gain);
+        foreach(float master in new[]{0f,.5f,1f})
+            foreach(float effects in new[]{0f,.5f,1f})
+                Assert.AreEqual(master*effects*.4f,
+                    (float)gain.Invoke(null,new object[]{master,effects,.4f}),.0001f);
+    }
+
+    [Test]
     public void ExistingMenuButtonsHaveAllThreeArtworkReferences()
     {
         const string path = "Assets/Scene/TitleScene.unity";

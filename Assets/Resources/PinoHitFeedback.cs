@@ -50,7 +50,11 @@ public sealed class PinoHitFeedback : MonoBehaviour
             RebuildTargets();
         }
         hitAt = Time.unscaledTime;
-        if (hitClip != null && source != null)
+        if (RuruSfx.Play(RuruSfx.Cue.Hit))
+        {
+            // Supplied cue replaces the legacy hit clip, not an extra layer.
+        }
+        else if (hitClip != null && source != null)
         {
             float gain = Mathf.Clamp01(volume);
             SaveManager save = SaveManager.Instance;

@@ -1,0 +1,213 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+// Presentation-only one-shots. Never owns chart timing, music or judgement.
+[DisallowMultipleComponent]
+public sealed class RuruSfx : MonoBehaviour
+{
+    public enum Cue { Click, DialogueNext, DialogueType, Unlock, ErrorDiscovery,
+        MonitorOpen, MonitorClose, Countdown, Go, Hit, Laser, Barrage, Bomb }
+    private struct Spec
+    {
+        public float start,end,gain,gap;
+        public bool combat;
+        public Spec(float start,float end,float gain,float gap,bool combat=false)
+        {this.start=start;this.end=end;this.gain=gain;this.gap=gap;this.combat=combat;}
+    }
+    // Measured source intervals, seconds. Original MP3s remain byte-identical.
+    private static readonly Spec[] Specs={
+        new Spec(.075f,.36f,.33f,.045f),
+        new Spec(.050f,.16f,.27f,.060f),
+        new Spec(.055f,.098f,.14f,.045f),
+        new Spec(.012f,.76f,.36f,.30f),
+        new Spec(.010f,.85f,.32f,.30f),
+        new Spec(.29f,1.19f,.40f,.15f),
+        new Spec(.090f,.35f,.34f,.15f),
+        new Spec(.19f,.67f,.32f,.12f),
+        new Spec(.012f,.55f,.38f,.15f),
+        new Spec(.070f,.31f,.34f,.10f,true),
+        new Spec(.012f,1.40f,.18f,.12f,true),
+        new Spec(.035f,.34f,.14f,.085f,true),
+        new Spec(.080f,1.10f,.22f,.10f,true)
+    };
+    private static RuruSfx instance;
+    private static bool unlockPending;
+    private AudioSource[] voices;
+    private AudioClip[] playable;
+    private float[] last;
+    private readonly HashSet<Button> bound=new HashSet<Button>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatic(){instance=null;unlockPending=false;}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Install()
+    {
+        if(instance!=null||!Application.isPlaying)return;
+        var host=new GameObject("RuruSfx_Runtime");
+        DontDestroyOnLoad(host);
+        instance=host.AddComponent<RuruSfx>();
+        instance.Prepare();
+        SceneManager.sceneLoaded+=instance.OnSceneLoaded;
+    }
+    public static float MixGain(float master,float sfx,float cueGain)
+        => Mathf.Clamp01(master)*Mathf.Clamp01(sfx)*Mathf.Clamp01(cueGain);
+    private static float CurrentGain(float cueGain)
+    {
+        var save=SaveManager.Instance;
+        return save!=null&&save.Data!=null
+            ? MixGain(save.Data.masterVolume,save.Data.sfxVolume,cueGain)
+            : Mathf.Clamp01(cueGain);
+    }
+    private void Prepare()
+    {
+        voices=new AudioSource[Specs.Length];playable=new AudioClip[Specs.Length];
+        last=new float[Specs.Length];
+        for(int i=0;i<Specs.Length;i++)
+        {
+            last[i]=-1000f;
+            var raw=Resources.Load<AudioClip>("RuruSfx/"+((Cue)i).ToString());
+            if(raw==null)continue;
+            playable[i]=Trim(raw,Specs[i]);
+            if(playable[i]==null)continue;
+            var voice=gameObject.AddComponent<AudioSource>();
+            voice.playOnAwake=false;voice.loop=false;voice.spatialBlend=0f;
+            voice.ignoreListenerPause=!Specs[i].combat;
+            voice.priority=Specs[i].combat?160:100;
+            voice.clip=playable[i];voices[i]=voice;
+        }
+    }
+    private static AudioClip Trim(AudioClip raw,Spec spec)
+    {
+        if(raw.samples<=0||raw.channels<=0)return null;
+        if(raw.loadState==AudioDataLoadState.Unloaded)raw.LoadAudioData();
+        int first=Mathf.Clamp(Mathf.RoundToInt(spec.start*raw.frequency),0,raw.samples-1);
+        int end=Mathf.Clamp(Mathf.RoundToInt(spec.end*raw.frequency),first+1,raw.samples);
+        int frames=end-first,channels=raw.channels;
+        var pcm=new float[frames*channels];
+        if(!raw.GetData(pcm,first))return null;
+        float peak=0f;
+        foreach(float v in pcm)peak=Mathf.Max(peak,Mathf.Abs(v));
+        float gain=peak>.00001f?Mathf.Min(2.5f,.70f/peak):1f;
+        int fadeIn=Mathf.Max(1,Mathf.RoundToInt(raw.frequency*.002f));
+        int fadeOut=Mathf.Max(1,Mathf.RoundToInt(raw.frequency*Mathf.Min(.025f,(end-first)/(float)raw.frequency*.2f)));
+        for(int n=0;n<frames;n++)
+        {
+            float envelope=Mathf.Min(1f,Mathf.Min(n/(float)fadeIn,(frames-1-n)/(float)fadeOut));
+            for(int ch=0;ch<channels;ch++)pcm[n*channels+ch]*=gain*envelope;
+        }
+        var clip=AudioClip.Create(raw.name+"_GameCue",frames,channels,raw.frequency,false);
+        if(!clip.SetData(pcm,0)){Destroy(clip);return null;}
+        return clip;
+    }
+    // True even at mute/throttle if replacement exists: never layer the old hit.
+    public static bool Play(Cue cue)
+    {
+        if(instance==null)Install();
+        if(instance==null||instance.voices==null)return false;
+        int i=(int)cue;
+        if(i<0||i>=Specs.Length||instance.voices[i]==null)return false;
+        var spec=Specs[i];
+        if(!Application.isFocused||spec.combat&&AudioListener.pause)return true;
+        float now=Time.unscaledTime;
+        if(now-instance.last[i]<spec.gap)return true;
+        instance.last[i]=now;
+        var voice=instance.voices[i];
+        voice.volume=CurrentGain(spec.gain);
+        voice.Stop();
+        if(voice.volume>0f)voice.Play();
+        return true;
+    }
+    public static void Countdown(string label)
+    {Play(label=="GO!"||label=="GO"?Cue.Go:Cue.Countdown);}
+    public static void TypeCharacters(TMP_Text text,int previous,int current)
+    {
+        if(text==null||current<=previous)return;
+        var info=text.textInfo;
+        for(int i=Mathf.Max(0,previous);i<Mathf.Min(current,info.characterCount);i++)
+        {
+            char c=info.characterInfo[i].character;
+            if(!char.IsWhiteSpace(c)&&!char.IsPunctuation(c)&&!char.IsControl(c))
+            {Play(Cue.DialogueType);return;}
+        }
+    }
+    public static void ErrorLine(StoryLine line)
+    {
+        // Exact existing Korean source cues, not translated text or keyword matches.
+        if(line!=null&&line.sound==null&&
+            ((line.speaker=="피노"&&line.text=="이건… 바이러스 반응?!")||
+              line.text=="점검 중인 피노의 옆에서 새로운 이상 신호가 튀어나왔다."))
+            Play(Cue.ErrorDiscovery);
+    }
+    public static void Attach(Button button)
+    {
+        if(!Application.isPlaying||button==null||button.name=="NextDialogue")return;
+        if(instance==null)Install();
+        if(instance==null||!instance.bound.Add(button))return;
+        button.onClick.AddListener(ButtonClicked);
+    }
+    private static void ButtonClicked(){Play(Cue.Click);}
+    private void OnSceneLoaded(Scene scene,LoadSceneMode mode)
+    {
+        StopAll();
+        bound.RemoveWhere(button=>button==null);
+        foreach(var root in scene.GetRootGameObjects())
+            foreach(var button in root.GetComponentsInChildren<Button>(true))Attach(button);
+    }
+    public static void StopCombat()
+    {
+        if(instance==null||instance.voices==null)return;
+        for(int i=0;i<Specs.Length;i++)
+            if(Specs[i].combat&&instance.voices[i]!=null)instance.voices[i].Stop();
+    }
+    public static int UnlockedCount()
+    {
+        if(!Application.isPlaying)return -1;
+#if UNITY_EDITOR
+        if(RuruEditorQARunner.Active)return -1;
+#endif
+        var save=SaveManager.Instance;
+        var settings=Resources.Load<StoryFlowSettings>("StoryFlowSettings");
+        if(save==null||save.Data==null||settings==null||settings.episodes==null)return -1;
+        int clears=StoryFlow.CountClears(save.Data,Resources.Load<SongSelectChartCatalog>("SongSelectChartCatalog"));
+        int count=0;
+        foreach(var episode in settings.episodes)
+            if(StoryFlow.IsUnlocked(episode,save.Data,clears))count++;
+        return count;
+    }
+    public static void CheckUnlock(int before)
+    {if(before>=0&&UnlockedCount()>before)unlockPending=true;}
+    public static void NotifyUnlock()
+    {
+        if(unlockPending&&!SceneLoadingTransition.IsLoading&&Application.isFocused)
+        {unlockPending=false;Play(Cue.Unlock);}
+    }
+    private void Update()
+    {
+        if(voices==null)return;
+        for(int i=0;i<voices.Length;i++)
+        {
+            var v=voices[i];if(v==null)continue;
+            v.volume=CurrentGain(Specs[i].gain);
+            if(Specs[i].combat&&AudioListener.pause&&v.isPlaying)v.Stop();
+        }
+        if(SceneManager.GetActiveScene().name=="SongSelectScene")NotifyUnlock();
+    }
+    private void StopAll()
+    {
+        if(voices==null)return;
+        for(int i=0;i<voices.Length;i++)
+        {if(voices[i]!=null)voices[i].Stop();last[i]=-1000f;}
+    }
+    private void OnApplicationFocus(bool focus){if(!focus)StopAll();}
+    private void OnDestroy()
+    {
+        SceneManager.sceneLoaded-=OnSceneLoaded;
+        if(instance==this)instance=null;
+        foreach(var button in bound)if(button!=null)button.onClick.RemoveListener(ButtonClicked);
+        if(playable!=null)foreach(var clip in playable)if(clip!=null)Destroy(clip);
+    }
+}
