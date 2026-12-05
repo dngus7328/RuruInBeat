@@ -185,9 +185,16 @@ public class PinoMouseCursorUI : MonoBehaviour
             return;
         }
 
+        // The authored collider offset is in the old pivot's local space.
+        // Preserve its position relative to the sprite when centering the pivot.
+        Vector2 oldRectCenter = pinoRect.rect.center;
+        CircleCollider2D localHitbox = GetComponent<CircleCollider2D>();
         pinoRect.anchorMin = new Vector2(0.5f, 0.5f);
         pinoRect.anchorMax = new Vector2(0.5f, 0.5f);
         pinoRect.pivot = new Vector2(0.5f, 0.5f);
+        if (localHitbox != null)
+            localHitbox.offset = RebaseHitboxOffset(localHitbox.offset,
+                oldRectCenter, pinoRect.rect.center);
 
         pinoImage.raycastTarget = false;
         pinoImage.preserveAspect = true;
@@ -202,6 +209,13 @@ public class PinoMouseCursorUI : MonoBehaviour
         }
         sourceRenderer.enabled = false;
         BuildSharedArtPauseMenuIfEmpty();
+    }
+
+    // Offset relative to the image center stays invariant across pivot changes.
+    public static Vector2 RebaseHitboxOffset(Vector2 offset,
+        Vector2 oldRectCenter, Vector2 newRectCenter)
+    {
+        return offset - oldRectCenter + newRectCenter;
     }
 
     private void Start()
