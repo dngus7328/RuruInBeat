@@ -100,6 +100,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private readonly SongEntry[] carouselEntries=new SongEntry[CarouselSlots];
     private readonly Rect[] carouselFrom=new Rect[CarouselSlots], carouselTo=new Rect[CarouselSlots];
     private float carouselMotion=1f;
+    private Vector2 backHeaderParentSize=new Vector2(-1f,-1f);
     private bool carouselInitialized;
     private int carouselStep;
     private Image carouselLevelPlate;
@@ -1250,12 +1251,12 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             SongSelectAuthoredArt.Layer(bg,"AuthoredHeader",SongSelectAuthoredArt.Load("01_Header"),new Vector2(0,.73f),Vector2.one);
             // Footer belongs to the same fitted stage as its labels, below.
         }
-        TextAt(ChildText("PageHeading"),244,14,350,70,42,RuruConsoleUI.Ink);
-        SongSelectAuthoredArt.ButtonFace(backButton,"03_Back",true);
+        TextAt(ChildText("PageHeading"),208,14,350,70,42,RuruConsoleUI.Ink);
         if(backButton!=null)
         {
-            PlacePixels(backButton.transform as RectTransform,64,20,172,102);
+            RuruConsoleUI.ApplyStoryBackArtwork(backButton);
             var c=backButton.GetComponentInChildren<TMP_Text>(true);if(c!=null)c.enabled=false;
+            RefreshBackHeaderGeometry();
         }
         SongSelectAuthoredArt.ButtonFace(storyLibraryButton,"06_Story",false);
         if(storyLibraryButton!=null)
@@ -1400,6 +1401,24 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     internal static void PlacePixels(RectTransform rt,float x,float y,float w,float h)
     {
         Place(rt,x/1920f,1-(y+h)/1080f,(x+w)/1920f,1-y/1080f);
+    }
+    private void RefreshBackHeaderGeometry()
+    {
+        if(!CarouselActive||backButton==null)return;
+        var rt=backButton.transform as RectTransform;
+        var parent=rt!=null?rt.parent as RectTransform:null;
+        if(parent==null)return;
+        Vector2 size=parent.rect.size;
+        if(size.x<=0f||size.y<=0f||size==backHeaderParentSize)return;
+        backHeaderParentSize=size;
+        Rect r=RuruConsoleUI.StoryReferenceRect(size,new Rect(RuruConsoleUI.StoryBackX,RuruConsoleUI.StoryBackY,RuruConsoleUI.StoryBackWidth,RuruConsoleUI.StoryBackHeight));
+        Place(rt,r.x/size.x,1f-r.yMax/size.y,r.xMax/size.x,1f-r.y/size.y);
+        var heading=ChildText("PageHeading");
+        if(heading!=null&&heading.rectTransform.parent==parent)
+        {
+            Rect h=RuruConsoleUI.StoryReferenceRect(size,new Rect(208,14,350,70));
+            Place(heading.rectTransform,h.x/size.x,1f-h.yMax/size.y,h.xMax/size.x,1f-h.y/size.y);
+        }
     }
     private static void FitStage(RectTransform rt)
     {
@@ -1897,7 +1916,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     private void Update()
     {
-        if(CarouselActive&&carouselMotion<1)TickCarousel(Time.unscaledDeltaTime);
+        if(CarouselActive){RefreshBackHeaderGeometry();if(carouselMotion<1)TickCarousel(Time.unscaledDeltaTime);}
         if(carouselStoryAlert!=null&&carouselStoryAlert.gameObject.activeInHierarchy)
         {
             // Slow color-only breathing; no resizing or distracting flashes.
