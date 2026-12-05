@@ -739,3 +739,7 @@
 
 ## 2026-12-06 / TITLE-FRAME-ASSET-SEPARATION
 - 사용자 타이틀 새 시안의 프레임만 분리 요청. 기준 main 6401f97a825be0fdba8d7ae47e95d43850c6d94b 및 제작·인계·이미지 명세 확인. `루루_인_비트_타이틀_화면.png` 시안 기준 상단 띠/우측 메뉴 색면/하단 띠를 벡터 재구성, 원화·로고·버튼·문구 제외. 가려진 색면은 제작 판단으로 복원. 1920×1080 RGBA 3종 및 합본, SVG, 중앙 정렬·레이어 순서 Layout.json 제공. PNG 크기/알파 끝점·ZIP 무결성 및 단독 합성 시각 확인 PASS. 실제 원본 아트 위 레이어/Unity 실행·배치 검수 NOT_RUN. 사용자 전달물 Ruru_Title_Frame.png 및 Ruru_Title_Frame_Parts.zip, 프로젝트 코드/씬/자산 변경 없음.
+
+## 2026-12-06 / BACK-BUTTON-SHARED-STORY-ART-FIX
+- 사용자 PR #98 적용 후 실제 선곡/설정 스크린샷에서 뒤로가기 외형·크기·위치 불일치 지적. 기준 main 6401f97a825be0fdba8d7ae47e95d43850c6d94b, AGENTS/인덱스/변경표/인계/UI 명세 및 실제 씬 BackToTitle의 자식 targetGraphic/스토리·설정·선곡 코드 대조. 원본 5종 PNG 실물 확인: 이전에는 서로 다른 얼굴/화살표 및 선곡 preserveAspect=true라 같은 RectTransform 수치만으로 동일한 외형을 만들 수 없었음.
+- 기존 스토리 C02_BackButton/C03_BackArrow를 공통화, RuruConsoleUI.ApplyStoryBackArtwork로 동일 이미지, 화살표 .27/.24~.73/.76 앵커, 동일 비율 정책 및 입력 피드백 적용. 기존 클릭 리스너 보존. 스토리 기준 172×102, 좌상단 16,10(세 화면 동일 위치 통일은 제작 판단), 설정 고정 16:9 스테이지/스토리 fit 스테이지/선곡 부모 크기 변경에 따른 동일 fit rect 사용. 선곡 제목 x208로 최소 재배치. 기존 PNG·씬 YAML·검색·모션·게임 로직 불변. main 수정 bea4682b07f82c67cd586f7181f24547686c43f6, 9b806561eb2a4db84904b1fd7753a016140c7d2c, 257feeb6c76fcc8c39b3432aefac4610f70ead77, 46505eeaa64e845538391845605b95c1634b402c. 5개 해상도/화면비 독립 좌표 계산 PASS 및 Editor 회귀 추가 8a685b1fa89e64311ed6d1e8293abc1bd072e731. Unity 컴파일/실제 세 화면 렌더·클릭 검수 NOT_RUN. 사용자 실화면 결과와 코드 수치 일치 검증은 구분한다.
