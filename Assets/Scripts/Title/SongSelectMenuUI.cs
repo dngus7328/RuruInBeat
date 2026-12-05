@@ -1281,7 +1281,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             if(selectedTitle!=null)selectedTitle.alignment=TextAlignmentOptions.MidlineLeft;
             TextAt(selectedSongOriginalName,255,1008,432,28,22,ink);
             if(selectedSongOriginalName!=null)selectedSongOriginalName.alignment=TextAlignmentOptions.MidlineLeft;
-            TextAt(artistLabel,720,1008,510,28,22,ink);
+            TextAt(artistLabel,700,1006,400,22,20,ink);
             if(artistLabel!=null)artistLabel.alignment=TextAlignmentOptions.MidlineLeft;
             TextAt(selectedLevel,700,949,155,53,28,ink);
             TextAt(selectedBpm,870,943,240,64,31,ink);
