@@ -153,7 +153,7 @@ public class SettingsPopLayoutEditModeTests
     [TestCase("GREAT",92d)]
     [TestCase("GOOD",-118d)]
     [TestCase("MISS",double.NaN)]
-    public void PracticeVerdictAndTimingUseIndependentUntruncatedText(string grade,double error)
+    public void PracticeVerdictAndTimingUseGameplayRenderer(string grade,double error)
     {
         var canvas=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));
         try
@@ -173,14 +173,24 @@ public class SettingsPopLayoutEditModeTests
             var root=rt.Find("PracticeJudge_0");
             Assert.NotNull(root);Assert.IsTrue(root.gameObject.activeSelf);
             Assert.IsNull(root.GetComponent<TMPro.TMP_Text>());
-            var verdict=root.Find("Verdict").GetComponent<TMPro.TMP_Text>();
-            var timing=root.Find("InputTimingError").GetComponent<TMPro.TMP_Text>();
+            var visual=root.Find("RhythmJudgementVisual");
+            Assert.NotNull(visual);
+            var verdict=visual.GetComponent<TMPro.TMP_Text>();
+            var timing=visual.Find("RhythmTimingText").GetComponent<TMPro.TMP_Text>();
+            Assert.That(verdict.fontSize,Is.EqualTo(40.3f).Within(.001f));
+            Assert.AreEqual(TMPro.FontStyles.Bold,verdict.fontStyle);
+            Assert.That(verdict.characterSpacing,Is.EqualTo(.8f).Within(.001f));
+            Assert.IsTrue(verdict.enableVertexGradient);
+            Assert.That(timing.fontSize,Is.EqualTo(18f));
+            Assert.AreEqual(new Vector2(360f,92f),verdict.rectTransform.sizeDelta);
             Assert.AreEqual(grade,verdict.text);
             Assert.AreEqual(TMPro.TextOverflowModes.Overflow,verdict.overflowMode);
             Assert.AreEqual(TMPro.TextOverflowModes.Overflow,timing.overflowMode);
             Assert.AreEqual(grade!="MISS"&&!double.IsNaN(error)&&Math.Abs(error)>=15d,timing.gameObject.activeSelf);
             Assert.AreSame(root,verdict.transform.parent);
-            Assert.AreSame(root,timing.transform.parent);
+            Assert.AreSame(visual,timing.transform.parent);
+            type.GetMethod("ApplyVerdictFrame",flags).Invoke(preview,new object[]{0,.02f});
+            Assert.Greater(visual.GetComponent<CanvasGroup>().alpha,0f);
             verdict.ForceMeshUpdate();
             Assert.AreEqual(grade.Length,verdict.textInfo.characterCount);
             for(int i=0;i<grade.Length;i++)Assert.IsTrue(verdict.textInfo.characterInfo[i].isVisible,grade+" glyph "+i);

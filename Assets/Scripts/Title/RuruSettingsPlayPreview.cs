@@ -27,7 +27,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     // One independent, non-interactive verdict per resolved note. These are
     // siblings of the notes so removing a note does not remove its feedback.
     private readonly TMP_Text[] verdicts=new TMP_Text[4],timings=new TMP_Text[4];
-    private readonly RectTransform[] verdictRoots=new RectTransform[4];
+    private readonly RectTransform[] verdictRoots=new RectTransform[4],verdictVisuals=new RectTransform[4];
+    private readonly CanvasGroup[] verdictGroups=new CanvasGroup[4];
     private readonly string[] verdictGrades=new string[4];
     private readonly Vector2[] verdictOrigins=new Vector2[4];
     private readonly float[] verdictStarted=new float[4];
@@ -50,12 +51,10 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     // to fit the existing 467x542 practice area, not a full gameplay field.
     private const float Diameter=78f,Period=5.25f,Lead=1.75f,RingScale=3.3f;
     private const float FinishHold=.16f,FinishFade=.36f;
-    // Match the production verdict's 104-unit note baseline and 320ms
-    // animation. Scale only the geometry to the 78-unit practice notes.
-    private const float VerdictRatio=Diameter/104f;
-    private const float VerdictWidth=210f*VerdictRatio,VerdictHeight=56f*VerdictRatio;
-    private const float TimingOffset=42f*VerdictRatio,TimingHeight=24f*VerdictRatio;
-    private const float VerdictLifetime=.32f,VerdictFade=.18f,VerdictRise=24f*VerdictRatio;
+    // The actual Mouse/Tutorial scene settings, not the script defaults.
+    // Only the overall reference-pixel scale changes for the practice field.
+    private const float VerdictRatio=Diameter/MouseRhythmPresentationUI.ReferenceNoteDiameter;
+    private const float VerdictLifetime=MouseRhythmPresentationUI.ReferenceFeedbackLifetime;
 
     public void Initialize(RuruSettingsPopLayout layout)
     {
@@ -93,49 +92,21 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     {
         for(int i=0;i<verdicts.Length;i++)
         {
-            // The animation container has no text component. The primary
-            // verdict and timing readout are independent sibling graphics.
             var go=new GameObject("PracticeJudge_"+i,typeof(RectTransform));
             go.layer=field.gameObject.layer;
             var root=(RectTransform)go.transform;
             root.SetParent(field,false);
             root.anchorMin=root.anchorMax=new Vector2(0f,1f);
             root.pivot=new Vector2(.5f,.5f);
-            root.sizeDelta=new Vector2(VerdictWidth,VerdictHeight);
+            root.sizeDelta=new Vector2(210f,42f);
             verdictRoots[i]=root;
-            verdicts[i]=CreateVerdictText(root,"Verdict",30f,new Vector2(VerdictWidth,VerdictHeight),0f);
-            timings[i]=CreateVerdictText(root,"InputTimingError",14f*VerdictRatio,
-                new Vector2(196f*VerdictRatio,TimingHeight),-TimingOffset);
+            verdictVisuals[i]=MouseRhythmPresentationUI.CreateJudgementVisual(root,"",null,
+                RuruConsoleUI.Font(),MouseRhythmPresentationUI.ReferenceJudgementFontSize,
+                MouseRhythmPresentationUI.ReferenceJudgementLetterSpacing,out verdictGroups[i],true);
+            verdicts[i]=verdictVisuals[i].GetComponent<TMP_Text>();
+            timings[i]=verdictVisuals[i].Find("RhythmTimingText").GetComponent<TMP_Text>();
             root.gameObject.SetActive(false);
         }
-    }
-
-    private static TMP_Text CreateVerdictText(RectTransform parent,string name,float size,Vector2 dimensions,float y)
-    {
-        var go=new GameObject(name,typeof(RectTransform),typeof(TextMeshProUGUI));
-        go.layer=parent.gameObject.layer;
-        var label=go.GetComponent<TextMeshProUGUI>();
-        var rt=label.rectTransform;
-        rt.SetParent(parent,false);
-        rt.anchorMin=rt.anchorMax=rt.pivot=new Vector2(.5f,.5f);
-        rt.sizeDelta=dimensions;
-        rt.anchoredPosition=new Vector2(0f,y);
-        label.font=RuruConsoleUI.Font();
-        label.fontSize=size;
-        label.fontStyle=FontStyles.Normal;
-        label.fontWeight=FontWeight.Regular;
-        label.alignment=TextAlignmentOptions.Center;
-        label.margin=Vector4.zero;
-        label.enableAutoSizing=false;
-        label.enableWordWrapping=false;
-        // Ordinary console captions inherit Ellipsis, which may suppress
-        // a complete grade in a small fixed-height rect. The field mask
-        // still limits all rendering to the existing practice area.
-        label.overflowMode=TextOverflowModes.Overflow;
-        label.raycastTarget=false;
-        label.outlineColor=new Color32(26,23,41,191);
-        label.outlineWidth=.12f;
-        return label;
     }
 
     private MouseModeNoteKind Kind(int i)=>right[i]?MouseModeNoteKind.Right:MouseModeNoteKind.Left;
@@ -406,17 +377,23 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         }
     }
 
-    // Coordinates are top-left practice pixels. As in ShowFeedback in the
-    // chart player, the verdict is centred below the actual judged note.
-    // Reserve the peak pop and timing readout within the existing mask.
+    // The actual chart player starts below the note using its 42px legacy
+    // parent. Keep that relative location and reserve the animated text bounds.
     public static Vector2 VerdictOrigin(Vector2 center,Vector2 area,string grade)
     {
-        float peak=MouseModeChartPlayer.JudgementLabelImpact(grade);
-        float marginX=VerdictWidth*.5f*peak;
-        float minY=VerdictRise+VerdictHeight*.5f*peak;
-        float maxY=area.y-(TimingOffset+TimingHeight*.5f)*peak;
+        return FitVerdictOrigin(center,area,grade,210f);
+    }
+
+    private static Vector2 FitVerdictOrigin(Vector2 center,Vector2 area,string grade,float width)
+    {
+        float peak=MouseModeChartPlayer.JudgementLabelImpact(grade)*
+            MouseRhythmPresentationUI.ReferenceJudgementStartScale;
+        float marginX=width*.5f*VerdictRatio*peak;
+        float minY=46f*VerdictRatio*peak+24f*VerdictRatio;
+        float maxY=area.y-48f*VerdictRatio*peak-24f*VerdictRatio;
         float x=area.x>=2f*marginX?Mathf.Clamp(center.x,marginX,area.x-marginX):area.x*.5f;
-        float y=maxY>=minY?Mathf.Clamp(center.y+Diameter*.5f+18f*VerdictRatio+VerdictHeight*.5f,minY,maxY):area.y*.5f;
+        float below=Diameter*.5f+(MouseRhythmPresentationUI.ReferenceBelowNoteGap+21f)*VerdictRatio;
+        float y=maxY>=minY?Mathf.Clamp(center.y+below,minY,maxY):area.y*.5f;
         return new Vector2(x,y);
     }
 
@@ -427,15 +404,13 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         var timing=timings[index];
         verdictGrades[index]=grade;
         verdictStarted[index]=Time.unscaledTime;
-        verdictOrigins[index]=VerdictOrigin(positions[index],field.rect.size,grade);
-        RuruConsoleUI.EnsureGlyphs(verdict.font,grade);
-        verdict.text=grade;
-        verdict.fontSize=Mathf.Round(25f*(grade=="PERFECT"?40f/26f:grade=="GREAT"?36f/26f:grade=="GOOD"?32f/26f:34f/26f)*VerdictRatio);
-        verdict.color=MouseModeChartPlayer.JudgementColor(grade);
+        MouseRhythmPresentationUI.SetJudgementText(verdict,grade);
         bool showTiming=grade!="MISS"&&!double.IsNaN(inputErrorMilliseconds)&&!double.IsInfinity(inputErrorMilliseconds)&&Math.Abs(inputErrorMilliseconds)>=15d;
         timing.text=showTiming?MouseModeChartPlayer.TimingDeviationLabel(inputErrorMilliseconds):"";
         if(showTiming)RuruConsoleUI.EnsureGlyphs(timing.font,timing.text);
-        timing.color=new Color(.82f,.78f,.86f,.93f);
+        float width=Mathf.Max(210f,verdict.GetPreferredValues(grade).x+8f);
+        if(showTiming)width=Mathf.Max(width,timing.GetPreferredValues(timing.text).x+8f);
+        verdictOrigins[index]=FitVerdictOrigin(positions[index],field.rect.size,grade,width);
         verdictRoots[index].SetAsLastSibling();
         verdictRoots[index].gameObject.SetActive(true);
         timing.gameObject.SetActive(showTiming);
@@ -446,17 +421,18 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
 
     private void ApplyVerdictFrame(int index,float elapsed)
     {
-        var verdict=verdicts[index];
         string grade=verdictGrades[index];
         float progress=Mathf.Clamp01(elapsed/VerdictLifetime);
         float eased=1f-(1f-progress)*(1f-progress);
+        Vector2 rise=Vector2.up*24f*eased;
         Vector2 origin=verdictOrigins[index];
-        verdictRoots[index].anchoredPosition=new Vector2(origin.x,-origin.y+VerdictRise*eased);
-        verdictRoots[index].localScale=Vector3.one*MouseModeChartPlayer.JudgementLabelScale(grade,progress);
-        Color tint=MouseModeChartPlayer.JudgementColor(grade);
-        tint.a=1f-Mathf.Clamp01((elapsed-(VerdictLifetime-VerdictFade))/VerdictFade);
-        verdict.color=tint;
-        timings[index].color=new Color(.82f,.78f,.86f,(1f-progress)*.93f);
+        // Reproduce the same parent pop and rise, and the shared final
+        // renderer cancels the rise as in actual gameplay.
+        verdictRoots[index].anchoredPosition=new Vector2(origin.x,-origin.y)+rise*VerdictRatio;
+        verdictRoots[index].localScale=Vector3.one*(VerdictRatio*MouseModeChartPlayer.JudgementLabelScale(grade,progress));
+        MouseRhythmPresentationUI.ApplyJudgementMotion(verdictVisuals[index],verdictGroups[index],
+            -rise,elapsed,MouseRhythmPresentationUI.ReferenceJudgementStartScale,
+            MouseRhythmPresentationUI.ReferenceJudgementDuration);
     }
 
     private void UpdateVerdicts()
