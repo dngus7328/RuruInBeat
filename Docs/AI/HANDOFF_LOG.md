@@ -595,3 +595,7 @@
 
 ## 2026-12-06 / SONG-SELECT-UI-MAIN-MERGE
 - 사용자 적용 안 됨 보고. main 959f36335e2b1f25d725a45e22377a36c9029c24에는 PR #79 후보 23b8382f3efcbb7cf937827a0904721949c11890 미반영 상태였음. 요청한 UI 교체 및 기존 중요 수정 병합 승인에 따라 변경 범위 4파일·충돌 없음 확인 후 PR #79 병합 190f67e63821d0fd070272ff158a19cbf8764ff9. main에서 두 실제 C# 연결 확인. 원본 씬 직렬화는 그대로이며 Awake/Initialize 실행 시 신규 UI 표시(편집 모드 미리보기 변경 없음). CI 47533414722 병합 시 진행 중, 실제 Unity 컴파일/PlayMode/화면 검수 미확정. 다음은 main pull 후 Play Mode 및 CI 확인; Edit Mode에서도 새 UI가 필요한 경우 별도 씬 연결 검토.
+
+
+## 2026-12-06 / SETTINGS-TITLE-TILT-REDUCTION
+- 사용자 실제 설정 제목 캡처에서 5.3° 과도 지적. 기준 main dfe3deb1694bbc14de80a3076433f37a852e91a6, AGENTS/인덱스/변경표/인계/UI 세부 명세 및 실제 설정 코드/언어 회귀 검사 대조. 제목만 Z 2.5°로 완화(제작 판단), 중심/크기/이탤릭/언어/기타 UI 유지. PR #80 후보 f6197518de65fcec4b76ec7c49a2fe0cc3a882d6, main 병합 e755922ee0dc2f6410c94351a229fdc26ee7d7e0. 두 파일 diff 및 main 각도 확인. 새 CI/Unity 렌더 검수 미확정. 다음은 사용자 실화면 확인.
