@@ -758,3 +758,6 @@
 
 ## 2026-12-06 / ALPHA-PLAYER-README-DRAFT
 - 사용자 교수님 제출용 1차 데모 README 추천 요청. 기준 main 68699347b26a4b08a5b9667e9921a931f50dd889 및 AGENTS/인계/인덱스/변경표/기존 README/열린 PR 확인. 플레이어 배포용 README.txt 초안 제안: Alpha 0.1.0(제안), Windows, 마우스 조작/ESC, 튜토리얼+일반곡 6개, 스토리/기록/설정, 1차 게임성 및 2차 상품성 평가, 개발 중인 부분과 AI 활용 고지. 실제 배포판 버전/실행/권리 확인 별도. 저장소 README 및 코드/에셋 변경 없음.
+
+## 2026-12-06 / ALPHA-CREDITS-LICENSE-PLACEHOLDER
+- 사용자 게임 내 정보/라이선스 문구가 비어 있는 캡처 제시. 기준 main 4cf0b6f657041f0e759798d50e136827c31b53a3 및 AGENTS/인계/인덱스/변경표/RESOURCE_REGISTER/열린 PR, CreditsPanelController.cs, RuruSfx.cs, Packages/manifest.json, 실제 파일 목록 확인. InfoSource는 외부 리소스 확인 중, CreditsSource는 음악 확인 중. Paperlogy와 M PLUS 1p Bold의 OFL 1.1 공식 원문, Pixabay 라이선스 요약 및 Suno 권리 안내 확인. 실제 게임 내 간략 고지와 배포용 THIRD_PARTY_NOTICES.txt의 상세 원문 분리 권장. Pixabay 기록은 교체된 AUD-EXT-002를 현재 사용 목록에서 제외하고 실제 음원별 원본 URL/권리와 기존 판정음·곡 제작 권리 확인 필요. Suno 개별 곡 제작·구독 증빙 미확인. 게임 코드/씬/배포판 미변경.
