@@ -151,8 +151,9 @@ public sealed class StorySceneController : MonoBehaviour
         if(!pause) dialogueTools.Record(speakerLabel.text,RuruLocale.Translate(line.text));
         var bodyRect=bodyLabel.rectTransform;
         bodyRect.anchorMax=new Vector2(bodyRect.anchorMax.x,narration?.88f:.70f);
-        bodyLabel.color=RuruDialogueLayout.Cream;
-        speakerLabel.color = line.speaker == "피노" ? RuruConsoleUI.Mint : RuruConsoleUI.Lilac;
+        bodyLabel.color=RuruConsoleUI.Ink;
+        speakerLabel.color=RuruConsoleUI.Ink;
+        RuruDialogueLayout.UpdateSpeakerNameplate(speakerLabel);
         bodyLabel.maxVisibleCharacters = int.MaxValue;
         RuruLocale.Render(bodyLabel,pause ? "" : line.text ?? "");
         bodyLabel.ForceMeshUpdate();

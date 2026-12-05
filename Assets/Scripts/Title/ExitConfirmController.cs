@@ -60,7 +60,18 @@ public class ExitConfirmController : MonoBehaviour
         }
         if(messageText!=null){messageText.color=RuruConsoleUI.Ink;messageText.font=RuruConsoleUI.Font();messageText.enableAutoSizing=true;messageText.fontSizeMin=20;messageText.fontSizeMax=36;}
         CompactPopup(confirmPanel.transform,messageText,yesButton,noButton);
+        var panel=root.Find("Image")?.GetComponent<Image>();
+        var sprite=RuruSettingsPopLayout.Asset("01_ConfirmPanel");
+        if(panel!=null&&sprite!=null)
+        {
+            panel.sprite=sprite;panel.overrideSprite=null;panel.type=Image.Type.Simple;
+            panel.color=Color.white;panel.preserveAspect=true;
+            panel.rectTransform.sizeDelta=new Vector2(840,361.2f);
+        }
+        if(messageText!=null){messageText.rectTransform.sizeDelta=new Vector2(692,120);messageText.rectTransform.anchoredPosition=new Vector2(0,45);}
         StyleChoice(yesButton,false);StyleChoice(noButton,true);
+        if(yesButton!=null){var rt=(RectTransform)yesButton.transform;rt.sizeDelta=new Vector2(280,80.33f);rt.anchoredPosition=new Vector2(-170,-90);}
+        if(noButton!=null){var rt=(RectTransform)noButton.transform;rt.sizeDelta=new Vector2(280,80.33f);rt.anchoredPosition=new Vector2(170,-90);}
     }
 
     public static void CompactPopup(Transform root,TMP_Text message,Button yes,Button no)
@@ -107,10 +118,10 @@ public class ExitConfirmController : MonoBehaviour
     {
         if(button==null)return;
         var image=button.targetGraphic as Image;
-        if(image!=null){image.sprite=primary?RuruConsoleUI.MainKey:RuruConsoleUI.AltKey;image.type=Image.Type.Sliced;image.color=Color.white;}
+        if(image!=null){image.sprite=RuruSettingsPopLayout.Asset(primary?"02_Action_Selected":"02_Action_Normal");image.type=Image.Type.Simple;image.color=Color.white;}
         foreach(var label in button.GetComponentsInChildren<TMP_Text>(true))
-        {label.color=primary?RuruConsoleUI.Ink:RuruConsoleUI.Paper;label.font=RuruConsoleUI.Font();label.enableAutoSizing=true;label.fontSizeMin=22;label.fontSizeMax=30;}
-        button.transition=Selectable.Transition.ColorTint;
+        {label.color=RuruConsoleUI.Ink;label.font=RuruConsoleUI.Font();label.enableAutoSizing=true;label.fontSizeMin=22;label.fontSizeMax=30;}
+        RuruSettingsButtonFeedback.Attach(button);
     }
 
     private void OnDestroy()

@@ -13,6 +13,20 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
     private Image face;
     private bool hover,pressed;
     private float submitUntil;
+    private bool keyboardSelected;
+    public static void SetKeyboardSelected(Button button,bool selected)
+    {
+        var feedback=button!=null?button.GetComponent<RuruSettingsButtonFeedback>():null;
+        if(feedback!=null){feedback.keyboardSelected=selected;feedback.Refresh();}
+    }
+    private static Sprite StateSprite(Sprite basis,string state)
+    {
+        if(basis==null)return null;
+        string name=basis.name;
+        if(name.StartsWith("02_Action_"))return RuruSettingsPopLayout.Asset("02_Action_"+state);
+        if(name.StartsWith("D05_Utility_"))return Resources.Load<Sprite>("RuruArt/UI/Story/Dialogue/D05_Utility_"+state);
+        return null;
+    }
     public static readonly Color32 HoverColor=new Color32(255,155,211,255);
     public static readonly Color32 PressColor=new Color32(205,85,155,255);
     public static readonly Color32 DisabledColor=new Color32(139,131,145,255);
@@ -60,6 +74,16 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
     private void Refresh()
     {
         if(face==null||button==null)return;
+        string state=!button.IsInteractable()?"Disabled":
+            pressed||Time.unscaledTime<submitUntil?"Pressed":
+            hover?"Hover":keyboardSelected?"Selected":null;
+        var sprite=state!=null?StateSprite(face.sprite,state):null;
+        if(face.overrideSprite!= (sprite!=null?sprite:face.sprite))face.overrideSprite=sprite;
+        if(StateSprite(face.sprite,"Normal")!=null)
+        {
+            face.canvasRenderer.SetColor(Color.white);
+            return;
+        }
         Color tint=!button.IsInteractable()?(Color)DisabledColor:
             pressed||Time.unscaledTime<submitUntil?(Color)PressColor:
             hover?(Color)HoverColor:Color.white;
@@ -72,6 +96,6 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
     private void OnDisable()
     {
         hover=pressed=false;submitUntil=0f;
-        if(face!=null)face.canvasRenderer.SetColor(Color.white);
+        if(face!=null){face.overrideSprite=null;face.canvasRenderer.SetColor(Color.white);}
     }
 }

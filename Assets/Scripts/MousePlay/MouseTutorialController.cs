@@ -687,15 +687,11 @@ public sealed class MouseTutorialController : MonoBehaviour
         profileWindow = RuruConsoleUI.Region(stage, "PinoMovementProfile",
             64f/1920f, 64f/1080f, (64f+MovementProfileWidth)/1920f,
             (64f+MovementProfileHeight)/1080f);
-        // Use the same authored shade as the opposite guide, mirrored so
-        // the soft edge faces the playfield. Only the background is flipped.
-        var shade=RuruConsoleUI.Region(profileWindow,"ProfileShade",
-            -64f/MovementProfileWidth,-.10f,1f+144f/MovementProfileWidth,1.10f);
+        var shade=RuruConsoleUI.Region(profileWindow,"ProfileShade",0,0,1,1);
         var backing=AddImage(shade,Color.white,false);
-        backing.sprite=Resources.Load<Sprite>("RuruArt/UI/TutorialGuideShade");
+        backing.sprite=Resources.Load<Sprite>("RuruArt/UI/Tutorial/T01_ReactionPanel");
         backing.type=Image.Type.Simple;
-        if(backing.sprite!=null) shade.localScale=new Vector3(-1f,1f,1f);
-        else backing.color=new Color(.10f,.08f,.15f,.80f);
+        if(backing.sprite==null)backing.color=new Color(1f,.96f,.96f,1f);
         const int size = 256;
         profileDiscTexture = new Texture2D(size,size,TextureFormat.RGBA32,false);
         profileDiscTexture.name = "PinoProfileCircle_Runtime";
@@ -712,24 +708,29 @@ public sealed class MouseTutorialController : MonoBehaviour
         profileDisc = Sprite.Create(profileDiscTexture,new Rect(0,0,size,size),new Vector2(.5f,.5f));
         const float w = MovementProfileWidth, h = MovementProfileHeight, diameter = MovementProfileDiameter;
         float bottom=(h-diameter)*.5f;
-        var rim = RuruConsoleUI.Region(profileWindow,"ProfileRim",16f/w,(bottom-2f)/h,(20f+diameter)/w,(bottom+diameter+2f)/h);
-        var rimImage = AddImage(rim,RuruConsoleUI.Lilac,false); rimImage.sprite = profileDisc;
+        var rim = RuruConsoleUI.Region(profileWindow,"ProfileRim",10f/w,(bottom-8f)/h,142f/w,(bottom+diameter+12f)/h);
+        var rimImage = AddImage(rim,Color.white,false);
+        rimImage.sprite=Resources.Load<Sprite>("RuruArt/UI/Tutorial/T03_ProfileRing");
+        rimImage.preserveAspect=true;
         var crop = RuruConsoleUI.Region(profileWindow,"CircularMask",18f/w,bottom/h,(18f+diameter)/w,(bottom+diameter)/h);
         var disc = AddImage(crop,RuruDialogueLayout.Cream,false); disc.sprite=profileDisc;
         crop.gameObject.AddComponent<Mask>().showMaskGraphic=true;
         var portrait = AddRect("OriginalPinoExpression",crop,new Vector2(.5f,.5f),new Vector2(.5f,.5f));
         profilePortrait = AddImage(portrait,Color.white,false);
         profilePortrait.preserveAspect = true;
-        var speaker=RuruConsoleUI.Text(profileWindow,"Speaker",RuruLocale.Speaker("피노"),150f/w,116f/h,226f/w,146f/h,24f,RuruConsoleUI.Mint);
+        rim.SetAsLastSibling();
+        var nameplate=RuruConsoleUI.Strip(profileWindow,"ProfileNameplate",.23f,.79f,.42f,1.03f,Color.white);
+        nameplate.sprite=Resources.Load<Sprite>("RuruArt/UI/Tutorial/T05_Nameplate");
+        var speaker=RuruConsoleUI.Text(profileWindow,"Speaker",RuruLocale.Speaker("피노"),.26f,.81f,.38f,1.01f,24f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
         speaker.enableAutoSizing=false;
         // Keep the portrait and text columns intact; use the former footer
         // as breathing room for the longest existing Korean sentence.
-        profileText=RuruConsoleUI.Text(profileWindow,"Speech","",150f/w,12f/h,620f/w,111f/h,MovementProfileBodySize,RuruConsoleUI.Paper,TextAlignmentOptions.TopLeft);
+        profileText=RuruConsoleUI.Text(profileWindow,"Speech","",150f/w,12f/h,620f/w,111f/h,MovementProfileBodySize,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
         profileText.enableAutoSizing=false;
         profileText.enableWordWrapping=false;
         profileText.richText=false;
         profileText.overflowMode=TextOverflowModes.Overflow;
-        profileHint=RuruConsoleUI.Text(profileWindow,"ContinueHint","",240f/w,116f/h,620f/w,146f/h,20f,RuruConsoleUI.Muted,TextAlignmentOptions.MidlineRight);
+        profileHint=RuruConsoleUI.Text(profileWindow,"ContinueHint","",240f/w,116f/h,620f/w,146f/h,20f,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineRight);
         profileHint.enableAutoSizing=false;
         profileHint.richText=false;
         profileWindow.gameObject.SetActive(false);
@@ -1029,7 +1030,9 @@ public sealed class MouseTutorialController : MonoBehaviour
             line != null ? line.leftPortrait : null, line != null && line.hideLeft);
         UpdateActor(pinoPortrait,conversationTheme!=null?conversationTheme.pinoDialoguePortraits:null,pinoExpression,pinoSpeaking,
             line != null ? line.rightPortrait : null, line != null && line.hideRight);
-        speakerText.color = pinoSpeaking ? RuruConsoleUI.Mint : RuruConsoleUI.Lilac;
+        speakerText.color=RuruConsoleUI.Ink;
+        dialogueText.color=RuruConsoleUI.Ink;
+        RuruDialogueLayout.UpdateSpeakerNameplate(speakerText);
         RuruDialogueLayout.PlaceStoryPortraits(luluPortrait,pinoPortrait,line);
     }
 
@@ -1133,8 +1136,10 @@ public sealed class MouseTutorialController : MonoBehaviour
             overlay.raycastTarget=true;
             practiceSkipConfirm=stage.gameObject;
             var prompt=RuruConsoleUI.Region(overlay.transform,"Prompt",.23f,.28f,.77f,.74f);
-            RuruConsoleUI.Text(prompt,"Question","튜토리얼을 건너뛸까요?",0,.75f,1,1,36f,RuruDialogueLayout.Cream,TextAlignmentOptions.Center);
-            var description=RuruConsoleUI.Text(prompt,"Description","연습을 생략하고 곡 선택으로 이동합니다.",0,.48f,1,.74f,24f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
+            var art=prompt.gameObject.AddComponent<Image>();
+            art.sprite=RuruSettingsPopLayout.Asset("01_ConfirmPanel");art.color=Color.white;art.raycastTarget=false;
+            RuruConsoleUI.Text(prompt,"Question","튜토리얼을 건너뛸까요?",.07f,.55f,.93f,.77f,36f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
+            var description=RuruConsoleUI.Text(prompt,"Description","연습을 생략하고 곡 선택으로 이동합니다.",.07f,.30f,.93f,.55f,24f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
             description.enableWordWrapping=true;
             description.fontSizeMin=20f;
             description.overflowMode=TextOverflowModes.Overflow;
@@ -1215,13 +1220,13 @@ public sealed class MouseTutorialController : MonoBehaviour
         int chapter=Mathf.Clamp(currentChapter,0,5);
         bool good=currentChapter>=0&&(passed[chapter]||IsSuccessful(chapter));
         RuruLocale.Render(guideTitle,ChapterText(storyData!=null?storyData.chapterNames:null,ChapterNames,chapter));
-        guideTitle.color=good?RuruConsoleUI.Mint:RuruDialogueLayout.Cream;
+        guideTitle.color=good?new Color32(27,100,82,255):RuruConsoleUI.Ink;
         // Remain action-first even after the criterion has been reached.
         RuruLocale.Render(guideBody,ChapterText(storyData!=null?storyData.chapterGuides:null,ChapterGuides,chapter));
         if(guideIcon!=null&&guideIconChapter!=chapter)
         {
-            string[] icons={"Guide_MouseMove","Guide_LeftClick","Guide_RightClick","Guide_Wheel","Guide_MouseMove",null};
-            var sprite=icons[chapter]!=null?Resources.Load<Sprite>("RuruArt/Tutorial/"+icons[chapter]):null;
+            string[] icons={"T07_Guide_MouseMove","T08_Guide_LeftClick","T09_Guide_RightClick","T10_Guide_Wheel","T07_Guide_MouseMove",null};
+            var sprite=icons[chapter]!=null?Resources.Load<Sprite>("RuruArt/UI/Tutorial/"+icons[chapter]):null;
             guideIcon.sprite=sprite;
             guideIcon.gameObject.SetActive(sprite!=null);
             // Reserve the same icon column even for the combined practice.
@@ -1272,21 +1277,22 @@ public sealed class MouseTutorialController : MonoBehaviour
         // Non-interactive, compact guidance; never change the gameplay CanvasScaler.
         RectTransform root = AddRect("TutorialGuide", transform, Vector2.right, Vector2.right);
         root.pivot = Vector2.right;
-        root.sizeDelta = new Vector2(440f,160f);
+        root.sizeDelta = new Vector2(560f,137f);
         root.anchoredPosition = new Vector2(-64f,64f);
         guideRoot = root.gameObject;
-        var shade=AddRect("GuideShade",root,new Vector2(-.14f,-.10f),new Vector2(1f+64f/440f,1.10f));
+        var shade=AddRect("GuideShade",root,Vector2.zero,Vector2.one);
         var backing=AddImage(shade,Color.white,false);
-        backing.sprite=Resources.Load<Sprite>("RuruArt/UI/TutorialGuideShade");
-        if(backing.sprite==null)backing.color=new Color(.10f,.08f,.15f,.80f);
+        backing.sprite=Resources.Load<Sprite>("RuruArt/UI/Tutorial/T02_InstructionPanel");
+        if(backing.sprite==null)backing.color=new Color(1f,.96f,.96f,1f);
         backing.type=Image.Type.Simple;
-
-        RectTransform iconArea=AddRect("ControlIcon",root,new Vector2(.04f,.12f),new Vector2(.26f,.88f));
+        var disc=AddImage(AddRect("GuideIconBacking",root,new Vector2(.032f,.095f),new Vector2(.208f,.82f)),Color.white,false);
+        disc.sprite=Resources.Load<Sprite>("RuruArt/UI/Tutorial/T04_IconBacking");disc.preserveAspect=true;
+        RectTransform iconArea=AddRect("ControlIcon",root,new Vector2(.048f,.15f),new Vector2(.192f,.765f));
         guideIcon=AddImage(iconArea,Color.white,false);
         guideIcon.preserveAspect=true;
-        guideTitle=AddLabel(AddRect("ChapterTitle",root,new Vector2(.29f,.68f),new Vector2(.965f,.94f)),23f,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
+        guideTitle=AddLabel(AddRect("ChapterTitle",root,new Vector2(.29f,.68f),new Vector2(.965f,.94f)),23f,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineLeft);
         guideTitle.fontSizeMin=19f;
-        guideBody=AddLabel(AddRect("ChapterDescription",root,new Vector2(.29f,.25f),new Vector2(.965f,.64f)),20f,RuruDialogueLayout.Cream,TextAlignmentOptions.TopLeft);
+        guideBody=AddLabel(AddRect("ChapterDescription",root,new Vector2(.29f,.25f),new Vector2(.965f,.64f)),20f,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
         guideBody.enableWordWrapping=true;
         guideBody.fontSizeMin=17f;
         guideBody.overflowMode=TextOverflowModes.Truncate;

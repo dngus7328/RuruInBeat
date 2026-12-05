@@ -498,12 +498,18 @@ public static class RuruDialogueLayout
 
     public static RectTransform Build(Transform stage,out TMP_Text speaker,out TMP_Text body)
     {
-        var band=RuruConsoleUI.Strip(stage,"DialoguePanel",0f,0f,1f,.25f,Surface);
-        // Only the band, not an extra nameplate or nested dialogue card.
+        var bottom=RuruConsoleUI.Strip(stage,"DialogueBottomDecoration",0,0,1,.16f,Color.white);
+        bottom.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Dialogue/D01_BottomDecoration");
+        bottom.raycastTarget=false;bottom.enabled=bottom.sprite!=null;
+        var band=RuruConsoleUI.Strip(stage,"DialoguePanel",.025f,.012f,.975f,.294f,Color.white);
+        band.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Dialogue/D02_DialoguePanel");
+        band.type=Image.Type.Simple;band.color=band.sprite!=null?Color.white:Surface;
         var panel=band.rectTransform;
-        // The scene and typography provide hierarchy; no redundant title or ornamental rule.
-        speaker=RuruConsoleUI.Text(panel,"Speaker","",.085f,.72f,.62f,.94f,30f,RuruConsoleUI.Lilac,TextAlignmentOptions.MidlineLeft);
-        body=RuruConsoleUI.Text(panel,"Dialogue","",.085f,.25f,.915f,.70f,32f,Cream,TextAlignmentOptions.TopLeft);
+        var nameplate=RuruConsoleUI.Strip(panel,"SpeakerNameplate",.065f,.76f,.255f,1.05f,Color.white);
+        nameplate.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Dialogue/D03_Nameplate");
+        nameplate.preserveAspect=true;nameplate.raycastTarget=false;
+        speaker=RuruConsoleUI.Text(panel,"Speaker","",.09f,.79f,.215f,1.02f,30f,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineLeft);
+        body=RuruConsoleUI.Text(panel,"Dialogue","",.085f,.27f,.915f,.72f,32f,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
         body.enableWordWrapping=true;
         body.fontSizeMin=24f;
         body.overflowMode=TextOverflowModes.Overflow;
@@ -512,19 +518,29 @@ public static class RuruDialogueLayout
         return panel;
     }
 
+    public static void UpdateSpeakerNameplate(TMP_Text speaker)
+    {
+        if(speaker==null)return;
+        var plate=speaker.transform.parent.Find("SpeakerNameplate");
+        if(plate!=null)plate.gameObject.SetActive(speaker.gameObject.activeSelf&&!string.IsNullOrWhiteSpace(speaker.text));
+    }
+
     public static Button Action(Transform panel,string name,string title,float left,float right,UnityAction callback,out TMP_Text label)
     {
         // A compact text action with generous hit area, no permanent filled button.
-        var image=RuruConsoleUI.Strip(panel,name,left,.045f,right,.235f,Color.clear);
+        var image=RuruConsoleUI.Strip(panel,name,left,.045f,right,.235f,Color.white);
+        bool dialogue=panel.name=="DialoguePanel";
+        string asset=dialogue?"RuruArt/UI/Story/Dialogue/D05_Utility_Normal":"RuruArt/UI/Setting/02_Action_Normal";
+        image.sprite=Resources.Load<Sprite>(asset);image.type=Image.Type.Simple;
         image.raycastTarget=true;
-        label=RuruConsoleUI.Text(image.transform,"Caption",title,.06f,0f,.94f,1f,24f,Cream,TextAlignmentOptions.Center);
+        label=RuruConsoleUI.Text(image.transform,"Caption",title,.06f,0f,.94f,1f,24f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
         label.fontSizeMin=18f;
         label.overflowMode=TextOverflowModes.Overflow;
         Space(label);
         label.characterSpacing=0f;
         label.wordSpacing=2f;
         var button=image.gameObject.AddComponent<Button>();
-        button.targetGraphic=label;
+        button.targetGraphic=image;
         button.navigation=new Navigation{mode=Navigation.Mode.None};
         var colors=button.colors;
         colors.normalColor=Color.white;
@@ -540,6 +556,13 @@ public static class RuruDialogueLayout
             name == "NextDialogue" || name == "LeaveTutorial" ? "ENTER" :
             name == "RetryTutorial" ? "R" : name == "PracticeSkip" ? "TAB" : null;
         if (shortcut != null) AddShortcutHint(button, label, shortcut);
+        if(dialogue&&name=="NextDialogue")
+        {
+            var indicator=RuruConsoleUI.Strip(image.transform,"NextIndicator",.04f,.31f,.13f,.69f,Color.white);
+            indicator.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Dialogue/D04_NextIndicator");
+            indicator.preserveAspect=true;indicator.raycastTarget=false;
+        }
+        RuruSettingsButtonFeedback.Attach(button);
         RuruMenuMotion.Attach(button);
         return button;
     }
@@ -859,9 +882,12 @@ public sealed class RuruDialogueTools
         var confirm=RuruConsoleUI.Strip(stage,"StorySkipConfirm",0,0,1,1,new Color(.075f,.055f,.105f,.86f));
         confirm.raycastTarget=true;
         skipConfirm=confirm.gameObject;
-        var prompt=RuruConsoleUI.Region(confirm.transform,"Prompt",.16f,.28f,.84f,.74f);
-        RuruConsoleUI.Text(prompt,"Question","스토리를 건너뛸까요?",0,.75f,1,1,36f,RuruDialogueLayout.Cream,TextAlignmentOptions.Center);
-        var detail=RuruConsoleUI.Text(prompt,"Description",skipTutorial!=null?"스토리만 건너뛰거나 실습까지 생략할 수 있습니다.":"현재 스토리를 건너뜁니다.",.02f,.48f,.98f,.74f,24f,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
+        var prompt=RuruConsoleUI.Region(confirm.transform,"Prompt",.16f,.25f,.84f,.77f);
+        var confirmArt=prompt.gameObject.AddComponent<Image>();
+        confirmArt.sprite=RuruSettingsPopLayout.Asset("01_ConfirmPanel");
+        confirmArt.color=Color.white;confirmArt.type=Image.Type.Simple;confirmArt.raycastTarget=false;
+        RuruConsoleUI.Text(prompt,"Question","스토리를 건너뛸까요?",.08f,.56f,.92f,.78f,36f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
+        var detail=RuruConsoleUI.Text(prompt,"Description",skipTutorial!=null?"스토리만 건너뛰거나 실습까지 생략할 수 있습니다.":"현재 스토리를 건너뜁니다.",.08f,.31f,.92f,.56f,24f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
         detail.enableWordWrapping=true;
         var current=RuruDialogueLayout.Action(prompt,"SkipCurrent","스토리 스킵",.03f,skipTutorial!=null?.31f:.48f,()=>ConfirmSkip(false),out _);
         var all=skipTutorial!=null?RuruDialogueLayout.Action(prompt,"SkipTutorial","전체 튜토리얼 스킵",.33f,.69f,()=>ConfirmSkip(true),out _):null;
@@ -871,7 +897,7 @@ public sealed class RuruDialogueTools
         mask=RuruConsoleUI.Strip(stage,"StoryCutMask",0,0,1,1,Color.clear);
         mask.raycastTarget=false;mask.gameObject.SetActive(false);
     }
-    private void UpdateAuto(){RuruLocale.Bind(autoLabel,automatic?"자동 ON":"자동");}
+    private void UpdateAuto(){RuruLocale.Bind(autoLabel,automatic?"자동 ON":"자동");RuruSettingsButtonFeedback.SetKeyboardSelected(autoLabel.GetComponentInParent<Button>(),automatic);}
     private void ToggleAuto(){if(Busy||!TryAcceptAction(.22f))return;automatic=!automatic;readyTime=0;UpdateAuto();}
     public void SetSkipAllowed(bool allowed){skipButton.gameObject.SetActive(allowed);}
     public void BeginHistorySection()
@@ -943,6 +969,7 @@ public sealed class RuruDialogueTools
             var label=buttons[i]!=null?buttons[i].GetComponentInChildren<TMP_Text>(true):null;
             if(label==null)continue;
             RuruMenuMotion.KeyboardChoice(buttons[i],i==selected);
+            RuruSettingsButtonFeedback.SetKeyboardSelected(buttons[i],i==selected);
             if(i==selected)label.fontStyle|=FontStyles.Underline;
             else label.fontStyle&=~FontStyles.Underline;
         }

@@ -211,6 +211,10 @@ public sealed class MouseSixSongScenePlayModeTests
         }
         foreach(string rowName in new[]{"TimingRow","NoteSpeedRow","BackgroundBrightnessRow","ComboOpacityRow"})
             Assert.NotNull(content.Find("GamePage/"+rowName+"/PopValueReadout"),rowName);
+        var brightness=content.Find("GamePage/BackgroundBrightnessRow");
+        Assert.IsFalse(((Behaviour)brightness.Find("%").GetComponent("TextMeshProUGUI")).enabled);
+        Assert.NotNull(content.Find("GamePage/SettingsPlayPreview/PreviewBackground/PracticeField"));
+        Assert.IsNull(window.Find("SettingsPopChrome/PreviewFrame"));
         // Verify the actual raycast target, not just the onClick callback.
         void AssertButtonHit(UnityEngine.UI.Button button)
         {
@@ -250,16 +254,16 @@ public sealed class MouseSixSongScenePlayModeTests
         var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
         pointer.button=UnityEngine.EventSystems.PointerEventData.InputButton.Left;
         var face=choice.targetGraphic;
-        var normal=face.canvasRenderer.GetColor();
+        var normal=((UnityEngine.UI.Image)face).overrideSprite;
         ((UnityEngine.EventSystems.IPointerEnterHandler)feedback).OnPointerEnter(pointer);
-        var hovered=face.canvasRenderer.GetColor();
+        var hovered=((UnityEngine.UI.Image)face).overrideSprite;
         ((UnityEngine.EventSystems.IPointerDownHandler)feedback).OnPointerDown(pointer);
-        var pressed=face.canvasRenderer.GetColor();
+        var pressed=((UnityEngine.UI.Image)face).overrideSprite;
         Assert.AreNotEqual(normal,hovered);
         Assert.AreNotEqual(hovered,pressed);
         ((UnityEngine.EventSystems.IPointerUpHandler)feedback).OnPointerUp(pointer);
         ((UnityEngine.EventSystems.IPointerExitHandler)feedback).OnPointerExit(pointer);
-        Assert.AreEqual(normal,face.canvasRenderer.GetColor());
+        Assert.AreEqual(normal,((UnityEngine.UI.Image)face).overrideSprite);
         var paper=popup.Find("PopDialogPaper") as RectTransform;
         Assert.NotNull(paper);
         var paperCorners=new Vector3[4];paper.GetWorldCorners(paperCorners);

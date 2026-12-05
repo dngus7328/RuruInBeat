@@ -22,7 +22,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         "10_Tab_Normal","10_Tab_Hover","10_Tab_Pressed","10_Tab_Selected","10_Tab_Disabled",
         "11_SelectBurst","12_SliderTrack","13_SliderFill","14_SliderKnob",
         "15_ValuePlate","16_RowDivider","17_PreviewFrame","18_PreviewBackground",
-        "19_PreviewHeader","20_Footer"
+        "19_PreviewHeader","20_Footer","01_ConfirmPanel","02_Action_Normal",
+        "02_Action_Hover","02_Action_Pressed","02_Action_Selected","02_Action_Disabled"
     };
     private static readonly string[] Pages = {"SoundPage","GamePage","DisplayPage","ControlPage","EtcPage"};
     private static readonly string[] TabKeys = {"사운드","게임","화면","조작","기타"};
@@ -168,10 +169,6 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Art(chrome,"Halftone","06_Halftone",0,0,1920,1080);
         Art(chrome,"Header","07_Header",164,0,772,168);
         Label(chrome,"Title","설정",215,12,500,110,92,Ink);
-        Art(chrome,"PreviewFrame","17_PreviewFrame",1397,254,498,598);
-        Art(chrome,"PreviewBackground","18_PreviewBackground",1414,293,467,542);
-        Art(chrome,"PreviewHeader","19_PreviewHeader",1387,213,509,83);
-        Label(chrome,"PreviewCaption","플레이 미리보기",1428,221,365,58,43,Ink,TextAlignmentOptions.Center);
         Art(chrome,"Footer","20_Footer",1317,934,584,118);
         Label(chrome,"BackHint","esc를 누르면 돌아갑니다.",1440,966,405,52,30,Paper,TextAlignmentOptions.Center,false);
 
@@ -210,6 +207,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
                     ToggleRow(page.Find("EffectRow"),602);
                     layout.SliderRow(page.Find("ComboOpacityRow"),706);
                     LanguageRow(page.Find("InterfaceLanguageRow"),810);
+                    BuildPreview(page,layout);
                     break;
                 case "DisplayPage":
                     SelectorRow(page.Find("WindowModeRow"),339);
@@ -245,6 +243,18 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Refit();
         foreach(var readout in readouts)readout.Refresh();
     }
+    private static void BuildPreview(RectTransform page,RuruSettingsPopLayout layout)
+    {
+        var preview=Rect(page,"SettingsPlayPreview",0,0,Width,Height);
+        Art(preview,"PreviewFrame","17_PreviewFrame",1397,254,498,598);
+        var background=Art(preview,"PreviewBackground","18_PreviewBackground",1414,293,467,542);
+        Art(preview,"PreviewHeader","19_PreviewHeader",1387,213,509,83);
+        Label(preview,"PreviewCaption","플레이 미리보기",1428,221,365,58,43,Ink,TextAlignmentOptions.Center);
+        var play=Rect(background.transform,"PracticeField",0,0,467,542);
+        play.gameObject.AddComponent<RectMask2D>();
+        play.gameObject.AddComponent<RuruSettingsPlayPreview>().Initialize(layout);
+    }
+
     private void Refit()
     {
         if(stage==null||panel==null)return;
@@ -302,7 +312,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
     {
         if(button==null)return;
         var face=button.targetGraphic as Image;
-        Face(face,primary?"10_Tab_Selected":"10_Tab_Normal",true);
+        Face(face,primary?"02_Action_Selected":"02_Action_Normal",true);
         RuruSettingsButtonFeedback.Attach(button);
         CenterButtonText(button,w,h,fontSize);
         RuruMenuMotion.Attach(button);
@@ -320,19 +330,16 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         if(old!=null)old.enabled=false;
         // All positions are relative to the full reference stage, not the
         // legacy 680x380 dialog's center anchors.
-        var border=Solid(popup,"PopDialogBorder",568,364,784,352,Ink);
-        border.transform.SetAsFirstSibling();
-        var body=Solid(popup,"PopDialogPaper",572,368,776,344,Paper);
-        body.transform.SetSiblingIndex(1);
-        var accent=Solid(popup,"PopDialogAccent",572,368,776,10,new Color32(250,105,184,255));
-        accent.transform.SetSiblingIndex(2);
+        var body=Art(popup,"PopDialogPaper","01_ConfirmPanel",540,359.4f,840,361.2f);
+        body.preserveAspect=true;
+        body.transform.SetAsFirstSibling();
         var message=TextAt(popup,"MessageText");
-        Caption(message,620,398,680,148,36,Ink,TextAlignmentOptions.Center,false,true);
+        Caption(message,614,435,692,120,36,Ink,TextAlignmentOptions.Center,false,true);
         if(message!=null)message.transform.SetAsLastSibling();
         var yes=popup.Find("ConfirmButton")?.GetComponent<Button>();
         var no=popup.Find("CancelButton")?.GetComponent<Button>();
-        if(yes!=null){Place(yes.transform as RectTransform,660,576,280,100);StyleActionButton(yes,280,100,36,false);yes.transform.SetAsLastSibling();}
-        if(no!=null){Place(no.transform as RectTransform,980,576,280,100);StyleActionButton(no,280,100,36,false);no.transform.SetAsLastSibling();}
+        if(yes!=null){Place(yes.transform as RectTransform,650,590,280,80.33f);StyleActionButton(yes,280,80.33f,32,false);yes.transform.SetAsLastSibling();}
+        if(no!=null){Place(no.transform as RectTransform,990,590,280,80.33f);StyleActionButton(no,280,80.33f,32,true);no.transform.SetAsLastSibling();}
     }
 
     private static void StyleControlGuide(RectTransform guide)
@@ -444,7 +451,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             slider.transition=Selectable.Transition.ColorTint;
         }
         var value=TextAt(row,"ValueText");
-        var unit=TextAt(row,"UnitText")??TextAt(row,"ms")??TextAt(row,"'%'");
+        var unit=TextAt(row,"UnitText")??TextAt(row,"ms")??TextAt(row,"%")??TextAt(row,"'%'");
         var plate=Art(row,"PopValuePlate","15_ValuePlate",786,-1,152,71);
         plate.transform.SetAsFirstSibling();
         // Keep serialized number/unit references alive for the original
@@ -475,14 +482,14 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             var b=row.Find(names[i])?.GetComponent<Button>();
             if(b==null)continue;
             Place(b.transform as RectTransform,344+260*i,0,246,70);
-            Face(b.targetGraphic as Image,"10_Tab_Normal",true);
+            Face(b.targetGraphic as Image,"02_Action_Normal",true);
             RuruSettingsButtonFeedback.Attach(b);
             CenterButtonText(b,246,70,35);
         }
         var effect=row.GetComponentInChildren<EffectToggleUI>(true);
-        if(effect!=null&&effect.enabled)effect.UsePopAppearance(Asset("10_Tab_Selected"),Asset("10_Tab_Normal"));
+        if(effect!=null&&effect.enabled)effect.UsePopAppearance(Asset("02_Action_Selected"),Asset("02_Action_Normal"));
         var vsync=row.GetComponentInChildren<VSyncToggleUI>(true);
-        if(vsync!=null)vsync.UsePopAppearance(Asset("10_Tab_Selected"),Asset("10_Tab_Normal"));
+        if(vsync!=null)vsync.UsePopAppearance(Asset("02_Action_Selected"),Asset("02_Action_Normal"));
     }
     private static void SelectorRow(Transform row,float center)
     {
