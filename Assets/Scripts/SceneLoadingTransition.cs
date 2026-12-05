@@ -241,7 +241,7 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         float t=Mathf.Clamp01(progress);
         bool opaque=opening?t<=0f:t>=1f;
         bool transparent=opening?t>=1f:t<=0f;
-        coverFill.color=effectsEnabled?RuruTransitionMatte.SinglePlateInk:RuruConsoleUI.Ink;
+        coverFill.color=effectsEnabled?(Color)RuruTransitionMatte.SinglePlateInk:(Color)RuruConsoleUI.Ink;
         // Endpoints do not depend on a texture or on whether a frame was
         // skipped. The solid hold remains visible throughout real loading.
         coverGroup.alpha=effectsEnabled?(opaque?1f:0f):CoverOpacity(t,opening,false);
