@@ -306,3 +306,6 @@
 
 ## 2026-12-05 / NOTE-SPEED-READABILITY-CLARIFICATION
 - 사용자 질문: 노트 속도에 따른 노트 수 변화가 적절한가. main 38b94a57216777d6085d90605f6744a416023efb 및 AGENTS/인계/ChartPlayer EffectiveNoteLead·ApproachTravelForSpeed 재확인. 전체 채보 이벤트·판정 시각은 유지되고 출현 선행 시간과 동시 화면 노트 수만 달라지는 정상적인 표시 속도 설정임을 설명. 공간형 채보의 인식 문제를 속도 설정으로만 해결하지 말고 순서·공간 모티프·음악 싱크를 개선하는 기존 방향 유지. 신규 설정/채보 수정 승인 없음, 문서 기록만 변경, Unity NOT_RUN.
+
+## 2026-12-05 / FIRST-SIGHT-CHART-DIRECTION
+- 사용자 명시: 유저가 화면/음악을 분석하며 초견에도 어느 정도 칠 수 있어야 한다. 기준 main 0e3a0d33877b1bcc826a77c50cfa4a5d11f2454f, AGENTS/인계/CHART_BULLET_DESIGN/LEVEL_DESIGN_BALANCE/CODEX_CHART_PRODUCTION_SYSTEM 확인. 초견 대응 가능성을 채보 및 Codex 검수 계약에 추가. 해당 레벨 숙련자의 입력 순서·음악·위험 인지와 실제 손 실행을 분리하고 첫 시도/재시도 비교, 미래 정보 없는 실제 화면 분석. 초견 클리어 보장·고정 노트 수·레벨 완화는 요구하지 않음. 문서만 변경, 코드/채보/판정 유지. 실제 Unity/청취/사람 초견 검수 NOT_RUN. 다음 AI는 실제 채보 제작 승인 범위에서 이 게이트를 적용.
