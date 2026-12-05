@@ -63,19 +63,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             if(search!=null)
             {
                 SetRelative(search.transform as RectTransform,0,0,.50f,1);
-                if(search.textViewport!=null)SetRelative(search.textViewport,.18f,.08f,.92f,.92f);
-                if(search.textComponent!=null)
-                {
-                    SongSelectAuthoredArt.Type(search.textComponent,28,22,RuruConsoleUI.Ink);
-                    search.textComponent.alignment=TextAlignmentOptions.MidlineLeft;
-                    // TMP_InputField scrolls the user's typed text in its viewport.
-                    search.textComponent.overflowMode=TextOverflowModes.Masking;
-                }
-                if(searchPlaceholder!=null)
-                {
-                    SongSelectAuthoredArt.Type(searchPlaceholder,28,20,RuruConsoleUI.Ink);
-                    searchPlaceholder.alignment=TextAlignmentOptions.MidlineLeft;
-                }
+                LayoutAuthoredSearchText();
             }
             if(sortButton!=null)SetRelative(sortButton.transform as RectTransform,.52f,0,.75f,1);
             if(filterToggle!=null)SetRelative(filterToggle.transform as RectTransform,.77f,0,1,1);
@@ -109,6 +97,42 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         }
         RaiseCarouselControls();
     }
+    private void LayoutAuthoredSearchText()
+    {
+        if(search==null)return;
+        // 04_Search is a slanted 290x55 plate. Its embedded magnifier
+        // extends to roughly x=58 (20%); the lower right edge is at 92%.
+        // Reserve a separate safe rectangle for both glyphs and caret.
+        if(search.textViewport!=null)
+            SetRelative(search.textViewport,.26f,.16f,.88f,.84f);
+        var typed=search.textComponent;
+        if(typed!=null)
+        {
+            SetRelative(typed.rectTransform,0,0,1,1);
+            SongSelectAuthoredArt.Type(typed,26,26,RuruConsoleUI.Ink);
+            typed.alignment=TextAlignmentOptions.MidlineLeft;
+            typed.enableAutoSizing=false;
+            typed.fontSize=26;
+            // Let TMP_InputField scroll long queries instead of shrinking
+            // them. The existing RectMask2D clips the text and selection.
+            typed.overflowMode=TextOverflowModes.Masking;
+            typed.raycastTarget=false;
+        }
+        if(searchPlaceholder!=null)
+        {
+            SetRelative(searchPlaceholder.rectTransform,0,0,1,1);
+            SongSelectAuthoredArt.Type(searchPlaceholder,26,20,new Color32(88,74,107,255));
+            searchPlaceholder.alignment=TextAlignmentOptions.MidlineLeft;
+            searchPlaceholder.raycastTarget=false;
+        }
+        search.customCaretColor=true;
+        search.caretColor=RuruConsoleUI.Ink;
+        search.caretWidth=2;
+        search.selectionColor=new Color32(192,172,229,150);
+        // Existing TMP_InputField owns the caret, selection, IME and events.
+        search.ForceLabelUpdate();
+    }
+
     private static void SetRelative(RectTransform rt,float l,float b,float r,float t)
     {
         if(rt==null)return;rt.anchorMin=new Vector2(l,b);rt.anchorMax=new Vector2(r,t);rt.offsetMin=rt.offsetMax=Vector2.zero;

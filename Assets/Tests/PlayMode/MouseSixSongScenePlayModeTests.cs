@@ -1120,6 +1120,24 @@ public sealed class MouseSixSongScenePlayModeTests
         Assert.That(storyDot.anchorMax.y,Is.GreaterThan(1f));
         Assert.That(storyText.anchorMin.x,Is.GreaterThanOrEqualTo(.43f));
         AssertArt(ImageAt("TrackListPanel/BrowseBar/SearchBySongTitle"),"04_Search");
+        var searchNode=menu.transform.Find("TrackListPanel/BrowseBar/SearchBySongTitle");
+        var viewport=searchNode.Find("TextArea") as RectTransform;
+        Assert.IsNotNull(viewport);
+        Assert.AreEqual(new Vector2(.26f,.16f),viewport.anchorMin);
+        Assert.AreEqual(new Vector2(.88f,.84f),viewport.anchorMax);
+        Assert.IsNotNull(viewport.GetComponent("RectMask2D"));
+        var typed=viewport.Find("TypedText") as RectTransform;
+        var placeholder=viewport.Find("Placeholder") as RectTransform;
+        Assert.AreEqual(Vector2.zero,typed.anchorMin);
+        Assert.AreEqual(Vector2.one,typed.anchorMax);
+        Assert.AreEqual(typed.anchorMin,placeholder.anchorMin);
+        Assert.AreEqual(typed.anchorMax,placeholder.anchorMax);
+        var input=searchNode.GetComponent("TMP_InputField");
+        Assert.IsNotNull(input);
+        var inputType=input.GetType();
+        Assert.AreSame(viewport,inputType.GetProperty("textViewport").GetValue(input));
+        Assert.AreEqual(2,inputType.GetProperty("caretWidth").GetValue(input));
+        Assert.IsTrue((bool)inputType.GetProperty("customCaretColor").GetValue(input));
         AssertArt(ImageAt("TrackListPanel/BrowseBar/FilterToggle"),"05_Dropdown");
         AssertArt(ImageAt("TrackListPanel/BrowseBar/SortButton"),"05_Dropdown");
         foreach(string name in new[]{"backButton","storyLibraryButton"})
@@ -1164,6 +1182,17 @@ public sealed class MouseSixSongScenePlayModeTests
             }
         }
         finally {setLanguage.Invoke(menu,new[]{oldLanguage});}
+        var typedLabel=typed.GetComponent(textType);
+        Assert.IsFalse((bool)textType.GetProperty("enableAutoSizing").GetValue(typedLabel));
+        var queryProperty=inputType.GetProperty("text");
+        var previousQuery=(string)queryProperty.GetValue(input);
+        try
+        {
+            queryProperty.SetValue(input,"__no_match__");
+            Assert.AreEqual(0,type.GetProperty("MatchCount").GetValue(menu));
+            Assert.AreEqual("__no_match__",queryProperty.GetValue(input));
+        }
+        finally{queryProperty.SetValue(input,previousQuery);}
         var slots=(Array)Field(type,"trackButtons").GetValue(menu);
         var change=type.GetMethod("ChangePage");
         var index=type.GetMethod("SongIndexForSlot");
