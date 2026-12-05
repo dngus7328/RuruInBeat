@@ -43,7 +43,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private RectTransform scoreFill;
     private TMP_Text reactionLabel;
     private Image pinoResultPortrait;
-    private Image resultBackdrop;
+    private Image resultBackdrop, resultJacket, resultJacketFrame;
     private CanvasGroup rankReveal;
     private TMP_Text failedOverlay;
     private RectTransform portraitMotion;
@@ -607,11 +607,20 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             songLabel.text = selection != null
                 ? MouseModeSongSelection.DisplayTitle(selection) : "SONG RESULT";
         if(songLabel!=null)RuruConsoleUI.EnsureGlyphs(songLabel.font,songLabel.text);
+        if(resultJacket!=null)
+        {
+            resultJacket.sprite=MouseModeSongSelection.DisplayJacket(selection);
+            bool hasJacket=resultJacket.sprite!=null;
+            resultJacket.enabled=hasJacket;
+            if(resultJacketFrame!=null)resultJacketFrame.enabled=hasJacket&&resultJacketFrame.sprite!=null;
+            if(songLabel!=null)
+                songLabel.rectTransform.anchorMin=new Vector2(hasJacket?.245f:.135f,songLabel.rectTransform.anchorMin.y);
+        }
         achievement=AchievementForResult(failed,totalJudgements,perfect,great,good,miss,emptyClick,hitCount,maxCombo);
         achievementColor=AchievementColor(achievement);
         ApplyBeatWave(-1f);
         if(outcomeMotion!=null)outcomeMotion.localScale=Vector3.one;
-        if(resultLabel!=null){resultLabel.text=achievement;SetResultGradient(resultLabel,achievement);}
+        if(resultLabel!=null){resultLabel.text=achievement;resultLabel.enableVertexGradient=false;resultLabel.color=new Color32(252,242,239,255);}
         if(outcomePlate!=null)outcomePlate.color=PrintedOutcomeColor(achievement);
         if(newRecordLabel!=null)
         {
@@ -910,12 +919,32 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         TextAlignmentOptions align=TextAlignmentOptions.MidlineLeft,bool italic=false)
     {
         var label=RuruConsoleUI.Text(parent,name,value,l,b,r,t,size,color,align,true);
-        label.fontStyle=italic?FontStyles.Bold|FontStyles.Italic:FontStyles.Bold;
-        label.fontWeight=FontWeight.Regular;
+        ApplyPrintedType(label,italic);
         label.characterSpacing=0;
         label.fontSizeMin=Mathf.Min(22,size);
         label.overflowMode=TextOverflowModes.Overflow;
         return label;
+    }
+
+    private static void ApplyPrintedType(TMP_Text label,bool italic=false)
+    {
+        // The actual Paperlogy-7Bold atlas already has bold glyphs.
+        // No synthetic bold or dark blur on the cream information surface.
+        label.fontStyle=italic?FontStyles.Italic:FontStyles.Normal;
+        label.fontWeight=FontWeight.Regular;
+        label.enableVertexGradient=false;
+        var material=label.fontMaterial;
+        if(material!=null)
+        {
+            if(material.HasProperty("_OutlineWidth"))material.SetFloat("_OutlineWidth",0);
+            if(material.HasProperty("_FaceDilate"))material.SetFloat("_FaceDilate",0);
+            material.DisableKeyword("OUTLINE_ON");
+            material.DisableKeyword("UNDERLAY_ON");
+            material.DisableKeyword("UNDERLAY_INNER");
+            material.DisableKeyword("GLOW_ON");
+        }
+        label.UpdateMeshPadding();
+        label.SetMaterialDirty();
     }
 
     private Button ResultAction(Transform stage,string name,string text,
@@ -936,7 +965,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             label.rectTransform.anchorMax=new Vector2(.85f,.94f);
             label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
             label.color=ResultInk;
-            label.fontStyle=FontStyles.Bold;
+            ApplyPrintedType(label);
             label.fontSizeMin=24;
             label.fontSizeMax=38;
             label.fontSize=38;
@@ -1004,7 +1033,22 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         // The wide sloped cream sheet is a separate asset. All statistics
         // use one transparent group; their text and count-up remain live.
         var stats=RuruConsoleUI.Region(stage,"ResultStatisticsCard",.3385f,.19f,.968f,.865f);
-        songLabel=PrintText(stats,"SongTitle","SONG RESULT",.135f,.89f,.595f,.985f,62,ink,TextAlignmentOptions.MidlineLeft,true);
+        // Use the exact jacket selected in the carousel, with its original
+        // normal frame. Fit square art without distortion in the header row.
+        var jacket=RuruConsoleUI.Region(stats,"ResultJacket",.135f,.875f,.231f,.993f);
+        resultJacketFrame=SongSelectAuthoredArt.Layer(jacket,"JacketFrame",
+            Resources.Load<Sprite>("RuruArt/UI/SongSelect/09_Jacket_Normal"),Vector2.zero,Vector2.one);
+        if(resultJacketFrame!=null)
+        {
+            resultJacketFrame.preserveAspect=true;
+            resultJacketFrame.enabled=false;
+        }
+        var jacketArt=RuruConsoleUI.Region(jacket,"JacketArtwork",.125f,.125f,.875f,.875f);
+        resultJacket=jacketArt.gameObject.AddComponent<Image>();
+        resultJacket.preserveAspect=true;
+        resultJacket.raycastTarget=false;
+        resultJacket.enabled=false;
+        songLabel=PrintText(stats,"SongTitle","SONG RESULT",.245f,.89f,.595f,.985f,54,ink);
         var outcome=RuruConsoleUI.Region(stats,"Outcome",.63f,.89f,1,.985f);
         outcomeMotion=outcome;outcomeRest=outcome.anchoredPosition;
         outcomeReveal=outcome.gameObject.AddComponent<CanvasGroup>();

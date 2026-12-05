@@ -2012,7 +2012,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if (previewSource != null)
             previewSource.Stop();
-        MouseModeSongSelection.ChooseWithLanguage(chart, TitleLanguage);
+        MouseModeSongSelection.ChooseWithArtwork(chart,TitleLanguage,CurrentSong!=null?CurrentSong.jacket:null);
         if (!SceneLoadingTransition.Load(gameplaySceneName))
         {
             // Failed transition: do not leave the menu permanently locked.

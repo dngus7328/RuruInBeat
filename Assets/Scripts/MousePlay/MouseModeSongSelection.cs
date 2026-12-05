@@ -9,6 +9,7 @@ public static class MouseModeSongSelection
 {
     public static MouseModeChartAsset CurrentChart { get; private set; }
     public static MouseModeChartAsset LastBrowsedChart { get; private set; }
+    private static Sprite selectedJacket;
     public static SongSelectLanguage SelectedTitleLanguage { get; private set; } = SongSelectLanguage.Korean;
 
     public static void RememberBrowse(MouseModeChartAsset chart)
@@ -24,9 +25,19 @@ public static class MouseModeSongSelection
     public static void ChooseWithLanguage(MouseModeChartAsset chart, SongSelectLanguage language)
     {
         CurrentChart = chart;
+        selectedJacket = chart!=null?chart.songSelectJacket:null;
         SelectedTitleLanguage = chart != null ? language : SongSelectLanguage.Korean;
         RememberBrowse(chart);
     }
+
+    public static void ChooseWithArtwork(MouseModeChartAsset chart,SongSelectLanguage language,Sprite jacket)
+    {
+        ChooseWithLanguage(chart,language);
+        if(chart!=null&&jacket!=null)selectedJacket=jacket;
+    }
+
+    public static Sprite DisplayJacket(MouseModeChartAsset chart)
+        => chart==null?null:chart==CurrentChart&&selectedJacket!=null?selectedJacket:chart.songSelectJacket;
 
     public static string DisplayTitle(MouseModeChartAsset chart)
     {
@@ -38,6 +49,7 @@ public static class MouseModeSongSelection
     private static void ResetOnNewPlaySession()
     {
         CurrentChart = null;
+        selectedJacket = null;
         LastBrowsedChart = null;
         SelectedTitleLanguage = SongSelectLanguage.Korean;
 #if UNITY_EDITOR

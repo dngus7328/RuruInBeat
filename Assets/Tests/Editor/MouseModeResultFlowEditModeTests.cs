@@ -575,13 +575,20 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.IsNotNull(stats.Find("ScoreDisplay/NewRecord"));
             Assert.AreEqual(1f,outcome.GetComponent<CanvasGroup>().alpha);
             Assert.IsNotNull(title);
+            var jacket=(RectTransform)stats.Find("ResultJacket");
+            Assert.IsNotNull(jacket);
+            var jacketFrame=jacket.Find("JacketFrame").GetComponent("Image");
+            Assert.IsNotNull(jacketFrame);
+            Assert.AreEqual("Assets/Resources/RuruArt/UI/SongSelect/09_Jacket_Normal.png",AssetDatabase.GetAssetPath(jacketFrame.GetType().GetProperty("sprite").GetValue(jacketFrame) as Sprite));
+            Assert.IsNotNull(jacket.Find("JacketArtwork").GetComponent("Image"));
+            Assert.Less(jacket.anchorMax.x,title.anchorMin.x);
             Assert.AreEqual(title.anchorMin.y,outcome.anchorMin.y,.0001f);
             Assert.AreEqual(title.anchorMax.y,outcome.anchorMax.y,.0001f);
             Assert.Less(title.anchorMax.x,outcome.anchorMin.x,"Song title and result status need separate space");
             var scoreStyle=stats.Find("ScoreDisplay/ScoreValue").GetComponent("TextMeshProUGUI");
             var rankStyle=stats.Find("ScoreDisplay/RankBadge/RankValue").GetComponent("TextMeshProUGUI");
             var scoreCaption=stats.Find("ScoreDisplay/ScoreCaption").GetComponent("TextMeshProUGUI");
-            Assert.AreEqual("Bold",scoreStyle.GetType().GetProperty("fontStyle").GetValue(scoreStyle).ToString());
+            Assert.AreEqual("Normal",scoreStyle.GetType().GetProperty("fontStyle").GetValue(scoreStyle).ToString());
             StringAssert.Contains("Italic",rankStyle.GetType().GetProperty("fontStyle").GetValue(rankStyle).ToString());
             Assert.Greater((float)rankStyle.GetType().GetProperty("fontSizeMax").GetValue(rankStyle),
                 (float)scoreStyle.GetType().GetProperty("fontSizeMax").GetValue(scoreStyle));
