@@ -76,6 +76,16 @@ public sealed class RuruStoryEditModeTests
     }
 
     [Test]
+    public void StoryProgressTintIsDistinctAndLeavesInteractionSpritesUnchanged()
+    {
+        var method=GameType("RuruStoryLibraryUI").GetMethod("EpisodeRowTint");
+        Assert.AreEqual(new Color32(204,241,222,255),method.Invoke(null,new object[]{"L04_Row_Read"}));
+        Assert.AreEqual(new Color32(225,202,246,255),method.Invoke(null,new object[]{"L04_Row_Normal"}));
+        foreach(string suffix in new[]{"Selected","Hover","Pressed","Locked"})
+            Assert.AreEqual(new Color32(255,255,255,255),method.Invoke(null,new object[]{"L04_Row_"+suffix}));
+    }
+
+    [Test]
     public void StoryDefaultMusicRespectsAuthoredOverridesAndVolume()
     {
         Type type=GameType("StorySceneController");
@@ -88,6 +98,10 @@ public sealed class RuruStoryEditModeTests
             Assert.AreSame(fallback,resolve.Invoke(null,new object[]{null,fallback}));
             Assert.AreSame(authored,resolve.Invoke(null,new object[]{authored,fallback}));
             Assert.IsNull(resolve.Invoke(null,new object[]{null,null}));
+            var episode=type.GetMethod("ResolveEpisodeMusic");
+            Assert.IsNull(episode.Invoke(null,new object[]{null,fallback,true}));
+            Assert.AreSame(authored,episode.Invoke(null,new object[]{authored,fallback,true}));
+            Assert.AreSame(fallback,episode.Invoke(null,new object[]{null,fallback,false}));
             var gain=type.GetMethod("StoryMusicGain");
             foreach(float master in new[]{0f,.5f,1f})
                 foreach(float music in new[]{0f,.5f,1f})

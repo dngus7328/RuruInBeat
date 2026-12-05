@@ -31,6 +31,14 @@ public sealed class RuruStoryLibraryUI
     // Locked rows remain inspectable without exposing their contents.
     public static string EpisodeRowAsset(bool unlocked,bool complete,bool selected)
         => "L04_Row_"+(!unlocked?"Locked":selected?"Selected":complete?"Read":"Normal");
+    // Preserve original row art and alpha, strengthen the two unselected
+    // progress colours only. Selected/hover/locked artwork remains intact.
+    public static Color32 EpisodeRowTint(string spriteName)
+    {
+        if(spriteName=="L04_Row_Read")return new Color32(204,241,222,255);
+        if(spriteName=="L04_Row_Normal")return new Color32(225,202,246,255);
+        return new Color32(255,255,255,255);
+    }
     public static Color32 EpisodeStateColor(bool unlocked,bool complete)
         => !unlocked?Locked:complete?new Color32(15,61,45,255):new Color32(89,30,63,255);
     public static Color32 EpisodeTitleColor(bool unlocked)=>unlocked?Ink:Locked;
@@ -90,7 +98,7 @@ public sealed class RuruStoryLibraryUI
         synopsis.fontSizeMin=19;synopsis.enableWordWrapping=true;
         synopsis.overflowMode=TextOverflowModes.Overflow;
         duration=Label(stage,"Meta","",785,971,535,25,19,Locked);
-        readButton=ArtButton(stage,"Read","Common/C04_Action_Normal",1350,852,464,112,Read);
+        readButton=ArtButton(stage,"Read","Common/C04_Action_Normal",1422,861,392,94.62f,Read);
         readCaption=RuruConsoleUI.Text(readButton.transform,"Caption","감상하기",.12f,.15f,.77f,.86f,33,Ink,TextAlignmentOptions.Center);
         readCaption.fontSizeMin=22;
         ChildArt(readButton.transform,"PlayArrow","Common/C05_PlayArrow",.80f,.25f,.91f,.76f);
@@ -155,6 +163,8 @@ public sealed class RuruStoryLibraryUI
         RuruSfx.NotifyUnlock();
         if(EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(null);
         Refresh();
+        AnimateRows();
+        AnimateDetail();
     }
     public void Hide()
     {
@@ -181,6 +191,7 @@ public sealed class RuruStoryLibraryUI
             image.color=Color.white;
             image.sprite=LoadArt("Library/"+EpisodeRowAsset(open,complete,active));
             image.overrideSprite=null;
+            image.color=EpisodeRowTint(image.sprite!=null?image.sprite.name:null);
             RuruSettingsButtonFeedback.SetPersistentSelection(rows[i],active);
             icons[i].sprite=LoadArt(open?"Library/L06_BookIcon":"Library/L07_LockIcon");
             accents[i].enabled=active;
@@ -221,13 +232,27 @@ public sealed class RuruStoryLibraryUI
     {
         int target=Mathf.Clamp(page+delta,0,Mathf.Max(0,(episodes.Count-1)/PageSize));
         if(target==page||!gate.TryAccept(.08f))return;
-        page=target;selected=page*PageSize;Refresh();AnimateDetail();
+        page=target;selected=page*PageSize;Refresh();AnimateRows();AnimateDetail();
+    }
+    private void AnimateRows()
+    {
+        for(int i=0;i<rows.Length;i++)
+        {
+            if(!rows[i].gameObject.activeInHierarchy)continue;
+            RuruMenuFade.Reveal(rows[i],.45f,.19f,i*.024f);
+            if(accents[i].enabled)RuruMenuFade.Reveal(accents[i],.45f,.19f,i*.024f);
+        }
+        RuruMenuFade.Reveal(readButton,.60f,.20f,.08f);
     }
     private void AnimateDetail()
     {
-        RuruMenuFade.Refresh(cover,.45f);
+        RuruMenuFade.Reveal(cover,.45f,.22f,0f);
+        int i=0;
         foreach(var label in new[]{detailTitle,detailCondition,synopsis,duration})
-            RuruMenuFade.Refresh(label,.58f);
+            RuruMenuFade.Reveal(label,.58f,.18f,.018f*i++);
+        for(int row=0;row<accents.Length;row++)
+            if(accents[row].enabled&&accents[row].gameObject.activeInHierarchy)
+                RuruMenuFade.Reveal(accents[row],.40f,.16f,0f);
     }
     private void Read()
     {
@@ -244,9 +269,10 @@ public sealed class RuruStoryLibraryUI
         if(d==0&&Input.mouseScrollDelta.y!=0)d=Input.mouseScrollDelta.y>0?-1:1;
         if(d!=0&&episodes.Count>0&&gate.TryAccept(.08f))
         {
-            int old=selected;
+            int old=selected,oldPage=page;
             selected=Mathf.Clamp(selected+d,0,episodes.Count-1);
             page=selected/PageSize;Refresh();
+            if(oldPage!=page)AnimateRows();
             if(old!=selected)AnimateDetail();
         }
     }

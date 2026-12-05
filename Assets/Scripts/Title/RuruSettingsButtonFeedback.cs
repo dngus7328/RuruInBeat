@@ -114,6 +114,14 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
             pressed||Time.unscaledTime<submitUntil?"Pressed":hover?"Hover":null;
         var sprite=state!=null?StateSprite(face.sprite,state):null;
         if(face.overrideSprite!= (sprite!=null?sprite:face.sprite))face.overrideSprite=sprite;
+        // A mint/lavender progress tint must never leak into hover, press
+        // or selected sprite states.
+        if(face.sprite!=null&&face.sprite.name.StartsWith("L04_Row_"))
+        {
+            var visible=face.overrideSprite!=null?face.overrideSprite:face.sprite;
+            Color color=RuruStoryLibraryUI.EpisodeRowTint(visible.name);
+            if(face.color!=color)face.color=color;
+        }
         if(StateSprite(face.sprite,"Normal")!=null)
         {
             face.canvasRenderer.SetColor(Color.white);

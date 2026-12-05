@@ -10,6 +10,9 @@ public sealed class RuruMenuFade : MonoBehaviour
     private float restAlpha=1f, from, target, duration, elapsed;
     private bool restInteractable, restRaycasts, running, closing;
     private Action afterClose;
+    private RectTransform movingRect;
+    private Vector2 restPosition;
+    private float risePixels;
     public static float Ease(float t){t=Mathf.Clamp01(t);return t*t*(3f-2f*t);}
 
     private static RuruMenuFade Get(GameObject root)
@@ -46,7 +49,10 @@ public sealed class RuruMenuFade : MonoBehaviour
         if(!RuruMenuMotion.Effects)return;
         var fade=Get(root);
         if(fade.closing)return;
-        fade.BeginIn(0f,.14f);
+        fade.BeginIn(0f,.20f);
+        // A modal's scrim remains full-screen; only its content rises.
+        var prompt=root.transform.Find("Prompt") as RectTransform;
+        if(prompt!=null)Reveal(prompt,.50f,.22f,0f,18f);
     }
     // For real content changes: keep the new words legible throughout, and
     // never delay their assignment or replay an animation for a no-op.
@@ -54,17 +60,34 @@ public sealed class RuruMenuFade : MonoBehaviour
     {
         if(!Application.isPlaying||!RuruMenuMotion.Effects||content==null||
            !content.gameObject.activeInHierarchy)return;
-        Get(content.gameObject).BeginIn(Mathf.Clamp01(minimum),.18f);
+        Reveal(content,minimum,.20f,0f);
     }
-    private void BeginIn(float minimum,float seconds)
+    // Explicitly registered menu elements; no gameplay/HUD or global scan.
+    public static void Reveal(Component content,float minimum,float seconds,float delay,float rise=0f)
+    {
+        if(!Application.isPlaying||!RuruMenuMotion.Effects||content==null||
+           !content.gameObject.activeInHierarchy)return;
+        Get(content.gameObject).BeginIn(Mathf.Clamp01(minimum),Mathf.Max(.01f,seconds),Mathf.Max(0f,delay),rise);
+    }
+    private void BeginIn(float minimum,float seconds,float delay=0f,float rise=0f)
     {
         Prepare();
         if(closing)return;
+        if(movingRect!=null) movingRect.anchoredPosition=restPosition;
+        movingRect=null;risePixels=0f;
         from=Mathf.Min(group.alpha,restAlpha*minimum);
         target=restAlpha;
         duration=seconds;
-        elapsed=0f;running=true;
+        elapsed=-delay;running=true;
         group.alpha=from;
+        if(rise!=0f&&transform is RectTransform rt)
+        {
+            movingRect=rt;restPosition=rt.anchoredPosition;risePixels=rise;
+            rt.anchoredPosition=restPosition-Vector2.up*risePixels;
+            // Disable only the temporarily displaced contents, not the
+            // modal shield or the original hit regions after the entrance.
+            group.interactable=false;
+        }
     }
     public static void Close(GameObject root,Action completed=null)
     {
@@ -77,7 +100,7 @@ public sealed class RuruMenuFade : MonoBehaviour
         fade.closing=fade.running=true;
         fade.from=fade.group.alpha;
         fade.target=0f;
-        fade.elapsed=0f;fade.duration=.10f;
+        fade.elapsed=0f;fade.duration=.14f;
         fade.afterClose=completed;
         // Prevent a second confirm/click while fading. Existing modal shield
         // remains in place until the callback restores the underlying menu.
@@ -89,6 +112,11 @@ public sealed class RuruMenuFade : MonoBehaviour
         elapsed+=Time.unscaledDeltaTime;
         float t=RuruMenuMotion.Effects?Mathf.Clamp01(elapsed/Mathf.Max(.001f,duration)):1f;
         group.alpha=Mathf.Lerp(from,target,Ease(t));
+        if(movingRect!=null)
+        {
+            float e=1f-Mathf.Pow(1f-t,3f);
+            movingRect.anchoredPosition=restPosition-Vector2.up*(risePixels*(1f-e));
+        }
         if(t<1f)return;
         bool hide=closing;
         var callback=afterClose;
@@ -99,6 +127,8 @@ public sealed class RuruMenuFade : MonoBehaviour
     {
         if(running&&group!=null)
         {group.alpha=restAlpha;group.interactable=restInteractable;group.blocksRaycasts=restRaycasts;}
+        if(movingRect!=null)movingRect.anchoredPosition=restPosition;
+        movingRect=null;risePixels=0f;
         running=closing=false;afterClose=null;
     }
     private void OnDisable(){Restore();}

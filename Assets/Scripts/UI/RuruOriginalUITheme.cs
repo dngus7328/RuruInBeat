@@ -911,18 +911,21 @@ public sealed class RuruDialogueTools
         var all=skipTutorial!=null?RuruDialogueLayout.Action(prompt,"SkipTutorial","전체 튜토리얼 스킵",.33f,.69f,()=>ConfirmSkip(true),out _):null;
         var cancel=RuruDialogueLayout.Action(prompt,"Cancel","취소",skipTutorial!=null?.71f:.52f,.97f,CloseSkipConfirm,out _);
         confirmButtons=all!=null?new[]{current,all,cancel}:new[]{current,cancel};
-        float width=all!=null?.26f:.32f;
-        float height=width*1.307f/(.52f*1.08f)*136f/488f;
+        // The previous two-button version was ~418 reference pixels wide
+        // per button. Use compact 282px / 256px actions instead.
+        float width=all!=null?.196f:.216f;
+        float height=width*(.68f*1920f)/(.52f*1080f)*136f/488f;
         for(int i=0;i<confirmButtons.Length;i++)
         {
             var button=confirmButtons[i];
             float center=all!=null?.20f+.30f*i:.31f+.38f*i;
-            SetToolbarRect((RectTransform)button.transform,center-width*.5f,.14f,center+width*.5f,.14f+height);
+            SetToolbarRect((RectTransform)button.transform,center-width*.5f,.16f,center+width*.5f,.16f+height);
             ((Image)button.targetGraphic).preserveAspect=true;
             var shortcut=button.transform.Find("ShortcutKey");if(shortcut!=null)shortcut.gameObject.SetActive(false);
             var caption=button.GetComponentInChildren<TMP_Text>();
             SetToolbarRect(caption.rectTransform,.12f,.12f,.84f,.88f);
-            caption.alignment=TextAlignmentOptions.Center;caption.fontSizeMax=30;
+            caption.alignment=TextAlignmentOptions.Center;caption.fontSizeMax=28;
+            caption.fontSizeMin=18;caption.enableWordWrapping=true;
         }
         skipConfirm.SetActive(false);
         mask=RuruConsoleUI.Strip(stage,"StoryCutMask",0,0,1,1,Color.clear);

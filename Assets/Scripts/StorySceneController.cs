@@ -51,6 +51,9 @@ public sealed class StorySceneController : MonoBehaviour
     private void PlayEpisode(StoryEpisode episode)
     {
         if(episode==null||episode.story==null) return;
+        // The library and the reading surface share an AudioSource, so
+        // stop the library track before revealing a story.
+        SetMusic(null,true);
         readingFromLibrary=true;
         library.Hide();
         Begin(episode.story);
@@ -114,7 +117,7 @@ public sealed class StorySceneController : MonoBehaviour
         index = 0;
         leftExpression = rightExpression = 1;
         finished = false;
-        SetMusic(ResolveStoryMusic(story!=null?story.music:null,defaultMusic));
+        SetMusic(ResolveEpisodeMusic(story!=null?story.music:null,defaultMusic,readingFromLibrary),readingFromLibrary);
         if (soundSource != null) soundSource.Stop();
         if (story == null || !story.HasLines)
         {
@@ -133,6 +136,7 @@ public sealed class StorySceneController : MonoBehaviour
         }
         SkipNullLines();
         ShowLine();
+        RuruMenuFade.Reveal(nextButton.transform.parent,.60f,.20f,0f);
     }
 
     private void SkipNullLines()
@@ -212,6 +216,9 @@ public sealed class StorySceneController : MonoBehaviour
 
     public static AudioClip ResolveStoryMusic(AudioClip authored,AudioClip fallback)
         =>authored!=null?authored:fallback;
+
+    public static AudioClip ResolveEpisodeMusic(AudioClip authored,AudioClip fallback,bool fromLibrary)
+        =>ResolveStoryMusic(authored,fromLibrary?null:fallback);
 
     public static float StoryMusicGain(float master,float music,float fade)
         =>Mathf.Clamp01(master)*Mathf.Clamp01(music)*Mathf.Clamp01(fade);
