@@ -388,3 +388,6 @@
 
 ## 2026-12-05 / SETTINGS-POP-APPLY-RECONCILE
 - 사용자 피드백: 설정 UI가 적용되지 않음. main 2990d492e0eda04a22704afd5b5bf9040b432fe0 및 PR #73 568d83f241812b9aeff156220bac7c457e7a81c7 대조: main 미병합 및 충돌. 최신 타이틀 글꼴/타이틀 라벨·공격음·Mouse 씬 변경을 보존하고 설정 Window 전체 화면 오프셋 및 PR 변경만 합침. 이전 CI 47503793651: 설정 EditMode 6/6, PlayMode 설정 검사의 마지막 IsInteractable 실패; 테스트가 타이틀 인트로 코루틴을 강제 종료하여 CanvasGroup 입력 잠금이 남는 문제를 정적 확인. 실제 인트로 완료와 버튼 활성화를 기다리도록 테스트 준비를 수정하고 마지막 검증은 유지. 새 CI 및 실제 3개 언어 화면 캡처는 NOT_RUN. 우측 실제 플레이 미리보기는 후속 범위, 빈 프레임 유지.
+
+## 2026-12-05 / SETTINGS-POP-USER-SCREEN-REVIEW
+- 사용자 실화면 3장(사운드/화면/기타 초기화 확인) 검토. main 8a1860eb178c7c9b2eaaf703085ba24c95e4e56b (PR #73 병합), AGENTS/인덱스/변경표/인계서 및 설정 명세와 RuruSettingsPopLayout.cs, ExitConfirmController.cs, ResetAllSettingsButton.cs 대조. 원본 14_SliderKnob.png 실물 원형 확인. 사운드 손잡이가 세로 타원으로 왜곡되고 최대값과 수치 영역 간격 부족; 화면 선택기의 좌우 버튼이 모두 우향, 구형 버튼 외형 잔존; 기타 초기화 팝업에서 문구가 프레임 밖으로 벗어나 뒤 텍스트와 중첩, 작은 구형 버튼과 프레임 잔존. 기타 본문 편집/한글·숫자 일괄 기울임/탭 장식 간격도 시각 검수 필요. 코드상 Face가 preserveAspect=false 강제, SelectorRow는 기존 화살표 유지, ReuseReset은 모달 루트만 확대하고 기존 CompactPopup 내부 배치 유지; 손잡이 실제 왜곡의 추가 원인은 런타임 RectTransform/스프라이트 오버라이드 확인 필요. 현재 화면 시각 QA FAIL. 기존 정상 기능 및 저장 보존, 원본 PNG 재제작 없이 설정 5탭·팝업 전 상태를 교정하는 것이 다음 작업. 이번 요청은 화면 평가로 해석하여 코드·씬·이미지 변경 없음. 새 Unity 재검수 NOT_RUN; 기존 main 캡처/테스트 CI 진행 중.
