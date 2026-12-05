@@ -1095,4 +1095,27 @@ public sealed class MouseRuntimeRulesEditModeTests
         for(int i=0;i<10;i++)
             Assert.LessOrEqual(Alpha(i/10f,.5f),Alpha((i+1)/10f,.5f));
     }
+    [Test]
+    public void PinoHitTintPreservesOriginalColorsAndFadesWithoutAlphaChange()
+    {
+        var type=Resolve("PinoHitFeedback");
+        var original=new UnityEngine.Color(.8f,.7f,.6f,.4f);
+        var red=new UnityEngine.Color(1f,.22f,.28f,1f);
+        UnityEngine.Color At(float time,float strength=.25f)=>
+            (UnityEngine.Color)Call(type,"HitTintAt",original,red,strength,time,.12f);
+        var first=At(0f);
+        Assert.AreEqual(original.r,first.r,.0001f);
+        Assert.AreEqual(original.g*.805f,first.g,.0001f);
+        Assert.AreEqual(original.b*.82f,first.b,.0001f);
+        Assert.AreEqual(original.a,first.a,.0001f);
+        Assert.AreEqual(first,At(0f,1f));
+        var middle=At(.06f);
+        Assert.Greater(middle.g,first.g);
+        Assert.Less(middle.g,original.g);
+        Assert.Greater(middle.b,first.b);
+        Assert.AreEqual(original.a,middle.a,.0001f);
+        Assert.AreEqual(original,At(.12f));
+        Assert.AreEqual(original,At(.2f));
+        Assert.AreEqual(original,At(0f,0f));
+    }
 }

@@ -14,9 +14,10 @@ public sealed class PinoHitFeedback : MonoBehaviour
     [SerializeField] private AudioClip hitClip;
     [SerializeField, Range(0f, 1f)] private float volume = 0.65f;
     [Header("피격 연출")]
-    [SerializeField, Range(0.05f, 1f)] private float redDuration = 0.20f;
+    [SerializeField, Range(0.05f, 1f)] private float redDuration = 0.12f;
     [SerializeField, Range(0.15f, 1.5f)] private float textDuration = 0.62f;
     [SerializeField] private Color redTint = new Color(1f, 0.22f, 0.28f, 1f);
+    [SerializeField, Range(0f, .25f)] private float redStrength = .25f;
     [SerializeField] private int hitFontSize = 32;
     [SerializeField, Min(0f)] private float textBelowFeet = 12f;
 
@@ -45,10 +46,14 @@ public sealed class PinoHitFeedback : MonoBehaviour
         if (pino == null) return;
         if (target != pino)
         {
-            RestoreColors();
+            if (tintActive) RestoreColors();
+            tintActive = false;
             target = pino;
-            RebuildTargets();
         }
+        // Capture the current unmodified colors on each hit. Never use a
+        // previous hit's tint as the base for a second hit.
+        if (tintActive) RestoreColors();
+        RebuildTargets();
         hitAt = Time.unscaledTime;
         if (RuruSfx.Play(RuruSfx.Cue.Hit))
         {
@@ -72,7 +77,7 @@ public sealed class PinoHitFeedback : MonoBehaviour
         }
         ShowPopup();
         tintActive = true;
-        ApplyRed();
+        ApplyRed(0f);
     }
 
     private void RebuildTargets()
@@ -86,18 +91,27 @@ public sealed class PinoHitFeedback : MonoBehaviour
             if (s != null) spriteOriginal[s] = s.color;
     }
 
-    private void ApplyRed()
+    private void ApplyRed(float elapsed)
     {
         foreach (var pair in graphicOriginal)
-            if (pair.Key != null) pair.Key.color = MultiplyTint(pair.Value, redTint);
+            if (pair.Key != null) pair.Key.color = HitTintAt(pair.Value, redTint, redStrength, elapsed, redDuration);
         foreach (var pair in spriteOriginal)
-            if (pair.Key != null) pair.Key.color = MultiplyTint(pair.Value, redTint);
+            if (pair.Key != null) pair.Key.color = HitTintAt(pair.Value, redTint, redStrength, elapsed, redDuration);
     }
 
-    private static Color MultiplyTint(Color original, Color tint)
+    // Brief, restrained color response; preserve the original alpha and
+    // line art. A continuous ease-out returns exactly to the base color.
+    public static Color HitTintAt(Color original, Color tint, float strength,
+        float elapsed, float duration)
     {
-        return new Color(original.r * tint.r, original.g * tint.g,
-            original.b * tint.b, original.a);
+        if (duration <= 0f || elapsed >= duration) return original;
+        float progress = Mathf.Clamp01(elapsed / duration);
+        float amount = Mathf.Clamp(strength, 0f, .25f) * (1f - Mathf.SmoothStep(0f, 1f, progress));
+        return new Color(
+            original.r * Mathf.Lerp(1f, Mathf.Clamp01(tint.r), amount),
+            original.g * Mathf.Lerp(1f, Mathf.Clamp01(tint.g), amount),
+            original.b * Mathf.Lerp(1f, Mathf.Clamp01(tint.b), amount),
+            original.a);
     }
 
     private void RestoreColors()
@@ -140,7 +154,7 @@ public sealed class PinoHitFeedback : MonoBehaviour
         float elapsed = Time.unscaledTime - hitAt;
         if (tintActive)
         {
-            if (elapsed < redDuration) ApplyRed();
+            if (elapsed < redDuration) ApplyRed(elapsed);
             else
             {
                 RestoreColors();
@@ -182,6 +196,6 @@ public sealed class PinoHitFeedback : MonoBehaviour
         return (Vector2)feetLocal + Vector2.down * (popup.rect.height * 0.5f + textBelowFeet);
     }
 
-    private void OnDisable() { RestoreColors(); tintActive = false; if (popup != null) popup.gameObject.SetActive(false); }
-    private void OnDestroy() { RestoreColors(); if (popup != null) Destroy(popup.gameObject); }
+    private void OnDisable() { if (tintActive) RestoreColors(); tintActive = false; if (popup != null) popup.gameObject.SetActive(false); }
+    private void OnDestroy() { if (tintActive) RestoreColors(); if (popup != null) Destroy(popup.gameObject); }
 }

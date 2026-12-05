@@ -316,6 +316,18 @@
 ## 2026-12-05 / FIRST-SIGHT-CODEX-PROMPT
 - 사용자 요청: 초견 대응을 위한 Codex 실행 프롬프트. 기준 main 74948c9cb80f53cb68c997e51afb922e4074ed01, AGENTS/AI_HANDOFF/HANDOFF_LOG/CHART_BULLET_DESIGN/CODEX_CHART_PRODUCTION_SYSTEM §10 확인. 이전 피드백(7~8개 누적 시 순서 인식 실패, 일부 박자 불일치 체감, 탄막 자체는 쉬움)을 근거로 전 일반곡의 리듬·시각 순서·음악 및 회피를 진단하고 문제 구간을 실제 수정하는 실행 지시를 제공. 기존 독립 도구 우선 재사용, 신규 도구는 Lv.4에서 검증 후 확대, 미래 정보 없는 플레이 화면 및 실제 첫 시도/재시도 분리, 고정 노트 상한·속도 강제·일괄 판정 완화 금지, 레벨·저장·사용자 배치 보존. 별도 브랜치, 승인 없는 main 병합 금지. 프롬프트 및 인계 기록만 변경, 실제 코드/채보 제작·Unity/사람 초견 검수 NOT_RUN.
 
+## 2026-12-05 / PINO-OUTLINE-REMOVE-MAIN
+- 사용자 명시 병합 요청으로 PR #71 main 병합 완료(ecafbf1e714baeb1d7e71c36911746471f82f480). main의 PinoMouseCursorUI에서 런타임 Outline 자동 생성 제거 확인. CI 47482627129: 컴파일/셰이더 오류 검색 결과 없음, EditMode 508/521, PlayMode 8/10으로 PR #69와 동일한 실패 항목 유지. 실제 수정 후 화면 비교 NOT_RUN. PR #70 히트박스 보정은 별도 미병합 상태로 유지.
+
+## 2026-12-05 / PINO-HITBOX-PLAYER-FEEDBACK
+- 사용자 실플레이 피드백: 히트박스 위치 교정 후 체감 개선, 기존에는 보이는 피노와 떨어진 탄막에도 피격되는 현상. 기준 main a01ddf565e23d76659b8fc616f8a82db6c371a91 재확인 결과 PR #70은 열린 미병합 상태이며 main의 Mouse/Tutorial offset(-30,-42.39), pivot(1,1), runtime 중앙 pivot 변경 코드 그대로. 사용자의 로컬 적용 방식 및 빌드는 미확인. 피격 개선은 사용자 보고로 기록하고 main 반영 또는 전체 회귀 합격으로 간주하지 않음. 이번 대화는 문서만 갱신, 추가 코드 변경 없음. 다음 작업: #70 병합 승인 시 최신 main 및 PR #71 외곽선 제거 보존 확인 후 병합, 실제 판정 경계 검수.
+
+## 2026-12-05 / PINO-HIT-TINT-REVIEW
+- 사용자 실플레이 피드백: 피격 시 너무 빨갛게 물듦. 기준 main fb2cbc92b534c0065043836edcb900aebade4c30. Assets/Resources/PinoHitFeedback.cs의 redDuration .20, redTint(1,.22,.28,1), MultiplyTint로 Image/SpriteRenderer RGB를 200ms 동안 고정 곱셈 후 원복; Mouse/Tutorial 씬에 별도 redTint/duration 직렬화 없음, Director.RegisterHit에서 동적 생성 및 별도 피격 애니메이션/음향/HIT 팝업 호출 확인. 과도한 녹색·청색 감쇄가 직접적인 원인 후보. 제안(미승인): 원본 색상을 기준으로 약한 코랄 tint를 100~120ms 동안 부드럽게 감쇠(예: 강도 .25 곱셈 혼합, 최저 G .805/B .82), 애니메이션·HIT·음향·무적/피격/점수 유지, 외곽선/전 화면 적색 플래시 추가 금지. 실제 픽셀/실행 검수 NOT_RUN. 이번에는 문서만 수정.
+
+## 2026-12-05 / PINO-HIT-TINT-MAIN
+- 사용자 명시 main 적용 요청으로 [PR #72](https://github.com/dngus7328/RuruInBeat/pull/72) 구현 및 병합 완료(36ce491ad14a63304ab2b59c1e549dfdf24cf5d7). 기준 aea587f297d920ecac9ddb322f43cd0d73866651, 후보 57a00a0112f03598d63cd999bb6a220319b66652. PinoHitFeedback 적색 200→120ms, 강도 최대 .25(기존 RGB 곱셈과 원본의 혼합, 최대 G 감소19.5%/B18%), SmoothStep 감쇠, 원본 alpha 유지 및 재피격 시 색 누적 방지. 피격 애니메이션/HIT/효과음/무적/피해/채보 불변. 변경 2개 C# 파일 및 실제 색상 함수 회귀 1개 추가. main 반영 확인, CI 47484408733 병합 시 실행 중, 실제 화면/Unity 검수 미완료. #70 히트박스 PR은 별도 미병합. 다음 작업: CI 확인 및 피격 전후 실제 색/표정/복귀 비교.
+
 ## 2026-12-05 / FIRST-SIGHT-CATALOG-CANDIDATE
 - 기준 main 5192c0c, 별도 브랜치 chart/first-sight-catalog. [전곡 검수 증거](FIRST_SIGHT_CATALOG_REVIEW_20261205.md). 일반곡 6곡 위치 29개, 찰나의 연주 반복 음형 탭 8개 실제 에셋/JSON 수정. 기본 입력·노트 수·속도·레벨·판정·기록·기존 음원 유지. ChartPlayer에 이미 표시된 인접 두 탭의 짧은 연결을 추가했고 동타·휠과 타 노트 중첩 시 표시하지 않는다. 합주 및 찰나의 지정 팬 구절에 이동형 빈틈을 적용.
 - 실제 런타임 자산 및 씬 값을 가져오는 독립 재생기 구현. Lv.4 우선 및 7곡 오디오 시작/구간별 프레임 및 영상, 4종 속도·3종 화면비, 후보/기준 검수. osu! 공식 리소스 및 테스트의 전체 이벤트 자료 대조, 나머지 공식 사이트 403으로 미실행. 정적 검사 0 오류/기존 경고 10개. 독립 회피 근사에서 해당 두 구절 종료 가능 셀 확인, 사람 초견 증거와 구분. Unity 컴파일·실제 플레이·전체 회피·엄격 PCM·전곡 악기 저작 검수 미완료. main 미병합.
