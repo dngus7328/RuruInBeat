@@ -76,6 +76,59 @@ public sealed class RuruStoryEditModeTests
     }
 
     [Test]
+    public void StoryPreviewMaskFillsAuthoredOpeningWithoutCornerBleed()
+    {
+        // Read the original PNG without enabling Read/Write on imported sprites.
+        var texture=new Texture2D(2,2,TextureFormat.RGBA32,false);
+        try
+        {
+            var path="Assets/Resources/RuruArt/UI/Story/Library/L09_PreviewFrame.png";
+            Assert.IsTrue(ImageConversion.LoadImage(texture,System.IO.File.ReadAllBytes(path)));
+            int w=texture.width,h=texture.height;
+            Assert.AreEqual(1063,w);Assert.AreEqual(448,h);
+            var pixels=texture.GetPixels32();
+            var points=(Vector2[])GameType("RuruStoryPreviewMask")
+                .GetMethod("GetReferenceOutline").Invoke(null,null);
+            Assert.AreEqual(8,points.Length);
+
+            // Flood from the opening center, stopping at the frame stroke.
+            // Index coordinates below use the PNG's top-left origin.
+            var inside=new bool[w*h];
+            var queue=new Queue<int>();
+            int center=h/2*w+w/2;inside[center]=true;queue.Enqueue(center);
+            byte Alpha(int index)=>pixels[(h-1-index/w)*w+index%w].a;
+            void Visit(int index)
+            {
+                if(!inside[index]&&Alpha(index)<128){inside[index]=true;queue.Enqueue(index);}
+            }
+            while(queue.Count>0)
+            {
+                int i=queue.Dequeue(),x=i%w,y=i/w;
+                if(x>0)Visit(i-1);if(x+1<w)Visit(i+1);
+                if(y>0)Visit(i-w);if(y+1<h)Visit(i+w);
+            }
+            int uncovered=0,bleed=0,interiorCount=0;
+            for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+            {
+                int index=y*w+x;bool covered=true;
+                var sample=new Vector2(x+.5f,y+.5f);
+                for(int k=0;k<points.Length;k++)
+                {
+                    var a=points[k];var b=points[(k+1)%points.Length];
+                    if((b.x-a.x)*(sample.y-a.y)-(b.y-a.y)*(sample.x-a.x)<-.0001f)
+                    {covered=false;break;}
+                }
+                if(inside[index]){interiorCount++;if(!covered)uncovered++;}
+                if(covered&&!inside[index]&&Alpha(index)==0)bleed++;
+            }
+            Assert.Greater(interiorCount,450000);
+            Assert.AreEqual(0,uncovered,"No gap inside the outline.");
+            Assert.AreEqual(0,bleed,"No artwork in the transparent exterior.");
+        }
+        finally{UnityEngine.Object.DestroyImmediate(texture);}
+    }
+
+    [Test]
     public void StoryProgressTintIsDistinctAndLeavesInteractionSpritesUnchanged()
     {
         var method=GameType("RuruStoryLibraryUI").GetMethod("EpisodeRowTint");

@@ -80,14 +80,31 @@ public sealed class RuruStoryLibraryUI
             states[i]=RuruConsoleUI.Text(image.transform,"State","",.40f,.095f,.83f,.38f,20,Ink);
             states[i].fontSizeMin=16;
         }
-        // All three authored openings align at x772,y203 (1047x432).
-        var preview=RuruConsoleUI.Strip(stage,"PreviewViewport",0,0,1,1,Ink);
-        Pixels(preview.rectTransform,772,203,1047,432);
-        preview.gameObject.AddComponent<RectMask2D>();
+        // The authored panel openings are rectangular, but L09 has clipped
+        // corners. Restore paper behind those corners before masking the image.
+        // The RGB value is sampled from the original L03 PNG, not a new palette.
+        var paper=RuruConsoleUI.Strip(stage,"PreviewCornerBacking",0,0,1,1,new Color32(255,246,246,255));
+        Pixels(paper.rectTransform,771,202,1049,434);
+
+        // Use the same reference rectangle for the visible frame and its mask.
+        // The mask runs through the frame stroke, eliminating both gaps and
+        // square-corner bleed without changing the original artwork or layout.
+        var clip=RuruConsoleUI.Region(stage,"PreviewSilhouette",0,0,1,1);
+        Pixels(clip,764,195,RuruStoryPreviewMask.ReferenceWidth,RuruStoryPreviewMask.ReferenceHeight);
+        var shape=clip.gameObject.AddComponent<RuruStoryPreviewMask>();
+        shape.color=Color.white;shape.raycastTarget=false;
+        clip.gameObject.AddComponent<Mask>().showMaskGraphic=false;
+        var preview=RuruConsoleUI.Strip(clip,"PreviewViewport",0,0,1,1,Ink);
+        // Keep the original crop center and aspect-fit policy. Slight overscan
+        // reaches underneath the stroke; the stencil alone clips the corners.
+        preview.rectTransform.anchorMin=new Vector2(4f/1063f,4f/448f);
+        preview.rectTransform.anchorMax=new Vector2(1059f/1063f,444f/448f);
+        preview.rectTransform.offsetMin=preview.rectTransform.offsetMax=Vector2.zero;
         cover=RuruConsoleUI.Strip(preview.transform,"Artwork",0,0,1,1,Color.white);
+        cover.preserveAspect=false;
         var fit=cover.gameObject.AddComponent<AspectRatioFitter>();
         fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;fit.aspectRatio=16f/9f;
-        Art(stage,"PreviewFrame","Library/L09_PreviewFrame",764,195,1063,448);
+        Art(stage,"PreviewFrame","Library/L09_PreviewFrame",764,195,RuruStoryPreviewMask.ReferenceWidth,RuruStoryPreviewMask.ReferenceHeight);
         Art(stage,"DetailAccent","Library/L10_DetailAccent",764,684,78,63);
         Label(stage,"DetailHeading","상세 정보",850,688,620,58,32,Ink);
         Art(stage,"DetailDivider","Library/L11_DetailDivider",770,760,1054,6);
