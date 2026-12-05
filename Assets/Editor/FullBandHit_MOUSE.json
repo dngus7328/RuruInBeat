@@ -4055,7 +4055,7 @@
     },
     {
       "beat": 251.994416,
-      "patternId": "music_fan|source=0.64|lanes=41|flight=3.166667|pulses=6|gapx=0.35|gapwidth=0.27|drift=0.025|p1=0.996444|p2=2.246222|p3=3.242667|p4=3.749333|p5=4.999111"
+      "patternId": "music_fan|source=0.64|lanes=41|flight=3.166667|pulses=7|gapx=0.35|gapwidth=0.27|drift=0.025|p1=0.996444|p2=2.246222|p3=3.242667|p4=3.749333|p5=4.999111|p6=6.4937777|lo=0.02|hi=0.98"
     },
     {
       "beat": 264.965188,
@@ -4067,7 +4067,7 @@
     },
     {
       "beat": 291.759305,
-      "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=24|rings=1|warning=2.787|duration=1.4"
+      "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.7|count=30|rings=1|warning=2.787|duration=1.4"
     },
     {
       "beat": 294.782522,
@@ -4082,7 +4082,7 @@
       "patternId": "burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=24|rings=1|warning=2.813|duration=1.4"
     },
     {
-      "beat": 331.165305,
+      "beat": 331.0133039,
       "patternId": "burst|x=0.29|y=0.48|source=0.22|travel=0.58|radius=0.48|count=22|rings=1|warning=2.787|duration=1.4"
     },
     {
@@ -4099,7 +4099,7 @@
     },
     {
       "beat": 364.523267,
-      "patternId": "laser|x=0.5|angle=-28|sweep=56|width=0.14|warning=3.01485|duration=5.51926"
+      "patternId": "laser|x=0.5|angle=-28|sweep=56|width=0.165|warning=3.01485|duration=5.51926"
     },
     {
       "beat": 382.904523,

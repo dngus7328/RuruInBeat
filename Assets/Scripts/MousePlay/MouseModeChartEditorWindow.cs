@@ -1156,7 +1156,7 @@ namespace LuluInBeat.MouseMode.ChartSystem.EditorTools
                         // Same launch moments and velocities as QueueBurstProjectiles.
                         for (int ringIndex = 0; ringIndex < s.rings; ringIndex++)
                         {
-                            float elapsed = currentBeat - start - ringIndex * .5f;
+                            float elapsed = currentBeat - MouseModeBulletDirector.BurstRingBeat(start, ringIndex);
                             if (elapsed < 0f) continue;
                             float distance = stageRect.height *
                                 (.075f + s.radius * .05f) * (1f + ringIndex * .08f) * elapsed;

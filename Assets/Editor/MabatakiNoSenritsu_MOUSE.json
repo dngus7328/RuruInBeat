@@ -3626,8 +3626,8 @@
       "patternId": "music_fan|source=0.8|lanes=23|flight=4.5377568|pulses=1|gapx=0.32|gapwidth=0.42|drift=0|curve=0.035"
     },
     {
-      "beat": 120.541117,
-      "patternId": "music_fan|source=0.35|lanes=21|flight=3.277|pulses=6|gapx=0.63|gapwidth=0.36|drift=-0.025|p1=1.344521|p2=3.002762|p3=6.341655|p4=7.327637|p5=8.706374"
+      "beat": 120.3618487,
+      "patternId": "music_fan|source=0.35|lanes=21|flight=3.277|pulses=6|gapx=0.63|gapwidth=0.36|drift=-0.025|p1=1.5237893|p2=3.1820303|p3=6.5209233|p4=7.5069053|p5=8.8856423"
     },
     {
       "beat": 145.3975406,
@@ -3646,8 +3646,8 @@
       "patternId": "music_fan|source=0.8|lanes=23|flight=4.6645462|pulses=1|gapx=0.32|gapwidth=0.44|drift=0|curve=-0.035"
     },
     {
-      "beat": 201.274925,
-      "patternId": "music_fan|source=0.65|lanes=21|flight=3.318|pulses=6|gapx=0.37|gapwidth=0.36|drift=0.025|p1=1.33842|p2=2.994431|p3=4.650442|p4=5.988862|p5=8.643017"
+      "beat": 201.0707606,
+      "patternId": "music_fan|source=0.65|lanes=21|flight=3.318|pulses=6|gapx=0.37|gapwidth=0.36|drift=0.025|p1=1.5425844|p2=3.1985954|p3=4.8546064|p4=6.1930264|p5=8.8471814"
     },
     {
       "beat": 219.264197,
@@ -3667,11 +3667,11 @@
     },
     {
       "beat": 273.613354,
-      "patternId": "music_fan|source=0.62|lanes=41|flight=4.550052|pulses=6|gapx=0.31|gapwidth=0.27|drift=0.025|p1=0.956678|p2=2.730031|p3=4.106713|p4=4.783388|p5=6.136737"
+      "patternId": "music_fan|source=0.62|lanes=41|flight=4.550052|pulses=7|gapx=0.31|gapwidth=0.27|drift=0.025|p1=0.956678|p2=2.730031|p3=4.106713|p4=4.783388|p5=6.136737|p6=7.9917582|lo=0.02|hi=0.98"
     },
     {
-      "beat": 289.288211,
-      "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.6|count=26|rings=1|warning=3.766|duration=1.4"
+      "beat": 289.0599553,
+      "patternId": "burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.7|count=32|rings=1|warning=3.766|duration=1.4"
     },
     {
       "beat": 300.564331,
@@ -3679,7 +3679,7 @@
     },
     {
       "beat": 313.232687,
-      "patternId": "laser|x=0.62|angle=23|sweep=-46|width=0.12|warning=4.02306|duration=6.57383"
+      "patternId": "laser|x=0.62|angle=23|sweep=-46|width=0.145|warning=4.02306|duration=6.57383"
     },
     {
       "beat": 339.259681,
@@ -3726,7 +3726,7 @@
       "patternId": "burst|x=0.71|y=0.43|source=0.78|travel=0.58|radius=0.6|count=26|rings=2|warning=3.814|duration=1.4"
     },
     {
-      "beat": 524.52175,
+      "beat": 524.3366998,
       "patternId": "burst|x=0.29|y=0.48|source=0.22|travel=0.58|radius=0.48|count=24|rings=1|warning=3.814|duration=1.4"
     },
     {

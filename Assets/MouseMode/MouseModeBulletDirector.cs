@@ -939,7 +939,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                     fireEnd = MouseModeChartTiming.BeatToSeconds(chart, attack.beat + spec.duration)
                 });
                 if (spec.kind == AttackKind.Burst)
-                    QueueBurstProjectiles(spec, hit, secondsPerBeat);
+                    QueueBurstProjectiles(spec, chart, attack.beat);
             }
             else AddPattern(spec.legacyId, attack.beat, chart, secondsPerBeat);
 
@@ -1218,7 +1218,12 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     // Spawn explosion fragments as independent projectiles. The burst warning
     // and detonation flash can end, but its fragments remain in flight until
     // their sprites are fully outside the play area.
-    private void QueueBurstProjectiles(AttackSpec spec, double fireStart, double beatSec)
+    public static float BurstRingBeat(float attackBeat, int ringIndex)
+    {
+        return attackBeat + ringIndex * .5f;
+    }
+
+    private void QueueBurstProjectiles(AttackSpec spec, MouseModeChartData chart, float attackBeat)
     {
         if (bulletLayer == null) bulletLayer = GetComponent<RectTransform>();
         float stageHeight = Mathf.Max(1f, bulletLayer.rect.height);
@@ -1227,7 +1232,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         int ringTotal = Mathf.Clamp(spec.rings, 1, 3);
         for (int ringIndex = 0; ringIndex < ringTotal; ringIndex++)
         {
-            double launch = fireStart + ringIndex * .5d * beatSec;
+            float ringBeat = BurstRingBeat(attackBeat, ringIndex);
+            double launch = MouseModeChartTiming.BeatToSeconds(chart, ringBeat);
+            double beatSec = MouseModeChartTiming.SecondsPerBeatAt(chart, ringBeat);
             // The editor uses the same stage-heights-per-beat speed.
             float velocity = stageHeight *
                 (.075f + spec.radius * .05f) * (1f + ringIndex * .08f) /
@@ -2691,6 +2698,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         bool motion=LaserOptionalMotion();
         float elapsed=(float)Math.Max(0d,now-a.fireStart);
         float onset=1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(elapsed/.09f));
+        float ignition=motion?onset:0f;
 
         a.chargeBand.enabled=false;
         a.warning.enabled=false;
@@ -2700,7 +2708,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         a.face.enabled=false;
         a.core.enabled=false;
         a.beamShape.enabled=true;
-        a.beamShape.SetBeam(start,end,width,firing?2:1,firing?onset:prep,
+        a.beamShape.SetBeam(start,end,width,firing?2:1,firing?ignition:prep,
             firing&&motion?elapsed:0f);
         a.source.enabled=true;
         a.muzzleCore.enabled=true;
@@ -2710,13 +2718,13 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         float muzzleSize=Mathf.Clamp(RuruLaserSweepWarning.MouthHalfWidth(width)*2f,12f,22f);
         float pulse=motion&&firing?LaserEmitterPulse(elapsed):0f;
         float rotation=Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg-90f;
-        float collar=firing?1f+onset*.25f+pulse*.08f:Mathf.Lerp(1.25f,.90f,prep);
+        float collar=firing?1f+ignition*.52f+pulse*.08f:Mathf.Lerp(1.25f,.90f,prep);
         a.source.rectTransform.anchoredPosition=start+direction*(firing?4f:1f);
         a.source.rectTransform.sizeDelta=new Vector2(muzzleSize*1.35f,muzzleSize*.64f)*collar;
         a.source.rectTransform.localRotation=Quaternion.Euler(0f,0f,rotation);
         a.source.color=firing?new Color(1f,.72f,.62f,.96f):
             new Color(1f,.63f,.70f,Mathf.Lerp(.52f,.98f,prep));
-        float tongue=firing?muzzleSize*(1.45f+onset*.50f+pulse*.18f):muzzleSize*.60f;
+        float tongue=firing?muzzleSize*(1.45f+ignition*.85f+pulse*.18f):muzzleSize*.60f;
         a.muzzleCore.rectTransform.anchoredPosition=start+direction*(firing?tongue*.36f:0f);
         a.muzzleCore.rectTransform.sizeDelta=new Vector2(muzzleSize*(firing?.40f:.28f),tongue);
         a.muzzleCore.rectTransform.localRotation=Quaternion.Euler(0f,0f,rotation);
@@ -2874,7 +2882,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         }
         else
         {
-            a.bombEffect.SetExplosion(target,diameter,(float)(now-a.fireStart),motion);
+            float flashScale=motion?Mathf.Lerp(1f,1.40f,
+                Mathf.InverseLerp(.38f,.70f,a.spec.radius)):1f;
+            a.bombEffect.SetExplosion(target,diameter*flashScale,(float)(now-a.fireStart),motion);
             // The very same update that replaces the incoming orb with its
             // detonation flash owns the sound. Not travel, fuse or fragments.
             if(!a.bombSoundConsumed)

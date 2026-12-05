@@ -228,6 +228,26 @@ public sealed class RuruAudioChartInspector : EditorWindow
         return s;
     }
     private static EventRow AsEvent(ReleaseEvidence r)=>new EventRow{matched=r.matched,deltaMs=r.deltaMs,strength=r.strength,seconds=r.seconds};
+    private static ReleaseEvidence MeasureRelease(MouseModeChartData chart, Analysis audio,
+        int attackIndex, string patternId, float beat, string status, int pellets=0)
+    {
+        float seconds=Sec(chart,beat);
+        var row=new ReleaseEvidence{attackIndex=attackIndex,patternId=patternId,beat=beat,
+            seconds=seconds,pellets=pellets,status=status};
+        var onset=RuruAudioChartAnalysis.Nearest(audio,seconds,.15f);
+        if(onset!=null)
+        {
+            row.matched=true;
+            row.onsetSeconds=onset.seconds;
+            row.deltaMs=(seconds-onset.seconds)*1000;
+            row.strength=onset.strength;
+            row.low=onset.low;
+            row.middle=onset.middle;
+            row.high=onset.high;
+        }
+        return row;
+    }
+
     public static List<ReleaseEvidence> BuildReleases(MouseModeChartData d,Analysis a)
     {
         var rows=new List<ReleaseEvidence>();
@@ -244,11 +264,15 @@ public sealed class RuruAudioChartInspector : EditorWindow
                 string key=(id??"").Split('|')[0];
                 if(key=="laser"||key=="burst")
                 {
-                    float time=Sec(d,attack.beat);
-                    var cue=new ReleaseEvidence{attackIndex=i,patternId=id,beat=attack.beat,seconds=time,status="SPECIAL_FIRE_CUE"};
-                    var hit=RuruAudioChartAnalysis.Nearest(a,time,.15f);
-                    if(hit!=null){cue.matched=true;cue.onsetSeconds=hit.seconds;cue.deltaMs=(time-hit.seconds)*1000;cue.strength=hit.strength;cue.low=hit.low;cue.middle=hit.middle;cue.high=hit.high;}
-                    rows.Add(cue);
+                    rows.Add(MeasureRelease(d,a,i,id,attack.beat,"SPECIAL_FIRE_CUE"));
+                    if(key=="burst")
+                    {
+                        int rings=MouseModeBulletDirector.ParseAttack(id).rings;
+                        // Legacy half-beat follow-ups are diagnostic until individually authored.
+                        for(int ring=1;ring<rings;ring++)
+                            rows.Add(MeasureRelease(d,a,i,id,
+                                MouseModeBulletDirector.BurstRingBeat(attack.beat,ring),"BOMB_FOLLOW_UP"));
+                    }
                     continue;
                 }
                 if(!MouseModeBulletPatternLibrary.IsSupported(id))throw new InvalidOperationException("unsupported pattern");
@@ -260,11 +284,8 @@ public sealed class RuruAudioChartInspector : EditorWindow
                 string status=MouseModeBulletPatternLibrary.UsesChoreography(id)?"LIBRARY_SCHEDULE":"PARTIAL_LIBRARY_SCHEDULE";
                 foreach(var wave in pellets.GroupBy(p=>p.atBeat).OrderBy(g=>g.Key))
                 {
-                    float beat=attack.beat+wave.Key-lead,t=Sec(d,beat);
-                    var row=new ReleaseEvidence{attackIndex=i,patternId=id,beat=beat,seconds=t,pellets=wave.Count(),status=status};
-                    var o=RuruAudioChartAnalysis.Nearest(a,t,.15f);
-                    if(o!=null){row.matched=true;row.onsetSeconds=o.seconds;row.deltaMs=(t-o.seconds)*1000;row.strength=o.strength;row.low=o.low;row.middle=o.middle;row.high=o.high;}
-                    pending.Add(row);
+                    float beat=attack.beat+wave.Key-lead;
+                    pending.Add(MeasureRelease(d,a,i,id,beat,status,wave.Count()));
                 }
                 rows.AddRange(pending);
             }

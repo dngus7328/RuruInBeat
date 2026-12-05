@@ -93,7 +93,7 @@ public sealed class RuruSfx : MonoBehaviour
         if(peak<=.00001f)return 1f;
         return Mathf.Min(cue==Cue.Barrage?4f:2.5f,PeakLimit(cue)/peak);
     }
-    // Locate the first substantial attack in the early bomb waveform.
+    // Locate the first substantial attack in the early combat waveform.
     // Five-millisecond RMS blocks suppress encoder noise; search only the
     // first 300 ms, rather than trimming to a later tail peak.
     public static int BombAttackFrame(float[] pcm,int channels,int rate)
@@ -133,7 +133,7 @@ public sealed class RuruSfx : MonoBehaviour
         int frames=end-first,channels=raw.channels;
         var pcm=new float[frames*channels];
         if(!raw.GetData(pcm,first))return null;
-        if(cue==Cue.Bomb)
+        if(cue==Cue.Bomb||cue==Cue.Barrage||cue==Cue.Laser)
         {
             int attack=BombAttackFrame(pcm,channels,raw.frequency);
             if(attack>0&&attack<frames)
