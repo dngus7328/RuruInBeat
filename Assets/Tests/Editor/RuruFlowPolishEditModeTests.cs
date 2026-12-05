@@ -264,9 +264,9 @@ public sealed class RuruFlowPolishEditModeTests
         float height=(float)type.GetField("MovementProfileHeight").GetRawConstantValue();
         float diameter=(float)type.GetField("MovementProfileDiameter").GetRawConstantValue();
         float body=(float)type.GetField("MovementProfileBodySize").GetRawConstantValue();
-        Assert.AreEqual(640f,width);
-        Assert.AreEqual(156f,height);
-        Assert.AreEqual(112f,diameter);
+        Assert.AreEqual(736f,width);
+        Assert.AreEqual(180f,height);
+        Assert.AreEqual(129f,diameter);
         Assert.GreaterOrEqual(body*2f/3f,20f);
         Assert.Less(64f+width,1920f-64f-440f);
         Assert.Less(diameter,height);
@@ -292,6 +292,24 @@ public sealed class RuruFlowPolishEditModeTests
         var method=RuntimeType("MouseTutorialController").GetMethod("MovementProfileHint");
         Assert.IsNotNull(method);
         Assert.AreEqual(expected,method.Invoke(null,new object[]{line,finished,auto,distance}));
+    }
+
+    [Test]
+    public void TutorialSettingsReplayRequestIsOneShot()
+    {
+        var type=RuntimeType("MouseTutorialController");
+        var request=type.GetMethod("RequestStoryFreeReplay");
+        var consume=type.GetMethod("ConsumeStoryFreeReplay");
+        try
+        {
+            request.Invoke(null,new object[]{true});
+            Assert.IsTrue((bool)consume.Invoke(null,null));
+            Assert.IsFalse((bool)consume.Invoke(null,null));
+            request.Invoke(null,new object[]{true});
+            request.Invoke(null,new object[]{false});
+            Assert.IsFalse((bool)consume.Invoke(null,null));
+        }
+        finally{request.Invoke(null,new object[]{false});}
     }
 
     [TestCase(null,false)]
