@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>루루 인 비트 채보 검수</title>
+<style>
+  body { margin: 24px auto; max-width: 1100px; background: #171520; color: #eee9fb; font: 15px system-ui; padding: 0 16px }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 }
+  button, select { color: inherit; background: #343049; padding: 7px; border: 1px solid #72668a; border-radius: 5px }
+  canvas { width: 100%; background: #211e30; outline: 1px solid #72668a; display: block; }
+  audio { width: 100%; margin: 12px 0 }
+  output { display: block; white-space: pre-wrap }
+</style>
+<header>
+  <label>곡 <select id="song"></select></label>
+  <label>채보 <select id="version"><option value="before">기준</option><option value="after">후보</option></select></label>
+  <label>화면 <select id="mode"><option value="play">플레이</option><option value="analysis">분석</option></select></label>
+  <label>검사 <select id="layer"><option value="all">통합</option><option value="rhythm">리듬</option><option value="hazards">회피</option></select></label>
+  <label>속도 <input id="speed" type="number" min="1" max="10" value="5"></label>
+  <label>화면비 <select id="aspect"><option value="16:9">16:9</option><option value="1500:720">1500:720</option><option value="1792:859">1792:859</option></select></label>
+</header>
+<canvas id="stage" width="960" height="540" aria-label="현재 시각의 채보와 공격"></canvas>
+<audio id="audio" controls preload="metadata"></audio>
+<output id="status"></output>
+<script src="charts.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const canvas = el("stage"), ctx = canvas.getContext("2d"), audio = el("audio");
+const colors = ["#c395ff", "#67d4d2", "#f5be69"];
+let cursor = {x: .5, y: .78};
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const lerp = (a,b,f) => a+(b-a)*f;
+
+function leadFor(scene, speed) {
+  const base = clamp(scene.approachTravelSeconds,.7,2.2);
+  return speed <= 5 ? lerp(Math.max(base,2.8),base,(speed-1)/4) : lerp(base,.7,(speed-5)/5);
+}
+function musicalBeat(t, tempo) {
+  let x=tempo[0];
+  for (const next of tempo) { if (next[1]>t) break; x=next; }
+  return x[0]+(t-x[1])*x[2]/60;
+}
+function circle(x,y,r,stroke,fill,width=1) {
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  if (fill) { ctx.fillStyle=fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle=stroke; ctx.lineWidth=width; ctx.stroke(); }
+}
+function line(x,y,tx,ty,color,width) {
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(tx,ty);
+  ctx.strokeStyle=color; ctx.lineWidth=width; ctx.stroke();
+}
+function wheelPoint(path, progress, w, h) {
+  const edges=path.slice(1).map((p,i)=>Math.hypot((p.x-path[i].x)*w,(p.y-path[i].y)*h));
+  let distance=edges.reduce((a,b)=>a+b,0)*progress;
+  for (const [i,length] of edges.entries()) {
+    if (distance<=length && length>0) {
+      const f=distance/length;
+      return {x:lerp(path[i].x,path[i+1].x,f),y:lerp(path[i].y,path[i+1].y,f)};
+    }
+    distance-=length;
+  }
+  return path.at(-1);
+}
+function hazardFrame(chart,t,w,h,draw,geometry) {
+  let count=0;
+  function pellet(x,y) {
+    if (x<0 || y<0 || x>w || y>h) return;
+    count++;
+    if (geometry) geometry.pellets.push([x,y]);
+    if (draw) circle(x,y,5,"#ffc678","#a64352",1.5);
+  }
+  const currentBeat=musicalBeat(t,chart.tempo);
+  for (const a of chart.attacks) {
+    const p=a.p;
+    if (a.kind==="laser" && t>=a.warn && t<a.end) {
+      const fire=t>=a.t;
+      const ratio=clamp((currentBeat-musicalBeat(a.t,chart.tempo))/(p.duration??1.75),0,1);
+      const angle=((p.angle??0)+(fire?(p.sweep??0)*ratio:0))*Math.PI/180;
+      const x=(p.x??.5)*w, y=.18*h;
+      const end=x+Math.tan(angle)*(h-y);
+      const width=Math.max(16,(p.width??.055)*w*1.15);
+      if (fire) count++;
+      if (geometry && fire) geometry.lasers.push([x,y,end,h,width]);
+      if (draw) line(x,y,end,h,fire?"#ef7198":"#9e617a",fire?width:3);
+    }
+    if (a.kind==="burst" && t>=a.warn) {
+      const goalX=(p.x??.5)*w, goalY=(p.y??.62)*h;
+      if (t<a.t && draw) {
+        const progress=clamp((t-a.warn)/(a.t-a.warn)/clamp(p.travel??1,.2,.78),0,1);
+        circle(lerp((p.source??.5)*w,goalX,progress),lerp(.18*h,goalY,progress),13,"#ffb888","#754251",3);
+      }
+      if (draw && t>=a.t && t<a.t+.24) circle(goalX,goalY,13+65*(t-a.t)/.24,"#ffd49c",null,4);
+      for (const [ringIndex,start] of a.rings.entries()) {
+        const age=currentBeat-musicalBeat(start,chart.tempo);
+        if (age<0 || age>15) continue;
+        const radius=h*(.075+(p.radius??.34)*.05)*(1+ringIndex*.08)*age;
+        const size=p.count??20;
+        for (let i=0;i<size;i++) {
+          const angle=(i+(ringIndex%2)*.5)*360/size;
+          if (Math.abs(((angle+270)%360)-180)<18) continue;
+          const r=angle*Math.PI/180;
+          pellet(goalX+Math.cos(r)*radius,goalY-Math.sin(r)*radius);
+        }
+      }
+    }
+    if (a.kind==="music_fan") {
+      for (const [i,wave] of a.waves.entries()) {
+        const age=currentBeat-musicalBeat(wave.t,chart.tempo);
+        const size=p.lanes??13, source=clamp(p[`s${i}`]??p.source??.5,.12,.88);
+        if (draw && t<wave.t && t>=wave.t-.28 && a.waves.some((_,row)=>p[`s${row}`]!==undefined)) {
+          const progress=1-(wave.t-t)/.28;
+          circle(source*w,.18*h,6+4*progress,"#ffc678",null,2);
+        }
+        if (age<0 || age>20) continue;
+        const gap=clamp(p[`g${i}`]??((p.gapx??.5)+i*(p.drift??.1)),.12,.88);
+        for(let j=0;j<size;j++) {
+          const target=lerp(p.lo??.04,p.hi??.96,j/(size-1));
+          if (Math.abs(target-gap)<(p.gapwidth??.26)*.5) continue;
+          let travel=p.flight??4;
+          if (p.form===1) travel*=Math.hypot((target-source)*2,.54)/.78;
+          if (p.form===2) travel*=(j+i)%2===0?.88:1.16;
+          pellet(lerp(source,target,age/travel)*w,(.18+.54*age/travel)*h);
+        }
+      }
+    }
+  }
+  return count;
+}
+
+function render(t) {
+  const song=charts[+el("song").value], chart=song[el("version").value];
+  const [aw,ah]=el("aspect").value.split(":").map(Number);
+  const w=960,h=Math.round(960*ah/aw);
+  if (canvas.height!==h) canvas.height=h;
+  const radius=song.scene.noteSize*song.scene.noteVisualScale*.32;
+  const lead=leadFor(song.scene,clamp(+el("speed").value,1,10));
+  const visible=chart.notes.filter(n=>n.t-lead<=t && t<=n.end+.13).sort((a,b)=>a.t-b.t);
+  const queue=visible.filter(n=>n.t>=t-.13 && !(n.kind===2&&t>n.t));
+  let prior=-Infinity, order=0;
+  const orderOf=new Map();
+  for (const n of queue) {
+    if (Math.abs(n.t-prior)>.001) { order++; prior=n.t; }
+    orderOf.set(n.id,order);
+  }
+  ctx.fillStyle="#252237"; ctx.fillRect(0,0,w,h);
+  const layer=el("layer").value, analysis=el("mode").value==="analysis";
+  const hazards=layer==="rhythm"?0:hazardFrame(chart,t,w,h,true);
+  if (layer!=="hazards") {
+    for (let i=1;i<queue.length;i++) {
+      const a=queue[i-1],b=queue[i];
+      if (Math.abs(a.t-b.t)<=.001 && a.kind+b.kind===1)
+        line(a.p.x*w,a.p.y*h,b.p.x*w,b.p.y*h,"#ae9ebe",2);
+    }
+    if (el("version").value==="after" && queue.length>1 && !visible.some(n=>n.kind===2&&n.t<t&&t<n.end)) {
+      const [a,b]=queue;
+      const length=Math.hypot((a.p.x-b.p.x)*w,(a.p.y-b.p.y)*h);
+      const isChord=n=>queue.some(m=>m!==n&&Math.abs(m.t-n.t)<=.001&&m.kind+n.kind===1);
+      const intrudes=n=>{
+        const dx=(b.p.x-a.p.x)*w,dy=(b.p.y-a.p.y)*h;
+        const ox=(n.p.x-a.p.x)*w,oy=(n.p.y-a.p.y)*h;
+        const along=(ox*dx+oy*dy)/length;
+        return n!==a&&n!==b&&along>0&&along<length&&Math.abs(ox*dy-oy*dx)/length<radius*1.095;
+      };
+      if (a.kind<2&&b.kind<2&&!isChord(a)&&!isChord(b)&&a.t-t<=.42&&b.t-a.t>.001&&b.t-a.t<=.26&&
+          length>=radius*2.32&&length<=radius*5.3&&!visible.some(intrudes))
+        line(a.p.x*w,a.p.y*h,b.p.x*w,b.p.y*h,"#8b809f",2);
+    }
+  }
+  if (layer!=="hazards") for (const n of [...visible].reverse()) {
+    const current=orderOf.get(n.id)===1, imminent=n.t-t<.35;
+    const opacity=current?1:imminent?.86:.54;
+    const position=n.kind===2&&n.path.length&&t>n.t
+      ? wheelPoint(n.path,clamp((t-n.t)/Math.max(.001,n.end-n.t),0,1),w,h) : n.p;
+    const x=clamp(position.x*w,radius,w-radius), y=clamp(position.y*h,radius,h-radius);
+    ctx.globalAlpha=opacity;
+    if (n.path.length) {
+      for(let i=1;i<n.path.length;i++) {
+        const a=n.path[i-1],b=n.path[i];
+        line(a.x*w,a.y*h,b.x*w,b.y*h,colors[2],4);
+      }
+      const end=n.path.at(-1);
+      circle(end.x*w,end.y*h,radius*.32,colors[2],null,3);
+    }
+    if (t<=n.t) {
+      ctx.globalAlpha=current?.78:imminent?.34:.10;
+      circle(x,y,radius*lerp(1,song.scene.approachStartScale,clamp((n.t-t)/lead,0,1)),colors[n.kind],null,2);
+      ctx.globalAlpha=opacity;
+    }
+    const color=colors[n.kind];
+    circle(x,y,radius,current?"#fff4fb":color,"#242138",current?3:2);
+    if (n.kind===0) circle(x,y,radius*.32,null,color);
+    if (n.kind===1) {ctx.fillStyle=color;ctx.fillRect(x-radius*.29,y-radius*.29,radius*.58,radius*.58);}
+    if (n.kind===2) {const fill=t>n.t?.8:.45;line(x,y-radius*fill,x,y+radius*fill,color,4);}
+    if (analysis) {ctx.fillStyle="#fff";ctx.fillText(n.id,x+radius,y);}
+    ctx.globalAlpha=1;
+  }
+  circle(cursor.x*w,cursor.y*h,10,"#dfdae9","#80d2df",2);
+  el("status").textContent=analysis
+    ? `${t.toFixed(3)}s · 현재 노트 ${visible.length} · 모델링된 위험 ${hazards}\n근사 재현 · 미모델: ${chart.omitted.join(", ") || "없음"}\n대기 입력: ${queue.map(n=>n.id+"@"+n.t.toFixed(3)).join(" ")}`
+    : "독립 재생 · 실제 Unity 판정과 충돌은 미재현";
+  return {visible:visible.length,hazards,order,omitted:chart.omitted};
+}
+
+for(const [index,song] of charts.entries()) el("song").add(new Option(`Lv.${song.level} ${song.title}`,index));
+function select(i) {
+  el("song").value=i;
+  audio.src=charts[i].audio;
+  render(0);
+}
+el("song").onchange=()=>select(+el("song").value);
+canvas.onmousemove=event=>{
+  const r=canvas.getBoundingClientRect();
+  cursor={x:(event.clientX-r.left)/r.width,y:(event.clientY-r.top)/r.height};
+};
+function geometryAt(index,variant,t) {
+  const geometry={pellets:[],lasers:[]};
+  hazardFrame(charts[index][variant],t,960,540,false,geometry);
+  return geometry;
+}
+window.review={select,frame:render,leadFor,geometryAt};
+select(0);
+requestAnimationFrame(function tick(){if (!audio.paused) render(audio.currentTime);requestAnimationFrame(tick);});
+for(const id of ["version","mode","layer","speed","aspect"]) el(id).onchange=()=>render(audio.currentTime);
+audio.onseeked=()=>render(audio.currentTime);
+</script>
+</html>

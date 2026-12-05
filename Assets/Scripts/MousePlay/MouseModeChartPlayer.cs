@@ -280,6 +280,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
         // Approach guides are behind every solid note; large user-selected
         // rings must never paint over another note's L/R/W or fixed hit rim.
         private RectTransform approachRingLayer;
+        private RectTransform quickTapLink;
         // Rails and END markers are always behind solid hit targets.
         private RectTransform wheelGuideLayer;
 
@@ -1025,6 +1026,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         public void StopChart()
         {
+            if (quickTapLink != null) quickTapLink.gameObject.SetActive(false);
             running = false;
             chartPaused = false;
             rescheduleAudioOnResume = false;
@@ -1365,6 +1367,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             }
 
             UpdateChordLinks(songSeconds);
+            UpdateQuickTapLink(songSeconds, wheelInProgress);
             if (visualOrderDirty)
             {
                 RefreshVisibleNoteOrder();
@@ -2111,6 +2114,65 @@ namespace LuluInBeat.MouseMode.ChartSystem
             if (owner.chordRailB!=null) { owner.chordRailB.gameObject.SetActive(false);Destroy(owner.chordRailB.gameObject); }
             owner.chordRailA=null;
             owner.chordRailB=null;
+        }
+
+        // A short connector belongs to one already-visible tap pair. Chords
+        // and wheel paths have separate visual grammars.
+        public static bool IsQuickTapLink(double interval, float separation, float diameter)
+        {
+            return interval > .001d && interval <= .26d &&
+                separation >= diameter * 1.16f && separation <= diameter * 2.65f;
+        }
+
+        private void UpdateQuickTapLink(double now, bool wheelInProgress)
+        {
+            bool visible = TryPositionQuickTapLink(now, wheelInProgress);
+            if (quickTapLink != null && quickTapLink.gameObject.activeSelf != visible)
+                quickTapLink.gameObject.SetActive(visible);
+        }
+
+        private bool TryPositionQuickTapLink(double now, bool wheelInProgress)
+        {
+            if (wheelInProgress || approachRingLayer == null || squareSprite == null) return false;
+
+            ActiveNote first = null, next = null;
+            foreach (ActiveNote note in notes)
+            {
+                if (note.finished || note.started || note.root == null) continue;
+                if (first == null) first = note;
+                else { next = note; break; }
+            }
+            if (next == null || first.hitTime - now > .42d ||
+                first.chordMate != null || next.chordMate != null ||
+                first.data.kind == MouseModeNoteKind.Wheel || next.data.kind == MouseModeNoteKind.Wheel)
+                return false;
+
+            Vector2 a = first.root.anchoredPosition, b = next.root.anchoredPosition;
+            Vector2 difference = b - a;
+            float length = difference.magnitude;
+            float diameter = GetVisualNoteSize();
+            if (!IsQuickTapLink(next.hitTime - first.hitTime, length, diameter)) return false;
+            Vector2 direction = difference / length;
+            foreach (ActiveNote note in notes)
+            {
+                if (note == first || note == next || note.finished || note.root == null) continue;
+                Vector2 offset = note.root.anchoredPosition - a;
+                float projection = Vector2.Dot(offset, direction);
+                if (projection > 0f && projection < length &&
+                    (offset - direction * projection).sqrMagnitude < diameter * diameter * .3f)
+                    return false;
+            }
+
+            if (quickTapLink == null)
+            {
+                quickTapLink = AddImage(approachRingLayer, "QuickTapLink", squareSprite,
+                    new Color(.89f, .85f, 1f, .38f), 1f);
+                quickTapLink.SetAsFirstSibling();
+            }
+            quickTapLink.anchoredPosition = (a + b) * .5f;
+            quickTapLink.sizeDelta = new Vector2(length - diameter * 1.12f, Mathf.Max(2f, diameter * .035f));
+            quickTapLink.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(difference.y, difference.x) * Mathf.Rad2Deg);
+            return true;
         }
 
         private void UpdateInputOrderLabel(
