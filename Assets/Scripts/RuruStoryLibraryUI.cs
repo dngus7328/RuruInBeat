@@ -56,8 +56,8 @@ public sealed class RuruStoryLibraryUI
         Art(stage,"LibraryHeader","Common/C01_Header",0,0,1920,222);
         Art(stage,"OuterPanel","Library/L02_OuterPanel",72,116,1804,910);
         Art(stage,"DetailPanel","Library/L03_DetailPanel",736,145,1131,854);
-        var back=ArtButton(stage,"Back","Common/C02_BackButton",16,10,172,102,Close);
-        ChildArt(back.transform,"Arrow","Common/C03_BackArrow",.27f,.24f,.73f,.76f);
+        var back=ArtButton(stage,"Back","Common/C02_BackButton",RuruConsoleUI.StoryBackX,RuruConsoleUI.StoryBackY,RuruConsoleUI.StoryBackWidth,RuruConsoleUI.StoryBackHeight,Close);
+        RuruConsoleUI.ApplyStoryBackArtwork(back);
         Label(stage,"Heading","스토리",208,8,530,82,46,Paper);
         count=Label(stage,"Progress","",850,151,960,38,24,Ink,TextAlignmentOptions.MidlineRight);
         for(int i=0;i<PageSize;i++)
