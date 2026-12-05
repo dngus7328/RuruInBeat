@@ -127,7 +127,7 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
             // Only the non-raycast caption, not its button/hit rectangle.
             // Respect any externally authored scale update.
             if(caption.localScale!=captionApplied)captionRest=caption.localScale;
-            captionApplied=captionRest*(1f-.025f*compression);
+            captionApplied=captionRest;
             caption.localScale=captionApplied;
         }
     }
@@ -140,7 +140,8 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
             return feedback!=null&&feedback.HoldsSelectedAppearance;
         }
     }
-    internal Vector2 FaceScale => HoldsSelectedFace?Vector2.one:new Vector2(1f-.012f*compression,1f-.045f*compression);
+    // The common hover mesh owns compression for the whole button now.
+    internal Vector2 FaceScale => Vector2.one;
     internal float FaceBrightness => HoldsSelectedFace?1f:button!=null&&button.transition==Selectable.Transition.None
         ? 1f+.07f*highlight-.09f*compression : 1f+.035f*highlight;
 
