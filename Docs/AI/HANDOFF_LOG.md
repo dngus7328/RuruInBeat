@@ -797,3 +797,6 @@
 
 ## 2026-12-06 / SETTINGS-PREVIEW-NOTE-VERDICT-MAIN
 - 사용자 명시 반영 승인. 시작 main `2ae34ff962f72a692adb1ea7bdde6ebba2cfbb53`; 기존 preview blob f62980be55685b4985dae81f17da5c527cab3ef1 및 실제 인게임 공유 API 확인. 직전 전달한 전체 교체 파일을 main `bcc5202e9c3b6dfec80226bd3284bf93007754c0`에 반영. Git blob `70dbaeba49301190f3dae11d78158ab0b30c62d2`가 로컬 전달본과 정확히 일치, 반영 후 소스 재조회 PASS. 노트별 판정 위치/공유 색상/팝/상승/페이드/FAST·LATE 및 기존 BGM·입력·오프셋·저장 유지. Tab 수정도 보존. Unity 컴파일/실제 렌더·입력·청취 NOT_RUN. 다음: Pull 후 실제 설정 화면에서 연속 판정, MISS, 효과 OFF, 포커스 및 루프 검수.
+
+## 2026-12-06 / SETTINGS-PREVIEW-PRIMARY-VERDICT-VISIBILITY
+- 사용자 실제 Pull 후 FAST/LATE만 보인다고 보고. 기준 main `d243a898d53cbd2097ef5153d0de5ba1dea37a2f`; 이전 승인된 미리보기 판정 수정의 회귀 교정 범위. AGENTS/인덱스/변경표/인계/UI 명세 기존 확인 SHA 일치, 실제 RuruSettingsPlayPreview/RuruConsoleUI.Text/RuruLocale 확인. 일반 TMP 생성기의 Ellipsis가 고정 31.5px 높이 주 판정에 그대로 적용되며 글자 잘림 가능; 보조 문구가 주 TMP 자식인 구조도 제거. 실제 화면 원인 재현은 NOT_RUN. 판정·타이밍 TMP를 전용 RectTransform 아래 독립 형제 그래픽으로 생성, Overflow·무줄바꿈·정규 Paperlogy·여백0·높이42px·오차 간격31.5px, 글리프 준비와 즉시 ForceMeshUpdate, 기존 필드 마스크 및 노트 위치/색상/팝/상승/페이드 유지. 영역 경계 계산 갱신. BGM/판정창/입력/노트/콤보/효과음/저장 불변. main `26fd1e346dcdf2afbadb3ffa2fdf7fbcbde58917`, 5개 TMP 실제 메시 글자 가시성/독립성 회귀 사례 추가 `94bd857171a77a4e3712fab6dcb55c4f9ea7c717`. 두 파일 반영 후 소스 재조회 일치 PASS. Unity 컴파일/Editor 테스트 실행/실제 렌더 NOT_RUN. 다음 Pull 후 주 판정 4종 및 FAST/LATE 동시 표시 확인. 원복은 해당 두 커밋.
