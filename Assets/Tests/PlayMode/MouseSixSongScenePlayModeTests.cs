@@ -288,6 +288,33 @@ public sealed class MouseSixSongScenePlayModeTests
     }
 
     [UnityTest]
+    public IEnumerator ExitConfirmUsesSeparateScrimAndCenteredFrame()
+    {
+        yield return SceneManager.LoadSceneAsync("TitleScene",LoadSceneMode.Single);
+        yield return null;
+        var type=RuntimeType("ExitConfirmController");
+        var controller=UnityEngine.Object.FindObjectOfType(type);
+        Assert.NotNull(controller);
+        var root=(GameObject)Field(type,"confirmPanel").GetValue(controller);
+        var scrim=root.transform.Find("ModalScrim").GetComponent<UnityEngine.UI.Image>();
+        var frame=root.transform.Find("ConfirmFrame").GetComponent<UnityEngine.UI.Image>();
+        Assert.IsNull(scrim.sprite);
+        Assert.IsTrue(scrim.raycastTarget);
+        Assert.AreEqual(Vector2.zero,scrim.rectTransform.anchorMin);
+        Assert.AreEqual(Vector2.one,scrim.rectTransform.anchorMax);
+        Assert.AreEqual(Vector2.zero,scrim.rectTransform.offsetMin);
+        Assert.AreEqual(Vector2.zero,scrim.rectTransform.offsetMax);
+        Assert.AreEqual("01_ConfirmPanel",frame.sprite.name);
+        Assert.AreEqual(new Vector2(.5f,.5f),frame.rectTransform.anchorMin);
+        Assert.AreEqual(frame.rectTransform.anchorMin,frame.rectTransform.anchorMax);
+        Assert.AreEqual(Vector2.zero,frame.rectTransform.anchoredPosition);
+        Assert.That(frame.rectTransform.sizeDelta.x/frame.rectTransform.sizeDelta.y,
+            Is.EqualTo(frame.sprite.rect.width/frame.sprite.rect.height).Within(.001f));
+        Assert.IsFalse(frame.raycastTarget);
+        Assert.IsNull(root.transform.Find("Image"));
+    }
+
+    [UnityTest]
     public IEnumerator SharedMenuMotionKeepsHitGeometryAndRestoresModalState()
     {
         var root=new GameObject("MotionQA",typeof(RectTransform),typeof(UnityEngine.UI.Image),typeof(UnityEngine.UI.Button));
