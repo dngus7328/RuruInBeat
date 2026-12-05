@@ -204,11 +204,14 @@ public sealed class SceneLoadingTransition : MonoBehaviour
     {
         switch(profile)
         {
-            case RuruTransitionMatte.Record: return opening?.30f:.24f;
-            case RuruTransitionMatte.Story: return opening?.23f:.19f;
-            case RuruTransitionMatte.Retry: return opening?.12f:.10f;
-            case RuruTransitionMatte.EnterPlay: return opening?.18f:.18f;
-            default: return opening?.26f:.18f;
+            // Intentional navigation rhythm: spend the time on visible
+            // motion, not an artificial loading hold. Retries stay shorter
+            // because gameplay already has its own power-on/countdown.
+            case RuruTransitionMatte.Record: return opening?.65f:.55f;
+            case RuruTransitionMatte.Story: return opening?.60f:.50f;
+            case RuruTransitionMatte.Retry: return opening?.36f:.36f;
+            case RuruTransitionMatte.EnterPlay: return opening?.48f:.48f;
+            default: return opening?.60f:.50f;
         }
     }
 
@@ -274,7 +277,8 @@ public sealed class SceneLoadingTransition : MonoBehaviour
 
     private IEnumerator Wipe(bool opening,int direction,int profile)
     {
-        float seconds=effectsEnabled?TransitionSeconds(profile,opening):.12f;
+        // Reduced effects uses the same pacing and input lock, with a plain fade.
+        float seconds=TransitionSeconds(profile,opening);
         float elapsed=0f;
         float initialTextAlpha=loadingTextGroup.alpha;
         SetCover(0f,opening,direction,profile);
