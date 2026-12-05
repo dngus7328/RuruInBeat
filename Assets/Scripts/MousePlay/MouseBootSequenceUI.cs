@@ -292,10 +292,10 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         float shift = hasArtist ? 0f : 18f;
         return new[]
         {
-            hasJacket ? SongIntroSlot(746f, 225f + shift, 428f, 428f) : Rect.zero,
-            SongIntroSlot(360f, (hasJacket ? 666f : 474f) + shift, 1200f, 74f),
-            SongIntroSlot(660f, (hasJacket ? 746f : 552f) + shift, 600f, 42f),
-            hasArtist ? SongIntroSlot(560f, hasJacket ? 792f : 598f, 800f, 32f) : Rect.zero
+            hasJacket ? SongIntroSlot(740f, 210f + shift, 440f, 440f) : Rect.zero,
+            SongIntroSlot(590f, (hasJacket ? 666f : 474f) + shift, 740f, 70f),
+            SongIntroSlot(660f, (hasJacket ? 740f : 548f) + shift, 600f, 42f),
+            hasArtist ? SongIntroSlot(610f, hasJacket ? 788f : 594f, 700f, 32f) : Rect.zero
         };
     }
 
@@ -311,9 +311,9 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         var well=RuruConsoleUI.Region(stage,"TrackIntroductionJacket",
             slot.xMin,slot.yMin,slot.xMax,slot.yMax);
         var frame=SongSelectAuthoredArt.Layer(well,"JacketFrame",
-            Resources.Load<Sprite>("RuruArt/UI/SongSelect/08_Jacket_Selected"),Vector2.zero,Vector2.one);
+            Resources.Load<Sprite>("RuruArt/UI/SongSelect/09_Jacket_Normal"),Vector2.zero,Vector2.one);
         if(frame!=null)frame.preserveAspect=true;
-        // 428px frame with a 75% aperture retains the previous 320px jacket.
+        // The neutral 440px frame gives the actual cover a 330px aperture.
         float inset=frame!=null?.125f:0f;
         var jacket=RuruConsoleUI.Region(well,"JacketArtwork",
             inset,inset,1f-inset,1f-inset).gameObject.AddComponent<Image>();
@@ -322,25 +322,40 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         jacket.raycastTarget=false;
     }
 
+    private static void BuildSongIntroCaption(Transform stage,Rect[] layout,bool hasArtist)
+    {
+        // A single printed caption under the cover, not a selected-card UI.
+        // Its opaque light face isolates all text from every song background.
+        Rect title=layout[1];
+        Rect last=layout[hasArtist?3:2];
+        float bottom=last.yMin-12f/1080f,top=title.yMax+12f/1080f;
+        var plate=SongSelectAuthoredArt.Layer(stage,"TrackIntroductionCaption",
+            Resources.Load<Sprite>("RuruArt/UI/Result/07_Outcome"),
+            new Vector2(520f/1920f,bottom),new Vector2(1400f/1920f,top));
+        if(plate!=null)plate.color=new Color32(252,242,239,255);
+        else RuruConsoleUI.Strip(stage,"TrackIntroductionCaption",
+            520f/1920f,bottom,1400f/1920f,top,new Color32(252,242,239,255));
+    }
+
     private static void StyleSongIntroText(TMP_Text label,float minimum)
     {
-        // Paperlogy 7Bold already has bold outlines. Use high contrast without
-        // synthetic bold or a blurred shadow over the song illustration.
+        // Paperlogy 7Bold already has bold outlines. The opaque caption
+        // supplies the contrast, so no synthetic bold, outline or glow.
         label.fontStyle=FontStyles.Normal;
         label.fontWeight=FontWeight.Regular;
         label.enableWordWrapping=false;
         label.fontSizeMin=minimum;
-        label.color=new Color32(252,242,239,255);
+        label.color=new Color32(36,29,52,255);
         var mat=label.fontMaterial;
         if(mat!=null)
         {
             if(mat.HasProperty("_FaceDilate"))mat.SetFloat("_FaceDilate",0f);
-            if(mat.HasProperty("_OutlineWidth"))mat.SetFloat("_OutlineWidth",.10f);
+            if(mat.HasProperty("_OutlineWidth"))mat.SetFloat("_OutlineWidth",0f);
             if(mat.HasProperty("_OutlineColor"))mat.SetColor("_OutlineColor",new Color32(36,29,52,255));
             mat.DisableKeyword("UNDERLAY_ON");
             mat.DisableKeyword("UNDERLAY_INNER");
             mat.DisableKeyword("GLOW_ON");
-            mat.EnableKeyword("OUTLINE_ON");
+            mat.DisableKeyword("OUTLINE_ON");
         }
         label.UpdateMeshPadding();
         label.SetMaterialDirty();
@@ -381,7 +396,7 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
             Rect spriteRect = chart.backgroundImage.rect;
             cover.aspectRatio = spriteRect.width / Mathf.Max(1f, spriteRect.height);
             var scrim = RuruConsoleUI.Strip(songIntroRoot, "TrackIntroductionDim", 0f, 0f, 1f, 1f,
-                new Color(0f, 0f, 0f, .82f));
+                new Color(0f, 0f, 0f, .62f));
             scrim.raycastTarget = false;
         }
 
@@ -396,6 +411,7 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         bool hasArtist = ShouldShowSongIntroArtist(chart.artist);
         Rect[] layout = SongIntroLayout(hasJacket, hasArtist);
         if(hasJacket)BuildSongIntroJacket(stage,layout[0],selectedArtwork);
+        BuildSongIntroCaption(stage,layout,hasArtist);
 
         string title = MouseModeSongSelection.DisplayTitle(chart);
         if (string.IsNullOrWhiteSpace(title)) title = chart.name;
