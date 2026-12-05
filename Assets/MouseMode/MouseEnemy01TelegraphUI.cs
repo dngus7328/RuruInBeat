@@ -21,6 +21,8 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
         public float sourceX;
         public double[] volleyTimes;
         public bool fixedSource;
+        public bool showAtViewportEdge;
+        public float sizeLimit;
         public float sourceY;
     }
 
@@ -123,7 +125,7 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
             CreateView(views.Count);
     }
 
-    public void Tick(double songSeconds)
+    public void Tick(double songSeconds, Rect viewport)
     {
         if (stage == null || double.IsNaN(songSeconds) || !LoadFrames())
         {
@@ -205,17 +207,24 @@ public sealed class MouseEnemy01TelegraphUI : MonoBehaviour
                 -horizontalLimit, horizontalLimit);
 
             RectTransform rect = view.transform;
-            rect.sizeDelta = new Vector2(size, size);
+            Cue cue = active.cue;
+            float displaySize = cue.sizeLimit > 0f ? Mathf.Min(size, cue.sizeLimit) : size;
+            rect.sizeDelta = Vector2.one * displaySize;
             Vector2 anchor = active.cue.fixedSource
                 ? new Vector2(targetX,(.5f-active.cue.sourceY)*height)
                 : new Vector2(finalX, baselineY + bob);
-            Cue cue = active.cue;
+            if (cue.showAtViewportEdge && !viewport.Contains(anchor))
+            {
+                float inset = Mathf.Min(displaySize * .5f, Mathf.Min(viewport.width, viewport.height) * .5f);
+                anchor.x = Mathf.Clamp(anchor.x, viewport.xMin + inset, viewport.xMax - inset);
+                anchor.y = Mathf.Clamp(anchor.y, viewport.yMin + inset, viewport.yMax - inset);
+            }
             Vector2 lifecycle = LifecycleMotion(songSeconds,cue.appearAt,cue.fireAt,
                 cue.lastShotAt,cue.disappearAt,
                 fullMotion?entranceSeconds:fadeSeconds,
                 fullMotion?departureSeconds:fadeSeconds,
-                fullMotion?size*entranceDistance:0f,
-                fullMotion?size*departureDistance:0f);
+                fullMotion?displaySize*entranceDistance:0f,
+                fullMotion?displaySize*departureDistance:0f);
             rect.anchoredPosition = anchor + Vector2.up*lifecycle.y;
 
             // 6 FPS ping-pong playback, like Pino's idle animation.
