@@ -57,7 +57,25 @@ public sealed class RuruVisualCapture : MonoBehaviour
                 {
                     RuruLocale.SetLanguage(language,false);
                     yield return null;
-                    yield return Shot("02-settings-"+language.ToString().ToLowerInvariant());
+                    var layout=FindObjectOfType<RuruSettingsPopLayout>();
+                    if(layout==null){Debug.LogError("QA: settings layout missing");Application.Quit(5);yield break;}
+                    string lang=language.ToString().ToLowerInvariant();
+                    string[] tabs={"SoundButton","GameButton","DisplayButton","ControlButton","EtcButton"};
+                    string[] names={"sound","game","display","controls","other"};
+                    for(int i=0;i<tabs.Length;i++)
+                    {
+                        var button=layout.transform.Find("CategoryArea/"+tabs[i]).GetComponent<UnityEngine.UI.Button>();
+                        button.onClick.Invoke();
+                        yield return new WaitForSecondsRealtime(.25f);
+                        if(i==0)yield return Shot("02-settings-"+lang);
+                        yield return Shot("02-settings-"+lang+"-"+names[i]);
+                    }
+                    var reset=layout.transform.Find("ContentRoot/EtcPage/ResetControlsButton").GetComponent<UnityEngine.UI.Button>();
+                    reset.onClick.Invoke();
+                    yield return new WaitForSecondsRealtime(.25f);
+                    yield return Shot("02-settings-"+lang+"-reset");
+                    title.CloseSettings();
+                    yield return new WaitForSecondsRealtime(.25f);
                 }
             }
             finally
