@@ -312,3 +312,6 @@
 
 ## 2026-12-05 / PINO-OUTLINE-REMOVE
 - 사용자 승인으로 [PR #71](https://github.com/dngus7328/RuruInBeat/pull/71) 생성. 기준 main 960a18d530df52b303377383f2b77fb9de4000ea, 후보 5f2862eb43f398c1841909ff48bc1faed69650f7. PinoMouseCursorUI.Awake에서 PR #69로 추가한 Outline 생성 8줄만 삭제. Mouse/Tutorial의 Pino 직렬화 컴포넌트에는 별도 Outline 효과 설정 없음 확인. 원본 스프라이트·애니메이션·배치·피격 및 배경/노트/탄막 개선 유지. PR #70 히트박스 보정 독립 유지. 정적 diff 검수 완료, Unity 실행/수정 후 실제 화면 비교 NOT_RUN. PR #71 main 미병합; 사용자 병합 승인 및 CI 확인 후 적용.
+
+## 2026-12-05 / FIRST-SIGHT-CODEX-PROMPT
+- 사용자 요청: 초견 대응을 위한 Codex 실행 프롬프트. 기준 main 74948c9cb80f53cb68c997e51afb922e4074ed01, AGENTS/AI_HANDOFF/HANDOFF_LOG/CHART_BULLET_DESIGN/CODEX_CHART_PRODUCTION_SYSTEM §10 확인. 이전 피드백(7~8개 누적 시 순서 인식 실패, 일부 박자 불일치 체감, 탄막 자체는 쉬움)을 근거로 전 일반곡의 리듬·시각 순서·음악 및 회피를 진단하고 문제 구간을 실제 수정하는 실행 지시를 제공. 기존 독립 도구 우선 재사용, 신규 도구는 Lv.4에서 검증 후 확대, 미래 정보 없는 플레이 화면 및 실제 첫 시도/재시도 분리, 고정 노트 상한·속도 강제·일괄 판정 완화 금지, 레벨·저장·사용자 배치 보존. 별도 브랜치, 승인 없는 main 병합 금지. 프롬프트 및 인계 기록만 변경, 실제 코드/채보 제작·Unity/사람 초견 검수 NOT_RUN.
