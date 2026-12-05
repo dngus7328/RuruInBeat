@@ -344,3 +344,6 @@
 
 ## 2026-12-05 / UI-MOTION-EXPRESSIVENESS-FOLLOWUP
 - 기준 main f6899bba379595d54e1958adb860e0d06cdec1cd, 직전 UI-MOTION-PACING-REVIEW 이후 사용자 추가 의견: UI도 확실하고 과감하게 변하면 게임이 살아날 것 같음. 개선 방향 후보: 미세 트윈에 한정하지 않고 상태별 색면·강조·시각 레이어의 변화를 명확하게, 선곡/탭/결과/팝업 등 화면별 진입·퇴장·확정의 강약을 설계. 메뉴의 즉시 입력 반응과 시각 연출 시간 분리, 실제 플레이의 판정·입력·DSP·필수 가독성 및 사용자 확정 배치 유지. 외형/배치 전면 변경이나 코드 적용 승인으로 해석하지 않음. 기존 인계와 동일하게 실제 Unity 영상·음향 검수 NOT_RUN. 다음 작업은 승인 후 주요 화면 모션 및 상태별 비주얼 개선 후보 비교.
+
+## 2026-12-05 / PINO-HIT-TINT-PLAYER-FEEDBACK
+- 사용자 실플레이 피드백: 적색 피격 효과 완화 후 이전보다 나아짐. 기준 main dca625cbdf1ab2a8db8a28ec4ee3a124766335f5, PinoHitFeedback의 .12초/.25 강도 유지 확인. CI 47484408733 신규 PinoHitTintPreservesOriginalColorsAndFadesWithoutAlphaChange PASS, EditMode 509/522(13 실패), 컴파일 오류 검색 결과 없음. PlayMode 전체 FAIL. 사용자 긍정적 체감은 부분 개선으로 기록, 전체 회귀 합격과 구분. 추가 수정 요청 없음, 코드/씬 변경 없이 문서만 기록. #70은 별도 미병합.
