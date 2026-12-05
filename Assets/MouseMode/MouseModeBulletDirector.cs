@@ -258,7 +258,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public double lastLaserTime;
         public MouseModeChartData musicalChart;
         public readonly List<RectTransform> pellets = new List<RectTransform>();
-        public bool wasFiring, impactConsumed, bombSoundConsumed;
+        public bool wasFiring, impactConsumed;
     }
 
     private readonly List<SpecialAttack> specialAttacks = new List<SpecialAttack>();
@@ -271,6 +271,13 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public double visibleStart, visibleEnd, firstImpact, secondsPerBeat;
     }
     private readonly List<RainCue> rainCues = new List<RainCue>();
+    private readonly List<(double seconds, RuruSfx.Cue cue)> attackSounds =
+        new List<(double seconds, RuruSfx.Cue cue)>();
+    private readonly List<(AudioSource source, double until)> attackVoices =
+        new List<(AudioSource source, double until)>();
+    private readonly double[] lastScheduledAttackSound = new double[3];
+    private int nextAttackSound;
+    private double attackAudioOrigin = double.NaN;
     // Keep only the small SAFE CORRIDOR brackets. The temporary red launchers
     // have been replaced by the animated Enemy01 sprites.
     private RuruBarrageLaunchGraphic launchGraphic;
@@ -951,6 +958,15 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         }
         if (enemy01 != null)
             enemy01.SetCues(enemyCues);
+        foreach (Shot shot in shots)
+            attackSounds.Add((Math.Max(0d, shot.launchTime), RuruSfx.Cue.Barrage));
+        foreach (AdvancedShot shot in advancedShots)
+            if (!shot.burstFragment)
+                attackSounds.Add((Math.Max(0d, shot.launch), RuruSfx.Cue.Barrage));
+        foreach (SpecialAttack attack in specialAttacks)
+            attackSounds.Add((attack.fireStart, attack.spec.kind == AttackKind.Burst
+                ? RuruSfx.Cue.Bomb : RuruSfx.Cue.Laser));
+        attackSounds.Sort((a, b) => a.seconds.CompareTo(b.seconds));
         int lasers = 0;
         int bursts = 0;
         int rainEvents = 0;
@@ -1570,7 +1586,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             if (!shot.initialized)
             {
                 shot.initialized = true;
-                if(!shot.burstFragment&&ShouldPlayBarrageLaunch(now,shot.launch))RuruSfx.Play(RuruSfx.Cue.Barrage);
                 if (shot.aimedAtLaunch)
                 {
                     Vector2 target = pinoLocal - shot.start;
@@ -2002,16 +2017,74 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             launchGraphic.AddCue(source,direction,amount,remote);
     }
 
+    private void StopAttackAudio()
+    {
+        if (double.IsNaN(attackAudioOrigin)) return;
+        attackAudioOrigin = double.NaN;
+        for (int i = 0; i < attackVoices.Count; i++)
+        {
+            AudioSource source = attackVoices[i].source;
+            source.Stop();
+            attackVoices[i] = (source, 0d);
+        }
+    }
+
+    private void ScheduleAttackAudio(double songSeconds)
+    {
+        double origin = chartPlayer.ChartDspOrigin;
+        if (attackAudioOrigin != origin)
+        {
+            StopAttackAudio();
+            attackAudioOrigin = origin;
+            nextAttackSound = 0;
+            while (nextAttackSound < attackSounds.Count &&
+                attackSounds[nextAttackSound].seconds < songSeconds)
+                nextAttackSound++;
+            for (int i = 0; i < lastScheduledAttackSound.Length; i++)
+                lastScheduledAttackSound[i] = double.NegativeInfinity;
+        }
+
+        // Schedule ahead on the same sample clock used by the song. A frame
+        // that draws the effect late no longer moves its audible attack.
+        double dspNow = AudioSettings.dspTime;
+        while (nextAttackSound < attackSounds.Count &&
+            origin + attackSounds[nextAttackSound].seconds <= dspNow + .18d)
+        {
+            var attack = attackSounds[nextAttackSound++];
+            double time = origin + attack.seconds;
+            int slot = attack.cue == RuruSfx.Cue.Barrage ? 0 :
+                attack.cue == RuruSfx.Cue.Bomb ? 1 : 2;
+            // The pellets in a single volley share one audible cue.
+            if (time < dspNow - .025d || time - lastScheduledAttackSound[slot] < .001d)
+                continue;
+            lastScheduledAttackSound[slot] = time;
+            int voice = attackVoices.FindIndex(entry => entry.until <= dspNow);
+            if (voice < 0)
+            {
+                var source = gameObject.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.spatialBlend = 0f;
+                voice = attackVoices.Count;
+                attackVoices.Add((source, 0d));
+            }
+            AudioSource channel = attackVoices[voice].source;
+            double end = RuruSfx.ScheduleChartCue(channel, attack.cue, Math.Max(time, dspNow + .008d));
+            attackVoices[voice] = (channel, end);
+        }
+    }
+
     private void Update()
     {
-        if (failed || chartPlayer == null || chartPlayer.IsChartPaused || !Application.isFocused) return;
+        if (failed || chartPlayer == null || chartPlayer.IsChartPaused || !Application.isFocused ||
+            Time.timeScale <= 0f || AudioListener.pause)
+        {
+            StopAttackAudio();
+            return;
+        }
 
         // On resume the rhythm player shifts its DSP origin. Do not advance
         // the bullet scheduler's prior timestamp while globally paused,
         // otherwise every tutorial checkpoint appears to rewind the chart.
-        if (Time.timeScale <= 0f || AudioListener.pause)
-            return;
-
         // Never stop the chart from inside a Judged callback: the player may
         // still be enumerating notes and destroying visuals that frame.
         if (pendingRhythmFailure)
@@ -2028,7 +2101,11 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         if (pino == null || !pino.gameObject.activeInHierarchy) ResolvePinoInScene();
         if (PlayerIsRunning()) BuildScheduleIfNeeded();
         double now = GetChartSeconds();
-        if (double.IsNaN(now)) return;
+        if (double.IsNaN(now))
+        {
+            StopAttackAudio();
+            return;
+        }
 
         if (!double.IsNaN(lastSongSeconds) && now < lastSongSeconds - 0.5d)
         {
@@ -2036,6 +2113,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             BuildScheduleIfNeeded();
         }
         lastSongSeconds = now;
+        ScheduleAttackAudio(now);
         // Match the rhythm note player: the stage stays clear throughout
         // READY / 3 / 2 / 1. Enemy warnings, pellets and lasers start only
         // once the actual scheduled music begins at song time zero.
@@ -2091,7 +2169,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 continue;
             }
             if (!shot.body.gameObject.activeSelf) shot.body.gameObject.SetActive(true);
-            if(!shot.hasLastPosition&&ShouldPlayBarrageLaunch(now,shot.launchTime))RuruSfx.Play(RuruSfx.Cue.Barrage);
 
             float x, y;
             if (now <= shot.impactTime)
@@ -2474,7 +2551,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 if ((bomb||a.spec.kind==AttackKind.Laser)&&
                     ShouldPlayAttackImpact(now,a.fireStart,a.fireEnd,bomb))
                 {
-                    if(!bomb)RuruSfx.Play(RuruSfx.Cue.Laser);
                     PlayAttackImpact(bomb,a.fireStart,now);
                 }
             }
@@ -2885,14 +2961,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             float flashScale=motion?Mathf.Lerp(1f,1.40f,
                 Mathf.InverseLerp(.38f,.70f,a.spec.radius)):1f;
             a.bombEffect.SetExplosion(target,diameter*flashScale,(float)(now-a.fireStart),motion);
-            // The very same update that replaces the incoming orb with its
-            // detonation flash owns the sound. Not travel, fuse or fragments.
-            if(!a.bombSoundConsumed)
-            {
-                a.bombSoundConsumed=true;
-                if(ShouldPlayBombExplosion(now,a.fireStart))
-                    RuruSfx.Play(RuruSfx.Cue.Bomb);
-            }
             // Child projectiles are independently scheduled and collide.
             // The incoming body and countdown are only advance information.
         }
@@ -3100,6 +3168,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     // The inactive pool may span the two sibling render layers.
     private void ClearShotsInternal(bool tearingDown)
     {
+        StopAttackAudio();
+        attackSounds.Clear();
         if(attackImpactBackground!=null)attackImpactBackground.ClearAttackImpact();
         hasPreviousPinoLocal = false;
         foreach (Shot shot in shots) DestroyShot(shot);

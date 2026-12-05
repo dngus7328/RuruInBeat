@@ -3281,7 +3281,7 @@
     },
     {
       "beat": 164.479633,
-      "patternId": "music_fan|source=0.35|lanes=37|flight=2.946938|pulses=6|gapx=0.65|gapwidth=0.31|drift=-0.025|p1=1.001574|p2=1.494656|p3=2.511639|p4=3.513213|p5=4.3684029|lo=0.02|hi=0.98"
+      "patternId": "music_fan|source=0.35|lanes=41|flight=2.946938|pulses=6|gapx=0.65|gapwidth=0.25|drift=-0.025|p1=1.001574|p2=1.494656|p3=2.511639|p4=3.513213|p5=4.3684029|lo=0.02|hi=0.98"
     },
     {
       "beat": 179.749684,

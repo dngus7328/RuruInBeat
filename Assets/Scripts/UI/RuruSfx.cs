@@ -183,6 +183,22 @@ public sealed class RuruSfx : MonoBehaviour
         if(voice.volume>0f)voice.Play();
         return true;
     }
+
+    // Combat cues use their own voices so a new volley cannot cut off a
+    // detonation or a laser that is already playing.
+    public static double ScheduleChartCue(AudioSource voice,Cue cue,double dspTime)
+    {
+        if(instance==null)Install();
+        if(instance==null||instance.playable==null)return dspTime;
+        var clip=instance.playable[(int)cue];
+        float gain=CurrentGain(Specs[(int)cue].gain);
+        if(clip==null||gain<=0f)return dspTime;
+        voice.clip=clip;
+        voice.priority=VoicePriority(cue);
+        voice.volume=gain;
+        voice.PlayScheduled(dspTime);
+        return dspTime+(double)clip.samples/clip.frequency;
+    }
     public static bool TryGetCountdownCue(string label,out Cue cue)
     {
         if(label=="GO!"||label=="GO")

@@ -1416,7 +1416,7 @@ MonoBehaviour:
     - beat: 63.0865524
       patternId: music_fan|source=0.5|lanes=19|flight=2.1864333|pulses=1|gapx=0.34|gapwidth=0.42|drift=0|form=1
     - beat: 67.9417607
-      patternId: music_fan|source=0.35|lanes=35|flight=2.047297|pulses=4|gapx=0.66|gapwidth=0.31|drift=-0.025|p1=0.996484|p2=1.749147|p3=2.6449221|lo=0.02|hi=0.98
+      patternId: music_fan|source=0.35|lanes=39|flight=2.047297|pulses=4|gapx=0.66|gapwidth=0.25|drift=-0.025|p1=0.996484|p2=1.749147|p3=2.6449221|lo=0.02|hi=0.98
     - beat: 74.5885175
       patternId: music_fan|source=0.35|lanes=17|flight=2|pulses=2|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.1024922
     - beat: 81.5957044

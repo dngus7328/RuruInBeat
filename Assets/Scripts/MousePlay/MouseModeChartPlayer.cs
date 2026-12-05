@@ -365,6 +365,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             get { return (chartPaused ? pausedAtDsp : AudioSettings.dspTime) - startDsp; }
         }
         public bool IsChartPaused { get { return chartPaused; } }
+        public double ChartDspOrigin { get { return startDsp; } }
 
         // Unlike SongElapsedSeconds (clamped at zero), this is false through
         // the entire silent READY/3/2/1 pre-roll and true only at real DSP GO.
