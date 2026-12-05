@@ -700,3 +700,6 @@
 
 ## 2026-12-06 / SELECT-RANK-ARROW-AND-INTRO-CAPTION
 - 기준 main d83ae08d1b7f06e286ba5d04e682e05bc6b99813, PR #94 병합 확인. 사용자 실제 Cotton Pulse 두 캡처: 고정 화살표 하향, 랭크 확대, 진입 소개의 어색한 선택 프레임/텍스트 구도 개선. 선곡 화살표 22px 하향(84px 고정), 중앙 랭크 선형 2배, 진입은 기존 일반 프레임 440px 및 실제 재킷330px + 단일 크림 정보판/먹보라 글자, 감광 .62. 원본 PNG, 다른 화면, 판정/저장/소개 시간/입력 불변. 실제 프레임 PNG 확인, 네 조합 레이아웃 기하 계산 및 회귀 코드 갱신. Unity 컴파일/실행/렌더/모션 NOT_RUN. 원복 d83ae08d1b7f06e286ba5d04e682e05bc6b99813.
+
+## 2026-12-06 / SINGLE-DIRECTION-SPRITE-TRANSITION-REVIEW
+- 사용자 요청: 이전 양방향/생성 프레임 전환이 어색하여 한쪽 면 전환으로 재제작. 기준 main d83ae08d1b7f06e286ba5d04e682e05bc6b99813 및 기존 전환 코드/명세 확인. 고정 2950×1080 단일 사선 색면(먹보라·분홍·라벤더·크림)을 동일 방향 이동, 1920×1080 RGBA 닫기/열기 각14장·60fps, 중앙 완전 차폐 프레임 동일, 로딩 대기는 실제 로딩 완료까지 별도 유지하도록 설계. 좌표/속도/색은 제작 판단. 실제 사용자 선곡 캡처와 이전 결과 디자인 합성 이미지로 GIF 검토, 알파 끝점·단조 차폐·중앙 픽셀 동일·투명 RGB0·ZIP 무결성 PASS. 결과 Ruru_SingleWipe_PNG.zip, Ruru_SingleWipe_Preview.gif, Ruru_SingleWipe_Slow.gif. 코드/씬/저장/원화 및 에셋 미변경, Unity 렌더/비동기 활성화/입력 및 미적 승인 NOT_RUN. 다음: 사용자 영상 평가 후 승인 시 기존 SceneLoadingTransition의 시각 표현만 교체, 모니터 개폐 및 실제 로딩 보존.
