@@ -107,6 +107,21 @@ public sealed class MouseApproachRingTimingEditModeTests
     }
 
     [Test]
+    public void DensePreviewsDistinguishTheNextTwoInputsWithoutHidingDistantOnes()
+    {
+        var type=System.Type.GetType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var priority=type.GetMethod("RhythmBodyPriority");
+        var preview=type.GetMethod("RhythmPreviewVisibility");
+        float Body(int order,float time,bool current=false)=>(float)priority.Invoke(null,
+            new object[]{order,time,current,false});
+        Assert.Greater(Body(1,.2f,true),Body(2,.2f));
+        Assert.Greater(Body(2,.2f),Body(3,.2f));
+        Assert.Greater(Body(3,.2f),Body(5,1.2f));
+        Assert.Greater((float)preview.Invoke(null,new object[]{8,1.7f}),0f);
+    }
+
+    [Test]
     public void GameplayBackgroundUsesBuildIncludedReadabilityShader()
     {
         var shader = UnityEngine.Resources.Load<UnityEngine.Shader>("RuruPlayfieldReadability");

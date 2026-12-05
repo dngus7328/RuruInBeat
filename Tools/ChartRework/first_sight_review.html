@@ -143,6 +143,7 @@ function render(t) {
   }
   ctx.fillStyle="#252237"; ctx.fillRect(0,0,w,h);
   const layer=el("layer").value, analysis=el("mode").value==="analysis";
+  const phrase=analysis && chart.attacks.some(a=>a.focus&&a.focus[0]<=t&&t<a.focus[1]);
   const hazards=layer==="rhythm"?0:hazardFrame(chart,t,w,h,true);
   if (layer!=="hazards") {
     for (let i=1;i<queue.length;i++) {
@@ -167,7 +168,14 @@ function render(t) {
   }
   if (layer!=="hazards") for (const n of [...visible].reverse()) {
     const current=orderOf.get(n.id)===1, imminent=n.t-t<.35;
-    const opacity=current?1:imminent?.86:.54;
+    const order=orderOf.get(n.id)??1;
+    const soon=clamp((.85-(n.t-t))/.57,0,1);
+    let opacity=current?1:imminent?.86:.54;
+    if(el("version").value==="after"){
+      opacity=current?1:order===2?lerp(.54,.82,clamp((.75-(n.t-t))/.57,0,1)):
+        lerp(.25,order===3?.60:.50,soon);
+      if(order>7) opacity*=lerp(.38,1,clamp((1.10-(n.t-t))/.15,0,1));
+    }
     const position=n.kind===2&&n.path.length&&t>n.t
       ? wheelPoint(n.path,clamp((t-n.t)/Math.max(.001,n.end-n.t),0,1),w,h) : n.p;
     const x=clamp(position.x*w,radius,w-radius), y=clamp(position.y*h,radius,h-radius);
@@ -195,9 +203,9 @@ function render(t) {
   }
   circle(cursor.x*w,cursor.y*h,10,"#dfdae9","#80d2df",2);
   el("status").textContent=analysis
-    ? `${t.toFixed(3)}s · 현재 노트 ${visible.length} · 모델링된 위험 ${hazards}\n근사 재현 · 미모델: ${chart.omitted.join(", ") || "없음"}\n대기 입력: ${queue.map(n=>n.id+"@"+n.t.toFixed(3)).join(" ")}`
+    ? `${t.toFixed(3)}s · 현재 노트 ${visible.length} · 모델링된 위험 ${hazards}${phrase?" · 회피 중심 구절":""}\n근사 재현 · 미모델: ${chart.omitted.join(", ") || "없음"}\n대기 입력: ${queue.map(n=>n.id+"@"+n.t.toFixed(3)).join(" ")}`
     : "독립 재생 · 실제 Unity 판정과 충돌은 미재현";
-  return {visible:visible.length,hazards,order,omitted:chart.omitted};
+  return {visible:visible.length,hazards,order,omitted:chart.omitted,dodge:!!phrase};
 }
 
 for(const [index,song] of charts.entries()) el("song").add(new Option(`Lv.${song.level} ${song.title}`,index));
