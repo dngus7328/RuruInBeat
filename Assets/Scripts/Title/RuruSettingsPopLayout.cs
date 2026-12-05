@@ -13,6 +13,12 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
 {
     public const string ResourceRoot = "RuruArt/UI/Setting/";
     public const float Width = 1920f, Height = 1080f;
+    // Non-game pages occupy the center of the usable area to the right
+    // of the sidebar. Game keeps its narrow column beside the live preview.
+    private const float WideRowX = 528f, WideRowWidth = 1200f;
+    private const float WideExtra = WideRowWidth - 937f;
+    private static bool IsWideRow(Transform row) => row.parent != null &&
+        (row.parent.name == "SoundPage" || row.parent.name == "DisplayPage");
     private static readonly Color Ink = new Color32(50,25,70,255);
     private static readonly Color Paper = new Color32(255,246,245,255);
     private static readonly Color Lilac = new Color32(204,153,239,255);
@@ -221,7 +227,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
                     break;
                 case "EtcPage":
                     var about=TextAt(page,"Text (TMP)");
-                    Caption(about,444,278,900,340,34,Ink,TextAlignmentOptions.TopLeft,false,true);
+                    Caption(about,WideRowX+180,278,WideRowWidth-180,340,34,Ink,TextAlignmentOptions.TopLeft,false,true);
                     break;
             }
         }
@@ -281,7 +287,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         // The mouse-guide builder hid this older button. Retain its real
         // ResetAllSettingsButton listener and confirmation references.
         reset.SetParent(other,false);
-        Place(reset as RectTransform,936,690,300,94);
+        Place(reset as RectTransform,WideRowX+WideRowWidth-320,690,300,94);
         var b=reset.GetComponent<Button>();
         if(b!=null)
         {
@@ -289,8 +295,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             RuruLocale.Bind(b.GetComponentInChildren<TMP_Text>(true),"초기화");
             RuruMenuMotion.Attach(b);
         }
-        Label(other,"ResetCaption","설정 기본값 초기화",444,690,460,94,34,Ink,TextAlignmentOptions.MidlineLeft,false);
-        Art(other,"ResetDivider","16_RowDivider",434,675,937,8);
+        Label(other,"ResetCaption","설정 기본값 초기화",WideRowX+10,690,WideRowWidth-350,94,34,Ink,TextAlignmentOptions.MidlineLeft,false);
+        Art(other,"ResetDivider","16_RowDivider",WideRowX,675,WideRowWidth,8);
         reset.gameObject.SetActive(true);
         // Full-stage modal raycast barrier: no tab or title interaction behind it.
         popup.SetParent(stage,false);Place(popup,0,0,Width,Height);
@@ -345,7 +351,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
     private static void StyleControlGuide(RectTransform guide)
     {
         if(guide==null)return;
-        Place(guide,434,250,937,580);
+        Place(guide,WideRowX,250,WideRowWidth,580);
         var shell=guide.GetComponent<Image>();if(shell!=null)shell.enabled=false;
         Hide(guide,"Heading");
         string[] keys={"MOVE","L","R","W"};
@@ -353,17 +359,17 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         {
             var tile=guide.Find("MouseGuide_"+keys[i]) as RectTransform;
             if(tile==null)continue;
-            Place(tile,0,i*112,937,104);
+            Place(tile,0,i*112,WideRowWidth,104);
             var old=tile.GetComponent<Image>();if(old!=null)old.enabled=false;
             var icon=tile.Find("GuideIcon")?.GetComponent<Image>();
             if(icon!=null){Place(icon.rectTransform,8,10,78,78);icon.preserveAspect=true;icon.raycastTarget=false;}
-            Caption(TextAt(tile,"Input"),110,0,218,100,32,Ink,TextAlignmentOptions.MidlineLeft,false,true);
-            Caption(TextAt(tile,"Instruction"),345,0,580,100,29,Ink,TextAlignmentOptions.MidlineLeft,false,true);
-            Art(tile,"PopDivider","16_RowDivider",0,104,937,4);
+            Caption(TextAt(tile,"Input"),110,0,270,100,32,Ink,TextAlignmentOptions.MidlineLeft,false,true);
+            Caption(TextAt(tile,"Instruction"),398,0,WideRowWidth-410,100,29,Ink,TextAlignmentOptions.MidlineLeft,false,true);
+            Art(tile,"PopDivider","16_RowDivider",0,104,WideRowWidth,4);
         }
-        Caption(TextAt(guide,"PauseHelp"),8,470,455,82,30,Ink,TextAlignmentOptions.MidlineLeft,false,true);
+        Caption(TextAt(guide,"PauseHelp"),8,470,WideRowWidth-475,82,30,Ink,TextAlignmentOptions.MidlineLeft,false,true);
         var replay=guide.Find("ReplayTutorial")?.GetComponent<Button>();
-        if(replay!=null){Place(replay.transform as RectTransform,480,464,445,100);StyleActionButton(replay,445,100,32,false);}
+        if(replay!=null){Place(replay.transform as RectTransform,WideRowWidth-457,464,445,100);StyleActionButton(replay,445,100,32,false);}
     }
 
     private static void StyleTab(SettingsCategoryController.CategoryItem item,int index)
@@ -402,23 +408,29 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
 
     private static void Row(Transform row,float center)
     {
-        Place(row as RectTransform,434,center-35,937,70);
-        Caption(TextAt(row,"Label"),10,0,325,70,38,Ink,TextAlignmentOptions.MidlineLeft,false);
-        Art(row,"PopDivider","16_RowDivider",0,96,937,4);
+        bool wide=IsWideRow(row);
+        float width=wide?WideRowWidth:937f;
+        Place(row as RectTransform,wide?WideRowX:434f,center-35,width,70);
+        Caption(TextAt(row,"Label"),10,0,wide?390f:325f,70,38,Ink,TextAlignmentOptions.MidlineLeft,false);
+        Art(row,"PopDivider","16_RowDivider",0,96,width,4);
     }
     private void SliderRow(Transform row,float center)
     {
         if(row==null)return;Row(row,center);
+        bool wide=IsWideRow(row);
+        float start=wide?410f:344f;
+        float trackWidth=wide?416f+WideExtra-66f:416f;
+        float valueShift=wide?WideExtra:0f;
         var slider=row.GetComponentInChildren<Slider>(true);
         if(slider==null)return;
         var sr=slider.transform as RectTransform;
-        Place(sr,344,0,416,70);
+        Place(sr,start,0,trackWidth,70);
         var hit=sr.GetComponent<Image>();
         if(hit==null)hit=sr.gameObject.AddComponent<Image>();
         hit.color=Color.clear;hit.raycastTarget=true;
         var track=sr.Find("Background")?.GetComponent<Image>();
         Face(track,"12_SliderTrack");
-        if(track!=null)Place(track.rectTransform,0,20,416,30);
+        if(track!=null)Place(track.rectTransform,0,20,trackWidth,30);
         var fill=slider.fillRect;
         if(fill!=null)
         {
@@ -427,7 +439,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             // Fill the complete interior, not just the handle-center travel.
             // At intermediate values the <=14px endpoint difference is hidden
             // by the 46px knob; at 100% no purple cap is left exposed.
-            Place(area,8,25,400,20);
+            Place(area,8,25,trackWidth-16f,20);
             fill.anchorMin=Vector2.zero;fill.anchorMax=Vector2.one;
             fill.pivot=new Vector2(.5f,.5f);fill.offsetMin=fill.offsetMax=Vector2.zero;
             var f=fill.GetComponent<Image>();Face(f,"13_SliderFill");
@@ -436,7 +448,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         var knob=slider.handleRect;
         if(knob!=null)
         {
-            Place(knob.parent as RectTransform,22,0,372,70);
+            Place(knob.parent as RectTransform,22,0,trackWidth-44f,70);
             // Slider.UpdateVisuals drives both anchors; the cross axis is
             // stretched from 0 to 1. Use the desired height minus parent
             // height, so a value change cannot stretch the round sprite.
@@ -452,7 +464,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         }
         var value=TextAt(row,"ValueText");
         var unit=TextAt(row,"UnitText")??TextAt(row,"ms")??TextAt(row,"%")??TextAt(row,"'%'");
-        var plate=Art(row,"PopValuePlate","15_ValuePlate",786,-1,152,71);
+        var plate=Art(row,"PopValuePlate","15_ValuePlate",786+valueShift,-1,152,71);
         plate.transform.SetAsFirstSibling();
         // Keep serialized number/unit references alive for the original
         // settings controllers and reset path, but render only one text run.
@@ -461,8 +473,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             value.enabled=false;
             value.raycastTarget=false;
             if(unit!=null){unit.enabled=false;unit.raycastTarget=false;}
-            var display=Rect(row,"PopValueReadout",789,0,146,65).gameObject.AddComponent<TextMeshProUGUI>();
-            Caption(display,789,0,146,65,29,Ink,TextAlignmentOptions.Center,false);
+            var display=Rect(row,"PopValueReadout",789+valueShift,0,146,65).gameObject.AddComponent<TextMeshProUGUI>();
+            Caption(display,789+valueShift,0,146,65,29,Ink,TextAlignmentOptions.Center,false);
             display.enableAutoSizing=false;
             display.fontSize=29f;
             var readout=new ValueReadout{number=value,unit=unit,display=display};
@@ -481,7 +493,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         {
             var b=row.Find(names[i])?.GetComponent<Button>();
             if(b==null)continue;
-            Place(b.transform as RectTransform,344+260*i,0,246,70);
+            Place(b.transform as RectTransform,(IsWideRow(row)?540f:344f)+260*i,0,246,70);
             Face(b.targetGraphic as Image,"02_Action_Normal",true);
             RuruSettingsButtonFeedback.Attach(b);
             CenterButtonText(b,246,70,35);
@@ -494,11 +506,14 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
     private static void SelectorRow(Transform row,float center)
     {
         if(row==null)return;Row(row,center);
+        bool wide=IsWideRow(row);
+        float left=wide?410f:344f;
+        float plateWidth=wide?376f+WideExtra-66f:376f;
         var backing=row.Find("Image")?.GetComponent<Image>();
-        if(backing!=null){Face(backing,"15_ValuePlate");Place(backing.rectTransform,430,2,376,66);}
-        Caption(TextAt(row,"ValueText"),447,3,340,64,32,Ink,TextAlignmentOptions.Center,false);
-        StyleSelectorArrow(row.Find("LeftButton")?.GetComponent<Button>(),344,false);
-        StyleSelectorArrow(row.Find("RightButton")?.GetComponent<Button>(),824,true);
+        if(backing!=null){Face(backing,"15_ValuePlate");Place(backing.rectTransform,left+86f,2,plateWidth,66);}
+        Caption(TextAt(row,"ValueText"),left+103f,3,plateWidth-36f,64,32,Ink,TextAlignmentOptions.Center,false);
+        StyleSelectorArrow(row.Find("LeftButton")?.GetComponent<Button>(),left,false);
+        StyleSelectorArrow(row.Find("RightButton")?.GetComponent<Button>(),wide?824f+WideExtra:824f,true);
     }
     private static void StyleSelectorArrow(Button button,float x,bool right)
     {
