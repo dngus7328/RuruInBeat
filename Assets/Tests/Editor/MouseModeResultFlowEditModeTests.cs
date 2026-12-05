@@ -430,6 +430,58 @@ public sealed class MouseModeResultFlowEditModeTests
         finally { UnityEngine.Object.DestroyImmediate(host); }
     }
 
+    [TestCase("SS",0f)]
+    [TestCase("S",-.055f)]
+    [TestCase("A",-.055f)]
+    [TestCase("B",0f)]
+    [TestCase("C",0f)]
+    [TestCase("F",0f)]
+    public void ResultPortraitOnlyLowersCroppedOriginals(string rank,float expected)
+    {
+        var host=new GameObject("PortraitPlacementTest",typeof(RectTransform),typeof(Canvas));
+        host.SetActive(false);
+        try
+        {
+            var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
+            var flow=host.AddComponent(type);
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            var portrait=(RectTransform)host.transform.Find("ResultPanel_Runtime/ResultConsoleStage/PinoMonitor/PortraitWell");
+            Assert.IsNotNull(portrait);
+            var originalMin=portrait.anchorMin;
+            var originalMax=portrait.anchorMax;
+            var originalRest=portrait.anchoredPosition;
+            var originalSize=portrait.sizeDelta;
+            var place=type.GetMethod("ApplyResultPortraitPlacement",flags);
+            // Repeated result/refresh calls must not accumulate displacement.
+            place.Invoke(flow,new object[]{rank});
+            place.Invoke(flow,new object[]{rank});
+            Assert.That(portrait.anchorMin.y,Is.EqualTo(originalMin.y+expected).Within(.0001f));
+            Assert.That(portrait.anchorMax.y,Is.EqualTo(originalMax.y+expected).Within(.0001f));
+            Assert.AreEqual(originalMin.x,portrait.anchorMin.x);
+            Assert.AreEqual(originalMax.x,portrait.anchorMax.x);
+            Assert.AreEqual(originalSize,portrait.sizeDelta);
+            Assert.AreEqual(originalRest,portrait.anchoredPosition);
+            if(expected<0)
+            {
+                var strip=(RectTransform)portrait.parent.Find("ReactionStrip");
+                // The foreground band covers the lower edge even with
+                // the square art's fit margin and 3px idle bob.
+                float parentHeight=.81f*1080f;
+                float fitMargin=(parentHeight*(portrait.anchorMax.y-portrait.anchorMin.y)
+                    -.39f*1920f*(portrait.anchorMax.x-portrait.anchorMin.x))*.5f;
+                float artEdge=portrait.anchorMin.y*parentHeight+Mathf.Max(0f,fitMargin);
+                // S/A original bottom transparent margin is under 4%.
+                float edgeWithMargin=artEdge+(.39f*1920f*1.04f)*.04f+3f;
+                Assert.Less(edgeWithMargin,strip.anchorMax.y*parentHeight);
+            }
+            place.Invoke(flow,new object[]{"SS"});
+            Assert.AreEqual(originalMin,portrait.anchorMin);
+            Assert.AreEqual(originalMax,portrait.anchorMax);
+        }
+        finally { UnityEngine.Object.DestroyImmediate(host); }
+    }
+
     [Test]
     public void ResultConsoleSeparatesLiveStatisticsAndActions()
     {

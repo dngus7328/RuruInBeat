@@ -682,3 +682,7 @@
 - 사용자 RESULT 시안 그대로 UI 교체, 기존 다른 피노 원화 보존 요청 및 선곡 고정 화살표 하향/BEST 우상단 확대 추가. 기준 main 041553611e3f23969f5bde384248e9ff104af12c; AGENTS/인계/제작 인덱스/변경표/RES-01~14/이미지·QA 명세, 실제 MouseModeResultFlow 및 A랭크 피노 원본 확인. 문자 없는 RGBA 독립 PNG 9종 제작 및 Unity importer meta, 런타임 결과 패널에 원본 곡 배경·6종 피노·실제 기록/상태/대사/버튼 연결. 기존 판정·저장·스토리·모션 처리 불변, 밝은 정보판 대비용 표시 색 조정. 선곡 화살표 30px 하향, BEST 최대68/우측 상단. 좌표/팔레트 제작 판단. 원본 에셋 및 씬 불변, 기존 EditMode/PlayMode 검사 갱신. PNG 규격/원본 일부 시각 확인; 실제 원화/폰트 전체 합성, Unity 컴파일/실제 렌더·입력·모션 검수 NOT_RUN. 원복 041553611e3f23969f5bde384248e9ff104af12c.
 
 - PR #90 main 병합 0800eea3c0badfdad35b264beb741d0e30e60e93. main 신규 PNG 9종 및 UI/피노 기존 참조/선곡 후속 좌표 확인. 변경 전후 Finish(저장/판정), PresentResult의 피노 참조 블록, ReloadSong/ReturnToSongs 전체 동일함 확인. 실패 일시 문구는 곡명 위 안전영역으로 조정. Unity 컴파일·회귀 실행·실제 합성/렌더/상태/모션 QA 미실시.
+
+
+## 2026-12-06 / RESULT-PINO-CROPPED-PORTRAIT-PLACEMENT
+- 사용자 S랭크 결과 화면에서 잘린 발이 대화창 위에 떠 보이는 결함 수정 요청. 기준 main 6953b79ffa92d7e5ecfbfe2c523fbe0bda4b856d, 열린 PR #91 등 별도 범위 보존. 실제 544×544 피노 SS/S/A/B/C/F 원본 6종 시각 비교. S/A만 하단 절단 원화이므로 앵커 -0.055(약 48px 하향), 원본 일러스트·크기·대사창·다른 랭크·모션·기록/판정 유지. 기존 기준 앵커에서 산출하여 반복 호출 누적 방지. 테스트 6종 및 절단면 기하 검사 추가. 코드/문서만 변경. 실제 Unity 컴파일/렌더/모션 테스트 NOT_RUN. 원복 6953b79ffa92d7e5ecfbfe2c523fbe0bda4b856d.
