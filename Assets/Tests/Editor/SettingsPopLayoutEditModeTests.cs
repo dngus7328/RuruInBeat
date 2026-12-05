@@ -32,6 +32,48 @@ public class SettingsPopLayoutEditModeTests
     }
 
     [Test]
+    public void FeedbackAcceptsNonReadableSettingsSprite()
+    {
+        var go=new GameObject("Button",typeof(RectTransform),typeof(UnityEngine.UI.Image),typeof(UnityEngine.UI.Button));
+        try
+        {
+            var image=go.GetComponent<UnityEngine.UI.Image>();
+            image.sprite=Resources.Load<Sprite>("RuruArt/UI/Setting/10_Tab_Normal");
+            Assert.NotNull(image.sprite);
+            Assert.IsFalse(image.sprite.texture.isReadable);
+            image.raycastPadding=new Vector4(81,48,81,48);
+            var button=go.GetComponent<UnityEngine.UI.Button>();
+            button.targetGraphic=image;
+            var feedback=Type.GetType("RuruSettingsButtonFeedback, Assembly-CSharp");
+            Assert.NotNull(feedback);
+            Assert.DoesNotThrow(()=>feedback.GetMethod("Attach").Invoke(null,new object[]{button}));
+            Assert.AreEqual(Vector4.zero,image.raycastPadding);
+            Assert.AreEqual(0f,image.alphaHitTestMinimumThreshold);
+        }
+        finally { UnityEngine.Object.DestroyImmediate(go); }
+    }
+
+    [Test]
+    public void DisabledLegacyIndicatorIgnoresSelection()
+    {
+        var go=new GameObject("SelectionIndicator",typeof(RectTransform));
+        try
+        {
+            var type=Type.GetType("SettingsCategoryIndicator, Assembly-CSharp");
+            Assert.NotNull(type);
+            var component=(Behaviour)go.AddComponent(type);
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            type.GetField("indicator",flags).SetValue(component,go.GetComponent<RectTransform>());
+            type.GetField("categoryTargets",flags).SetValue(component,new[]{go.GetComponent<RectTransform>()});
+            component.enabled=false;
+            go.SetActive(false);
+            Assert.DoesNotThrow(()=>type.GetMethod("SelectCategory").Invoke(component,new object[]{0}));
+            UnityEngine.TestTools.LogAssert.NoUnexpectedReceived();
+        }
+        finally { UnityEngine.Object.DestroyImmediate(go); }
+    }
+
+    [Test]
     public void TopLeftCoordinatesKeepExpectedSize()
     {
         var go=new GameObject("Rect",typeof(RectTransform));

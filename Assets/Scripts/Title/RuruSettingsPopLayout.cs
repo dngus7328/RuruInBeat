@@ -178,6 +178,12 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Place(categories,0,0,Width,Height);
         Place(content,0,0,Width,Height);
         // The old moving indicator is replaced by each tab's supplied burst.
+        // Disconnect every legacy persistent callback before hiding the
+        // indicator or configuring any individual tab.
+        foreach(var item in items)
+            for(int j=0;j<item.button.onClick.GetPersistentEventCount();j++)
+                if(item.button.onClick.GetPersistentTarget(j) is SettingsCategoryIndicator)
+                    item.button.onClick.SetPersistentListenerState(j,UnityEventCallState.Off);
         foreach(var g in categories.GetComponentsInChildren<SettingsCategoryIndicator>(true))
             g.enabled=false;
         Hide(categories,"SelectionIndicator");
@@ -359,9 +365,6 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Place(rt,18,280+112*index,350,124);
         var old=button.GetComponent<SettingsCategoryButtonAnimation>();
         if(old!=null)old.enabled=false;
-        for(int i=0;i<button.onClick.GetPersistentEventCount();i++)
-            if(button.onClick.GetPersistentTarget(i) is SettingsCategoryIndicator)
-                button.onClick.SetPersistentListenerState(i,UnityEventCallState.Off);
         Hide(rt,"Icon"); Hide(rt,"PreviewIndicator");
         var baseImage=button.GetComponent<Image>(); button.targetGraphic=baseImage;
         Face(baseImage,"10_Tab_Normal",true);

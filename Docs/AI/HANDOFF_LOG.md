@@ -400,3 +400,6 @@
 
 ## 2026-12-05 / SETTINGS-RESET-HITBOX
 - 사용자 초기화 버튼 클릭 불량 보고. main 968aeec241eb3c241fddf7f17c4475350f4d786b 실제 TitleScene YAML 및 설정 적용 코드 대조: 기존 ResetControlsButton m_RaycastPadding(81,48,81,48)이 300×94 신규 면에 남아 유효 영역 138×-2, Confirm/Cancel 패딩(62,44,62,44)과 280×100 신규 면에서 156×12. 원인 정적 확인. 설정 전용 RuruSettingsButtonFeedback.Attach에서 기존 패딩/알파 임계값 제거 및 기존 UIHoverScale 비활성·코루틴 정지, 시각 틴트만 변경하여 고정 클릭 면 유지. 다른 화면 원본 배치·저장·초기화 이벤트 보존. 기존 onClick 직접 호출 검사를 실제 EventSystem.RaycastAll 3점(중앙·양쪽 내부), 초기화 버튼 pointerClick, 확인/취소 판정 검사로 보강. 사용자 직접 검수 흐름에 따라 main 반영. 신규 Unity 실행/실제 사용자 클릭 검수 NOT_RUN.
+
+## 2026-12-05 / SETTINGS-RESET-HITBOX-HOTFIX
+- 사용자 Unity 콘솔: RuruSettingsButtonFeedback.Attach에서 alphaHitTestMinimumThreshold setter InvalidOperationException, 초기화 중단 후 비활성 SelectionIndicator coroutine 오류. 기준 78d4f2ca08f1a92c662e8d5e83f345d08614f5f5. 실제 10_Tab_Normal.png.meta isReadable:0/crunchedCompression:0 확인. 직전 패딩 수정의 불필요한 알파 임계값 setter 제거(기본 0 유지, 이미지 import 변경 없음), 클릭 패딩 0과 기존 고정 클릭 영역 유지. 모든 탭 legacy indicator persistent listener를 숨김 전에 먼저 끄고, indicator SelectCategory에 isActiveAndEnabled 및 indicator activeInHierarchy guard와 OnDisable coroutine 정리 추가. 원본 PNG/설정 배치/저장 기능 보존. 실제 non-readable sprite Attach 및 비활성 indicator 호출 EditMode 회귀 테스트 추가. 정적 수정 검토 후 main 반영; 새 Unity 실행 및 사용자 검수 NOT_RUN.
