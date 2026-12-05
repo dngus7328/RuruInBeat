@@ -133,6 +133,17 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Caption(t,x,y,w,h,size,color,alignment,italic);
         RuruLocale.Bind(t,source); return t;
     }
+    // Center the visible text on the inset face, not the full asymmetric
+    // sprite (which also includes diagonal edges, strokes and accent art).
+    // Keep an additional horizontal reserve for italic glyph overhang.
+    private static void InsetCenteredCaption(TMP_Text label)
+    {
+        if(label==null)return;
+        label.alignment=TextAlignmentOptions.Center;
+        label.margin=new Vector4(10f,0f,10f,0f);
+        label.enableAutoSizing=true;
+        label.enableWordWrapping=false;
+    }
     private static TMP_Text TextAt(Transform parent,string name)=>parent.Find(name)?.GetComponent<TMP_Text>();
     private static void CenterButtonText(Button button,float w,float h,float size)
     {
@@ -174,7 +185,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Art(chrome,"BottomPanel","05_BottomPanel",1207,1015,713,65);
         Art(chrome,"Halftone","06_Halftone",0,0,1920,1080);
         Art(chrome,"Header","07_Header",164,0,772,168);
-        Label(chrome,"Title","설정",215,12,500,110,92,Ink);
+        InsetCenteredCaption(Label(chrome,"Title","설정",212,12,474,110,92,Ink,TextAlignmentOptions.Center));
         Art(chrome,"Footer","20_Footer",1317,934,584,118);
         Label(chrome,"BackHint","esc를 누르면 돌아갑니다.",1440,966,405,52,30,Paper,TextAlignmentOptions.Center,false);
 
@@ -255,7 +266,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Art(preview,"PreviewFrame","17_PreviewFrame",1397,254,498,598);
         var background=Art(preview,"PreviewBackground","18_PreviewBackground",1414,293,467,542);
         Art(preview,"PreviewHeader","19_PreviewHeader",1387,213,509,83);
-        Label(preview,"PreviewCaption","플레이 미리보기",1428,221,365,58,43,Ink,TextAlignmentOptions.Center);
+        InsetCenteredCaption(Label(preview,"PreviewCaption","플레이 미리보기",1440,221,330,58,43,Ink,TextAlignmentOptions.Center));
         var play=Rect(background.transform,"PracticeField",0,0,467,542);
         play.gameObject.AddComponent<RectMask2D>();
         play.gameObject.AddComponent<RuruSettingsPlayPreview>().Initialize(layout);
@@ -389,7 +400,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         if(focus!=null){focus.enabled=false;focus.raycastTarget=false;}
         item.focusBG.SetActive(false);
         var label=TextAt(rt,"Label");
-        Caption(label,65,20,249,68,46,Ink);
+        Caption(label,46,20,232,68,46,Ink,TextAlignmentOptions.Center);
+        InsetCenteredCaption(label);
         if(label!=null){RuruLocale.Bind(label,TabKeys[index]);label.transform.SetAsLastSibling();}
         RuruMenuMotion.Attach(button);
     }
@@ -411,7 +423,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         bool wide=IsWideRow(row);
         float width=wide?WideRowWidth:937f;
         Place(row as RectTransform,wide?WideRowX:434f,center-35,width,70);
-        Caption(TextAt(row,"Label"),10,0,wide?390f:325f,70,38,Ink,TextAlignmentOptions.MidlineLeft,false);
+        Caption(TextAt(row,"Label"),10,0,wide?390f:316f,70,38,Ink,TextAlignmentOptions.MidlineLeft,false);
         Art(row,"PopDivider","16_RowDivider",0,96,width,4);
     }
     private void SliderRow(Transform row,float center)
