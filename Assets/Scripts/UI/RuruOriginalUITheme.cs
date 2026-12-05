@@ -858,9 +858,32 @@ public sealed class RuruDialogueTools
         this.skipTutorial=skipTutorial;
         dialogueGroup=panel.GetComponent<CanvasGroup>();
         if(dialogueGroup==null)dialogueGroup=panel.gameObject.AddComponent<CanvasGroup>();
-        RuruDialogueLayout.Action(panel,"History","기록",.075f,.16f,OpenLog,out _);
-        RuruDialogueLayout.Action(panel,"Auto","자동",.17f,.26f,ToggleAuto,out autoLabel);
-        skipButton=RuruDialogueLayout.Action(panel,"Skip","스킵",.27f,.36f,OpenSkipConfirm,out _);
+        // Keep the toolbar under the dialogue CanvasGroup so logs and
+        // confirmation overlays hide all dialogue controls together.
+        var chrome=RuruConsoleUI.Region(panel,"DialogueTopChrome",0,0,1,1);
+        var span=panel.anchorMax-panel.anchorMin;
+        chrome.anchorMin=new Vector2(-panel.anchorMin.x/span.x,-panel.anchorMin.y/span.y);
+        chrome.anchorMax=new Vector2((1-panel.anchorMin.x)/span.x,(1-panel.anchorMin.y)/span.y);
+        chrome.offsetMin=chrome.offsetMax=Vector2.zero;
+        var header=RuruConsoleUI.Strip(chrome,"Header",0,.794f,1,1,Color.white);
+        header.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Common/C01_Header");
+        header.raycastTarget=false;
+        var back=RuruDialogueLayout.Action(panel,"DialogueBack","",0,.1f,OpenSkipConfirm,out var backLabel);
+        back.transform.SetParent(chrome,false);
+        SetToolbarRect((RectTransform)back.transform,.009f,.898f,.093f,.985f);
+        backLabel.enabled=false;
+        var backFace=(Image)back.targetGraphic;
+        backFace.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Common/C02_BackButton");
+        backFace.overrideSprite=null;backFace.preserveAspect=true;
+        var arrow=RuruConsoleUI.Strip(back.transform,"BackArrow",.27f,.25f,.73f,.77f,Color.white);
+        arrow.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Common/C03_BackArrow");
+        arrow.preserveAspect=true;arrow.raycastTarget=false;
+        var auto=RuruDialogueLayout.Action(panel,"Auto","자동",.17f,.26f,ToggleAuto,out autoLabel);
+        skipButton=RuruDialogueLayout.Action(panel,"Skip","스킵",.27f,.36f,OpenSkipConfirm,out var skipLabel);
+        var historyButton=RuruDialogueLayout.Action(panel,"History","기록",.075f,.16f,OpenLog,out var historyLabel);
+        PositionTool(auto,autoLabel,chrome,.714f,"D06_AutoIcon");
+        PositionTool(skipButton,skipLabel,chrome,.806f,"D07_SkipIcon");
+        PositionTool(historyButton,historyLabel,chrome,.898f,"D08_LogIcon");
         Transform stage=panel.parent;
         var bg=RuruConsoleUI.Strip(stage,"DialogueHistory",0,0,1,1,new Color(.075f,.055f,.105f,HistoryOpacity));
         bg.raycastTarget=true;
@@ -897,6 +920,26 @@ public sealed class RuruDialogueTools
         mask=RuruConsoleUI.Strip(stage,"StoryCutMask",0,0,1,1,Color.clear);
         mask.raycastTarget=false;mask.gameObject.SetActive(false);
     }
+    private static void SetToolbarRect(RectTransform rt,float l,float b,float r,float t)
+    {
+        rt.anchorMin=new Vector2(l,b);rt.anchorMax=new Vector2(r,t);
+        rt.offsetMin=rt.offsetMax=Vector2.zero;rt.localScale=Vector3.one;
+    }
+    private static void PositionTool(Button button,TMP_Text label,RectTransform chrome,float left,string iconName)
+    {
+        button.transform.SetParent(chrome,false);
+        SetToolbarRect((RectTransform)button.transform,left,.838f,left+.09f,.903f);
+        var shortcut=button.transform.Find("ShortcutKey");
+        if(shortcut!=null)shortcut.gameObject.SetActive(false);
+        SetToolbarRect(label.rectTransform,.30f,.10f,.87f,.87f);
+        label.alignment=TextAlignmentOptions.Center;
+        label.fontSizeMin=18f;label.fontSizeMax=25f;
+        label.characterSpacing=0;label.wordSpacing=0;
+        var icon=RuruConsoleUI.Strip(button.transform,"ToolIcon",.11f,.23f,.27f,.73f,Color.white);
+        icon.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Dialogue/"+iconName);
+        icon.preserveAspect=true;icon.raycastTarget=false;
+    }
+
     private void UpdateAuto(){RuruLocale.Bind(autoLabel,automatic?"자동 ON":"자동");RuruSettingsButtonFeedback.SetKeyboardSelected(autoLabel.GetComponentInParent<Button>(),automatic);}
     private void ToggleAuto(){if(Busy||!TryAcceptAction(.22f))return;automatic=!automatic;readyTime=0;UpdateAuto();}
     public void SetSkipAllowed(bool allowed){skipButton.gameObject.SetActive(allowed);}
