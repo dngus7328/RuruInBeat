@@ -292,3 +292,7 @@
 ## 2026-12-05 / DIFFICULTY-PLAYER-FEEDBACK-02
 - 사용자 추가 실플레이 피드백: 게임은 어려운데 탄막 자체는 매우 쉬움. 직전 복합 부담/피격 중심 가설을 수정하고 리듬 입력·시인성·판정 소비·음악적 패턴 우선 진단. 기준 main f4aa559fe2d555a19896b6335570a7dd16c80aca, AGENTS/인계/6곡 Editor JSON 및 ChartPlayer 607–785 확인. 실제 tempo map으로 클릭 간격 계산: Lv.4 클릭 193/휠 7, 0.26초 미만 양의 클릭 간격 54개, 1초 최대 클릭 5, 최단 약 197ms; Lv.5 클릭 231/휠 9, 20개, 최대 4, 최단 약 196ms. Lv.4/5 저장 approachSeconds 1.75/.68, 실제 런타임 설정 별도 확인 필요. 잠금 모드에서 위치 조준 독립, 오입력·조기 입력이 노트 MISS 소비, 헛클릭도 점수 감점. 간격 통계는 오류 확정이 아님.
 - 제안(미승인): 리듬 단독에서 순서·색/기호·접근원·시간 및 입력 소비 검수, 저레벨의 음악적 반복과 읽기 쉬운 공간 패턴, 의미 있는 탄막 집중 악구를 별도로 개선. 단순 탄막 약화나 전곡 판정 완화 금지. 실제 곡/판정 분포/피격 및 최신 플레이 영상 미확인; 코드·차트 변경 없음, Unity NOT_RUN.
+
+## 2026-12-05 / PINO-HITBOX-PIVOT-FIX
+- 사용자 수정 요청으로 main 1067a5c38c5c6914004019d7a1979c7fa5a7ca47 기준 [PR #70](https://github.com/dngus7328/RuruInBeat/pull/70) 후보 구현(head 98e37c8af04497a8d29442d6b1f1122c7f6c2515). PinoMouseCursorUI.Awake에서 기존 rect center와 변경 후 center 차이로 직접 CircleCollider2D의 offset 환산. 현행 Mouse/Tutorial (-30,-42.39)→(0,-2.39), 반경 7 및 기존 Inspector/씬 배치 유지. 이미 중앙인 pivot에선 중복 보정 없음.
+- 직전 레이저 진단 정정: private SweptLaserContact 내부에서 fullWidth*.5를 이미 차감하므로 실제 반폭 중복은 없었음. SweptFullWidthLaserContact로 명시적 playerRadius 전달, 기존 충돌 결과 유지. 피벗 보정과 실제 폭 경계 EditMode 테스트 2개 추가. GitHub compare 3개 C#만 수정, 씬/차트/이동/판정/무적/저장 불변. 정적 좌표 검토 완료; Unity 컴파일 및 테스트 실행/실제 화면·피격 검증 NOT_RUN. 히트박스 표시 신규 UI는 범위 외 보류. PR 초안, main 미병합. 다음 작업: CI 및 7곡 실측 검수, 사용자 명시 병합 승인 시 적용.
