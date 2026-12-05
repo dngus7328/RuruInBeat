@@ -520,3 +520,6 @@
 
 ## 2026-12-05 / SONG-SELECT-DIRECT-COMPOSITE-REVIEW
 - 사용자 반복 생성 시안의 완성도 지적 후 직접 합성으로 제작 방법 변경. 기준 main acc3e6ecec20c2dc03f4c9c67a4daa0cf0f19697, 이전 인계/같은 대화에서 확인한 실제 선곡 씬, SONG-01~13, 시각 납품 계약 적용. GitHub 실제 Assets/Image2/SongIllust/BOOTBEAT.png, SongJaket/BOOTBEAT_J.png, Cotton Pulse_J.png, Pop'n Dash_J.png를 base64로 읽고 PNG DEFLATE/필터 해석, RGB 평균 다운샘플·색상 양자화한 160×90 배경, 128×128 선택곡, 64×64 이웃곡 2종을 작업 환경에 복원. 외부 직접 파일 반입 제한으로 원본 해상도 합성은 BLOCKED. PIL 2배 AA 직접 UI 제작 후 1920×1080 합성 PNG RuruInBeat_SongSelect_DesignReview.png, 상단 78px/하단 112px, 소형 43px 조작부, 중앙 404px 원본 비율 재킷/인접 304·246px, 얇은 카트리지 프레임 및 분홍 선택, 37% 감광·3.8px 블러, 첫 곡 왼쪽 비움 및 기록 없음 숨김. 프레임 충돌 검사 실패 1회 후 위치 수정·재검사 PASS, 960×540 축소 화면 직접 시각 확인. 수치/색/프레임 제작 판단, 원본 저해상도 샘플 및 Noto/DejaVu 대체 글꼴 사용. 정적 디자인 검토용 결과이며 원본 고해상도/TMP/상태·모션/Unity 실행 및 독립 부품 납품은 별도. 사용자 최종 승인 전, 코드·씬·에셋 변경 없음.
+
+## 2026-12-05 / SONG-SELECT-LAYERED-PRODUCTION-EXPLANATION
+- 사용자 질문: 선곡 화면 제작 방법. 기준 main d577247530eab75e5c6a518f0583e032ccae5f60, 직전 동일 대화의 필수 문서/열린 PR 확인 및 최신 SONG-01~13/인계 재확인. 기존 DIRECT-COMPOSITE-REVIEW의 직접 합성 접근을 설명: 원본 배경/재킷, 독립 프레임·조작부·상태 강조, TMP 동적 텍스트 분리, 정적 합성 및 전곡/상태/3언어 확인 후 승인된 부품 납품, Unity 연동 별도 승인. 배치/부품 도식은 설명용이며 제작 완료 이미지 아님. 기존 원본 고해상도 반입 제한과 Unity 미검증 유지. 코드/씬/에셋 변경 없음.
