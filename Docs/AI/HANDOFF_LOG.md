@@ -599,3 +599,7 @@
 
 ## 2026-12-06 / SETTINGS-TITLE-TILT-REDUCTION
 - 사용자 실제 설정 제목 캡처에서 5.3° 과도 지적. 기준 main dfe3deb1694bbc14de80a3076433f37a852e91a6, AGENTS/인덱스/변경표/인계/UI 세부 명세 및 실제 설정 코드/언어 회귀 검사 대조. 제목만 Z 2.5°로 완화(제작 판단), 중심/크기/이탤릭/언어/기타 UI 유지. PR #80 후보 f6197518de65fcec4b76ec7c49a2fe0cc3a882d6, main 병합 e755922ee0dc2f6410c94351a229fdc26ee7d7e0. 두 파일 diff 및 main 각도 확인. 새 CI/Unity 렌더 검수 미확정. 다음은 사용자 실화면 확인.
+
+
+## 2026-12-06 / SETTINGS-TITLE-INSPECTOR-EDITING
+- 사용자 지적: 제목 기울기 같은 시각 미세 조절은 직접 Inspector에서 할 수 있어야 함. 기준 main b68b1b51efcd14f840886e896ad0458151425a24, AGENTS/인덱스/변경표/인계/UI 명세 및 실제 설정 생성 코드/TitleScene의 기존 SettingsCategoryController 루트/언어 검사 확인. 기존 컴포넌트에 직렬화 titleCenter (449,67), titleSize (474,110), titleRotation 2.5°, titleFontSize 92 추가, 기존 화면 유지. LateUpdate에서 변경된 값만 생성된 TMP에 적용, 편집 모드 씬 저장값 사용. 다른 설정/번역/버튼/씬 직렬화 원본 유지. 범위는 설정 제목이며 기타 UI 전체 Inspector화 아님. 향후 시각 미세조절 값은 가능한 기존 컴포넌트의 직렬화 필드로 제공하는 방향. PR #82 후보 8a45489224455830a12e527cf56b404903c5cb18, main 병합 3da1a8ad9c3efbed7bb8c46748cf6520f86024f3 확인. 실제 언어 검사에 4필드 변경 및 반영/원복 테스트 추가. 정적 diff 및 연결 확인, CI 47534423050/47534423053 병합 시 queued; Unity 실제 Inspector/렌더/실행 검수 미확정. 다음은 사용자 Inspector 확인 및 CI 검수.
