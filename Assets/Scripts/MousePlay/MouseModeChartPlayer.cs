@@ -2264,12 +2264,6 @@ namespace LuluInBeat.MouseMode.ChartSystem
             Color color =
                 NoteColor(note.data.kind);
 
-            Color dark =
-                new Color(0.10f, 0.10f, 0.16f, 1f);
-
-            Color inner =
-                new Color(0.17f, 0.17f, 0.23f, 1f);
-
             Color approachColor = color;
             approachColor.a =
                 Mathf.Min(approachOpacity, 0.50f) * 0.60f;
@@ -2290,44 +2284,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
             note.approach.localScale =
                 Vector3.one * GetReadableApproachScale();
 
-            RectTransform darkOutline = AddImage(
-                root,
-                "DarkOutline",
-                circleSprite,
-                dark,
-                visualSize
-            );
-
-            // A fixed, thin landing rim makes the exact visual hit moment
-            // obvious without changing the approach scale chosen in Inspector.
-            note.hitTarget = AddImage(
-                root,
-                "HitTargetRing",
-                ringSprite,
-                new Color(0.97f, 0.96f, 1f, 0f),
-                visualSize * 1.04f
-            );
+            CreateNoteBody(root, note.data.kind, visualSize, color, circleSprite, ringSprite, squareSprite,
+                out RectTransform darkOutline, out note.hitTarget, out RectTransform colorBody, out RectTransform innerCircle);
             note.hitTargetImage = note.hitTarget.GetComponent<Image>();
-
-            RectTransform colorBody = AddImage(
-                root,
-                "ColorBody",
-                circleSprite,
-                color,
-                visualSize * 0.90f
-            );
-
-            RectTransform innerCircle = AddImage(
-                root,
-                "InnerCircle",
-                circleSprite,
-                inner,
-                visualSize * 0.66f
-            );
-
-
-            // Color is secondary: the marking remains readable in grayscale.
-            CreateNoteTypeMarks(root, note.data.kind, visualSize);
 
             if (runtimeFont != null)
             {
@@ -2416,8 +2375,57 @@ namespace LuluInBeat.MouseMode.ChartSystem
             }
         }
 
+        // The settings practice uses exactly the same geometry and texture
+        // factories as the gameplay note; no separate approximation.
+        public static void CreateNoteBody(RectTransform root, MouseModeNoteKind kind, float visualSize,
+            Color color, Sprite circleSprite, Sprite ringSprite, Sprite squareSprite,
+            out RectTransform darkOutline, out RectTransform hitTarget,
+            out RectTransform colorBody, out RectTransform innerCircle)
+        {
+            Color dark = new Color(0.10f, 0.10f, 0.16f, 1f);
+            Color inner = new Color(0.17f, 0.17f, 0.23f, 1f);
+            darkOutline = AddImage(
+                root,
+                "DarkOutline",
+                circleSprite,
+                dark,
+                visualSize
+            );
+
+            // A fixed, thin landing rim makes the exact visual hit moment
+            // obvious without changing the approach scale chosen in Inspector.
+            hitTarget = AddImage(
+                root,
+                "HitTargetRing",
+                ringSprite,
+                new Color(0.97f, 0.96f, 1f, 0f),
+                visualSize * 1.04f
+            );
+
+            colorBody = AddImage(
+                root,
+                "ColorBody",
+                circleSprite,
+                color,
+                visualSize * 0.90f
+            );
+
+            innerCircle = AddImage(
+                root,
+                "InnerCircle",
+                circleSprite,
+                inner,
+                visualSize * 0.66f
+            );
+
+
+            // Color is secondary: the marking remains readable in grayscale.
+            CreateNoteTypeMarks(root, kind, visualSize, ringSprite, squareSprite);
+
+        }
+
         // No extra fonts or art assets are required. These marks are part of the note itself.
-        private void CreateNoteTypeMarks(RectTransform root, MouseModeNoteKind kind, float size)
+        private static void CreateNoteTypeMarks(RectTransform root, MouseModeNoteKind kind, float size, Sprite ringSprite, Sprite squareSprite)
         {
             Color ink = new Color(0.98f, 0.98f, 0.99f, 0.96f);
             if (kind == MouseModeNoteKind.Left)
@@ -2909,7 +2917,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             return points[points.Count - 1];
         }
 
-        private RectTransform AddImage(
+        private static RectTransform AddImage(
             Transform parent,
             string objectName,
             Sprite sprite,
@@ -3360,7 +3368,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
         }
 
         // Shared palette for the actual note judgement text and burst.
-        private static Color JudgementColor(string result)
+        public static Color JudgementColor(string result)
         {
             switch (result)
             {
@@ -4288,7 +4296,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
         // One timing ring: main rim is uninterrupted and its original
         // outer radius is unchanged. Four inset curved accents are part
         // of the same texture, never independent timing indicators.
-        private static Texture2D MakeApproachTexture()
+        public static Texture2D MakeApproachTexture()
         {
             const int size=1024;
             const float texel=64f/size;
@@ -4326,7 +4334,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             return texture;
         }
 
-        private static Texture2D MakeTexture(
+        public static Texture2D MakeTexture(
             bool ring,
             bool square
         )
