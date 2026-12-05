@@ -341,3 +341,6 @@
 
 ## 2026-12-05 / UI-MOTION-PACING-REVIEW
 - 기준 main b7d714a4a0a04be44fc103ea7ccf6a3c7bcbbb64, 열린 PR #70/#65 등 확인. 사용자 체감: 효과음 대비 버튼/화면이 정적이고 자연스러운 기다림·완급 부족. AGENTS/통합 인덱스/변경표/인계서/모션·UI 표준 및 실제 RuruMenuMotion, TitleButtonAnimation, TitleMenuController, SceneLoadingTransition, SongSelectArcadeMotion, SettingsCategoryButtonAnimation, MouseRhythmPauseUI, MouseModeResultFlow 관련 코드 대조. 모션 자체 부재가 아니라 화면별 연출 연결과 반응 강도 검토 필요: 일반 버튼 압축 55ms/복귀105ms·펄스105ms, 타이틀 개별 애니메이터, 씬 전환 실제 로딩 즉시 활성화, 결과 순차 연출 존재. 다음 작업 후보: 버튼 즉시 반응→짧은 확정 동작→퇴장→준비 완료→등장→안착, 효과음과 키프레임 동기, 대기 모션 및 화면별 템포. 인위적 로딩 대기 및 DSP/판정 지연 금지, 사용자 배치/기존 기능 보존. 구현 수치는 검토안이며 코드/씬/자산 변경 없음. 실제 Unity 영상·음향 동시 재생 검수 NOT_RUN. 다음 작업은 승인 후 전 화면 동작 연결 및 실제 영상 비교.
+
+## 2026-12-05 / UI-MOTION-EXPRESSIVENESS-FOLLOWUP
+- 기준 main f6899bba379595d54e1958adb860e0d06cdec1cd, 직전 UI-MOTION-PACING-REVIEW 이후 사용자 추가 의견: UI도 확실하고 과감하게 변하면 게임이 살아날 것 같음. 개선 방향 후보: 미세 트윈에 한정하지 않고 상태별 색면·강조·시각 레이어의 변화를 명확하게, 선곡/탭/결과/팝업 등 화면별 진입·퇴장·확정의 강약을 설계. 메뉴의 즉시 입력 반응과 시각 연출 시간 분리, 실제 플레이의 판정·입력·DSP·필수 가독성 및 사용자 확정 배치 유지. 외형/배치 전면 변경이나 코드 적용 승인으로 해석하지 않음. 기존 인계와 동일하게 실제 Unity 영상·음향 검수 NOT_RUN. 다음 작업은 승인 후 주요 화면 모션 및 상태별 비주얼 개선 후보 비교.
