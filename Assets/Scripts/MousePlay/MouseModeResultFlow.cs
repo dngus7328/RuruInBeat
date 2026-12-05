@@ -24,7 +24,10 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private TMP_Text songLabel;
     private TMP_Text resultLabel, newRecordLabel;
     private CanvasGroup outcomeReveal, portraitReveal;
-    private Image outcomeAccent, scoreSweep;
+    private Image outcomeAccent, scoreSweep, outcomePlate;
+    private static readonly Color ResultInk=new Color32(36,25,50,255);
+    private static readonly Color ResultRule=new Color32(154,103,205,255);
+    private static readonly Color RecordInk=new Color32(34,107,82,255);
     private RectTransform outcomeMotion;
     private RectTransform beatWaveRoot;
     private Image[][] beatWaveLines;
@@ -459,7 +462,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             outcomeMotion.anchoredPosition=outcomeRest+(fullMotion?AchievementOffset(achievement,q):Vector2.zero);
             outcomeMotion.localScale=Vector3.one*(1f+.035f*beat);
         }
-        if(newRecordLabel!=null)newRecordLabel.color=WithAlpha(RuruConsoleUI.Mint,Ease((q-.25f)/.75f));
+        if(newRecordLabel!=null)newRecordLabel.color=WithAlpha(RecordInk,Ease((q-.25f)/.75f));
         bool combo=achievement=="FULL COMBO!"||achievement=="PERFECT COMBO!"||achievement=="ALL PERFECT!";
         if(outcomeAccent!=null)
         {
@@ -476,7 +479,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,fullMotion?Mathf.Max(beat*.88f,strength*Mathf.Max(0f,Mathf.Sin(p*Mathf.PI))):0f);
         }
         if(scoreFill!=null)
-            scoreFill.GetComponent<Image>().color=Color.Lerp(RankColor(finalRank),achievementColor,beat*.55f);
+            scoreFill.GetComponent<Image>().color=Color.Lerp(PrintedScoreColor(finalRank),achievementColor,beat*.35f);
         if(failedOverlay!=null)
             failedOverlay.color=WithAlpha(failedOverlay.color,FailedHeadingAlpha(failedOutcome,fullMotion,p,q));
         if(portraitMotion!=null)
@@ -602,15 +605,17 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if (songLabel != null)
             songLabel.text = selection != null
                 ? MouseModeSongSelection.DisplayTitle(selection) : "SONG RESULT";
+        if(songLabel!=null)RuruConsoleUI.EnsureGlyphs(songLabel.font,songLabel.text);
         achievement=AchievementForResult(failed,totalJudgements,perfect,great,good,miss,emptyClick,hitCount,maxCombo);
         achievementColor=AchievementColor(achievement);
         ApplyBeatWave(-1f);
         if(outcomeMotion!=null)outcomeMotion.localScale=Vector3.one;
         if(resultLabel!=null){resultLabel.text=achievement;SetResultGradient(resultLabel,achievement);}
+        if(outcomePlate!=null)outcomePlate.color=PrintedOutcomeColor(achievement);
         if(newRecordLabel!=null)
         {
             newRecordLabel.text=!failed&&newBest?"NEW RECORD!":string.Empty;
-            newRecordLabel.color=WithAlpha(RuruConsoleUI.Mint,0f);
+            newRecordLabel.color=WithAlpha(RecordInk,0f);
         }
         var settings=SaveManager.Instance;
         fullMotion=settings==null||settings.Data==null||settings.Data.effectDisplay;
@@ -648,7 +653,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(rankLabel!=null)
         {
             rankLabel.text=finalRank;
-            SetResultGradient(rankLabel,finalRank);
+            rankLabel.enableVertexGradient=false;
+            rankLabel.color=PrintedRankColor(finalRank);
         }
         if(rankReveal!=null){rankReveal.alpha=0f;rankReveal.transform.localScale=Vector3.one;}
         if(failedOverlay!=null)failedOverlay.color=WithAlpha(RankColor("F"),0f);
@@ -670,7 +676,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(scoreFill!=null)
         {
             scoreFill.anchorMax=new Vector2(0f,1f);
-            scoreFill.GetComponent<Image>().color=RankColor(finalRank);
+            scoreFill.GetComponent<Image>().color=PrintedScoreColor(finalRank);
         }
 
     }
@@ -855,6 +861,88 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         return (total / 60).ToString("00") + ":" + (total % 60).ToString("00");
     }
 
+    // Presentation-only colors on the light print surface. Keep the
+    // original RankColor / achievement timing APIs for other screens.
+    private static Color PrintedRankColor(string rank)
+    {
+        switch(rank)
+        {
+            case "SS":return new Color32(153,103,15,255);
+            case "S":return new Color32(192,37,105,255);
+            case "A":return new Color32(143,77,199,255);
+            case "B":return new Color32(51,105,171,255);
+            case "C":return new Color32(36,126,101,255);
+            default:return new Color32(187,49,79,255);
+        }
+    }
+
+    private static Color PrintedScoreColor(string rank)
+        => rank=="SS"?new Color32(212,157,57,255):rank=="F"?new Color32(211,69,102,255):new Color32(244,72,157,255);
+
+    private static Color PrintedOutcomeColor(string outcome)
+    {
+        switch(outcome)
+        {
+            case "ALL PERFECT!":return new Color32(68,91,123,255);
+            case "PERFECT COMBO!":return new Color32(112,58,126,255);
+            case "FULL COMBO!":return new Color32(35,109,90,255);
+            case "FAILED":return new Color32(166,44,74,255);
+            default:return new Color32(194,35,113,255);
+        }
+    }
+
+    private static Image ResultArt(Transform parent,string name,string asset,
+        float l,float b,float r,float t,Color tint)
+    {
+        var image=RuruConsoleUI.Frame(parent,name,l,b,r,t,
+            Resources.Load<Sprite>("RuruArt/UI/Result/"+asset));
+        image.type=Image.Type.Simple;
+        image.color=tint;
+        image.raycastTarget=false;
+        if(image.sprite==null)Debug.LogError("Missing result UI sprite: "+asset);
+        return image;
+    }
+
+    private static TMP_Text PrintText(Transform parent,string name,string value,
+        float l,float b,float r,float t,float size,Color color,
+        TextAlignmentOptions align=TextAlignmentOptions.MidlineLeft,bool italic=false)
+    {
+        var label=RuruConsoleUI.Text(parent,name,value,l,b,r,t,size,color,align,true);
+        label.fontStyle=italic?FontStyles.Bold|FontStyles.Italic:FontStyles.Bold;
+        label.fontWeight=FontWeight.Regular;
+        label.characterSpacing=0;
+        label.fontSizeMin=Mathf.Min(22,size);
+        label.overflowMode=TextOverflowModes.Overflow;
+        return label;
+    }
+
+    private Button ResultAction(Transform stage,string name,string text,
+        float l,float r,bool primary,UnityEngine.Events.UnityAction action)
+    {
+        var button=RuruConsoleUI.Key(stage,name,text,l,.064f,r,.158f,primary,action);
+        var image=button.targetGraphic as Image;
+        if(image!=null)
+        {
+            image.sprite=Resources.Load<Sprite>("RuruArt/UI/Result/"+(primary?"05_Retry":"06_SongSelect"));
+            image.type=Image.Type.Simple;
+            image.color=Color.white;
+        }
+        var label=button.transform.Find("Caption")?.GetComponent<TMP_Text>();
+        if(label!=null)
+        {
+            label.rectTransform.anchorMin=new Vector2(.16f,.21f);
+            label.rectTransform.anchorMax=new Vector2(.85f,.94f);
+            label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
+            label.color=ResultInk;
+            label.fontStyle=FontStyles.Bold;
+            label.fontSizeMin=24;
+            label.fontSizeMax=38;
+            label.fontSize=38;
+            label.overflowMode=TextOverflowModes.Overflow;
+        }
+        return button;
+    }
+
     private void BuildFallbackPanel()
     {
         resultPanel = new GameObject("ResultPanel_Runtime",typeof(RectTransform),typeof(Image));
@@ -868,117 +956,95 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         scrim.raycastTarget=true;
 
         RectTransform stage=RuruConsoleUI.Stage(screen,"ResultConsoleStage");
-        var paper=RuruConsoleUI.Paper;var muted=new Color32(202,193,219,255);
-        var lilac=RuruConsoleUI.Lilac;var center=TextAlignmentOptions.Center;
+        var ink=ResultInk;var paper=new Color32(252,242,239,255);
+        var center=TextAlignmentOptions.Center;
         resultBackdrop=RuruConsoleUI.Region(stage,"SongArtwork",0,0,1,1).gameObject.AddComponent<Image>();
         resultBackdrop.preserveAspect=true;resultBackdrop.raycastTarget=false;
-        RuruConsoleUI.Strip(stage,"ArtworkShade",0,0,1,1,new Color32(19,16,30,216));
-        var heading=RuruConsoleUI.Text(stage,"DeviceId","플레이 결과",.055f,.899f,.45f,.958f,34,paper,display:true);
-        heading.characterSpacing=2f;
-        RuruConsoleUI.Strip(stage,"HeaderRule",.055f,.885f,.945f,.887f,new Color32(192,172,229,130));
+        RuruConsoleUI.Strip(stage,"ArtworkShade",0,0,1,1,new Color32(32,20,48,166));
+        ResultArt(stage,"InformationSurface","01_InformationSurface",0,0,1,1,Color.white);
+        ResultArt(stage,"HeaderArtwork","02_Header",0,1f-146f/1080f,1,1,Color.white);
+        ResultArt(stage,"FooterArtwork","03_Footer",0,0,1,67f/1080f,Color.white);
+        PrintText(stage,"DeviceId","RESULT",.061f,.923f,.24f,.987f,58,ink,center,true);
 
-        // Match the story dialogue surface, drawn in front of the portrait.
-        // Its lower edge remains behind the translucent dialogue band.
-        var visual=RuruConsoleUI.Region(stage,"PinoMonitor",.065f,.15f,.405f,.86f);
-        var portrait=RuruConsoleUI.Region(visual,"PortraitWell",-.055f,.10f,1.055f,1.03f);
+        // Original rank-specific Pino assets are still selected by PresentResult.
+        // This only changes their display well and the UI in front of them.
+        var visual=RuruConsoleUI.Region(stage,"PinoMonitor",.022f,.060f,.412f,.87f);
+        var portrait=RuruConsoleUI.Region(visual,"PortraitWell",-.035f,.11f,1.005f,1.02f);
         portraitMotion=portrait;portraitRest=portrait.anchoredPosition;
         portraitReveal=portrait.gameObject.AddComponent<CanvasGroup>();
         portraitReveal.blocksRaycasts=false;portraitReveal.interactable=false;
         pinoResultPortrait=portrait.gameObject.AddComponent<Image>();
         pinoResultPortrait.preserveAspect=true;pinoResultPortrait.raycastTarget=false;
         pinoResultPortrait.gameObject.SetActive(false);
-        var reactionStrip=RuruConsoleUI.Strip(visual,"ReactionStrip",.02f,.01f,.98f,.18f,RuruDialogueLayout.Surface);
-        // Keep the story's flat tinted surface, including its alpha.
-        reactionStrip.sprite=null;
-        reactionStrip.material=null;
-        reactionStrip.color=RuruDialogueLayout.Surface;
-        RuruConsoleUI.Strip(visual,"ReactionAccent",.02f,.01f,.025f,.18f,lilac);
-        reactionLabel=RuruConsoleUI.Text(visual,"PinoReaction","",.065f,.010f,.935f,.084f,28,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
-        reactionLabel.alignment=TextAlignmentOptions.MidlineLeft;
+        ResultArt(visual,"ReactionStrip","04_Reaction",.018f,.006f,.966f,.133f,Color.white);
+        reactionLabel=PrintText(visual,"PinoReaction","",.12f,.030f,.874f,.119f,30,ink,center);
         reactionLabel.enableWordWrapping=true;
-        reactionLabel.fontSizeMin=20f;
-        reactionLabel.characterSpacing=1f;
-        reactionLabel.wordSpacing=3f;
-        reactionLabel.lineSpacing=4f;
+        reactionLabel.fontSizeMin=23f;
+        reactionLabel.lineSpacing=2f;
         reactionLabel.overflowMode=TextOverflowModes.Overflow;
 
-        // One continuous information surface, not nested console cards.
-        var stats=RuruConsoleUI.Strip(stage,"ResultStatisticsCard",.435f,.18f,.945f,.86f,new Color32(27,23,41,246)).rectTransform;
-        // Put the outcome on the same baseline as the song title, inside
-        // the statistics surface rather than floating in the screen header.
-        songLabel=RuruConsoleUI.Text(stats,"SongTitle","SONG RESULT",.045f,.885f,.52f,.972f,40,paper);
-        songLabel.characterSpacing=.6f;
-        var outcome=RuruConsoleUI.Region(stats,"Outcome",.54f,.885f,.955f,.972f);
+        // The wide sloped cream sheet is a separate asset. All statistics
+        // use one transparent group; their text and count-up remain live.
+        var stats=RuruConsoleUI.Region(stage,"ResultStatisticsCard",.3385f,.19f,.968f,.865f);
+        songLabel=PrintText(stats,"SongTitle","SONG RESULT",.135f,.89f,.595f,.985f,62,ink,TextAlignmentOptions.MidlineLeft,true);
+        var outcome=RuruConsoleUI.Region(stats,"Outcome",.63f,.89f,1,.985f);
         outcomeMotion=outcome;outcomeRest=outcome.anchoredPosition;
         outcomeReveal=outcome.gameObject.AddComponent<CanvasGroup>();
         outcomeReveal.blocksRaycasts=false;outcomeReveal.interactable=false;
         outcomeReveal.alpha=0f;
-        outcomeAccent=RuruConsoleUI.Strip(outcome,"Accent",.04f,.04f,.96f,.075f,Color.clear);
+        outcomePlate=ResultArt(outcome,"OutcomePlate","07_Outcome",0,0,1,1,PrintedOutcomeColor("CLEAR"));
+        outcomeAccent=RuruConsoleUI.Strip(outcome,"Accent",.12f,.04f,.88f,.075f,Color.clear);
         BuildBeatWave(outcome);
-        resultLabel=RuruConsoleUI.Text(outcome,"Label","RESULT",.03f,.12f,.97f,.96f,38,paper,TextAlignmentOptions.MidlineRight,true);
-        resultLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
-        resultLabel.characterSpacing=.6f;
-        resultLabel.fontSizeMin=17f;
-        var score=RuruConsoleUI.Region(stats,"ScoreDisplay",.04f,.59f,.96f,.875f);
-        var scoreCaption=RuruConsoleUI.Text(score,"ScoreCaption","SCORE",.035f,.76f,.32f,.97f,22,muted,display:true);
-        scoreCaption.characterSpacing=4f;
-        scoreLabel=RuruConsoleUI.Text(score,"ScoreValue","0",.035f,.16f,.72f,.76f,84,paper,display:true);
-        // Keep the count-up and thousands separators live. Denser, heavier
-        // numerals are the typographic focus, not a second decorative frame.
-        scoreLabel.enableAutoSizing=true;scoreLabel.fontSizeMin=48;scoreLabel.fontSizeMax=84;
-        scoreLabel.overflowMode=TextOverflowModes.Truncate;
-        scoreLabel.fontStyle=FontStyles.Bold;
+        resultLabel=PrintText(outcome,"Label","RESULT",.13f,.13f,.87f,.94f,49,paper,center,true);
+        resultLabel.fontSizeMin=24;
+        RuruConsoleUI.Strip(stats,"HeaderRule",.12f,.853f,1,.857f,ResultRule);
+
+        var score=RuruConsoleUI.Region(stats,"ScoreDisplay",.09f,.49f,1,.845f);
+        var scoreCaption=PrintText(score,"ScoreCaption","SCORE",.035f,.79f,.32f,.99f,34,ink);
+        scoreCaption.characterSpacing=1.4f;
+        scoreLabel=PrintText(score,"ScoreValue","0",.035f,.19f,.70f,.79f,108,ink);
+        scoreLabel.fontSizeMin=56;
         scoreLabel.characterSpacing=-1.5f;
-        var rank=RuruConsoleUI.Region(score,"RankBadge",.74f,.12f,.99f,.97f);
+        var rank=RuruConsoleUI.Region(score,"RankBadge",.73f,.17f,.99f,.99f);
         rankReveal=rank.gameObject.AddComponent<CanvasGroup>();
         rankReveal.alpha=0f;rankReveal.blocksRaycasts=false;rankReveal.interactable=false;
-        var rankCaption=RuruConsoleUI.Text(rank,"RankCaption","RANK",.04f,.76f,.96f,.97f,21,muted,center,true);
-        rankCaption.characterSpacing=4f;
-        rankLabel=RuruConsoleUI.Text(rank,"RankValue","-",.02f,.035f,.96f,.76f,118,lilac,center,true);
-        rankLabel.fontStyle=FontStyles.Bold|FontStyles.Italic;
+        var rankCaption=PrintText(rank,"RankCaption","RANK",.04f,.76f,.96f,.99f,34,ink,center);
+        rankCaption.characterSpacing=1.4f;
+        rankLabel=PrintText(rank,"RankValue","-",.02f,.025f,.98f,.76f,148,PrintedRankColor("A"),center,true);
         rankLabel.characterSpacing=-2f;
         rankLabel.fontSizeMin=64f;
-        var scoreTrack=RuruConsoleUI.Strip(score,"ScoreTrack",.035f,.075f,.71f,.102f,new Color32(103,84,127,255));
-        scoreFill=RuruConsoleUI.Strip(scoreTrack.transform,"ScoreFill",0,0,0,1,lilac).rectTransform;
-        scoreSweep=RuruConsoleUI.Strip(scoreTrack.transform,"ScoreSweep",0,0,0,1,Color.clear);
-        newRecordLabel=RuruConsoleUI.Text(score,"NewRecord","",.35f,.78f,.72f,.97f,20,RuruConsoleUI.Mint,TextAlignmentOptions.MidlineRight,true);
-        newRecordLabel.characterSpacing=1f;
+        var track=ResultArt(score,"ScoreTrack","09_ScoreTrack",0,.018f,.985f,.148f,Color.white);
+        var fillArea=RuruConsoleUI.Region(track.transform,"FillArea",.006f,.18f,.994f,.82f);
+        scoreFill=RuruConsoleUI.Strip(fillArea,"ScoreFill",0,0,0,1,PrintedScoreColor("A")).rectTransform;
+        scoreSweep=RuruConsoleUI.Strip(fillArea,"ScoreSweep",0,0,0,1,Color.clear);
+        newRecordLabel=PrintText(score,"NewRecord","",.36f,.80f,.70f,.99f,27,RecordInk,TextAlignmentOptions.MidlineRight);
 
-        failedOverlay=RuruConsoleUI.Text(stage,"FailedHeading","FAILED",.39f,.845f,.61f,.898f,42,WithAlpha(RankColor("F"),0f),center,true);
-
-        string[] j={"PERFECT","GREAT","GOOD","MISS","HIT"};
-        // HIT is a collision counter, not another timing grade.
-        Color[] jc={RankColor("SS"),RankColor("C"),RankColor("B"),RankColor("F"),new Color32(243,179,140,255)};
-        judgmentValues=new TMP_Text[j.Length];
-        for(int i=0;i<j.Length;i++)
+        failedOverlay=PrintText(stage,"FailedHeading","FAILED",.43f,.78f,.66f,.85f,46,WithAlpha(PrintedRankColor("F"),0f),center,true);
+        RuruConsoleUI.Strip(stats,"JudgmentRule",.048f,.467f,1,.471f,ResultRule);
+        string[] judgments={"PERFECT","GREAT","GOOD","MISS","HIT"};
+        Color[] accents={new Color32(231,191,44,255),new Color32(57,194,149,255),
+            new Color32(76,165,216,255),new Color32(238,92,148,255),new Color32(240,156,84,255)};
+        judgmentValues=new TMP_Text[judgments.Length];
+        for(int i=0;i<judgments.Length;i++)
         {
-            float left=.04f+i*.184f;
-            var cell=RuruConsoleUI.Region(stats,"Judgment_"+j[i],left,.355f,left+.174f,.55f);
-            RuruConsoleUI.Strip(cell,"JudgmentAccent",.06f,.94f,.94f,.96f,jc[i]);
-
-            var caption=RuruConsoleUI.Text(cell,"Caption",j[i],.07f,.62f,.93f,.93f,22,jc[i],center,true);
-            caption.characterSpacing=2f;
-            judgmentValues[i]=RuruConsoleUI.Text(cell,"Value","0",.07f,.05f,.93f,.60f,48,paper,center,true);
-            judgmentValues[i].fontStyle=FontStyles.Bold;
+            float left=.047f+i*.193f;
+            var cell=RuruConsoleUI.Region(stats,"Judgment_"+judgments[i],left,.253f,left+.181f,.45f);
+            PrintText(cell,"Caption",judgments[i],.03f,.68f,.97f,.96f,31,ink,center);
+            ResultArt(cell,"JudgmentAccent","08_JudgmentAccent",.02f,.59f,.98f,.643f,accents[i]);
+            judgmentValues[i]=PrintText(cell,"Value","0",.03f,.03f,.97f,.56f,63,ink,center);
             judgmentValues[i].characterSpacing=-.5f;
         }
         string[] details={"MAX COMBO","정확도","최고 기록"};
         detailValues=new TMP_Text[details.Length];
-        RuruConsoleUI.Strip(stats,"DetailRule",.045f,.32f,.955f,.322f,new Color32(192,172,229,95));
+        RuruConsoleUI.Strip(stats,"DetailRule",0,.228f,1,.232f,ResultRule);
         for(int i=0;i<details.Length;i++)
         {
-            float left=.05f+i*.306f;
-            // A single three-column record row, centered vertically in the
-            // space formerly occupied by two rows of secondary statistics.
-            var caption=RuruConsoleUI.Text(stats,"DetailCaption"+i,details[i],left,.202f,left+.285f,.265f,22,muted);
-            caption.characterSpacing=i==0?1.5f:.5f;
-            detailValues[i]=RuruConsoleUI.Text(stats,"DetailValue"+i,"-",left,.085f,left+.285f,.192f,40,paper,display:true);
-            detailValues[i].characterSpacing=.2f;
+            float left=.065f+i*.31f;
+            PrintText(stats,"DetailCaption"+i,details[i],left,.129f,left+.285f,.206f,30,ink);
+            detailValues[i]=PrintText(stats,"DetailValue"+i,"-",left,.018f,left+.285f,.127f,57,ink);
         }
-        var retry=RuruConsoleUI.Key(stage,"ResultRetry","다시 도전",.585f,.08f,.755f,.138f,true,ReloadSong);
-        var songs=RuruConsoleUI.Key(stage,"ResultSongSelect","곡 선택",.775f,.08f,.945f,.138f,false,ReturnToSongs);
-        RuruConsoleUI.ApplyPrintAction(retry,true);
-        RuruConsoleUI.ApplyPrintAction(songs,false);
+        var retry=ResultAction(stage,"ResultRetry","다시 도전",.548f,.752f,true,ReloadSong);
+        var songs=ResultAction(stage,"ResultSongSelect","곡 선택",.764f,.968f,false,ReturnToSongs);
         resultKeyboardButtons=new[]{retry,songs};
         SetResultActionsEnabled(false);
         resultPanel.SetActive(false);
