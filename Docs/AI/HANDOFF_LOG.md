@@ -403,3 +403,7 @@
 
 ## 2026-12-05 / SETTINGS-RESET-HITBOX-HOTFIX
 - 사용자 Unity 콘솔: RuruSettingsButtonFeedback.Attach에서 alphaHitTestMinimumThreshold setter InvalidOperationException, 초기화 중단 후 비활성 SelectionIndicator coroutine 오류. 기준 78d4f2ca08f1a92c662e8d5e83f345d08614f5f5. 실제 10_Tab_Normal.png.meta isReadable:0/crunchedCompression:0 확인. 직전 패딩 수정의 불필요한 알파 임계값 setter 제거(기본 0 유지, 이미지 import 변경 없음), 클릭 패딩 0과 기존 고정 클릭 영역 유지. 모든 탭 legacy indicator persistent listener를 숨김 전에 먼저 끄고, indicator SelectCategory에 isActiveAndEnabled 및 indicator activeInHierarchy guard와 OnDisable coroutine 정리 추가. 원본 PNG/설정 배치/저장 기능 보존. 실제 non-readable sprite Attach 및 비활성 indicator 호출 EditMode 회귀 테스트 추가. 정적 수정 검토 후 main 반영; 새 Unity 실행 및 사용자 검수 NOT_RUN.
+
+## 2026-12-05 / ATTACK-MUSICAL-ACCENT-CORRECTION
+- 사용자 요구: 공격음을 곡에 맞춘다. 기준 main 8477b6e. 원곡 24kHz PCM, FFT 512, hop 128(5.33ms). 일반 6곡에서 팬 발사 묶음은 중·고역 어택 동시성 및 같은 악구에 반복되는 지연 방향/크기, 레이저는 유사 스펙트럼이 여러 구절에 같은 상대 오차로 나타나는 경우, 폭탄은 저·중역이 함께 치는 강조 시점을 확인했다. 5곡의 팬 58묶음·레이저 9개·폭탄 2개(합주 93.387→93.296초, 찰나 79.728→79.675초) 보정. 시작의 박동은 이 조건의 후보가 없었고 튜토리얼은 수정 범위에서 제외.
+- 기존 노트, 패턴 종류·공간 파라미터, 선택하지 않은 팬 후속 발사 시간과 효과음 게인·DSP 코드 보존. 에셋/Editor JSON 일치, 변경한 발사 69개가 선택한 PCM 프레임과 독립 계산상 2µs 이내, 이는 수치 변환차이며 실제 오디오 해상도는 5.33ms. 정적 검사 오류 0, 기존 경고 10. 음악적 역할이 미확정인 공격의 무조건 자동 스냅 없음. 엄격 Unity PCM/실제 출력·회피 미실행.

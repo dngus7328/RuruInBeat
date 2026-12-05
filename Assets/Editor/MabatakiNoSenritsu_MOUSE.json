@@ -3627,7 +3627,7 @@
     },
     {
       "beat": 120.3618487,
-      "patternId": "music_fan|source=0.35|lanes=21|flight=3.277|pulses=6|gapx=0.63|gapwidth=0.36|drift=-0.025|p1=1.5237893|p2=3.1820303|p3=6.5209233|p4=7.5069053|p5=8.8856423"
+      "patternId": "music_fan|source=0.35|lanes=21|flight=3.277|pulses=6|gapx=0.63|gapwidth=0.36|drift=-0.025|p1=1.3445205|p2=3.0027625|p3=6.3192465|p4=7.3052282|p5=8.8856423"
     },
     {
       "beat": 145.3975406,
@@ -3647,10 +3647,10 @@
     },
     {
       "beat": 201.0707606,
-      "patternId": "music_fan|source=0.65|lanes=21|flight=3.318|pulses=6|gapx=0.37|gapwidth=0.36|drift=0.025|p1=1.5425844|p2=3.1985954|p3=4.8546064|p4=6.1930264|p5=8.8471814"
+      "patternId": "music_fan|source=0.65|lanes=21|flight=3.318|pulses=6|gapx=0.37|gapwidth=0.36|drift=0.025|p1=1.3384186|p2=3.1985954|p3=4.673126|p4=6.011546|p5=8.8471814"
     },
     {
-      "beat": 219.264197,
+      "beat": 219.0600311,
       "patternId": "laser|x=0.37|angle=18|width=0.064|warning=3.402763|duration=3.19009"
     },
     {
@@ -3658,16 +3658,16 @@
       "patternId": "music_fan|source=0.2|lanes=21|flight=4.607691|pulses=2|gapx=0.67|gapwidth=0.44|drift=0|curve=0.035|p1=1.2315101"
     },
     {
-      "beat": 248.088163,
-      "patternId": "music_fan|source=0.35|lanes=21|flight=3.267|pulses=3|gapx=0.63|gapwidth=0.36|drift=-0.025|p1=1.295739|p2=3.261687"
+      "beat": 247.8870999,
+      "patternId": "music_fan|source=0.35|lanes=21|flight=3.267|pulses=3|gapx=0.63|gapwidth=0.36|drift=-0.025|p1=1.3180789|p2=3.2616867"
     },
     {
       "beat": 255.0583426,
       "patternId": "music_fan|source=0.5|lanes=25|flight=4.6831867|pulses=4|gapx=0.67|gapwidth=0.43|drift=-0.015|curve=0.025|p1=1.3100231|p2=2.6662886|p3=12.9082807"
     },
     {
-      "beat": 273.613354,
-      "patternId": "music_fan|source=0.62|lanes=41|flight=4.550052|pulses=8|gapx=0.62|gapwidth=0.21|drift=-0.045|p1=0.956678|p2=2.730031|p3=4.106713|p4=4.783388|p5=6.136737|p6=7.9917582|lo=0.02|hi=0.98|g0=0.62|g1=0.52|g2=0.42|g3=0.33|g4=0.37|g5=0.47|g6=0.56|p7=10.0188647|g7=0.49|s1=.82|s3=.19|s5=.79|s7=.16"
+      "beat": 273.4266857,
+      "patternId": "music_fan|source=0.62|lanes=41|flight=4.550052|pulses=8|gapx=0.62|gapwidth=0.21|drift=-0.045|p1=1.1433463|p2=2.7300312|p3=4.2933813|p4=4.783388|p5=6.1367368|p6=8.1784265|lo=0.02|hi=0.98|g0=0.62|g1=0.52|g2=0.42|g3=0.33|g4=0.37|g5=0.47|g6=0.56|p7=10.205533|g7=0.49|s1=.82|s3=.19|s5=.79|s7=.16"
     },
     {
       "beat": 289.0599553,
@@ -3682,15 +3682,15 @@
       "patternId": "laser|x=0.62|angle=23|sweep=-46|width=0.145|warning=4.02306|duration=6.57383"
     },
     {
-      "beat": 339.259681,
+      "beat": 339.0299959,
       "patternId": "burst|x=0.7|y=0.35|source=0.78|travel=0.58|radius=0.62|count=32|rings=1|warning=4.39277|duration=1.4"
     },
     {
-      "beat": 353.243742,
+      "beat": 353.0605665,
       "patternId": "laser|x=0.5|angle=18|width=0.064|warning=3.434581|duration=3.21992"
     },
     {
-      "beat": 385.878136,
+      "beat": 385.6943861,
       "patternId": "laser|x=0.64|angle=26|sweep=-52|width=0.13|warning=4.0415|duration=6.68399"
     },
     {
@@ -3710,15 +3710,15 @@
       "patternId": "music_fan|source=0.2|lanes=21|flight=4.8537365|pulses=1|gapx=0.68|gapwidth=0.46|drift=0|curve=0.035"
     },
     {
-      "beat": 471.176141,
+      "beat": 470.991381,
       "patternId": "laser|x=0.63|angle=18|width=0.064|warning=3.466955|duration=3.25027"
     },
     {
-      "beat": 477.855951,
-      "patternId": "music_fan|source=0.65|lanes=21|flight=3.38|pulses=4|gapx=0.37|gapwidth=0.36|drift=0.025|p1=1.340556|p2=3.328293|p3=4.668867"
+      "beat": 477.6479339,
+      "patternId": "music_fan|source=0.65|lanes=21|flight=3.38|pulses=4|gapx=0.37|gapwidth=0.36|drift=0.025|p1=1.3405558|p2=3.3514033|p3=4.8768841"
     },
     {
-      "beat": 495.214049,
+      "beat": 495.006028,
       "patternId": "laser|x=0.44|angle=-30|sweep=58|width=0.145|warning=4.07373|duration=7.32693"
     },
     {

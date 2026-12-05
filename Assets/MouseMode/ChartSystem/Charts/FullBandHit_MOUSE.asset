@@ -2151,7 +2151,7 @@ MonoBehaviour:
       patternId: music_fan|source=0.78|lanes=13|flight=3.6707266|pulses=1|gapx=0.35|gapwidth=0.5|drift=0
     - beat: 291.759305
       patternId: burst|x=0.29|y=0.43|source=0.22|travel=0.58|radius=0.7|count=30|rings=1|warning=2.787|duration=1.4
-    - beat: 294.782522
+    - beat: 294.4953036
       patternId: burst|x=0.71|y=0.48|source=0.78|travel=0.58|radius=0.48|count=22|rings=2|warning=2.787|duration=1.4
     - beat: 304.940081
       patternId: laser|x=0.5|angle=-18|width=0.064|warning=2.649307|duration=2.393952
