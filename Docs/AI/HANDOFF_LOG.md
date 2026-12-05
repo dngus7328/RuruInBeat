@@ -371,7 +371,20 @@
 ## 2026-12-05 / POP-BEAT-SONGSELECT-VISUAL
 - 사용자 피드백: 설명보다 실제 전체 화면 디자인 필요. 기준 main 26ff3623319d3bcb433510398eceb434c0b9c8c2, 열린 PR, AGENTS/인덱스/변경표/인계/전 그래픽 계약 및 실제 SongSelectScene.unity의 좌측 상세·우측 목록·검색/필터/정렬/스토리/복귀·시작 배치 확인. Cotton Pulse_J.png 및 타이틀 버튼 원본 직접 시각 확인. 기존 기능과 좌우 구조에 근거한 선곡 전체 화면 시각 콘셉트 제작 방향; 시안은 원본 픽셀 합성/Unity 구현 및 사용자 배치 변경 승인과 구별. 실제 합성·실행·다국어/부품화 검수 NOT_RUN. 코드·씬·자산 변경 없음.
 
+## 2026-12-05 / ATTACK-MIX-DIAGNOSIS
+- 사용자가 보강 후에도 부족한 체감이 소리 때문인지 질문. main ad34ed3 기준 FFmpeg 24kHz stereo PCM 및 현행 RuruSfx 트림·정규화·기본 게인 근사에서 발사음 291개의 첫 45ms 원곡 대비 RMS 중앙값 -1.8dB, 폭발음 39개 +5.5dB, 레이저음 32개 +6.6dB. 초기 300ms RMS 최대치의 75%까지 레이저 36ms, 탄막 6ms, 폭탄 11ms(5ms 블록). 단순 음량 부족 증거보다 발사음의 음악과의 대비, 레이저 어택과 폭탄 cue 배치 검토가 우선 진단. 폭탄 39개 중 14개가 기존 강한 온셋 검출점에서 50ms 초과하며 의도한 악센트 오차는 미확정.
+- 합주/찰나 현재 믹스 근사와 효과음 +4dB 오프라인 비교 파일을 /workspace/scratch/ruru-attack-audio-review에 생성 및 재생 길이 확인. Unity 실제 믹스 및 출력 지연 미검증, 게임 에셋·코드 미수정.
+
+## 2026-12-05 / ATTACK-TRANSIENT-PASS
+- 사용자 피드백에 따라 base main 0e7b576의 RuruSfx에서 탄막·레이저 시작 70ms에만 피크 여유에 비례하는 트랜지언트 보강을 적용. 원본 효과음 파일, 전체 게인·기존 피크 한계·DSP 스케줄·폭탄을 보존. 24kHz stereo PCM 근사에서 탄막 첫 45ms RMS +3.79dB, 레이저 초기 75% RMS 블록 도달 35→5ms. 각 소리의 70ms 이후 및 폭탄 전구간 PCM 일치, 기존 피크 한계 통과. 회귀 테스트 추가, Unity 미실행. 폭탄의 곡별 악센트 매핑은 이번 믹스 수정에 포함하지 않았다.
+
+## 2026-12-05 / ATTACK-TRANSIENT-MAIN
+- 사용자 요청으로 공격음 첫 타격 보강을 main 0e7b576 위에 반영. RuruSfx의 런타임 클립 생성 → 탄막 발사/폭탄 폭발/레이저 점등 이벤트의 차트 DSP 예약 → PlayScheduled 연결을 확인했다. 정적 검사 0 오류와 PCM 비교를 다시 통과했다. Unity 실제 출력은 미검증이다.
+
 ## 2026-12-05 / SETTINGS-POP-FULLSCREEN
 - 사용자 승인: 설정 전용 씬 계획 취소, 기존 TitleScene의 SettingsPanel을 1920×1080 전체 화면으로 확장하고 제공한 원본 화면·파츠를 적용. 기준 main ad34ed39c586dc10aa9f2987469172b1c6ad73a0. Assets/Resources/RuruArt/UI/Setting/ 24개 등록 확인(사용자 제공 22개 및 hover/disabled 2개). 기존 TitleMenuController 열기/닫기, BGM, 저장/슬라이더/선택기/튜토리얼 기능 유지. 기존 Window 및 실제 페이지를 런타임 배치, Sound→Game→Display→Controls→Other 순서, 우측 미리보기 영역은 참고 화면처럼 빈 자리(실제 미리보기 기능 추가 범위 아님). 16:9 fit, 바깥 배경 덮기, TMP 3개 언어 유지. 설정 UI만 변경.
 - 신규 RuruSettingsPopLayout, 카테고리/토글 외형 연결, TitleScene 루트 스케일과 Window 오프셋, 미리보기 라벨 번역 및 EditMode 검사 추가. 원본 PNG 교체 없음. 정적 소스·리소스 경로 및 YAML 대조, Unity 컴파일/PlayMode/3언어 실화면 미실행. 후보 브랜치에서 검수 후 main 반영 여부 결정.
 - 후속 정적 점검: 기존 기타/조작 페이지의 중복 헤더 숨김, 사용자가 기존 버튼 재사용을 요청했던 초기화를 기타에 배치하고 기존 ResetAllSettingsButton과 확인창 참조 유지. 확인창의 전체 입력 차단 및 ESC는 확인창 우선 닫기, 기존 콤보/효과 토글 초기화 UI 갱신 보완. 언어 선택 원문·한국어/일본어 유지, 영어 사운드 탭/4음량 표기는 제공 화면에 맞춤. 독립 테스트 asmdef의 Assembly-CSharp 접근은 리플렉션으로 수정, 실제 TitleScene 열기→5탭→슬라이더 참조→초기화 취소→복귀 PlayMode 검사 추가. 컴파일 및 검사는 CI 실행 전 NOT_RUN.
+
+## 2026-12-05 / SETTINGS-POP-APPLY-RECONCILE
+- 사용자 피드백: 설정 UI가 적용되지 않음. main 2990d492e0eda04a22704afd5b5bf9040b432fe0 및 PR #73 568d83f241812b9aeff156220bac7c457e7a81c7 대조: main 미병합 및 충돌. 최신 타이틀 글꼴/타이틀 라벨·공격음·Mouse 씬 변경을 보존하고 설정 Window 전체 화면 오프셋 및 PR 변경만 합침. 이전 CI 47503793651: 설정 EditMode 6/6, PlayMode 설정 검사의 마지막 IsInteractable 실패; 테스트가 타이틀 인트로 코루틴을 강제 종료하여 CanvasGroup 입력 잠금이 남는 문제를 정적 확인. 실제 인트로 완료와 버튼 활성화를 기다리도록 테스트 준비를 수정하고 마지막 검증은 유지. 새 CI 및 실제 3개 언어 화면 캡처는 NOT_RUN. 우측 실제 플레이 미리보기는 후속 범위, 빈 프레임 유지.

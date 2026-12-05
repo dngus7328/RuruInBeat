@@ -93,6 +93,16 @@ public sealed class RuruSfx : MonoBehaviour
         if(peak<=.00001f)return 1f;
         return Mathf.Min(cue==Cue.Barrage?4f:2.5f,PeakLimit(cue)/peak);
     }
+
+    public static float EmphasizeAttack(Cue cue,float sample,float elapsed)
+    {
+        if((cue!=Cue.Barrage&&cue!=Cue.Laser)||elapsed>=.070f)return sample;
+        // Lift quieter samples at the leading edge, tapering back to the
+        // original tail and leaving full-scale peaks at the existing ceiling.
+        float emphasis=.75f*Mathf.SmoothStep(1f,0f,Mathf.InverseLerp(.024f,.070f,elapsed));
+        float headroom=Mathf.Clamp01(1f-Mathf.Abs(sample)/PeakLimit(cue));
+        return sample*(1f+emphasis*headroom);
+    }
     // Locate the first substantial attack in the early combat waveform.
     // Five-millisecond RMS blocks suppress encoder noise; search only the
     // first 300 ms, rather than trimming to a later tail peak.
@@ -152,7 +162,11 @@ public sealed class RuruSfx : MonoBehaviour
         for(int n=0;n<frames;n++)
         {
             float envelope=Mathf.Min(1f,Mathf.Min(n/(float)fadeIn,(frames-1-n)/(float)fadeOut));
-            for(int ch=0;ch<channels;ch++)pcm[n*channels+ch]*=gain*envelope;
+            for(int ch=0;ch<channels;ch++)
+            {
+                int index=n*channels+ch;
+                pcm[index]=EmphasizeAttack(cue,pcm[index]*gain,n/(float)raw.frequency)*envelope;
+            }
         }
         var clip=AudioClip.Create(raw.name+"_GameCue",frames,channels,raw.frequency,false);
         if(!clip.SetData(pcm,0)){Destroy(clip);return null;}

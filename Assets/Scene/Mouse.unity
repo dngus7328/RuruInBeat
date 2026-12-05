@@ -228,13 +228,11 @@ MonoBehaviour:
   hitPopScale: 1.3
   hitPopDuration: 0.16
   hitVisualImpactMultiplier: 1.07
-  showOldTapRing: 1
   wheelEndScrollBufferSeconds: 0.15
   requireWheelMiddleInput: 1
   wheelMiddleSegmentSeconds: 0.45
   wheelMiddleRequiredRatio: 0.6
   softenWheelEndWhenUnderplayed: 1
-  showCompactHitPulse: 1
   useDistinctJudgementEffects: 1
   judgementBurstScale: 1
   perfectWindow: 0.08
@@ -1086,9 +1084,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   movementTarget: {fileID: 1487150421}
   visualTarget: {fileID: 1487150421}
-  maxTiltAngle: 13
-  horizontalSpeedForMaxTilt: 600
-  movementDeadZone: 15
+  maxTiltAngle: 23.2
+  horizontalSpeedForMaxTilt: 300
+  movementDeadZone: 40
   tiltSmoothTime: 0.1
   returnSmoothTime: 0.16
 --- !u!50 &1487150428
@@ -1552,6 +1550,9 @@ MonoBehaviour:
   centerLineSeconds: 0.3
   screenExpandSeconds: 0.58
   settleSeconds: 0.5
+  songIntroEnterSeconds: 0.18
+  songIntroHoldSeconds: 1.1
+  songIntroExitSeconds: 0.22
   frameHorizontalInset: 0.02
   frameVerticalInset: 0.06
   centerLineThickness: 3

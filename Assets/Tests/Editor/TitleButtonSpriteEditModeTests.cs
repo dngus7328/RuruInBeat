@@ -211,6 +211,26 @@ public sealed class TitleButtonSpriteEditModeTests
     }
 
     [Test]
+    public void AttackEmphasisLiftsOnlyTheBarrageAndLaserTransient()
+    {
+        Type type=Type.GetType("RuruSfx, Assembly-CSharp");
+        Assert.NotNull(type);
+        Type cue=type.GetNestedType("Cue");
+        var shape=type.GetMethod("EmphasizeAttack");
+        float Sample(string name,float level,float time)=>(float)shape.Invoke(null,
+            new object[]{Enum.Parse(cue,name),level,time});
+        foreach(string name in new[]{"Barrage","Laser"})
+        {
+            Assert.Greater(Sample(name,.2f,.01f),.2f);
+            Assert.Less(Sample(name,-.2f,.01f),-.2f);
+            Assert.AreEqual(.85f,Sample(name,.85f,.01f),.00001f);
+            Assert.AreEqual(.2f,Sample(name,.2f,.07f),.00001f);
+        }
+        Assert.AreEqual(.2f,Sample("Bomb",.2f,.01f),.00001f);
+        Assert.AreEqual(.2f,Sample("Hit",.2f,.01f),.00001f);
+    }
+
+    [Test]
     public void BombOnsetAlignmentRemovesQuietLeadWithoutCuttingAttack()
     {
         Type type=Type.GetType("RuruSfx, Assembly-CSharp");

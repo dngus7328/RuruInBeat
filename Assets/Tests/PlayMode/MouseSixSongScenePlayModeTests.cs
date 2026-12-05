@@ -136,11 +136,14 @@ public sealed class MouseSixSongScenePlayModeTests
         var menuType=RuntimeType("TitleMenuController");
         var menu=UnityEngine.Object.FindObjectOfType(menuType) as MonoBehaviour;
         Assert.NotNull(menu);
-        var intro=UnityEngine.Object.FindObjectOfType(RuntimeType("TitleIntroAnimation")) as MonoBehaviour;
-        if(intro!=null)intro.StopAllCoroutines();
-        menuType.GetMethod("SetInputEnabled").Invoke(menu,new object[]{true});
         var panel=(GameObject)Field(menuType,"settingsPanel").GetValue(menu);
         var settings=(UnityEngine.UI.Button)Field(menuType,"settingsButton").GetValue(menu);
+        // Let the actual title intro restore its CanvasGroups. Stopping it
+        // leaves the ancestor group non-interactable even when Button.interactable is true.
+        float introDeadline=Time.realtimeSinceStartup+8f;
+        while(!settings.IsInteractable()&&Time.realtimeSinceStartup<introDeadline)
+            yield return null;
+        Assert.IsTrue(settings.IsInteractable(),"Title intro must finish before opening settings.");
         settings.onClick.Invoke();
         yield return new WaitForSecondsRealtime(.22f);
         Assert.IsTrue(panel.activeInHierarchy);
