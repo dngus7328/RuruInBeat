@@ -425,3 +425,6 @@
 
 ## 2026-12-05 / HUD-LOCAL-PARTS-REWORK
 - 사용자 직전 HUD 외형 불합격. main d64d8f8fbf8456c34a450f7f35c824fc5bf82e74 및 관련 명세·열린 PR 확인. 이전 부품 검사용 결과 직접 열어 전폭 배경 띠/곡명·점수 조형 부족 확인. 실제 Setting/07_Header, 12_SliderTrack, 19_PreviewHeader, Lemon_Soda 원화·재킷 PNG를 시각 확인. 상단 전폭 띠 폐기, 크림 사선 곡정보판·먹보라 점수판·분할 게이지 4부품 독립 벡터/RGBA 재제작. 기존 readout 및 중앙 콤보 위치·수치·임계값 유지, 곡명 색만 먹보라 적용 제안. 리소스·레이아웃·QA 패키지 RuruInBeat_HUD_rework.zip 로컬 생성. 실제 원화는 반입 제약으로 240×135/재킷48×48 16색 축소 샘플만 합성, 대체 Noto/DejaVu 글꼴 사용. PNG 알파/규격/9개 분할/3색 상태/일본어 샘플 글리프 보정·정적 합성 검사 수행. 전체 실제 플레이 및 TMP Unity 실행 NOT_RUN. 사용자 디자인 확인 전 다음 화면 진행 보류. GitHub 코드/에셋 변경 없음; 문서 인계만 추가.
+
+## 2026-12-05 / STORY-LIBRARY-TRACKING-AND-DIALOGUE-CORRECTION
+- 사용자 실화면: 대화 상단 장식/버튼 불필요, 기록 닫기 버튼 과대, 스토리 선택 목록을 제공 시안 및 Story 폴더의 실제 부품으로 교체 요청. 기준 650b4d71940412851030fd5e0082b57234e887bb. 실제 대화 화면 상단 헤더/뒤로가기 제거, 자동/스킵/기록은 하단 대화창 내부 배치, 대사 여백 확보, 기록 닫기 약 230×65 원본 비율 유지, 스킵 확인 버튼 정렬 및 키보드 조작 유지. 목록 PNG 미등록의 근본 원인 확인: .gitignore [Ll]ibrary/가 중첩 Assets/Resources/RuruArt/UI/Story/Library/도 무시, GitHub에는 Library.meta만 존재하고 Library 폴더 API 404. 실제 임시 Git 저장소 git check-ignore로 재현하고 /[Ll]ibrary/ 수정 시 루트 캐시만 제외되며 중첩 PNG는 추적 가능함을 확인. .gitignore 규칙 수정, 사용자 로컬 PNG와 .meta 커밋/푸시 후 실제 이미지 연결 필요. 목록에 임의 생성 도형 적용하는 후보 커밋은 사용자 최신 지시대로 배제; 기존 목록 코드 유지. Unity 실행/화면 검수 NOT_RUN.

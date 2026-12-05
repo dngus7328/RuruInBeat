@@ -509,7 +509,7 @@ public static class RuruDialogueLayout
         nameplate.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Dialogue/D03_Nameplate");
         nameplate.preserveAspect=true;nameplate.raycastTarget=false;
         speaker=RuruConsoleUI.Text(panel,"Speaker","",.09f,.79f,.215f,1.02f,30f,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineLeft);
-        body=RuruConsoleUI.Text(panel,"Dialogue","",.085f,.27f,.915f,.72f,32f,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
+        body=RuruConsoleUI.Text(panel,"Dialogue","",.085f,.34f,.915f,.72f,32f,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
         body.enableWordWrapping=true;
         body.fontSizeMin=24f;
         body.overflowMode=TextOverflowModes.Overflow;
@@ -556,11 +556,16 @@ public static class RuruDialogueLayout
             name == "NextDialogue" || name == "LeaveTutorial" ? "ENTER" :
             name == "RetryTutorial" ? "R" : name == "PracticeSkip" ? "TAB" : null;
         if (shortcut != null) AddShortcutHint(button, label, shortcut);
-        if(dialogue&&name=="NextDialogue")
+        if(dialogue&&(name=="NextDialogue"||name=="RetryTutorial"||name=="LeaveTutorial"))
         {
-            var indicator=RuruConsoleUI.Strip(image.transform,"NextIndicator",.04f,.31f,.13f,.69f,Color.white);
-            indicator.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Dialogue/D04_NextIndicator");
-            indicator.preserveAspect=true;indicator.raycastTarget=false;
+            image.rectTransform.anchorMin=new Vector2(left,.105f);
+            image.rectTransform.anchorMax=new Vector2(right,.29f);
+            image.rectTransform.offsetMin=image.rectTransform.offsetMax=Vector2.zero;
+            var cap=image.transform.Find("ShortcutKey");if(cap!=null)cap.gameObject.SetActive(false);
+            label.rectTransform.anchorMin=new Vector2(.16f,.1f);
+            label.rectTransform.anchorMax=new Vector2(.88f,.88f);
+            label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
+            label.alignment=TextAlignmentOptions.Center;
         }
         RuruSettingsButtonFeedback.Attach(button);
         RuruMenuMotion.Attach(button);
@@ -858,38 +863,26 @@ public sealed class RuruDialogueTools
         this.skipTutorial=skipTutorial;
         dialogueGroup=panel.GetComponent<CanvasGroup>();
         if(dialogueGroup==null)dialogueGroup=panel.gameObject.AddComponent<CanvasGroup>();
-        // Keep the toolbar under the dialogue CanvasGroup so logs and
-        // confirmation overlays hide all dialogue controls together.
-        var chrome=RuruConsoleUI.Region(panel,"DialogueTopChrome",0,0,1,1);
-        var span=panel.anchorMax-panel.anchorMin;
-        chrome.anchorMin=new Vector2(-panel.anchorMin.x/span.x,-panel.anchorMin.y/span.y);
-        chrome.anchorMax=new Vector2((1-panel.anchorMin.x)/span.x,(1-panel.anchorMin.y)/span.y);
-        chrome.offsetMin=chrome.offsetMax=Vector2.zero;
-        var header=RuruConsoleUI.Strip(chrome,"Header",0,.794f,1,1,Color.white);
-        header.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Common/C01_Header");
-        header.raycastTarget=false;
-        var back=RuruDialogueLayout.Action(panel,"DialogueBack","",0,.1f,OpenSkipConfirm,out var backLabel);
-        back.transform.SetParent(chrome,false);
-        SetToolbarRect((RectTransform)back.transform,.009f,.898f,.093f,.985f);
-        backLabel.enabled=false;
-        var backFace=(Image)back.targetGraphic;
-        backFace.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Common/C02_BackButton");
-        backFace.overrideSprite=null;backFace.preserveAspect=true;
-        var arrow=RuruConsoleUI.Strip(back.transform,"BackArrow",.27f,.25f,.73f,.77f,Color.white);
-        arrow.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Common/C03_BackArrow");
-        arrow.preserveAspect=true;arrow.raycastTarget=false;
+        // Dialogue art is unobstructed above the bottom panel. Keep utility
+        // controls inside the bottom panel, separate from the speech area.
         var auto=RuruDialogueLayout.Action(panel,"Auto","자동",.17f,.26f,ToggleAuto,out autoLabel);
         skipButton=RuruDialogueLayout.Action(panel,"Skip","스킵",.27f,.36f,OpenSkipConfirm,out var skipLabel);
         var historyButton=RuruDialogueLayout.Action(panel,"History","기록",.075f,.16f,OpenLog,out var historyLabel);
-        PositionTool(auto,autoLabel,chrome,.714f,"D06_AutoIcon");
-        PositionTool(skipButton,skipLabel,chrome,.806f,"D07_SkipIcon");
-        PositionTool(historyButton,historyLabel,chrome,.898f,"D08_LogIcon");
+        PositionTool(auto,autoLabel,panel,.075f,"D06_AutoIcon");
+        PositionTool(skipButton,skipLabel,panel,.178f,"D07_SkipIcon");
+        PositionTool(historyButton,historyLabel,panel,.281f,"D08_LogIcon");
         Transform stage=panel.parent;
         var bg=RuruConsoleUI.Strip(stage,"DialogueHistory",0,0,1,1,new Color(.075f,.055f,.105f,HistoryOpacity));
         bg.raycastTarget=true;
         log=bg.gameObject;
         var title=RuruConsoleUI.Text(bg.transform,"HistoryTitle","대화 기록",.08f,.86f,.78f,.96f,32f,RuruDialogueLayout.Cream,TextAlignmentOptions.MidlineLeft);
-        var close=RuruDialogueLayout.Action(bg.transform,"CloseHistory","닫기",.81f,.93f,CloseLog,out _);
+        var close=RuruDialogueLayout.Action(bg.transform,"CloseHistory","닫기",.81f,.93f,CloseLog,out var closeLabel);
+        // Full-screen history must not inherit the dialogue-relative 19% height.
+        SetToolbarRect((RectTransform)close.transform,.815f,.078f,.935f,.138f);
+        ((Image)close.targetGraphic).preserveAspect=true;
+        var closeKey=close.transform.Find("ShortcutKey");if(closeKey!=null)closeKey.gameObject.SetActive(false);
+        SetToolbarRect(closeLabel.rectTransform,.12f,.13f,.83f,.87f);
+        closeLabel.alignment=TextAlignmentOptions.Center;
         // Keep controls at the bottom; use a masked scrollable viewport for long stories.
         var viewport=RuruConsoleUI.Region(bg.transform,"HistoryViewport",.085f,.25f,.915f,.84f);
         viewport.gameObject.AddComponent<RectMask2D>();
@@ -916,6 +909,19 @@ public sealed class RuruDialogueTools
         var all=skipTutorial!=null?RuruDialogueLayout.Action(prompt,"SkipTutorial","전체 튜토리얼 스킵",.33f,.69f,()=>ConfirmSkip(true),out _):null;
         var cancel=RuruDialogueLayout.Action(prompt,"Cancel","취소",skipTutorial!=null?.71f:.52f,.97f,CloseSkipConfirm,out _);
         confirmButtons=all!=null?new[]{current,all,cancel}:new[]{current,cancel};
+        float width=all!=null?.26f:.32f;
+        float height=width*1.307f/(.52f*1.08f)*136f/488f;
+        for(int i=0;i<confirmButtons.Length;i++)
+        {
+            var button=confirmButtons[i];
+            float center=all!=null?.20f+.30f*i:.31f+.38f*i;
+            SetToolbarRect((RectTransform)button.transform,center-width*.5f,.14f,center+width*.5f,.14f+height);
+            ((Image)button.targetGraphic).preserveAspect=true;
+            var shortcut=button.transform.Find("ShortcutKey");if(shortcut!=null)shortcut.gameObject.SetActive(false);
+            var caption=button.GetComponentInChildren<TMP_Text>();
+            SetToolbarRect(caption.rectTransform,.12f,.12f,.84f,.88f);
+            caption.alignment=TextAlignmentOptions.Center;caption.fontSizeMax=30;
+        }
         skipConfirm.SetActive(false);
         mask=RuruConsoleUI.Strip(stage,"StoryCutMask",0,0,1,1,Color.clear);
         mask.raycastTarget=false;mask.gameObject.SetActive(false);
@@ -928,7 +934,7 @@ public sealed class RuruDialogueTools
     private static void PositionTool(Button button,TMP_Text label,RectTransform chrome,float left,string iconName)
     {
         button.transform.SetParent(chrome,false);
-        SetToolbarRect((RectTransform)button.transform,left,.838f,left+.09f,.903f);
+        SetToolbarRect((RectTransform)button.transform,left,.105f,left+.092f,.29f);
         var shortcut=button.transform.Find("ShortcutKey");
         if(shortcut!=null)shortcut.gameObject.SetActive(false);
         SetToolbarRect(label.rectTransform,.30f,.10f,.87f,.87f);
