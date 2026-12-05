@@ -137,7 +137,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         search.caretColor=RuruConsoleUI.Ink;
         search.caretWidth=2;
         search.selectionColor=new Color32(192,172,229,150);
-        // Existing TMP_InputField owns the caret, selection, IME and events.
+        // TMP owns horizontal scroll, caret, selection and IME. The X stays outside its viewport.
         search.ForceLabelUpdate();
     }
 
