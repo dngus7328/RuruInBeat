@@ -271,10 +271,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public double visibleStart, visibleEnd, firstImpact, secondsPerBeat;
     }
     private readonly List<RainCue> rainCues = new List<RainCue>();
-    private readonly List<(double start, double end)> dodgePhrases =
-        new List<(double start, double end)>();
-    private RectTransform dodgePhraseMarker;
-    private TMP_Text dodgePhraseLabel;
     private readonly List<(double seconds, RuruSfx.Cue cue)> attackSounds =
         new List<(double seconds, RuruSfx.Cue cue)>();
     private readonly List<(AudioSource source, double until)> attackVoices =
@@ -925,14 +921,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         foreach (MouseModeChartAttack attack in chart.attacks)
         {
             if (attack == null) continue;
-            float focusEnd = MouseModeBulletPatternLibrary.GetParameter(attack.patternId,"focusuntil",0f);
-            if (focusEnd > 0f)
-            {
-                float focusStart = MouseModeBulletPatternLibrary.GetParameter(attack.patternId,"focusfrom",0f);
-                if (focusStart < focusEnd)
-                    dodgePhrases.Add((MouseModeChartTiming.BeatToSeconds(chart,attack.beat+focusStart),
-                        MouseModeChartTiming.BeatToSeconds(chart,attack.beat+focusEnd)));
-            }
             int shotStart = shots.Count;
             int advancedStart = advancedShots.Count;
             int specialStart = specialAttacks.Count;
@@ -2029,59 +2017,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             launchGraphic.AddCue(source,direction,amount,remote);
     }
 
-    private void UpdateDodgePhraseMarker(double now)
-    {
-        double age=double.PositiveInfinity;
-        foreach(var phrase in dodgePhrases)
-            if(now>=phrase.start&&now<phrase.end)
-                age=Math.Min(age,now-phrase.start);
-        if(double.IsPositiveInfinity(age))
-        {
-            if(dodgePhraseMarker!=null)dodgePhraseMarker.gameObject.SetActive(false);
-            return;
-        }
-        if(dodgePhraseMarker==null)
-        {
-            dodgePhraseMarker=MakeRect("DodgePhraseMarker",bulletLayer);
-            dodgePhraseMarker.anchorMin=Vector2.zero;
-            dodgePhraseMarker.anchorMax=Vector2.one;
-            dodgePhraseMarker.offsetMin=dodgePhraseMarker.offsetMax=Vector2.zero;
-            dodgePhraseMarker.SetAsFirstSibling();
-            for(int side=0;side<2;side++)
-            {
-                var rail=MakeImage("DodgeEdge",dodgePhraseMarker,null,new Color(1f,.48f,.38f,.74f));
-                rail.anchorMin=new Vector2(side,.09f);
-                rail.anchorMax=new Vector2(side,.45f);
-                rail.offsetMin=new Vector2(side==0?3f:-10f,0f);
-                rail.offsetMax=new Vector2(side==0?10f:-3f,0f);
-            }
-            var label=MakeRect("DodgeEntry",dodgePhraseMarker);
-            label.anchorMin=label.anchorMax=new Vector2(.5f,.46f);
-            label.sizeDelta=new Vector2(200f,42f);
-            dodgePhraseLabel=label.gameObject.AddComponent<TextMeshProUGUI>();
-            dodgePhraseLabel.font=RuruConsoleUI.Font();
-            dodgePhraseLabel.fontSize=26f;
-            dodgePhraseLabel.alignment=TextAlignmentOptions.Center;
-            dodgePhraseLabel.fontStyle=FontStyles.Bold;
-            dodgePhraseLabel.raycastTarget=false;
-            dodgePhraseLabel.color=new Color(1f,.80f,.65f);
-        }
-        dodgePhraseMarker.gameObject.SetActive(true);
-        bool entry=age<.75d;
-        dodgePhraseLabel.enabled=entry;
-        if(entry)
-        {
-            var language=RuruLocale.Current;
-            string caption=language==SongSelectLanguage.Japanese?"回避":
-                language==SongSelectLanguage.English?"DODGE":"회피";
-            if(dodgePhraseLabel.text!=caption)
-            {
-                RuruLocale.PrepareFont(dodgePhraseLabel.font,caption);
-                dodgePhraseLabel.text=caption;
-            }
-        }
-    }
-
     private void StopAttackAudio()
     {
         if (double.IsNaN(attackAudioOrigin)) return;
@@ -2169,7 +2104,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         if (double.IsNaN(now))
         {
             StopAttackAudio();
-            if(dodgePhraseMarker!=null)dodgePhraseMarker.gameObject.SetActive(false);
             return;
         }
 
@@ -2192,7 +2126,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         if (Time.timeScale <= 0f || AudioListener.pause) return;
         if (bulletLayer == null) return;
         projectileViewport = ResolveProjectileViewport();
-        UpdateDodgePhraseMarker(now);
         BeginLaunchVisuals();
         if (enemy01 != null) enemy01.Tick(now);
 
@@ -3237,8 +3170,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     {
         StopAttackAudio();
         attackSounds.Clear();
-        dodgePhrases.Clear();
-        if(dodgePhraseMarker!=null)dodgePhraseMarker.gameObject.SetActive(false);
         if(attackImpactBackground!=null)attackImpactBackground.ClearAttackImpact();
         hasPreviousPinoLocal = false;
         foreach (Shot shot in shots) DestroyShot(shot);

@@ -143,16 +143,7 @@ function render(t) {
   }
   ctx.fillStyle="#252237"; ctx.fillRect(0,0,w,h);
   const layer=el("layer").value, analysis=el("mode").value==="analysis";
-  const phrase=layer!=="rhythm" && chart.attacks.find(a=>a.focus&&a.focus[0]<=t&&t<a.focus[1]);
-  if (phrase) {
-    ctx.fillStyle="#cf674f";
-    ctx.fillRect(3,h*.55,5,h*.36);
-    ctx.fillRect(w-8,h*.55,5,h*.36);
-    if(t<phrase.focus[0]+.75){
-      ctx.save();ctx.font="bold 17px system-ui";ctx.textAlign="center";
-      ctx.fillStyle="#ffcca6";ctx.fillText("회피",w*.5,h*.54);ctx.restore();
-    }
-  }
+  const phrase=analysis && chart.attacks.some(a=>a.focus&&a.focus[0]<=t&&t<a.focus[1]);
   const hazards=layer==="rhythm"?0:hazardFrame(chart,t,w,h,true);
   if (layer!=="hazards") {
     for (let i=1;i<queue.length;i++) {
@@ -212,7 +203,7 @@ function render(t) {
   }
   circle(cursor.x*w,cursor.y*h,10,"#dfdae9","#80d2df",2);
   el("status").textContent=analysis
-    ? `${t.toFixed(3)}s · 현재 노트 ${visible.length} · 모델링된 위험 ${hazards}\n근사 재현 · 미모델: ${chart.omitted.join(", ") || "없음"}\n대기 입력: ${queue.map(n=>n.id+"@"+n.t.toFixed(3)).join(" ")}`
+    ? `${t.toFixed(3)}s · 현재 노트 ${visible.length} · 모델링된 위험 ${hazards}${phrase?" · 회피 중심 구절":""}\n근사 재현 · 미모델: ${chart.omitted.join(", ") || "없음"}\n대기 입력: ${queue.map(n=>n.id+"@"+n.t.toFixed(3)).join(" ")}`
     : "독립 재생 · 실제 Unity 판정과 충돌은 미재현";
   return {visible:visible.length,hazards,order,omitted:chart.omitted,dodge:!!phrase};
 }
