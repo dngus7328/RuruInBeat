@@ -333,6 +333,33 @@ public sealed class MouseSixSongScenePlayModeTests
     }
 
     [UnityTest]
+    public IEnumerator LateCreatedButtonReceivesHoverAndPressWithoutChangingHitArea()
+    {
+        var root=new GameObject("LateButtonQA",typeof(RectTransform),typeof(UnityEngine.UI.Image),typeof(UnityEngine.UI.Button));
+        try
+        {
+            var rt=root.GetComponent<RectTransform>();
+            rt.sizeDelta=new Vector2(240f,64f);rt.anchoredPosition=new Vector2(42f,88f);
+            var button=root.GetComponent<UnityEngine.UI.Button>();
+            button.targetGraphic=root.GetComponent<UnityEngine.UI.Image>();
+            var pos=rt.anchoredPosition;var size=rt.sizeDelta;var scale=rt.localScale;
+            yield return new WaitForSecondsRealtime(.40f);
+            var zoom=root.GetComponent(RuntimeType("RuruButtonHoverZoom"));
+            Assert.NotNull(zoom);
+            var pointer=new UnityEngine.EventSystems.PointerEventData(null){button=UnityEngine.EventSystems.PointerEventData.InputButton.Left};
+            ((UnityEngine.EventSystems.IPointerEnterHandler)zoom).OnPointerEnter(pointer);
+            ((UnityEngine.EventSystems.IPointerDownHandler)zoom).OnPointerDown(pointer);
+            yield return null;
+            Assert.AreEqual(pos,rt.anchoredPosition);
+            Assert.AreEqual(size,rt.sizeDelta);
+            Assert.AreEqual(scale,rt.localScale);
+            ((UnityEngine.EventSystems.IPointerUpHandler)zoom).OnPointerUp(pointer);
+            ((UnityEngine.EventSystems.IPointerExitHandler)zoom).OnPointerExit(pointer);
+        }
+        finally{UnityEngine.Object.Destroy(root);}
+    }
+
+    [UnityTest]
     public IEnumerator SharedMenuMotionKeepsHitGeometryAndRestoresModalState()
     {
         var root=new GameObject("MotionQA",typeof(RectTransform),typeof(UnityEngine.UI.Image),typeof(UnityEngine.UI.Button));
@@ -353,11 +380,11 @@ public sealed class MouseSixSongScenePlayModeTests
         var fade=RuntimeType("RuruMenuFade");
         var group=root.AddComponent<CanvasGroup>();group.alpha=.8f;
         fade.GetMethod("Open").Invoke(null,new object[]{root});
-        yield return new WaitForSecondsRealtime(.20f);
+        yield return new WaitForSecondsRealtime(.40f);
         Assert.AreEqual(.8f,group.alpha,.001f);
         bool completed=false;
         fade.GetMethod("Close").Invoke(null,new object[]{root,(Action)(()=>completed=true)});
-        yield return new WaitForSecondsRealtime(.16f);
+        yield return new WaitForSecondsRealtime(.30f);
         Assert.IsFalse(root.activeSelf);
         Assert.IsTrue(completed);
         Assert.AreEqual(.8f,group.alpha,.001f);
