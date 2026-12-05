@@ -25,7 +25,28 @@ public sealed class RuruStoryLibraryUI
     private const int PageSize = 6;
     private static readonly Color Panel = new Color32(45,37,61,255);
     private static readonly Color Row = new Color32(58,48,76,255);
-    private static readonly Color Locked = new Color32(151,140,169,255);
+    private static readonly Color32 Locked = new Color32(179,167,197,255);
+    private static readonly Color32 ReadableNumber = new Color32(205,195,222,255);
+
+    // Episode progress and navigation focus are independent. Locked wins over
+    // a stale completion record; selection only changes shade and the existing accent.
+    public static Color32 EpisodeRowColor(bool unlocked,bool complete,bool selected)
+    {
+        if(!unlocked)
+            return selected?new Color32(62,55,76,255):new Color32(48,43,60,255);
+        if(complete)
+            return selected?new Color32(57,81,75,255):new Color32(48,66,63,255);
+        return selected?new Color32(87,60,80,255):new Color32(73,51,69,255);
+    }
+
+    public static Color32 EpisodeStateColor(bool unlocked,bool complete)
+        => !unlocked?Locked:complete?(Color32)RuruConsoleUI.Mint:(Color32)RuruConsoleUI.Rose;
+
+    public static Color32 EpisodeTitleColor(bool unlocked)
+        => unlocked?(Color32)RuruConsoleUI.Paper:Locked;
+
+    public static Color32 EpisodeNumberColor(bool unlocked)
+        => unlocked?ReadableNumber:Locked;
     public bool Visible => root.activeSelf;
 
     public RuruStoryLibraryUI(Transform canvas, Action<StoryEpisode> play, Action close)
@@ -123,15 +144,16 @@ public sealed class RuruStoryLibraryUI
             int id=page*PageSize+i;
             rows[i].gameObject.SetActive(id<episodes.Count);
             if(id>=episodes.Count)continue;
-            var e=episodes[id];bool open=Unlocked(e),active=id==selected;
+            var e=episodes[id];bool open=Unlocked(e),complete=Complete(e),active=id==selected;
             var image=rows[i].targetGraphic as Image;
-            image.color=active?new Color32(82,65,110,255):Row;
+            image.color=EpisodeRowColor(open,complete,active);
             accents[i].enabled=active;
             numbers[i].text=e.prologue?"00":id.ToString("00");
+            numbers[i].color=EpisodeNumberColor(open);
             RuruLocale.Render(titles[i],open?e.story.title:"???");
-            titles[i].color=open?RuruConsoleUI.Paper:Locked;
-            RuruLocale.Render(states[i],!open?"잠김":Complete(e)?"감상 완료":"미감상");
-            states[i].color=!open?Locked:Complete(e)?RuruConsoleUI.Mint:RuruConsoleUI.Rose;
+            titles[i].color=EpisodeTitleColor(open);
+            RuruLocale.Render(states[i],!open?"잠김":complete?"감상 완료":"미감상");
+            states[i].color=EpisodeStateColor(open,complete);
         }
         if(episodes.Count==0){RuruLocale.Render(detailTitle,"등록된 이야기 없음");detailCondition.text="";RuruLocale.Render(synopsis,"스토리 편집기에서 에피소드를 추가할 수 있습니다.");duration.text="";cover.enabled=false;readButton.interactable=false;return;}
         var current=episodes[selected];bool available=Unlocked(current);

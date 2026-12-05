@@ -25,3 +25,6 @@
 | 엇박자의 춤 | 13 | [ORCHESTRATION](Songs/ArcadeGroove_MOUSE/ORCHESTRATION.md) |
 | 합주의 일격 | 13 | [ORCHESTRATION](Songs/FullBandHit_MOUSE/ORCHESTRATION.md) |
 | 찰나의 연주 | 13 | [ORCHESTRATION](Songs/MabatakiNoSenritsu_MOUSE/ORCHESTRATION.md) |
+
+## 2026-12-05 — AI 실행형 제작 절차
+[Codex 채보·탄막 제작 시스템](../CODEX_CHART_PRODUCTION_SYSTEM.md) 필수. Unity 직접 연결 없이 실제 코드·씬 기반 독립 프로그램을 이용해 원곡/공식 채보/기존·후보 채보를 실제 재생·비교·검증한다. DESIGN/EVENTS/ORCHESTRATION의 기존 후보를 검수 없이 적용하지 않는다. 각 곡의 새 콘셉트와 전 이벤트 근거, 통합 회피 경로, 실제 Unity/사람 검증 상태를 구별.

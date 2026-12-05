@@ -14,6 +14,45 @@ public sealed class RuruStoryEditModeTests
         return type;
     }
 
+    private static double LinearChannel(byte channel)
+    {
+        double s=channel/255.0;
+        return s<=0.04045?s/12.92:Math.Pow((s+0.055)/1.055,2.4);
+    }
+
+    private static double Luminance(Color32 color)
+        => .2126*LinearChannel(color.r)+.7152*LinearChannel(color.g)+.0722*LinearChannel(color.b);
+
+    private static double Contrast(Color32 a,Color32 b)
+    {
+        double x=Luminance(a),y=Luminance(b);
+        return (Math.Max(x,y)+.05)/(Math.Min(x,y)+.05);
+    }
+
+    [TestCase(true,false,false,73,51,69)]
+    [TestCase(true,false,true,87,60,80)]
+    [TestCase(true,true,false,48,66,63)]
+    [TestCase(true,true,true,57,81,75)]
+    [TestCase(false,false,false,48,43,60)]
+    [TestCase(false,false,true,62,55,76)]
+    [TestCase(false,true,false,48,43,60)]
+    [TestCase(false,true,true,62,55,76)]
+    public void EpisodeProgressColorsPreserveStateAndTextContrast(bool unlocked,bool complete,bool selected,int r,int g,int b)
+    {
+        Type type=GameType("RuruStoryLibraryUI");
+        var bg=(Color32)type.GetMethod("EpisodeRowColor").Invoke(null,new object[]{unlocked,complete,selected});
+        var state=(Color32)type.GetMethod("EpisodeStateColor").Invoke(null,new object[]{unlocked,complete});
+        var title=(Color32)type.GetMethod("EpisodeTitleColor").Invoke(null,new object[]{unlocked});
+        var number=(Color32)type.GetMethod("EpisodeNumberColor").Invoke(null,new object[]{unlocked});
+        Assert.AreEqual(new Color32((byte)r,(byte)g,(byte)b,255),bg);
+        var expectedState=!unlocked?new Color32(179,167,197,255):complete?new Color32(157,222,201,255):new Color32(247,166,183,255);
+        Assert.AreEqual(expectedState,state);
+        foreach(var fg in new[]{state,title,number})
+            Assert.GreaterOrEqual(Contrast(bg,fg),4.5,"Episode row text");
+        if(selected)
+            Assert.GreaterOrEqual(Contrast(bg,new Color32(192,172,229,255)),3.0,"Selection accent");
+    }
+
     [Test]
     public void StoryDefaultMusicRespectsAuthoredOverridesAndVolume()
     {
