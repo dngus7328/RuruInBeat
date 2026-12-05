@@ -1250,11 +1250,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             SongSelectAuthoredArt.Layer(bg,"AuthoredHeader",SongSelectAuthoredArt.Load("01_Header"),new Vector2(0,.73f),Vector2.one);
             // Footer belongs to the same fitted stage as its labels, below.
         }
-        TextAt(ChildText("PageHeading"),185,14,350,70,42,RuruConsoleUI.Ink);
+        TextAt(ChildText("PageHeading"),244,14,350,70,42,RuruConsoleUI.Ink);
         SongSelectAuthoredArt.ButtonFace(backButton,"03_Back",true);
         if(backButton!=null)
         {
-            PlacePixels(backButton.transform as RectTransform,64,20,116,70);
+            PlacePixels(backButton.transform as RectTransform,64,20,172,102);
             var c=backButton.GetComponentInChildren<TMP_Text>(true);if(c!=null)c.enabled=false;
         }
         SongSelectAuthoredArt.ButtonFace(storyLibraryButton,"06_Story",false);
@@ -1485,7 +1485,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void TickCarousel(float dt)
     {
         if(!CarouselActive||!carouselInitialized)return;
-        carouselMotion=RuruMenuMotion.Effects?Mathf.Min(1,carouselMotion+dt/.20f):1;
+        carouselMotion=RuruMenuMotion.Effects?Mathf.Min(1,carouselMotion+dt/.36f):1;
         float blend=1-Mathf.Pow(1-carouselMotion,3);
         for(int i=0;i<CarouselSlots;i++)if(trackButtons[i]!=null)SetCarouselPose(i,LerpRect(carouselFrom[i],carouselTo[i],blend));
     }
