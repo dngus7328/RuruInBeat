@@ -14,6 +14,42 @@ public sealed class RuruFlowPolishEditModeTests
         return type;
     }
 
+    [TestCase(0f,1f)]
+    [TestCase(.16f,1f)]
+    [TestCase(.34f,.5f)]
+    [TestCase(.52f,0f)]
+    [TestCase(2f,0f)]
+    public void CompletedSettingsPracticeFadesSmoothly(float elapsed,float expected)
+    {
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("CompletionOpacity");
+        Assert.AreEqual(expected,(float)method.Invoke(null,new object[]{elapsed}),.001f);
+    }
+
+    [TestCase(50,13)]
+    [TestCase(40,17)]
+    [TestCase(65,9)]
+    public void SettingsPracticeBeatGridTracksPulsePeriodAndPhase(int interval,int offset)
+    {
+        var type=RuntimeType("RuruSettingsPlayPreview");
+        var flux=new float[3600];
+        for(int i=offset;i<flux.Length;i+=interval)flux[i]=1f;
+        object[] args={flux,.01f,1000,0f,0f};
+        Assert.IsTrue((bool)type.GetMethod("TryEstimateBeatGrid").Invoke(null,args));
+        float beat=(float)args[3],phase=(float)args[4];
+        Assert.AreEqual(interval*.01f,beat,.003f);
+        var next=(double)type.GetMethod("NextBeatAtOrAfter").Invoke(null,new object[]{12.9d,(double)phase,(double)beat});
+        Assert.GreaterOrEqual(next,12.9d-.00001d);
+        Assert.Less(next,12.9d+beat+.00001d);
+        Assert.AreEqual(Math.Round((next-offset*.01d)/(interval*.01d)),(next-offset*.01d)/(interval*.01d),.08d);
+    }
+
+    [Test]
+    public void SilentMusicDoesNotProduceInventedBeatGrid()
+    {
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("TryEstimateBeatGrid");
+        Assert.IsFalse((bool)method.Invoke(null,new object[]{new float[3600],.01f,1000,0f,0f}));
+    }
+
     [TestCase(2.90f,false,true,true,0)]
     [TestCase(3.40f,true,true,true,1)]
     [TestCase(3.40f,false,true,true,-1)]
