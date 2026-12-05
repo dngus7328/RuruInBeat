@@ -26,8 +26,8 @@ public class TitleButtonAnimation : MonoBehaviour,
     [Tooltip("Selected button height. Changing width does not change this value.")]
     [SerializeField, Min(1f)] private float selectedArtworkHeight = 122.71331f;
     [SerializeField, Min(1f)] private float labelFontSize = 44f;
-    [SerializeField] private Color labelInk = new Color32(98, 67, 138, 255);
-    [SerializeField] private Color selectedLabelInk = new Color32(113, 59, 120, 255);
+    [SerializeField] private Color labelInk = new Color32(36, 29, 52, 255);
+    [SerializeField] private Color selectedLabelInk = new Color32(48, 26, 70, 255);
     [SerializeField, Min(1f)] private float burstWidth = 60f;
     [SerializeField] private float selectedDrop = 0f;
 

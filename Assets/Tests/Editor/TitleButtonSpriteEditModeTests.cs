@@ -400,7 +400,7 @@ public sealed class TitleButtonSpriteEditModeTests
                 if(i==0)continue;
                 var upper=(RectTransform)ordered[i-1].transform;
                 var lower=(RectTransform)ordered[i].transform;
-                Assert.GreaterOrEqual(upper.anchoredPosition.y-lower.anchoredPosition.y,176f);
+                Assert.GreaterOrEqual(upper.anchoredPosition.y-lower.anchoredPosition.y,156f);
                 Assert.Greater(upper.anchoredPosition.y-upper.rect.height*.5f,
                     lower.anchoredPosition.y+lower.rect.height*.5f);
             }

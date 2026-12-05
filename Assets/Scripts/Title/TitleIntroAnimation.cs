@@ -28,7 +28,7 @@ public class TitleIntroAnimation : MonoBehaviour
 
     [Header("Title menu layout (reference canvas pixels)")]
     [SerializeField, Min(0f)] private float menuTopGapAdjustment = 0f;
-    [SerializeField, Min(1f)] private float menuRowSpacing = 176f;
+    [SerializeField, Min(1f)] private float menuRowSpacing = 156f;
 
     [Header("ÀÔ·Â")]
     [SerializeField] private TitleMenuController menuController;
@@ -99,7 +99,7 @@ public class TitleIntroAnimation : MonoBehaviour
             startTargetPosition.y -= menuTopGapAdjustment;
             // Keep enough space for the active plate, its upper-right burst,
             // and the next row's hitbox even in an older serialized scene.
-            float spacing = Mathf.Max(176f, menuRowSpacing);
+            float spacing = Mathf.Max(156f, menuRowSpacing);
             settingsTargetPosition.y = startTargetPosition.y - spacing;
             exitTargetPosition.y = settingsTargetPosition.y - spacing;
         }
