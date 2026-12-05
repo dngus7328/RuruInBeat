@@ -318,3 +318,6 @@
 
 ## 2026-12-05 / PINO-OUTLINE-REMOVE-MAIN
 - 사용자 명시 병합 요청으로 PR #71 main 병합 완료(ecafbf1e714baeb1d7e71c36911746471f82f480). main의 PinoMouseCursorUI에서 런타임 Outline 자동 생성 제거 확인. CI 47482627129: 컴파일/셰이더 오류 검색 결과 없음, EditMode 508/521, PlayMode 8/10으로 PR #69와 동일한 실패 항목 유지. 실제 수정 후 화면 비교 NOT_RUN. PR #70 히트박스 보정은 별도 미병합 상태로 유지.
+
+## 2026-12-05 / PINO-HITBOX-PLAYER-FEEDBACK
+- 사용자 실플레이 피드백: 히트박스 위치 교정 후 체감 개선, 기존에는 보이는 피노와 떨어진 탄막에도 피격되는 현상. 기준 main a01ddf565e23d76659b8fc616f8a82db6c371a91 재확인 결과 PR #70은 열린 미병합 상태이며 main의 Mouse/Tutorial offset(-30,-42.39), pivot(1,1), runtime 중앙 pivot 변경 코드 그대로. 사용자의 로컬 적용 방식 및 빌드는 미확인. 피격 개선은 사용자 보고로 기록하고 main 반영 또는 전체 회귀 합격으로 간주하지 않음. 이번 대화는 문서만 갱신, 추가 코드 변경 없음. 다음 작업: #70 병합 승인 시 최신 main 및 PR #71 외곽선 제거 보존 확인 후 병합, 실제 판정 경계 검수.
