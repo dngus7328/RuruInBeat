@@ -508,13 +508,13 @@ public static class RuruDialogueLayout
         var nameplate=RuruConsoleUI.Strip(panel,"SpeakerNameplate",.065f,.76f,.255f,1.05f,Color.white);
         nameplate.sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Dialogue/D03_Nameplate");
         nameplate.preserveAspect=true;nameplate.raycastTarget=false;
-        speaker=RuruConsoleUI.Text(panel,"Speaker","",.09f,.79f,.215f,1.02f,30f,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineLeft);
-        body=RuruConsoleUI.Text(panel,"Dialogue","",.085f,.34f,.915f,.72f,32f,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
+        speaker=RuruConsoleUI.Text(panel,"Speaker","",.081f,.79f,.211f,1.02f,30f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
+        body=RuruConsoleUI.Text(panel,"Dialogue","",.085f,.34f,.905f,.75f,36f,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
         body.enableWordWrapping=true;
         body.fontSizeMin=24f;
         body.overflowMode=TextOverflowModes.Overflow;
-        Space(speaker);Space(body);
-        body.characterSpacing=2f; body.wordSpacing=8f; body.lineSpacing=10f;
+        speaker.characterSpacing=0f;speaker.wordSpacing=2f;
+        body.characterSpacing=0f;body.wordSpacing=3f;body.lineSpacing=5f;
         return panel;
     }
 
@@ -727,13 +727,15 @@ public static class RuruDialogueLayout
         }
         AlignPinoPortrait(pino);
     }
+    // Reference pixels converted using the 0.66-height portrait stage.
+    public const float StoryPortraitLiftPixels=70f;
     private static void PlacePortrait(Image actor,float left,float right)
     {
         if(actor==null)return;
         var rt=actor.rectTransform;
-        // Enlarge around the last approved registration center, without lifting the lower edge.
+        // Keep the existing crop size; translate the registration upward.
         const float portraitScale=.92f;
-        const float centerY=.26f*.8f-.135f;
+        const float centerY=.26f*.8f-.135f+StoryPortraitLiftPixels/(1080f*.66f);
         float center=(left+right)*.5f;
         float halfWidth=(right-left)*.5f*portraitScale;
         float halfHeight=.74f*portraitScale;

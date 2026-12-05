@@ -296,7 +296,9 @@ public sealed class RuruSfx : MonoBehaviour
     }
     public static void Attach(Button button)
     {
-        if(!Application.isPlaying||button==null||button.name=="NextDialogue")return;
+        if(!Application.isPlaying||button==null)return;
+        RuruButtonHoverZoom.Attach(button);
+        if(button.name=="NextDialogue")return;
         if(instance==null)Install();
         if(instance==null||!instance.bound.Add(button))return;
         button.onClick.AddListener(ButtonClicked);

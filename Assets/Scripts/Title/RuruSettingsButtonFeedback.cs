@@ -79,6 +79,7 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
         // input geometry fixed while the new feedback changes only the art.
         var old=button.GetComponent<UIHoverScale>();
         if(old!=null){old.StopAllCoroutines();old.enabled=false;button.transform.localScale=Vector3.one;}
+        RuruButtonHoverZoom.Attach(button);
         button.transition=Selectable.Transition.None;
         image.overrideSprite=null;
         image.CrossFadeColor(Color.white,0f,true,true);

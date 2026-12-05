@@ -150,7 +150,7 @@ public sealed class StorySceneController : MonoBehaviour
         speakerLabel.text = narration||pause ? "" : RuruLocale.Speaker(line.speaker);
         if(!pause) dialogueTools.Record(speakerLabel.text,RuruLocale.Translate(line.text));
         var bodyRect=bodyLabel.rectTransform;
-        bodyRect.anchorMax=new Vector2(bodyRect.anchorMax.x,narration?.88f:.70f);
+        bodyRect.anchorMax=new Vector2(bodyRect.anchorMax.x,narration?.88f:.75f);
         bodyLabel.color=RuruConsoleUI.Ink;
         speakerLabel.color=RuruConsoleUI.Ink;
         RuruDialogueLayout.UpdateSpeakerNameplate(speakerLabel);

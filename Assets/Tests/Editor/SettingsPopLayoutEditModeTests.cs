@@ -99,6 +99,20 @@ public class SettingsPopLayoutEditModeTests
     }
 
     [Test]
+    public void CommonHoverZoomIsUniformAndPreservesCenter()
+    {
+        var type=Type.GetType("RuruButtonHoverZoom, Assembly-CSharp");
+        Assert.NotNull(type);
+        var method=type.GetMethod("ScaleAround");
+        var center=new Vector3(37,-12,0);
+        var point=center+new Vector3(100,50,0);
+        var result=(Vector3)method.Invoke(null,new object[]{point,center,1.04f});
+        Assert.That(result.x-center.x,Is.EqualTo(104f).Within(.001f));
+        Assert.That(result.y-center.y,Is.EqualTo(52f).Within(.001f));
+        Assert.AreEqual(center,(Vector3)method.Invoke(null,new object[]{center,center,1.04f}));
+    }
+
+    [Test]
     public void DisabledLegacyIndicatorIgnoresSelection()
     {
         var go=new GameObject("SelectionIndicator",typeof(RectTransform));
