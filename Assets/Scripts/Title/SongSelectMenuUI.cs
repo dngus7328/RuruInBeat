@@ -92,6 +92,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     [SerializeField] private Image[] selectedRowMarks;
     [SerializeField] private Sprite cartridgeEmpty;
     private Sprite cartridgeNormal, cartridgeActive;
+    private Image authoredDetailArt;
+    private Image[] authoredRowArt, authoredRowFrames, authoredRowMarkers;
+    private Sprite authoredSelectedFrame, authoredNormalFrame;
     private MouseModeChartAsset motionChart;
     private bool motionChartKnown;
     [SerializeField] private TMP_Text bestRecord;
@@ -400,6 +403,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             selectedTitle != null ? selectedTitle.font :
                 TMP_Settings.defaultFontAsset, interfaceLanguage);
 
+        if (sceneLayoutBaked) ApplyAuthoredSongSelectArtwork();
         HidePreviewControls();
         // The bake and the legacy constructor both may have changed targetGraphic.
         if (previewButton != null)
@@ -1196,6 +1200,83 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(badge.enabled&&!badge.gameObject.activeSelf)badge.gameObject.SetActive(true);
     }
 
+    // The authored PNGs decorate the existing baked layout. Original button,
+    // input, list slot and information RectTransforms are never repositioned.
+    private void ApplyAuthoredSongSelectArtwork()
+    {
+        Sprite header = SongSelectAuthoredArt.Load("01_Header");
+        Sprite footer = SongSelectAuthoredArt.Load("02_Footer");
+        var background = transform.Find("Background");
+        if (background != null)
+        {
+            // Add after the existing backdrop and scrims, before interactive UI.
+            SongSelectAuthoredArt.Layer(background, "AuthoredHeader", header,
+                new Vector2(0f,.70f), Vector2.one);
+            SongSelectAuthoredArt.Layer(background, "AuthoredFooter", footer,
+                Vector2.zero, new Vector2(1f,.20f));
+        }
+        var heading = ChildText("PageHeading");
+        if (heading != null && header != null)
+        {
+            heading.color = RuruConsoleUI.Ink;
+            heading.enableAutoSizing = true;
+            heading.fontSizeMax = Mathf.Min(heading.fontSizeMax,40f);
+            // Keep the title inside the cream plate, not across its dark cut.
+            heading.margin=new Vector4(heading.margin.x,heading.margin.y,420f,heading.margin.w);
+            heading.fontSizeMin = Mathf.Min(heading.fontSizeMin,24f);
+        }
+        SongSelectAuthoredArt.ButtonFace(backButton,"03_Back",true);
+        if(backButton!=null && SongSelectAuthoredArt.Load("03_Back")!=null)
+        {
+            // The original arrow is the complete back affordance.
+            var caption=backButton.GetComponentInChildren<TMP_Text>(true);
+            if(caption!=null) caption.enabled=false;
+        }
+        SongSelectAuthoredArt.ButtonFace(storyLibraryButton,"06_Story",false);
+        if(storyLibraryButton!=null && SongSelectAuthoredArt.Load("06_Story")!=null)
+        {
+            var caption=storyLibraryButton.transform.Find("ButtonText")?.GetComponent<TMP_Text>();
+            SongSelectAuthoredArt.Caption(caption,56f,8f,RuruConsoleUI.Ink);
+        }
+
+        authoredSelectedFrame=SongSelectAuthoredArt.Load("08_Jacket_Selected");
+        authoredNormalFrame=SongSelectAuthoredArt.Load("09_Jacket_Normal");
+        authoredDetailArt=SongSelectAuthoredArt.Frame(jacketImage,authoredSelectedFrame,out _);
+        if(selectedLevel!=null)
+        {
+            var levelPlate=SongSelectAuthoredArt.Layer(selectedLevel.transform.parent,
+                "AuthoredLevelPlate",SongSelectAuthoredArt.Load("07_Level"),
+                selectedLevel.rectTransform.anchorMin,selectedLevel.rectTransform.anchorMax);
+            if(levelPlate!=null)
+            {
+                var rt=levelPlate.rectTransform;
+                rt.offsetMin=selectedLevel.rectTransform.offsetMin;
+                rt.offsetMax=selectedLevel.rectTransform.offsetMax;
+                rt.SetSiblingIndex(selectedLevel.transform.GetSiblingIndex());
+                levelPlate.preserveAspect=true;
+                selectedLevel.color=RuruConsoleUI.Ink;
+            }
+        }
+        authoredRowArt=new Image[trackButtons.Length];
+        authoredRowFrames=new Image[trackButtons.Length];
+        authoredRowMarkers=new Image[trackButtons.Length];
+        var marker=SongSelectAuthoredArt.Load("10_Selection_Marker");
+        for(int i=0;i<trackButtons.Length;i++)
+        {
+            if(trackButtons[i]==null) continue;
+            if(cartridgeCovers!=null && i<cartridgeCovers.Length)
+                authoredRowArt[i]=SongSelectAuthoredArt.Frame(cartridgeCovers[i],
+                    authoredNormalFrame,out authoredRowFrames[i]);
+            authoredRowMarkers[i]=SongSelectAuthoredArt.Layer(trackButtons[i].transform,
+                "AuthoredSelectionMarker",marker,new Vector2(.002f,.32f),new Vector2(.026f,.68f));
+            if(authoredRowMarkers[i]!=null)
+            {
+                authoredRowMarkers[i].preserveAspect=true;
+                authoredRowMarkers[i].enabled=false;
+            }
+        }
+    }
+
     private void RefreshList()
     {
         int first = pageIndex * PageSize;
@@ -1239,18 +1320,32 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 // Only the current song receives the printed selection face.
                 // Normal rows retain their quiet background and original hit areas.
                 var face=cartridgeFaces[slot];
-                var print=current?RuruConsoleUI.PrintSongSelection:null;
+                bool authored=authoredRowArt!=null;
+                var print=!authored&&current?RuruConsoleUI.PrintSongSelection:null;
                 face.sprite=print;
                 face.type=print!=null?Image.Type.Sliced:Image.Type.Simple;
-                face.color=print!=null?Color.white:(current?deckSelectedColor:deckNormalColor);
+                face.color=print!=null?Color.white:(current?
+                    (authored?new Color32(247,230,246,255):deckSelectedColor):deckNormalColor);
+                bool hasMarker=authored&&authoredRowMarkers[slot]!=null;
+                if(hasMarker) authoredRowMarkers[slot].enabled=current;
                 if(selectedRowMarks!=null && slot<selectedRowMarks.Length && selectedRowMarks[slot]!=null)
-                    selectedRowMarks[slot].enabled=current&&print==null;
+                    selectedRowMarks[slot].enabled=current&&print==null&&!hasMarker;
                 Color ink=current?deckSelectedText:deckNormalText;
                 if(slot<trackRowLabels.Length && trackRowLabels[slot]!=null) trackRowLabels[slot].color=ink;
                 if(rowNumbers[slot]!=null) rowNumbers[slot].color=RuruConsoleUI.Muted;
                 if(rowLevelLabels[slot]!=null) rowLevelLabels[slot].color=current?deckSelectedText:deckNormalLevel;
                 if(cartridgeCovers!=null && slot<cartridgeCovers.Length && cartridgeCovers[slot]!=null)
-                    cartridgeCovers[slot].sprite=valid && entry.jacket!=null?entry.jacket:cartridgeEmpty;
+                {
+                    var cover=valid && entry.jacket!=null?entry.jacket:cartridgeEmpty;
+                    cartridgeCovers[slot].sprite=cover;
+                    if(authored && authoredRowArt[slot]!=null)
+                    {
+                        authoredRowArt[slot].sprite=cover;
+                        authoredRowArt[slot].enabled=cover!=null;
+                        authoredRowFrames[slot].sprite=current&&authoredSelectedFrame!=null?
+                            authoredSelectedFrame:authoredNormalFrame;
+                    }
+                }
             }
             else if (slot < trackRowBackgrounds.Length &&
                 trackRowBackgrounds[slot] != null)
@@ -1366,7 +1461,15 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             Sprite art = song != null && song.jacket != null
                 ? song.jacket : fallbackJacket;
             bool hasArt = art != null;
-            RuruMenuArtBlend.Set(jacketImage,art,changed);
+            if(authoredDetailArt!=null)
+            {
+                // Keep the original serialized Image's data synchronized;
+                // crossfade only the inset, not the frame or placeholder.
+                jacketImage.sprite=art;
+                RuruMenuArtBlend.Set(authoredDetailArt,art,changed);
+                authoredDetailArt.enabled=hasArt;
+            }
+            else RuruMenuArtBlend.Set(jacketImage,art,changed);
             if (!sceneLayoutBaked)
                 jacketImage.color = hasArt ? Color.white : new Color(.19f, .175f, .26f, 1f);
             if (!sceneLayoutBaked) jacketImage.preserveAspect = hasArt;
@@ -1702,5 +1805,90 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if (previewSource != null)
             previewSource.Stop();
         MouseModeSongSelection.Choose(null);
+    }
+}
+
+
+// Shared local art binding for the SongSelect scene only. No procedural
+// textures, no modifications to PNG assets, and no new interactive objects.
+internal static class SongSelectAuthoredArt
+{
+    private const string Root="RuruArt/UI/SongSelect/";
+    private static readonly Dictionary<string,Sprite> Cache=new Dictionary<string,Sprite>();
+    public static Sprite Load(string name)
+    {
+        if(!Cache.TryGetValue(name,out Sprite sprite) || sprite==null)
+        {
+            sprite=Resources.Load<Sprite>(Root+name);
+            Cache[name]=sprite;
+        }
+        return sprite;
+    }
+
+    public static Image Layer(Transform parent,string name,Sprite sprite,Vector2 min,Vector2 max)
+    {
+        if(parent==null||sprite==null)return null;
+        var go=new GameObject(name,typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));
+        go.layer=parent.gameObject.layer;
+        var rect=(RectTransform)go.transform;
+        rect.SetParent(parent,false);
+        rect.anchorMin=min;rect.anchorMax=max;
+        rect.offsetMin=rect.offsetMax=Vector2.zero;
+        var image=go.GetComponent<Image>();
+        image.sprite=sprite;image.color=Color.white;image.type=Image.Type.Simple;
+        image.raycastTarget=false;
+        return image;
+    }
+
+    public static Image Frame(Image source,Sprite frameSprite,out Image frame)
+    {
+        frame=null;
+        if(source==null||frameSprite==null)return null;
+        frame=Layer(source.transform,"AuthoredJacketFrame",frameSprite,Vector2.zero,Vector2.one);
+        // Both delivered frames are square and their transparent aperture is
+        // approximately 74.7% of the canvas: 404/542 and 304/408.
+        frame.transform.SetAsFirstSibling();
+        var fit=frame.gameObject.AddComponent<AspectRatioFitter>();
+        fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+        fit.aspectRatio=1f;
+        // One extra source pixel under the rim avoids a hairline seam.
+        var art=Layer(frame.transform,"Artwork",source.sprite!=null?source.sprite:frameSprite,
+            new Vector2(.125f,.125f),new Vector2(.875f,.875f));
+        art.sprite=source.sprite;
+        art.enabled=source.sprite!=null;
+        art.preserveAspect=true;
+        // Retain the serialized original data reference and its RectTransform.
+        // The new non-raycast child displays the same actual artwork.
+        source.enabled=false;
+        return art;
+    }
+
+    public static void ButtonFace(Button button,string name,bool preserveAspect)
+    {
+        Sprite sprite=Load(name);
+        if(button==null||sprite==null||!(button.targetGraphic is Image image))return;
+        image.sprite=sprite;
+        image.type=Image.Type.Simple;
+        image.preserveAspect=preserveAspect;
+        image.color=Color.white;
+        // Standard Unity states keep the original Button and its listeners.
+        var colors=button.colors;
+        colors.normalColor=Color.white;
+        colors.selectedColor=Color.white;
+        colors.highlightedColor=new Color(1f,.94f,1f,1f);
+        colors.pressedColor=new Color(.81f,.74f,.88f,1f);
+        colors.disabledColor=new Color(.58f,.54f,.63f,.65f);
+        button.colors=colors;
+        button.transition=Selectable.Transition.ColorTint;
+    }
+
+    public static void Caption(TMP_Text caption,float left,float right,Color color)
+    {
+        if(caption==null)return;
+        caption.color=color;
+        caption.margin=new Vector4(left,caption.margin.y,right,caption.margin.w);
+        caption.enableAutoSizing=true;
+        caption.fontSizeMin=Mathf.Min(caption.fontSizeMin,14f);
+        // Do not silently truncate localized labels or modify the input's overflow policy.
     }
 }
