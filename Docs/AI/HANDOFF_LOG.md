@@ -338,3 +338,6 @@
 
 ## 2026-12-05 / FIRST-SIGHT-CATALOG-MAIN-MERGE
 - 사용자 명시 승인에 따라 초견 대응 및 이동형 탄막 개선 후보 02f53c8을 main 940cf20 위에 병합. 정적 채보 검사 0 오류, 기존 경고 10개를 재확인했다. Unity 컴파일·실플레이·사람 초견 검증은 미실행 상태다.
+
+## 2026-12-05 / UI-MOTION-PACING-REVIEW
+- 기준 main b7d714a4a0a04be44fc103ea7ccf6a3c7bcbbb64, 열린 PR #70/#65 등 확인. 사용자 체감: 효과음 대비 버튼/화면이 정적이고 자연스러운 기다림·완급 부족. AGENTS/통합 인덱스/변경표/인계서/모션·UI 표준 및 실제 RuruMenuMotion, TitleButtonAnimation, TitleMenuController, SceneLoadingTransition, SongSelectArcadeMotion, SettingsCategoryButtonAnimation, MouseRhythmPauseUI, MouseModeResultFlow 관련 코드 대조. 모션 자체 부재가 아니라 화면별 연출 연결과 반응 강도 검토 필요: 일반 버튼 압축 55ms/복귀105ms·펄스105ms, 타이틀 개별 애니메이터, 씬 전환 실제 로딩 즉시 활성화, 결과 순차 연출 존재. 다음 작업 후보: 버튼 즉시 반응→짧은 확정 동작→퇴장→준비 완료→등장→안착, 효과음과 키프레임 동기, 대기 모션 및 화면별 템포. 인위적 로딩 대기 및 DSP/판정 지연 금지, 사용자 배치/기존 기능 보존. 구현 수치는 검토안이며 코드/씬/자산 변경 없음. 실제 Unity 영상·음향 동시 재생 검수 NOT_RUN. 다음 작업은 승인 후 전 화면 동작 연결 및 실제 영상 비교.
