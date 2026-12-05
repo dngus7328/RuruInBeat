@@ -24007,22 +24007,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2140541336}
   m_CullTransparentMesh: 1
---- !u!1660057539 &9223372036854775807
-SceneRoots:
-  m_ObjectHideFlags: 0
-  m_Roots:
-  - {fileID: 1684319828}
-  - {fileID: 1225113243}
-  - {fileID: 1630285619}
-  - {fileID: 1183887644}
-  - {fileID: 614764348}
-  - {fileID: 612687040}
-  - {fileID: 1032516800}
-  - {fileID: 11988035}
-  - {fileID: 347032900}
-  - {fileID: 834491540}
-  - {fileID: 841324943}
-  - {fileID: 951519312}
 --- !u!1 &1820060100
 GameObject:
   m_ObjectHideFlags: 0
@@ -24098,3 +24082,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1820060100}
   m_CullTransparentMesh: 1
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1684319828}
+  - {fileID: 1225113243}
+  - {fileID: 1630285619}
+  - {fileID: 1183887644}
+  - {fileID: 614764348}
+  - {fileID: 612687040}
+  - {fileID: 1032516800}
+  - {fileID: 11988035}
+  - {fileID: 347032900}
+  - {fileID: 834491540}
+  - {fileID: 841324943}
+  - {fileID: 951519312}
