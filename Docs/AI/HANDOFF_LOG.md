@@ -397,3 +397,6 @@
 
 ## 2026-12-05 / SETTINGS-POP-FILL-FEEDBACK-READOUT
 - 사용자 실화면 피드백 4장: 최대 슬라이더 미채움, 버튼 상태 대비 부족, 숫자와 ms/% 정렬 불량. 기준 main d74f3ef911d5a331d7e81fa727c84b4afb3c88ba. 기존 설정 파츠 트랙 429×37/채움 411×21 및 실제 사운드·게임 행 계층 확인. 트랙 내부 채움 x8..408(400px), 손잡이 이동 x22..394(372px) 유지, 최대값 양쪽 캡 충전. 사용자 제공 PNG 유지. 기존 ValueText/UnitText/MS를 데이터 쓰기 참조로 유지하고 단일 중앙 정렬 TMP(29pt 고정, 146px)로 출력, 기존 값/단위/저장/초기화 로직 유지. 설정 전용 버튼 피드백: 정상 흰색, Hover 진한 핑크, Press 짙은 핑크, Disabled 회보라, 기존 선택 스프라이트 유지, 선택 상태와 포인터 피드백 분리 및 기존 렌더러 틴트 초기화. 탭 포인터 이탈 상태 복구. 회귀 검사 추가(채움폭/100%, 단일 readout, 팝업 피드백). 사용자 직전 지시대로 main 적용 후 본인이 실화면 검수. 정적 대조만 완료; 신규 Unity 컴파일/실행/시각 검수 NOT_RUN. 이전 main 원복 d74f3ef911d5a331d7e81fa727c84b4afb3c88ba.
+
+## 2026-12-05 / SETTINGS-RESET-HITBOX
+- 사용자 초기화 버튼 클릭 불량 보고. main 968aeec241eb3c241fddf7f17c4475350f4d786b 실제 TitleScene YAML 및 설정 적용 코드 대조: 기존 ResetControlsButton m_RaycastPadding(81,48,81,48)이 300×94 신규 면에 남아 유효 영역 138×-2, Confirm/Cancel 패딩(62,44,62,44)과 280×100 신규 면에서 156×12. 원인 정적 확인. 설정 전용 RuruSettingsButtonFeedback.Attach에서 기존 패딩/알파 임계값 제거 및 기존 UIHoverScale 비활성·코루틴 정지, 시각 틴트만 변경하여 고정 클릭 면 유지. 다른 화면 원본 배치·저장·초기화 이벤트 보존. 기존 onClick 직접 호출 검사를 실제 EventSystem.RaycastAll 3점(중앙·양쪽 내부), 초기화 버튼 pointerClick, 확인/취소 판정 검사로 보강. 사용자 직접 검수 흐름에 따라 main 반영. 신규 Unity 실행/실제 사용자 클릭 검수 NOT_RUN.

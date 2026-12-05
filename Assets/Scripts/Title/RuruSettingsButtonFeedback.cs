@@ -24,6 +24,15 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
         if(feedback==null)feedback=button.gameObject.AddComponent<RuruSettingsButtonFeedback>();
         feedback.button=button;
         feedback.face=image;
+        // Old sprites used large transparent margins. Their serialized raycast
+        // inset must not survive when the supplied compact face is installed.
+        image.raycastPadding=Vector4.zero;
+        image.alphaHitTestMinimumThreshold=0f;
+        image.raycastTarget=true;
+        // Old hover animation scales the actual clickable rectangle. Keep
+        // input geometry fixed while the new feedback changes only the art.
+        var old=button.GetComponent<UIHoverScale>();
+        if(old!=null){old.StopAllCoroutines();old.enabled=false;button.transform.localScale=Vector3.one;}
         button.transition=Selectable.Transition.None;
         image.overrideSprite=null;
         image.CrossFadeColor(Color.white,0f,true,true);

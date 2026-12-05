@@ -211,13 +211,40 @@ public sealed class MouseSixSongScenePlayModeTests
         }
         foreach(string rowName in new[]{"TimingRow","NoteSpeedRow","BackgroundBrightnessRow","ComboOpacityRow"})
             Assert.NotNull(content.Find("GamePage/"+rowName+"/PopValueReadout"),rowName);
+        // Verify the actual raycast target, not just the onClick callback.
+        void AssertButtonHit(UnityEngine.UI.Button button)
+        {
+            Assert.IsTrue(button.IsInteractable(),button.name);
+            Assert.AreEqual(Vector4.zero,button.targetGraphic.raycastPadding,button.name);
+            var rt=(RectTransform)button.transform;
+            var canvas=button.GetComponentInParent<Canvas>().rootCanvas;
+            Camera camera=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;
+            foreach(var uv in new[]{new Vector2(.5f,.5f),new Vector2(.25f,.3f),new Vector2(.75f,.7f)})
+            {
+                var local=new Vector3(Mathf.Lerp(rt.rect.xMin,rt.rect.xMax,uv.x),
+                    Mathf.Lerp(rt.rect.yMin,rt.rect.yMax,uv.y),0f);
+                var e=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+                e.position=RectTransformUtility.WorldToScreenPoint(camera,rt.TransformPoint(local));
+                var hits=new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+                UnityEngine.EventSystems.EventSystem.current.RaycastAll(e,hits);
+                Assert.Greater(hits.Count,0,button.name+" no raycast hit "+uv);
+                Assert.AreSame(button,hits[0].gameObject.GetComponentInParent<UnityEngine.UI.Button>(),button.name+" blocked "+uv);
+            }
+        }
         var reset=content.Find("EtcPage/ResetControlsButton").GetComponent<UnityEngine.UI.Button>();
-        reset.onClick.Invoke();
+        Canvas.ForceUpdateCanvases();
+        AssertButtonHit(reset);
+        UnityEngine.EventSystems.ExecuteEvents.Execute(reset.gameObject,
+            new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current)
+            {button=UnityEngine.EventSystems.PointerEventData.InputButton.Left},
+            UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
         yield return null;
         var popup=window.Find("ResetConfirmPanel");
         Assert.IsTrue(popup.gameObject.activeInHierarchy);
         Canvas.ForceUpdateCanvases();
         var choice=popup.Find("ConfirmButton").GetComponent<UnityEngine.UI.Button>();
+        AssertButtonHit(choice);
+        AssertButtonHit(popup.Find("CancelButton").GetComponent<UnityEngine.UI.Button>());
         var feedback=choice.GetComponent(RuntimeType("RuruSettingsButtonFeedback"));
         Assert.NotNull(feedback);
         var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
