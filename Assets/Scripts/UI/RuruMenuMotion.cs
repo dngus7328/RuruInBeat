@@ -130,8 +130,16 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
         }
     }
 
-    internal Vector2 FaceScale => new Vector2(1f-.012f*compression,1f-.045f*compression);
-    internal float FaceBrightness => button!=null&&button.transition==Selectable.Transition.None
+    private bool HoldsSelectedFace
+    {
+        get
+        {
+            var feedback=button!=null?button.GetComponent<RuruSettingsButtonFeedback>():null;
+            return feedback!=null&&feedback.HoldsSelectedAppearance;
+        }
+    }
+    internal Vector2 FaceScale => HoldsSelectedFace?Vector2.one:new Vector2(1f-.012f*compression,1f-.045f*compression);
+    internal float FaceBrightness => HoldsSelectedFace?1f:button!=null&&button.transition==Selectable.Transition.None
         ? 1f+.07f*highlight-.09f*compression : 1f+.035f*highlight;
 
     private void OnDisable()

@@ -53,6 +53,51 @@ public class SettingsPopLayoutEditModeTests
         finally { UnityEngine.Object.DestroyImmediate(go); }
     }
 
+    [TestCase("RuruArt/UI/Story/Library/L04_Row_")]
+    [TestCase("RuruArt/UI/Setting/10_Tab_")]
+    [TestCase("RuruArt/UI/Setting/02_Action_")]
+    public void PointerFeedbackDoesNotOverrideSelectedSprite(string path)
+    {
+        var go=new GameObject("Button",typeof(RectTransform),typeof(UnityEngine.UI.Image),typeof(UnityEngine.UI.Button));
+        try
+        {
+            var image=go.GetComponent<UnityEngine.UI.Image>();
+            var button=go.GetComponent<UnityEngine.UI.Button>();
+            button.targetGraphic=image;
+            var normal=Resources.Load<Sprite>(path+"Normal");
+            var hover=Resources.Load<Sprite>(path+"Hover");
+            var pressed=Resources.Load<Sprite>(path+"Pressed");
+            var selected=Resources.Load<Sprite>(path+"Selected");
+            Assert.NotNull(normal);Assert.NotNull(hover);Assert.NotNull(pressed);Assert.NotNull(selected);
+            image.sprite=normal;
+            var type=Type.GetType("RuruSettingsButtonFeedback, Assembly-CSharp");
+            type.GetMethod("Attach").Invoke(null,new object[]{button});
+            var feedback=go.GetComponent(type);
+            var enter=(UnityEngine.EventSystems.IPointerEnterHandler)feedback;
+            var exit=(UnityEngine.EventSystems.IPointerExitHandler)feedback;
+            var down=(UnityEngine.EventSystems.IPointerDownHandler)feedback;
+            var up=(UnityEngine.EventSystems.IPointerUpHandler)feedback;
+            var pointer=new UnityEngine.EventSystems.PointerEventData(null)
+                {button=UnityEngine.EventSystems.PointerEventData.InputButton.Left};
+            enter.OnPointerEnter(pointer);Assert.AreEqual(hover,image.overrideSprite);
+            down.OnPointerDown(pointer);Assert.AreEqual(pressed,image.overrideSprite);
+            up.OnPointerUp(pointer);Assert.AreEqual(hover,image.overrideSprite);
+            image.sprite=selected;
+            type.GetMethod("SetPersistentSelection").Invoke(null,new object[]{button,true});
+            Assert.AreEqual(selected,image.overrideSprite);
+            down.OnPointerDown(pointer);Assert.AreEqual(selected,image.overrideSprite);
+            up.OnPointerUp(pointer);exit.OnPointerExit(pointer);
+            Assert.AreEqual(selected,image.overrideSprite);
+            Assert.AreEqual(Color.white,image.canvasRenderer.GetColor());
+            image.sprite=normal;
+            type.GetMethod("SetPersistentSelection").Invoke(null,new object[]{button,false});
+            Assert.AreEqual(normal,image.overrideSprite);
+            enter.OnPointerEnter(pointer);Assert.AreEqual(hover,image.overrideSprite);
+            exit.OnPointerExit(pointer);Assert.AreEqual(normal,image.overrideSprite);
+        }
+        finally { UnityEngine.Object.DestroyImmediate(go); }
+    }
+
     [Test]
     public void DisabledLegacyIndicatorIgnoresSelection()
     {

@@ -395,8 +395,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         var image=b.targetGraphic as Image;
         if(image!=null)
             image.sprite=Asset(selected?"10_Tab_Selected":focused?"10_Tab_Hover":"10_Tab_Normal");
-        // Persistent selection lives in the base sprite; transient pointer feedback
-        // is handled independently, so Unity selection cannot hide hover/press.
+        RuruSettingsButtonFeedback.SetPersistentSelection(b,selected);
+        // A selected tab retains its authored sprite even under the pointer.
         var label=TextAt(b.transform,"Label");if(label!=null)label.color=Ink;
     }
 

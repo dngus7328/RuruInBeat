@@ -13,21 +13,43 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
     private Image face;
     private bool hover,pressed;
     private float submitUntil;
-    private bool keyboardSelected;
+    private bool keyboardSelected,persistentSelected;
+    internal bool HoldsSelectedAppearance => face!=null&&
+        (persistentSelected||keyboardSelected||
+         (face.sprite!=null&&face.sprite.name.EndsWith("_Selected",System.StringComparison.Ordinal)));
+
+    // The logical selection is independent of pointer focus. This also
+    // covers locked story rows which must retain their locked base artwork.
+    public static void SetPersistentSelection(Button button,bool selected)
+    {
+        var feedback=button!=null?button.GetComponent<RuruSettingsButtonFeedback>():null;
+        if(feedback==null)return;
+        if(feedback.persistentSelected!=selected)
+        {
+            feedback.persistentSelected=selected;
+            feedback.face?.SetVerticesDirty();
+        }
+        feedback.Refresh();
+    }
     public static void SetKeyboardSelected(Button button,bool selected)
     {
         var feedback=button!=null?button.GetComponent<RuruSettingsButtonFeedback>():null;
-        if(feedback!=null){feedback.keyboardSelected=selected;feedback.Refresh();}
+        if(feedback!=null)
+        {
+            if(feedback.keyboardSelected!=selected)feedback.face?.SetVerticesDirty();
+            feedback.keyboardSelected=selected;feedback.Refresh();
+        }
     }
     private static Sprite StateSprite(Sprite basis,string state)
     {
         if(basis==null)return null;
         string name=basis.name;
+        if(name.StartsWith("10_Tab_"))return RuruSettingsPopLayout.Asset("10_Tab_"+state);
         if(name.StartsWith("02_Action_"))return RuruSettingsPopLayout.Asset("02_Action_"+state);
         if(name.StartsWith("C04_Action_"))return Resources.Load<Sprite>("RuruArt/UI/Story/Common/C04_Action_"+state);
         if(name.StartsWith("L04_Row_"))
         {
-            if(name=="L04_Row_Locked")return basis;
+            if(name=="L04_Row_Locked")return null;
             if(state=="Disabled")state="Locked";
             if(state=="Normal")return basis;
             return Resources.Load<Sprite>("RuruArt/UI/Story/Library/L04_Row_"+state);
@@ -82,9 +104,13 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
     private void Refresh()
     {
         if(face==null||button==null)return;
+        // Selected always wins over hover/press, but a genuinely disabled
+        // control still uses its disabled appearance. Focus alone does not
+        // commit the selection or alter any saved setting.
+        bool hold=HoldsSelectedAppearance;
         string state=!button.IsInteractable()?"Disabled":
-            pressed||Time.unscaledTime<submitUntil?"Pressed":
-            hover?"Hover":keyboardSelected?"Selected":null;
+            hold?(keyboardSelected&&!persistentSelected?"Selected":null):
+            pressed||Time.unscaledTime<submitUntil?"Pressed":hover?"Hover":null;
         var sprite=state!=null?StateSprite(face.sprite,state):null;
         if(face.overrideSprite!= (sprite!=null?sprite:face.sprite))face.overrideSprite=sprite;
         if(StateSprite(face.sprite,"Normal")!=null)
@@ -92,9 +118,11 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
             face.canvasRenderer.SetColor(Color.white);
             return;
         }
+        bool locked=face.sprite!=null&&face.sprite.name=="L04_Row_Locked";
         Color tint=!button.IsInteractable()?(Color)DisabledColor:
-            pressed||Time.unscaledTime<submitUntil?(Color)PressColor:
-            hover?(Color)HoverColor:Color.white;
+            hold?Color.white:
+            pressed||Time.unscaledTime<submitUntil?(locked?new Color32(184,173,202,255):PressColor):
+            hover?(locked?new Color32(235,217,255,255):HoverColor):Color.white;
         face.canvasRenderer.SetColor(tint);
     }
     private void OnApplicationFocus(bool focused)

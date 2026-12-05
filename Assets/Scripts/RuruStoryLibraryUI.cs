@@ -51,7 +51,7 @@ public sealed class RuruStoryLibraryUI
         var back=ArtButton(stage,"Back","Common/C02_BackButton",16,10,172,102,Close);
         ChildArt(back.transform,"Arrow","Common/C03_BackArrow",.27f,.24f,.73f,.76f);
         Label(stage,"Heading","스토리",208,8,530,82,46,Paper);
-        count=Label(stage,"Progress","",1070,12,770,46,24,Ink,TextAlignmentOptions.MidlineRight);
+        count=Label(stage,"Progress","",850,151,960,38,24,Ink,TextAlignmentOptions.MidlineRight);
         for(int i=0;i<PageSize;i++)
         {
             int slot=i;float top=199+116*i;
@@ -181,6 +181,7 @@ public sealed class RuruStoryLibraryUI
             image.color=Color.white;
             image.sprite=LoadArt("Library/"+EpisodeRowAsset(open,complete,active));
             image.overrideSprite=null;
+            RuruSettingsButtonFeedback.SetPersistentSelection(rows[i],active);
             icons[i].sprite=LoadArt(open?"Library/L06_BookIcon":"Library/L07_LockIcon");
             accents[i].enabled=active;
             numbers[i].text=e.prologue?"00":id.ToString("00");
