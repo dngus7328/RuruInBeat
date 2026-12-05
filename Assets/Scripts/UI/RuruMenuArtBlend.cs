@@ -54,7 +54,7 @@ public sealed class RuruMenuArtBlend : MonoBehaviour
     {
         if(!blending)return;
         elapsed+=Time.unscaledDeltaTime;
-        float t=RuruMenuMotion.Effects?RuruMenuFade.Ease(elapsed/.19f):1f;
+        float t=RuruMenuMotion.Effects?RuruMenuFade.Ease(elapsed/.34f):1f;
         if(source!=null)source.canvasRenderer.SetAlpha(originalAlpha*t);
         if(previous!=null)previous.canvasRenderer.SetAlpha(originalAlpha*(1f-t));
         if(t>=1f)Finish();

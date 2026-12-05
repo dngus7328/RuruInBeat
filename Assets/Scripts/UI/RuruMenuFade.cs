@@ -49,10 +49,11 @@ public sealed class RuruMenuFade : MonoBehaviour
         if(!RuruMenuMotion.Effects)return;
         var fade=Get(root);
         if(fade.closing)return;
-        fade.BeginIn(0f,.20f);
+        fade.BeginIn(0f,.34f);
         // A modal's scrim remains full-screen; only its content rises.
         var prompt=root.transform.Find("Prompt") as RectTransform;
-        if(prompt!=null)Reveal(prompt,.50f,.22f,0f,18f);
+        if(prompt==null)prompt=root.transform.Find("PracticeSkipConfirm/Prompt") as RectTransform;
+        if(prompt!=null)Reveal(prompt,1f,.34f,0f,18f);
     }
     // For real content changes: keep the new words legible throughout, and
     // never delay their assignment or replay an animation for a no-op.
@@ -60,7 +61,7 @@ public sealed class RuruMenuFade : MonoBehaviour
     {
         if(!Application.isPlaying||!RuruMenuMotion.Effects||content==null||
            !content.gameObject.activeInHierarchy)return;
-        Reveal(content,minimum,.20f,0f);
+        Reveal(content,minimum,.30f,0f);
     }
     // Explicitly registered menu elements; no gameplay/HUD or global scan.
     public static void Reveal(Component content,float minimum,float seconds,float delay,float rise=0f)
@@ -100,7 +101,7 @@ public sealed class RuruMenuFade : MonoBehaviour
         fade.closing=fade.running=true;
         fade.from=fade.group.alpha;
         fade.target=0f;
-        fade.elapsed=0f;fade.duration=.14f;
+        fade.elapsed=0f;fade.duration=.23f;
         fade.afterClose=completed;
         // Prevent a second confirm/click while fading. Existing modal shield
         // remains in place until the callback restores the underlying menu.

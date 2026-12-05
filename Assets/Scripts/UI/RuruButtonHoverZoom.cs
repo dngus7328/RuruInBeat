@@ -13,7 +13,7 @@ public sealed class RuruButtonHoverZoom : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler
 {
     public const float HoverScale=1.04f;
-    public const float TweenSeconds=.10f;
+    public const float TweenSeconds=.19f;
     private Button button;
     private RectTransform root;
     private bool hovered;
@@ -86,7 +86,7 @@ public sealed class RuruButtonHoverZoom : MonoBehaviour,
     internal Vector3 Magnify(RectTransform graphic,Vector3 position)
     {
         if(root==null||amount<=0f)return position;
-        float scale=Mathf.Lerp(1f,HoverScale,amount);
+        float scale=Mathf.Lerp(1f,HoverScale,RuruMenuFade.Ease(amount));
         // Convert to the button's own coordinate system so the caption,
         // icon and frame grow together even with different anchors/pivots.
         var local=root.InverseTransformPoint(graphic.TransformPoint(position));

@@ -349,6 +349,23 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(expected,method.Invoke(null,new object[]{before,composingBefore,after,composingAfter}));
     }
 
+    [TestCase("","솜",1,"솜")]
+    [TestCase("솜","결",2,"솜결")]
+    [TestCase("","か",1,"か")]
+    [TestCase("","仮名",2,"仮名")]
+    [TestCase("","你",1,"你")]
+    [TestCase("Beat","",4,"Beat")]
+    [TestCase("Beat","박",3,"Be박at")]
+    [TestCase("솜결","",2,"솜결")]
+    [TestCase("Beat","a",0,"aBeat")]
+    [TestCase("A😀B","한",3,"A한😀B")]
+    public void SongSearchUsesVisibleUncommittedText(string committed,string composing,int anchor,string expected)
+    {
+        var method=RuntimeType("SongSelectBrowseUI").GetMethod("ComposeLiveSearchQuery");
+        Assert.IsNotNull(method);
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{committed,composing,anchor}));
+    }
+
     [TestCase(20f,20f,.18f)]
     [TestCase(100f,20f,.18f)]
     [TestCase(132f,20f,.59f)]

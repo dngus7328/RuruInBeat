@@ -271,12 +271,12 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             }
         }
 
-        var back=Art(window,"SettingsBackButton","08_BackButton",14,13,180,118);
+        var back=Art(window,"SettingsBackButton","08_BackButton",14,13,172,102);
         back.raycastTarget=true;
         var button=back.gameObject.AddComponent<Button>();button.targetGraphic=back;
         RuruSettingsButtonFeedback.Attach(button);
         button.navigation=new Navigation{mode=Navigation.Mode.None};
-        Art(back.transform,"BackArrow","09_BackArrow",46,23,92,73);
+        Art(back.transform,"BackArrow","09_BackArrow",46.44f,24.48f,79.12f,53.04f);
         if(title!=null)button.onClick.AddListener(title.CloseSettings);
         RuruMenuMotion.Attach(button);
         layout.ReuseReset(content);
