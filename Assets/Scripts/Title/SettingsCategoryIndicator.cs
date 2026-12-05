@@ -49,7 +49,9 @@ public class SettingsCategoryIndicator : MonoBehaviour
         int index
     )
     {
-        if (indicator == null)
+        // Persistent UnityEvents can still call a disabled component.
+        // The new settings layout deliberately retires this indicator.
+        if (!isActiveAndEnabled || indicator == null || !indicator.gameObject.activeInHierarchy)
             return;
 
         if (
@@ -85,6 +87,11 @@ public class SettingsCategoryIndicator : MonoBehaviour
                     categoryTargets[index]
                 )
             );
+    }
+
+    private void OnDisable()
+    {
+        if(moveRoutine!=null){StopCoroutine(moveRoutine);moveRoutine=null;}
     }
 
     // =========================================================
@@ -124,7 +131,7 @@ public class SettingsCategoryIndicator : MonoBehaviour
                     timer / duration
                 );
 
-            // ºÎµå·´°Ô °¡¼Ó ÈÄ °¨¼Ó
+            // ÂºÃŽÂµÃ¥Â·Â´Â°Ã” Â°Â¡Â¼Ã“ ÃˆÃ„ Â°Â¨Â¼Ã“
             float eased =
                 t * t *
                 (3f - 2f * t);

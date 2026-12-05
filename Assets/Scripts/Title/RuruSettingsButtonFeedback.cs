@@ -27,7 +27,9 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
         // Old sprites used large transparent margins. Their serialized raycast
         // inset must not survive when the supplied compact face is installed.
         image.raycastPadding=Vector4.zero;
-        image.alphaHitTestMinimumThreshold=0f;
+        // The supplied sprites are intentionally non-readable. The default
+        // alpha threshold is already zero; even assigning zero can throw in
+        // this Unity version. Rectangular hit testing needs no pixel access.
         image.raycastTarget=true;
         // Old hover animation scales the actual clickable rectangle. Keep
         // input geometry fixed while the new feedback changes only the art.
