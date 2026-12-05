@@ -173,8 +173,8 @@ public sealed class RuruFlowPolishEditModeTests
         }
         if (hasJacket)
         {
-            Assert.AreEqual(428f, slots[0].width * 1920f, .01f);
-            Assert.AreEqual(428f, slots[0].height * 1080f, .01f);
+            Assert.AreEqual(440f, slots[0].width * 1920f, .01f);
+            Assert.AreEqual(440f, slots[0].height * 1080f, .01f);
         }
         else Assert.AreEqual(Rect.zero, slots[0]);
         if (!hasArtist) Assert.AreEqual(Rect.zero, slots[3]);
@@ -182,7 +182,7 @@ public sealed class RuruFlowPolishEditModeTests
     }
 
     [Test]
-    public void SongIntroductionReusesOriginalSelectedJacketFrame()
+    public void SongIntroductionUsesNeutralFrameAndPrintedCaption()
     {
         var type=RuntimeType("MouseBootSequenceUI");
         var build=type.GetMethod("BuildSongIntroJacket",BindingFlags.Static|BindingFlags.NonPublic);
@@ -195,11 +195,22 @@ public sealed class RuruFlowPolishEditModeTests
             build.Invoke(null,new object[]{host.transform,new Rect(.3f,.3f,.4f,.4f),jacket});
             var frame=host.transform.Find("TrackIntroductionJacket/JacketFrame").GetComponent("Image");
             var art=host.transform.Find("TrackIntroductionJacket/JacketArtwork").GetComponent("Image");
-            Assert.AreEqual("Assets/Resources/RuruArt/UI/SongSelect/08_Jacket_Selected.png",
+            Assert.AreEqual("Assets/Resources/RuruArt/UI/SongSelect/09_Jacket_Normal.png",
                 UnityEditor.AssetDatabase.GetAssetPath(frame.GetType().GetProperty("sprite").GetValue(frame) as Sprite));
             Assert.AreSame(jacket,art.GetType().GetProperty("sprite").GetValue(art));
             Assert.IsFalse((bool)frame.GetType().GetProperty("raycastTarget").GetValue(frame));
             Assert.IsFalse((bool)art.GetType().GetProperty("raycastTarget").GetValue(art));
+            var layout=(Rect[])type.GetMethod("SongIntroLayout").Invoke(null,new object[]{true,true});
+            type.GetMethod("BuildSongIntroCaption",BindingFlags.Static|BindingFlags.NonPublic)
+                .Invoke(null,new object[]{host.transform,layout,true});
+            var caption=(RectTransform)host.transform.Find("TrackIntroductionCaption");
+            Assert.IsNotNull(caption);
+            Assert.Less(caption.anchorMin.y,layout[3].yMin);
+            Assert.Greater(caption.anchorMax.y,layout[1].yMax);
+            Assert.Less(caption.anchorMax.y,layout[0].yMin);
+            var plate=caption.GetComponent("Image");
+            Assert.AreEqual("Assets/Resources/RuruArt/UI/Result/07_Outcome.png",
+                UnityEditor.AssetDatabase.GetAssetPath(plate.GetType().GetProperty("sprite").GetValue(plate) as Sprite));
         }
         finally{UnityEngine.Object.DestroyImmediate(host);}
     }
