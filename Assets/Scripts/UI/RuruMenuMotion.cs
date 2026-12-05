@@ -83,13 +83,14 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
         if(!isActiveAndEnabled||!Effects)return;
         pulse=.23f;
         compression=Mathf.Max(compression,.45f);
+        if(mesh!=null)mesh.SetDirty();
     }
     public void OnPointerEnter(PointerEventData e){hover=true;}
     public void OnPointerExit(PointerEventData e){hover=pressed=false;}
     public void OnPointerDown(PointerEventData e)
     {
         if(e.button==PointerEventData.InputButton.Left && button!=null && button.IsInteractable())
-            {pressed=true;compression=Mathf.Max(compression,.45f);if(mesh!=null)mesh.SetDirty();}
+            {pressed=true;if(Effects){compression=Mathf.Max(compression,.45f);if(mesh!=null)mesh.SetDirty();}}
     }
     public void OnPointerUp(PointerEventData e)
     {
