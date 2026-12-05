@@ -9639,8 +9639,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Game Design\n\uC11C\uC6B0\uD604\n\nProgramming\n\uC11C\uC6B0\uD604\n\nArt
-    / UI\n\uC11C\uC6B0\uD604\n\nMusic\n\uCD94\uD6C4 \uD45C\uAE30\n\nFont\r\nPaperlogy"
+  m_text: "\uAC8C\uC784 \uAE30\uD68D / \uD504\uB85C\uADF8\uB798\uBC0D / \uC544\uD2B8\u00B7UI\n\uC11C\uC6B0\uD604\n\n\uC81C\uC791 \uC9C0\uC6D0 \uBC0F \uD310\uC815 \uD6A8\uACFC\uC74C\nChatGPT\n\n\uC218\uB85D\uACE1\nSuno\n\n\uC678\uBD80 \uD6A8\uACFC\uC74C\nPixabay\n\n\uC0AC\uC6A9 \uD3F0\uD2B8\nPaperlogy / M PLUS 1p Bold"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}
   m_sharedMaterial: {fileID: -4447783831456508441, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}
@@ -20470,8 +20469,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uAC8C\uC784 \uBC84\uC804\nv0.1.0\n\n\uC0AC\uC6A9 \uD3F0\uD2B8\nPaperlogy\n\n\uB77C\uC774\uC120\uC2A4\n\uD544\uC694\uD55C
-    \uB77C\uC774\uC120\uC2A4/\uC678\uBD80 \uC5D0\uC14B \uC815\uBCF4"
+  m_text: "\uAC8C\uC784 \uBC84\uC804\nv0.1.0\n\n\uC0AC\uC6A9 \uD3F0\uD2B8\nPaperlogy / M PLUS 1p Bold\n\n\uB77C\uC774\uC120\uC2A4\nSIL Open Font License 1.1\nPixabay Content License\n\uC0C1\uC138 \uC815\uBCF4: THIRD_PARTY_NOTICES.txt"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}
   m_sharedMaterial: {fileID: -4447783831456508441, guid: 1a926fe3b0f6bfd45bac6c3f51a84d6a, type: 2}

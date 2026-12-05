@@ -57,6 +57,26 @@ public sealed class RuruLocalizationEditModeTests
     }
 
     [Test]
+    public void AlphaCreditAndLicenseCaptionsResolveInAllLanguages()
+    {
+        var type=Type.GetType("CreditsPanelController, Assembly-CSharp",true);
+        foreach(string field in new[]{"CreditsSource","InfoSource"})
+        {
+            var source=(string)type.GetField(field,BindingFlags.NonPublic|BindingFlags.Static).GetRawConstantValue();
+            Check(source);
+            for(int lang=0;lang<3;lang++)
+            {
+                string value=Translate(source,lang);
+                StringAssert.Contains("Paperlogy",value);
+                StringAssert.Contains("M PLUS 1p Bold",value);
+                StringAssert.Contains("Pixabay",value);
+                if(field=="CreditsSource") { StringAssert.Contains("Suno",value); StringAssert.Contains("ChatGPT",value); }
+                else { StringAssert.Contains("SIL Open Font License 1.1",value); StringAssert.Contains("THIRD_PARTY_NOTICES.txt",value); }
+            }
+        }
+    }
+
+    [Test]
     public void RequiredSettingsAndConfirmCaptionsAreLocalized()
     {
         foreach(string source in new[]{"게임 설정","화면 설정","사운드 설정","조작 설정","기타 설정",
