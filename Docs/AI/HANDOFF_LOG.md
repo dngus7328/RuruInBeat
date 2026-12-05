@@ -347,3 +347,8 @@
 
 ## 2026-12-05 / PINO-HIT-TINT-PLAYER-FEEDBACK
 - 사용자 실플레이 피드백: 적색 피격 효과 완화 후 이전보다 나아짐. 기준 main dca625cbdf1ab2a8db8a28ec4ee3a124766335f5, PinoHitFeedback의 .12초/.25 강도 유지 확인. CI 47484408733 신규 PinoHitTintPreservesOriginalColorsAndFadesWithoutAlphaChange PASS, EditMode 509/522(13 실패), 컴파일 오류 검색 결과 없음. PlayMode 전체 FAIL. 사용자 긍정적 체감은 부분 개선으로 기록, 전체 회귀 합격과 구분. 추가 수정 요청 없음, 코드/씬 변경 없이 문서만 기록. #70은 별도 미병합.
+
+
+## 2026-12-05 / UI-QUALITY-ALL-04 — 전체 UI 재검토
+- 사용자 직전 UI-QUALITY-ALL-03 결과 거절, 재제작 진행 요청. 시작 main dca625cbdf1ab2a8db8a28ec4ee3a124766335f5, AGENTS/제작 인덱스/변경표/최근 인계 및 이전 전 그래픽 계약 대조. 12-04 기존 Unity 캡처 및 DJMAX/Muse Dash/UNBEATABLE 실제 선곡 스크린샷 확인. 원본 Cotton Pulse 재킷 GitHub blob 직접 시각 확인; 캡처 그래픽으로 정적 재구성.
+- 이번 정적 시각 후보는 크림/먹보라 색면의 비대칭 선곡, 타이틀 계열 선택·확정 조형, 결과 점수와 세부 기록 분리, 대화/설정/일시정지 등 공통 조형. 14개 1920×1080 PNG 및 ZIP 무결성 검사 통과. 타이틀 캡처 비율 보정, Noto/DejaVu 대체 폰트, 스토리/종료 확인/대화 기록 재구성, 기존 화면 캡처 일부 크롭 및 HUD 채움 근사. 세부 배치와 팔레트는 제작 판단이며 승인된 Unity 배치 변경 아님. 독립 PNG 부품/실제 Unity/모션/전 상태/출시 미적 합격 미검증. 실제 프로젝트 코드·씬·에셋 변경 없음. 다음 작업은 사용자의 미적 평가 및 기존 레이아웃 보호를 우선하고, 정적 규격 검사를 디자인 합격으로 취급하지 않는다.
