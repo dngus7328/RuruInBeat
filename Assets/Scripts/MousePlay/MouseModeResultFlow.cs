@@ -1019,7 +1019,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         scoreSweep=RuruConsoleUI.Strip(fillArea,"ScoreSweep",0,0,0,1,Color.clear);
         newRecordLabel=PrintText(score,"NewRecord","",.36f,.80f,.70f,.99f,27,RecordInk,TextAlignmentOptions.MidlineRight);
 
-        failedOverlay=PrintText(stage,"FailedHeading","FAILED",.43f,.78f,.66f,.85f,46,WithAlpha(PrintedRankColor("F"),0f),center,true);
+        // Transient failure heading occupies the gap above the song title.
+        failedOverlay=PrintText(stage,"FailedHeading","FAILED",.43f,.875f,.66f,.925f,46,WithAlpha(PrintedRankColor("F"),0f),center,true);
         RuruConsoleUI.Strip(stats,"JudgmentRule",.048f,.467f,1,.471f,ResultRule);
         string[] judgments={"PERFECT","GREAT","GOOD","MISS","HIT"};
         Color[] accents={new Color32(231,191,44,255),new Color32(57,194,149,255),
