@@ -806,6 +806,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void ApplyArcadeLabels()
     {
         SetInterfaceText("PageHeading", "heading");
+        FitPageHeading();
         SetInterfaceText("StoryLibraryButton/ButtonText", "story");
         SetInterfaceText("PageSubtitle", "subtitle");
         SetInterfaceText("TrackListPanel/ListHeading", "list");
@@ -819,6 +820,19 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         SetInterfaceText(
             "SelectedTrackPanel/JacketImage_Replaceable/" +
             "NoJacketArt_Placeholder/JacketPlaceholderLabel", "noJacket");
+    }
+
+    private void FitPageHeading()
+    {
+        var label=ChildText("PageHeading");
+        if(!CarouselActive||label==null)return;
+        label.fontStyle=FontStyles.Bold;label.fontWeight=FontWeight.Regular;
+        label.alignment=TextAlignmentOptions.Midline;
+        label.margin=new Vector4(12f,2f,12f,2f);
+        label.characterSpacing=interfaceLanguage==SongSelectLanguage.English?-1f:0f;
+        label.fontSizeMin=16f;label.fontSizeMax=interfaceLanguage==SongSelectLanguage.English?32f:40f;
+        label.fontSize=label.fontSizeMax;label.enableAutoSizing=true;
+        label.enableWordWrapping=false;label.overflowMode=TextOverflowModes.Truncate;
     }
 
     private void SetInterfaceText(string path, string key)
@@ -1251,7 +1265,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             SongSelectAuthoredArt.Layer(bg,"AuthoredHeader",SongSelectAuthoredArt.Load("01_Header"),new Vector2(0,.73f),Vector2.one);
             // Footer belongs to the same fitted stage as its labels, below.
         }
-        TextAt(ChildText("PageHeading"),208,14,350,70,42,RuruConsoleUI.Ink);
+        TextAt(ChildText("PageHeading"),218,14,286,70,42,RuruConsoleUI.Ink);
+        FitPageHeading();
         if(backButton!=null)
         {
             RuruConsoleUI.ApplyStoryBackArtwork(backButton);
@@ -1416,7 +1431,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         var heading=ChildText("PageHeading");
         if(heading!=null&&heading.rectTransform.parent==parent)
         {
-            Rect h=RuruConsoleUI.StoryReferenceRect(size,new Rect(208,14,350,70));
+            Rect h=RuruConsoleUI.StoryReferenceRect(size,new Rect(218,14,286,70));
             Place(heading.rectTransform,h.x/size.x,1f-h.yMax/size.y,h.xMax/size.x,1f-h.y/size.y);
         }
     }
