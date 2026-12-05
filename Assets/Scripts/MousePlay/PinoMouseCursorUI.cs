@@ -192,6 +192,14 @@ public class PinoMouseCursorUI : MonoBehaviour
         pinoImage.raycastTarget = false;
         pinoImage.preserveAspect = true;
         pinoImage.enabled = true;
+        // Visual-only silhouette separation; keep the existing sprite and hitbox.
+        if (pinoImage.GetComponent<Outline>() == null)
+        {
+            Outline silhouette = pinoImage.gameObject.AddComponent<Outline>();
+            silhouette.effectColor = new Color(.10f, .07f, .16f, .92f);
+            silhouette.effectDistance = new Vector2(1.5f, -1.5f);
+            silhouette.useGraphicAlpha = true;
+        }
         sourceRenderer.enabled = false;
         BuildSharedArtPauseMenuIfEmpty();
     }
