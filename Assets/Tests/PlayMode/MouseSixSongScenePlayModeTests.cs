@@ -1124,8 +1124,12 @@ public sealed class MouseSixSongScenePlayModeTests
         Assert.IsNotNull(fixedArrow);
         AssertArt(fixedArrow.GetComponent("Image"),"10_Selection_Marker");
         Assert.That(Mathf.DeltaAngle(fixedArrow.localEulerAngles.z,-90f),Is.EqualTo(0f).Within(.01f));
-        Assert.AreEqual(new Vector2(918f/1920f,1f-242f/1080f),fixedArrow.anchorMin);
-        Assert.AreEqual(new Vector2(1002f/1920f,1f-158f/1080f),fixedArrow.anchorMax);
+        Assert.AreEqual(new Vector2(918f/1920f,1f-264f/1080f),fixedArrow.anchorMin);
+        Assert.AreEqual(new Vector2(1002f/1920f,1f-180f/1080f),fixedArrow.anchorMax);
+        var rankSlots=(Array)Field(type,"rowRankBadges").GetValue(menu);
+        var rankRect=(RectTransform)((Component)rankSlots.GetValue(2)).transform;
+        Assert.AreEqual(new Vector2(.70f,.73f),rankRect.anchorMin);
+        Assert.AreEqual(new Vector2(.98f,1.01f),rankRect.anchorMax);
         var arrowSize=fixedArrow.sizeDelta;
         var arrowMin=fixedArrow.anchorMin;
         var arrowMax=fixedArrow.anchorMax;

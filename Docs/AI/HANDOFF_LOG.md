@@ -687,6 +687,50 @@
 ## 2026-12-06 / RESULT-PINO-CROPPED-PORTRAIT-PLACEMENT
 - 사용자 S랭크 결과 화면에서 잘린 발이 대화창 위에 떠 보이는 결함 수정 요청. 기준 main 6953b79ffa92d7e5ecfbfe2c523fbe0bda4b856d, 열린 PR #91 등 별도 범위 보존. 실제 544×544 피노 SS/S/A/B/C/F 원본 6종 시각 비교. S/A만 하단 절단 원화이므로 앵커 -0.055(약 48px 하향), 원본 일러스트·크기·대사창·다른 랭크·모션·기록/판정 유지. 기존 기준 앵커에서 산출하여 반복 호출 누적 방지. 테스트 6종 및 절단면 기하 검사 추가. 코드/문서만 변경. 실제 Unity 컴파일/렌더/모션 테스트 NOT_RUN. 원복 6953b79ffa92d7e5ecfbfe2c523fbe0bda4b856d.
 
+
+## 2026-12-06 / RESULT-JACKET-AND-READABILITY
+- PR #92 main 병합 355c665b58439460ba25bba290987a917c067500 확인. 추가 사용자 요청: 선곡 재킷을 결과에도 표시, 글자 가독성 보정. 기준 main 355c665b58439460ba25bba290987a917c067500. 선곡 실제 재킷 override를 일시적 선택 컨텍스트로 전달, 결과 제목 좌측에 원본 정상 프레임/재킷, 없으면 숨김 및 제목 복원. 결과 로컬 TMP 가상 Bold/underlay/outline/glow 제거, 제목 정자체 및 크림 상태 글자. S/A 하향 및 6종 원화, 저장·판정·재시작 보존. 회귀 테스트 갱신. 구체 좌표 및 폰트 크기는 제작 판단. Unity 실행 및 실제 렌더 미실시. 원복 355c665b58439460ba25bba290987a917c067500.
+
+- PR #93 main 병합 b28c6b14ac863347ffff45cbe844e0476a92904c, S/A 하향·재킷 전달·텍스트 underlay 제거 main 확인. Unity 실제 실행 및 회귀 검수 미실시.
+
+
+## 2026-12-06 / CORRECT-INTRO-JACKET-TARGET
+- 사용자 두 실제 캡처로 재킷 추가 대상 정정: 결과창에는 재킷 불필요, 게임 시작 전 곡 소개에서 선곡 프레임 적용 및 가독성 개선. 기준 main 6ebe955898751271bfc83edc7c1bbd006fa27c5d. 결과 제목 재킷만 제거, 기존 피노 S/A 하향/가독성/결과 기능 유지. MouseBootSequenceUI의 1.5초 소개에 기존 선택 재킷 전달 및 08_Jacket_Selected 재사용, 프레임428·실재킷321, 제목/Lv/작가 대비 및 크기 강화, 원화 감광 .82. 실제 음원·판정·개폐·카운트다운·저장 및 원본 PNG 불변. 기존 4조합 위치/프레임 참조/결과 재킷 제거 테스트 수정. Unity 실행 NOT_RUN. 원복 6ebe955898751271bfc83edc7c1bbd006fa27c5d.
+
+
+## 2026-12-06 / SELECT-RANK-ARROW-AND-INTRO-CAPTION
+- 기준 main d83ae08d1b7f06e286ba5d04e682e05bc6b99813, PR #94 병합 확인. 사용자 실제 Cotton Pulse 두 캡처: 고정 화살표 하향, 랭크 확대, 진입 소개의 어색한 선택 프레임/텍스트 구도 개선. 선곡 화살표 22px 하향(84px 고정), 중앙 랭크 선형 2배, 진입은 기존 일반 프레임 440px 및 실제 재킷330px + 단일 크림 정보판/먹보라 글자, 감광 .62. 원본 PNG, 다른 화면, 판정/저장/소개 시간/입력 불변. 실제 프레임 PNG 확인, 네 조합 레이아웃 기하 계산 및 회귀 코드 갱신. Unity 컴파일/실행/렌더/모션 NOT_RUN. 원복 d83ae08d1b7f06e286ba5d04e682e05bc6b99813.
+
+## 2026-12-06 / SINGLE-DIRECTION-SPRITE-TRANSITION-REVIEW
+- 사용자 요청: 이전 양방향/생성 프레임 전환이 어색하여 한쪽 면 전환으로 재제작. 기준 main d83ae08d1b7f06e286ba5d04e682e05bc6b99813 및 기존 전환 코드/명세 확인. 고정 2950×1080 단일 사선 색면(먹보라·분홍·라벤더·크림)을 동일 방향 이동, 1920×1080 RGBA 닫기/열기 각14장·60fps, 중앙 완전 차폐 프레임 동일, 로딩 대기는 실제 로딩 완료까지 별도 유지하도록 설계. 좌표/속도/색은 제작 판단. 실제 사용자 선곡 캡처와 이전 결과 디자인 합성 이미지로 GIF 검토, 알파 끝점·단조 차폐·중앙 픽셀 동일·투명 RGB0·ZIP 무결성 PASS. 결과 Ruru_SingleWipe_PNG.zip, Ruru_SingleWipe_Preview.gif, Ruru_SingleWipe_Slow.gif. 코드/씬/저장/원화 및 에셋 미변경, Unity 렌더/비동기 활성화/입력 및 미적 승인 NOT_RUN. 다음: 사용자 영상 평가 후 승인 시 기존 SceneLoadingTransition의 시각 표현만 교체, 모니터 개폐 및 실제 로딩 보존.
+
+## 2026-12-06 / PAUSE-MENU-VISUAL-REVIEW
+- 사용자 첨부 솜결의 맥박 실제 일시정지 캡처 검토. 기준 main 7a6e589d2d40bc6bd46e18eecce9d9b8547bebbe, 열린 PR 검색 결과 없음. AGENTS/인덱스/변경표/인계 및 관련 UI 명세 확인. 현행 우측 메뉴·감광 및 사용자 배치 보존을 전제로 선택 항목에만 색면/표식, 제목과 행동의 위계 및 우측 국소 대비 개선을 제안. 신규 독립 팝업/버튼 3개 강제 제작/기능 추가는 권장하지 않음. 제안 단계이며 실제 리소스 제작·Unity 실행·배치 변경 미승인, 코드/씬/에셋 변경 없음. 다음 작업은 사용자 승인 시 기존 공통 메뉴 부품 및 실제 화면 대조 후 외형만 제작.
+
+## 2026-12-06 / TRANSITION-STALL-SAFETY-REVIEW
+- 사용자 프레임 전환 렉/버그 우려. 기준 main 2ec8f21f28dcbb102e9146730be035dd24581e85, 기존 SceneLoadingTransition.cs의 Wipe/ChangeScene 실제 확인: unscaledDeltaTime, 불투명 종료 후 비동기 로딩, progress .9 및 isDone 대기, 게임 기존 검정 화면 인계 유지. 28장 RGBA32 1080p 비압축 약 222MiB이므로 단일 고정 판 또는 정밀 메시의 실시간 이동 권장(제안), 전환 시각과 씬 준비 상태 분리, 렉 시 중간 프레임 생략·끝점 강제·중복 입력 차단·실패 처리·저사양/긴 로딩 회귀 필요. 기존 PNG 시퀀스는 검토 자료. 코드/에셋 변경 없음, 실제 Unity 부하 검수 NOT_RUN. 다음은 승인 시 기존 로딩 계약을 유지한 단일 판 방식 적용 및 검수.
+
+
+## 2026-12-06 / TUTORIAL-TYPE-AND-STORY-FREE-REPLAY
+- 사용자 실제 튜토리얼 이동 안내 및 스킵 확인 캡처와 설정 다시 보기 시 스토리 자동 생략 요청. 기준 main 2ec8f21f28dcbb102e9146730be035dd24581e85, 원본 T01/T02/확인·버튼 PNG, Controller/ReplayButton/StoryFlow/BootSequence/공통 대화 코드·문서 확인. 튜토리얼 국소 글자 스타일, 안내/대화 안전영역 확대 및 독립 단축키, 확인 글자 확대. 설정 전용 일회성 재실습 플래그로 도입/이동 스토리/종료 스토리/후속 route 생략하되 이동110px 및 6단계, 이수·스킵 기록/실패 재시도/최초 스토리 유지. 배치 수치 제작 판단. 회귀 코드 추가. Unity 컴파일/실행/다국어 렌더 및 실제 입력 NOT_RUN. 원복 2ec8f21f28dcbb102e9146730be035dd24581e85.
+
+- 동시 main 인계 추가 43366c6c9210d780475cd1e5a743ec98c8d9c464 보존. 실제 Unity 테스트 미실시.
+
+## 2026-12-06 / SINGLE-WIPE-RUNTIME-SAFE-CANDIDATE
+- 사용자 승인: 28 PNG 순차 재생 대신 고정 단일 판의 실제 시간 이동. 기준 main 43366c6c9210d780475cd1e5a743ec98c8d9c464, 검수 후보 PR #97 https://github.com/dngus7328/RuruInBeat/pull/97, head 15521cc10d42dd4f850fdd89d3251b879c2d4be4. 실제 Wipe_Plate.png/SVG 실물 대조 후 동일 7색면 띠를 28정점 UI 메시로 재현(텍스처 없음, 위치만 이동). SceneLoadingTransition에서 기존 다중 print와 개별 화면 UI 변형 제거, 끝점 불투명 고정, 기존 unscaledDeltaTime·실제 비동기 준비/활성화 대기·입력 차단·게임 개폐 인계·효과 OFF 페이드 유지. 로딩 시작 예외 복귀 처리 추가. 수정 파일 SceneLoadingTransition.cs, RuruTransitionMatte.cs, RuruFlowPolishEditModeTests.cs. 독립 수식 6화면비·양방향·닫기/열기 2904샘플 및 소스 불변식10 PASS; Editor 테스트 추가, Unity 컴파일/실행·실제 렌더·저사양/긴 로딩/연타/포커스 검수 NOT_RUN. 원본 PNG·씬·저장·채보·음원 불변. main 미병합 검수 후보, 동시 main 변경과 충돌 대조 후 실제 테스트 필요. 원복 기준 43366c6c9210d780475cd1e5a743ec98c8d9c464.
+
+- 사용자 명시 병합 승인: PR #97 main 병합 `000c4dc06bc242db3d5a7a2b464d4710f4a771d9`. 최종 head `c9869476aba2ff830bd5d351512b97e77096c6b6`의 후속 전환 속도 조정 및 회귀 테스트 포함. 병합 당시 Unity EditMode/PlayMode CI 진행 중으로 실행 합격 미확정. 실제 저사양·포커스·연타·긴 로딩 검수 필요.
+
+## 2026-12-06 / DELIBERATE-SCENE-PACING-AND-TUTORIAL-OCCLUSION
+- 사용자 요청: 씬을 지나치게 빠르게 넘기지 않도록 전환을 의도적으로 느리게 하고, 튜토리얼 안내에 피노가 가려질 때 해당 UI를 투명하게 한다. 기준 main a8527d0934ec85e27e5ccbf68831541168d57609, AGENTS/제작 인덱스/변경표/인계/모션 및 실제 PR #96/#97와 관련 코드 확인. PR #97 head c9869476aba2ff830bd5d351512b97e77096c6b6 main 병합 확인. 일반 전환 닫기/열기 .50/.60초, 타이틀 .55/.65초, 게임 진입 닫기 .48초, 동일 씬 재도전 닫기 .36초, 기존 게임 암전 인계 .20초 유지. 효과 OFF는 같은 길이의 단색 페이드. 실제 비동기 로딩 외 가짜 대기 없음, 전환 중 중복 Load 거부 보존. 6개 경로 시간 회귀 추가.
+- 튜토리얼 main 수정 5b1ead3d02928f120e06755a57f4cd775112b566 및 회귀 테스트 25633d3956427ef6ccf09d1fb3c5c902541a3567. MouseTutorialController에서 실제 피노 RectTransform의 세계 모서리를 안내판 로컬 좌표로 변환, 64 UI 단위 이내 접근부터 연속 감광, 겹침 시 전체 CanvasGroup alpha .18, 최대 감광 75ms/복원 180ms. 오른쪽 조작 안내와 이동 실습 중 왼쪽 피노 대화창은 개별 감광. 비활성/비플레이 상태 복원, 기존 버튼 입력/배치/텍스트/스킵/스토리/판정/저장/원화 보존. 수치 및 양쪽 패널 적용은 제작 판단. 정적 소스 조건 및 거리 수식 검사, Editor 거리 회귀 6건 추가. Unity 컴파일/실제 화면/입력 연타/프레임 저하/포커스/다국어 검수 NOT_RUN. 다음: 실제 튜토리얼 겹침과 씬 전환 체감 검수.
+
+## 2026-12-06 / SONG-SEARCH-IME-LIVE-LABEL
+- 사용자 요청: 곡명 검색창에서 다음 글자 입력 전 현재 조합 중인 글자를 표시, 다른 언어도 동일 적용. 기준 main ba7b2ba6dc21e9373ea6cc625c968f3297abaf6d. AGENTS/인덱스/변경표/인계/UI 명세, 실제 SongSelectBrowseUI/SongSelectMenuUI, TMP 3.0.7 소스의 compositionString/ForceLabelUpdate/UpdateLabel 확인. LateUpdate에서 실제 입력 모듈의 compositionString(없으면 Input.compositionString)과 확정 문자열 변화를 언어 구분 없이 감지, 기존 글리프 준비 및 TMP 자체 ForceLabelUpdate 호출. 조합문을 field.text에 직접 삽입하지 않고 기존 캐럿/선택/검색 필터/곡 선택/미리듣기/씬 배치 유지. 검색 결과 자체는 확정 문자 기준 유지라는 제작 판단. 수정 1b324a113d6bb121bfa9694498e71fd5b99eb0e9, 회귀 14사례(한글 자모, 일본어 가나·한자 변환, 영문, 중국어 조합 상태, 혼합 언어, 취소·변화 없음) de7b488e2591aa31a5e5668b3bd7cc94a48ff531 main 반영. 상태 비교 독립 검사 및 소스 대조; 실제 Windows IME/글리프·Unity 컴파일/렌더 NOT_RUN. 중국어 UI/검색 별칭 신규 추가는 범위 아님. 다음: 실제 각 언어 마지막 조합문, 취소/백스페이스/중간 입력/포커스 검수.
+
+## 2026-12-06 / TRANSITION-ANIMATION-ONLY-PACING
+- 사용자 정정: 씬 전환 애니메이션 부분만 느리게. 기준 main e190004c4c463597b7908670f7ee0a71f8e50745, AGENTS/인덱스/변경표/인계/모션 및 SceneLoadingTransition 실제 확인. 기존 색면 이동 .36~.65초 유지, 효과 OFF의 단색 페이드만 원래 .12초로 복원(제작 판단). 로딩 준비/활성화 즉시 진행 및 중복 입력 차단, 게임 암전 인계 .20초, 음악/카운트다운/다른 모션 불변. 수정 9dbe39fb4be221c1a51eeb145b87c0ddfdedae04 main. 코드 차이 정적 검수, Unity 실행/체감 NOT_RUN. 별도 가짜 로딩 대기 추가 없음.
+
 ## 2026-12-06 / 난이도별 회피 구절 차별화
 - 사용자 피드백은 저·고레벨에서 비슷한 탄막이 반복되며 리듬 부담에 비해 회피가 쉽다는 것. 기준 main `0415536`. 차트 카탈로그 7곡과 기존 회피 구절을 비교하고 일반 6곡 각각 대표 구절 하나를 수정했다. Lv.4–5는 이동 방향을 읽을 수 있는 정속 판, Lv.8은 교대 속도, Lv.9는 휘는 교차 흐름, Lv.13은 넓은 교차, Lv.14는 방사형과 휘는 파동의 혼합을 사용한다. 튜토리얼은 교육용 공격 유지. 여섯 구절 발사 시점·폭·입력 구성·기존 레벨을 유지하고 Unity asset과 Editor JSON 일치 확인.
 - 원곡 포함 독립 재생 영상 생성. 960×540 하단 12px 격자, 25ms, 480px/s 단순 모델에서 여섯 수정 구간 모두 도달 경로 존재. 정지 가능 칸 전후 270→71 / 145→64 / 79→53 / 80→18 / 22→13 / 18→6. 모델은 사람 초견, 스케일별 전체 판 및 Unity 판정 검증을 대신하지 않는다. 정적 오류 0건·권고 10건. Unity 실기 검증 미실행. 밸런스 후보는 별도 PR에 둔다.

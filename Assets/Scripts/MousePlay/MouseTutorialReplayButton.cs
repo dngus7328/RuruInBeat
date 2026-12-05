@@ -15,6 +15,8 @@ public sealed class MouseTutorialReplayButton : MonoBehaviour
             return;
 
         MouseModeSongSelection.Choose(null);
+        MouseTutorialController.RequestStoryFreeReplay();
         loading = SceneLoadingTransition.Load("Tutorial");
+        if(!loading)MouseTutorialController.RequestStoryFreeReplay(false);
     }
 }

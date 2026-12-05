@@ -611,7 +611,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         achievementColor=AchievementColor(achievement);
         ApplyBeatWave(-1f);
         if(outcomeMotion!=null)outcomeMotion.localScale=Vector3.one;
-        if(resultLabel!=null){resultLabel.text=achievement;SetResultGradient(resultLabel,achievement);}
+        if(resultLabel!=null){resultLabel.text=achievement;resultLabel.enableVertexGradient=false;resultLabel.color=new Color32(252,242,239,255);}
         if(outcomePlate!=null)outcomePlate.color=PrintedOutcomeColor(achievement);
         if(newRecordLabel!=null)
         {
@@ -910,12 +910,32 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         TextAlignmentOptions align=TextAlignmentOptions.MidlineLeft,bool italic=false)
     {
         var label=RuruConsoleUI.Text(parent,name,value,l,b,r,t,size,color,align,true);
-        label.fontStyle=italic?FontStyles.Bold|FontStyles.Italic:FontStyles.Bold;
-        label.fontWeight=FontWeight.Regular;
+        ApplyPrintedType(label,italic);
         label.characterSpacing=0;
         label.fontSizeMin=Mathf.Min(22,size);
         label.overflowMode=TextOverflowModes.Overflow;
         return label;
+    }
+
+    private static void ApplyPrintedType(TMP_Text label,bool italic=false)
+    {
+        // The actual Paperlogy-7Bold atlas already has bold glyphs.
+        // No synthetic bold or dark blur on the cream information surface.
+        label.fontStyle=italic?FontStyles.Italic:FontStyles.Normal;
+        label.fontWeight=FontWeight.Regular;
+        label.enableVertexGradient=false;
+        var material=label.fontMaterial;
+        if(material!=null)
+        {
+            if(material.HasProperty("_OutlineWidth"))material.SetFloat("_OutlineWidth",0);
+            if(material.HasProperty("_FaceDilate"))material.SetFloat("_FaceDilate",0);
+            material.DisableKeyword("OUTLINE_ON");
+            material.DisableKeyword("UNDERLAY_ON");
+            material.DisableKeyword("UNDERLAY_INNER");
+            material.DisableKeyword("GLOW_ON");
+        }
+        label.UpdateMeshPadding();
+        label.SetMaterialDirty();
     }
 
     private Button ResultAction(Transform stage,string name,string text,
@@ -936,7 +956,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             label.rectTransform.anchorMax=new Vector2(.85f,.94f);
             label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
             label.color=ResultInk;
-            label.fontStyle=FontStyles.Bold;
+            ApplyPrintedType(label);
             label.fontSizeMin=24;
             label.fontSizeMax=38;
             label.fontSize=38;
@@ -1004,7 +1024,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         // The wide sloped cream sheet is a separate asset. All statistics
         // use one transparent group; their text and count-up remain live.
         var stats=RuruConsoleUI.Region(stage,"ResultStatisticsCard",.3385f,.19f,.968f,.865f);
-        songLabel=PrintText(stats,"SongTitle","SONG RESULT",.135f,.89f,.595f,.985f,62,ink,TextAlignmentOptions.MidlineLeft,true);
+        songLabel=PrintText(stats,"SongTitle","SONG RESULT",.135f,.89f,.595f,.985f,62,ink);
         var outcome=RuruConsoleUI.Region(stats,"Outcome",.63f,.89f,1,.985f);
         outcomeMotion=outcome;outcomeRest=outcome.anchoredPosition;
         outcomeReveal=outcome.gameObject.AddComponent<CanvasGroup>();

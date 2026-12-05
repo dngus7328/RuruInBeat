@@ -1,9 +1,7 @@
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>Context-specific opaque transition mattes. Gameplay destinations
@@ -16,25 +14,14 @@ public sealed class SceneLoadingTransition : MonoBehaviour
     private CanvasGroup overlayGroup;
     private RectTransform cover;
     private CanvasGroup coverGroup;
-    private CanvasGroup printGroup;
-    private RawImage mainPrint;
-    private RawImage accentPrint;
+    private Image coverFill;
+    private RuruTransitionMatte singlePlate;
     private bool revealing;
     private bool effectsEnabled;
-    private float heldPrintAlpha;
-    private sealed class VisualLayer
-    {
-        public RectTransform rect;
-        public CanvasGroup group;
-        public Vector2 position, offset;
-        public float alpha, delay;
-    }
-    private readonly List<VisualLayer> visualLayers = new List<VisualLayer>();
     private CanvasGroup loadingTextGroup;
     private TMP_Text loadingLabel;
     private TMP_Text songTitle;
     private Coroutine running;
-    private Vector2 transitionOrigin = new Vector2(.5f,.5f);
 
     private const float GameplayHandoffSeconds = .20f;
     private const float LoadingTextDelaySeconds = .12f;
@@ -54,10 +41,7 @@ public sealed class SceneLoadingTransition : MonoBehaviour
             Debug.LogError("[SceneLoading] Scene is not available in Build Settings: " + sceneName);
             return false;
         }
-        // Capture before building the overlay or replacing the EventSystem.
-        Vector2 origin = CaptureTransitionOrigin();
         EnsureInstance();
-        current.transitionOrigin = origin;
         current.running = current.StartCoroutine(current.ChangeScene(sceneName));
         return true;
     }
@@ -67,31 +51,6 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         if(viewport.x<=0f||viewport.y<=0f)return new Vector2(.5f,.5f);
         return new Vector2(Mathf.Clamp01(screenPoint.x/viewport.x),
             Mathf.Clamp01(screenPoint.y/viewport.y));
-    }
-
-    private static Vector2 CaptureTransitionOrigin()
-    {
-        Vector2 viewport=new Vector2(Screen.width,Screen.height);
-        if(Cursor.lockState!=CursorLockMode.Locked &&
-            (Input.GetMouseButtonDown(0)||Input.GetMouseButtonUp(0)))
-            return NormalizeOrigin(Input.mousePosition,viewport);
-        // Keyboard submit or programmatic navigation: use selected UI focus,
-        // never a stale pointer position left somewhere unrelated.
-        var selected=EventSystem.current!=null?EventSystem.current.currentSelectedGameObject:null;
-        var rt=selected!=null?selected.transform as RectTransform:null;
-        if(rt!=null&&rt.gameObject.activeInHierarchy)
-        {
-            Canvas canvas=rt.GetComponentInParent<Canvas>();
-            if(canvas!=null)
-            {
-                Canvas root=canvas.rootCanvas;
-                Camera cam=root.renderMode==RenderMode.ScreenSpaceOverlay?null:root.worldCamera;
-                if(root.renderMode!=RenderMode.ScreenSpaceOverlay&&cam==null)cam=Camera.main;
-                Vector2 point=RectTransformUtility.WorldToScreenPoint(cam,rt.TransformPoint(rt.rect.center));
-                return NormalizeOrigin(point,viewport);
-            }
-        }
-        return new Vector2(.5f,.5f);
     }
 
     private static void EnsureInstance()
@@ -149,20 +108,18 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         // viewport until the transition finishes, even in the uncovered area.
         var barrier = RuruConsoleUI.Strip(transform,"TransitionInputBarrier",0f,0f,1f,1f,Color.clear);
         barrier.raycastTarget = true;
+        var plate = AddRect("SingleWipePlate", transform, new Vector2(.5f,.5f), new Vector2(.5f,.5f));
+        singlePlate=plate.gameObject.AddComponent<RuruTransitionMatte>();
+        singlePlate.ConfigureSinglePlate();
+        singlePlate.raycastTarget=false;
+        singlePlate.enabled=false;
         cover = AddRect("MatteBackground", transform, Vector2.zero, Vector2.one);
         coverGroup=cover.gameObject.AddComponent<CanvasGroup>();
         coverGroup.interactable=false;
         coverGroup.blocksRaycasts=false;
-        var fill=cover.gameObject.AddComponent<Image>();
-        fill.color=RuruConsoleUI.Ink;
-        fill.raycastTarget=false;
-        var printRoot=AddRect("TransitionPrint",cover,Vector2.zero,Vector2.one);
-        printGroup=printRoot.gameObject.AddComponent<CanvasGroup>();
-        printGroup.interactable=false;
-        printGroup.blocksRaycasts=false;
-        mainPrint=AddPrint(printRoot,"TransitionPrint_Main");
-        accentPrint=AddPrint(printRoot,"TransitionPrint_Accent");
-        printGroup.alpha=0f;
+        coverFill=cover.gameObject.AddComponent<Image>();
+        coverFill.color=RuruConsoleUI.Ink;
+        coverFill.raycastTarget=false;
 
         // An editorial text-only loading layout; no panel, progress graphic,
         // fake percentage, jacket or metadata beyond the actual selected song.
@@ -185,6 +142,9 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         cover.offsetMin = cover.offsetMax = Vector2.zero;
         cover.localScale = Vector3.one;
         cover.localRotation = Quaternion.identity;
+        plate.anchorMin=plate.anchorMax=plate.pivot=new Vector2(.5f,.5f);
+        plate.localScale=Vector3.one;
+        plate.localRotation=Quaternion.identity;
         loadingCanvas.enabled = false;
     }
 
@@ -196,37 +156,6 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         rt.anchorMin=min; rt.anchorMax=max;
         rt.offsetMin=rt.offsetMax=Vector2.zero;
         return rt;
-    }
-
-    private static RawImage AddPrint(RectTransform parent,string name)
-    {
-        var rt=AddRect(name,parent,new Vector2(.5f,.5f),new Vector2(.5f,.5f));
-        var image=rt.gameObject.AddComponent<RawImage>();
-        image.texture=Resources.Load<Texture2D>("RuruArt/UI/"+name);
-        image.enabled=image.texture!=null;
-        image.raycastTarget=false;
-        return image;
-    }
-
-    private void SetPrint(float alpha,float travel,int direction)
-    {
-        printGroup.alpha=effectsEnabled?Mathf.Clamp01(alpha):0f;
-        if(printGroup.alpha<=0f)return;
-        // Cover-fit at every aspect ratio. Independent print layers move
-        // at different rates; the backing fill always covers the viewport.
-        Vector2 size=cover.rect.size;
-        float height=Mathf.Max(size.y,size.x*9f/16f);
-        Vector2 full=new Vector2(height*16f/9f,height)*1.10f;
-        if(mainPrint!=null)
-        {
-            mainPrint.rectTransform.sizeDelta=full;
-            mainPrint.rectTransform.anchoredPosition=new Vector2(travel*52f*direction,0f);
-        }
-        if(accentPrint!=null)
-        {
-            accentPrint.rectTransform.sizeDelta=full;
-            accentPrint.rectTransform.anchoredPosition=new Vector2(travel*84f*direction,0f);
-        }
     }
 
     public static float LayerProgress(float progress,float delay)
@@ -248,76 +177,6 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         if(!opening&&effects)t=Mathf.Clamp01((t-.10f)/.90f);
         float v=Mathf.SmoothStep(0f,1f,t);
         return opening?1f-v:v;
-    }
-
-    private void CaptureVisuals(string sceneName,int direction,bool incoming)
-    {
-        RestoreVisuals();
-        if(!effectsEnabled)return;
-        if(sceneName=="TitleScene"&&incoming)return; // own authored title intro
-        string rootName;
-        string[] names;
-        if(sceneName=="TitleScene")
-        {
-            rootName="Canvas";
-            names=new[]{"Logo","MenuRoot/StartButton","MenuRoot/SettingsButton","MenuRoot/ExitButton"};
-        }
-        else if(sceneName=="SongSelectScene")
-        {
-            rootName="SongSelectCanvas";
-            names=new[]{"PageHeading","PageSubtitle","TrackCount","TrackListPanel",
-                "SelectedTrackPanel","BackToTitle","StoryLibraryButton","Footnote",
-                "TopRule","BottomRule"};
-        }
-        else return; // gameplay and story retain their own authored motion
-        Transform root=null;
-        foreach(var go in SceneManager.GetActiveScene().GetRootGameObjects())
-            if(go.name==rootName){root=go.transform;break;}
-        if(root==null)return;
-        var canvas=root.GetComponent<Canvas>();
-        Camera cam=canvas!=null&&canvas.renderMode!=RenderMode.ScreenSpaceOverlay?
-            canvas.worldCamera:null;
-        Vector2 viewport=new Vector2(Screen.width,Screen.height);
-        foreach(string name in names)
-        {
-            var rt=root.Find(name) as RectTransform;
-            if(rt==null||!rt.gameObject.activeInHierarchy)continue;
-            var group=rt.GetComponent<CanvasGroup>();
-            if(group==null)group=rt.gameObject.AddComponent<CanvasGroup>();
-            Vector2 point=RectTransformUtility.WorldToScreenPoint(cam,rt.TransformPoint(rt.rect.center));
-            Vector2 uv=NormalizeOrigin(point,viewport);
-            float delay=incoming?LayerDelay(uv,new Vector2(1f-transitionOrigin.x,transitionOrigin.y)):
-                LayerDelay(uv,transitionOrigin);
-            float distance=18f+28f*delay/.20f;
-            // Tiny, deliberate movement of actual authored UI, not a
-            // substitute layout or a second full-screen slide.
-            var offset=new Vector2((incoming?1f:-1f)*direction*distance,
-                (uv.y-.5f)*(incoming?12f:-12f));
-            visualLayers.Add(new VisualLayer{rect=rt,group=group,position=rt.anchoredPosition,
-                alpha=group.alpha,offset=offset,delay=delay});
-        }
-    }
-
-    private void ApplyVisuals(float progress,bool incoming)
-    {
-        foreach(var layer in visualLayers)
-        {
-            if(layer.rect==null||layer.group==null)continue;
-            float motion=LayerProgress(progress,layer.delay);
-            float amount=incoming?1f-motion:motion;
-            layer.rect.anchoredPosition=layer.position+layer.offset*amount;
-            layer.group.alpha=layer.alpha*(1f-amount);
-        }
-    }
-
-    private void RestoreVisuals()
-    {
-        foreach(var layer in visualLayers)
-        {
-            if(layer.rect!=null)layer.rect.anchoredPosition=layer.position;
-            if(layer.group!=null)layer.group.alpha=layer.alpha;
-        }
-        visualLayers.Clear();
     }
 
     public static bool IsGameplayDestination(string sceneName)
@@ -345,11 +204,14 @@ public sealed class SceneLoadingTransition : MonoBehaviour
     {
         switch(profile)
         {
-            case RuruTransitionMatte.Record: return opening?.30f:.24f;
-            case RuruTransitionMatte.Story: return opening?.23f:.19f;
-            case RuruTransitionMatte.Retry: return opening?.12f:.10f;
-            case RuruTransitionMatte.EnterPlay: return opening?.18f:.18f;
-            default: return opening?.26f:.18f;
+            // Intentional navigation rhythm: spend the time on visible
+            // motion, not an artificial loading hold. Retries stay shorter
+            // because gameplay already has its own power-on/countdown.
+            case RuruTransitionMatte.Record: return opening?.65f:.55f;
+            case RuruTransitionMatte.Story: return opening?.60f:.50f;
+            case RuruTransitionMatte.Retry: return opening?.36f:.36f;
+            case RuruTransitionMatte.EnterPlay: return opening?.48f:.48f;
+            default: return opening?.60f:.50f;
         }
     }
 
@@ -360,27 +222,47 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         return opening?1f-eased:eased;
     }
 
+    // The full reference plate is 2950 x 1080. Cover-fit relative to the
+    // 1920 x 1080 safe area keeps both slanted edges outside every viewport
+    // at the opaque handoff, including ultrawide and portrait windows.
+    public static Vector2 SinglePlateSize(Vector2 viewport)
+    {
+        float height=Mathf.Max(1f,Mathf.Max(viewport.y,viewport.x*1080f/1920f));
+        return new Vector2(height*2950f/1080f,height);
+    }
+
+    public static float SinglePlatePosition(Vector2 viewport,float progress,bool opening,int direction)
+    {
+        float extent=(Mathf.Max(0f,viewport.x)+SinglePlateSize(viewport).x)*.5f+2f;
+        float t=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(progress));
+        float sign=direction<0?-1f:1f;
+        return sign*extent*(opening?-t:1f-t);
+    }
+
     private void SetCover(float progress,bool opening,int direction,int profile)
     {
         float t=Mathf.Clamp01(progress);
-        coverGroup.alpha=CoverOpacity(t,opening,effectsEnabled);
-        // Retry and gameplay use a restrained exit to the original boot
-        // animation; the two print graphics never become a second shutter.
-        float strength=profile==RuruTransitionMatte.Retry?.30f:
-            profile==RuruTransitionMatte.EnterPlay?.58f:1f;
-        float travel=opening?-t:1f-t;
-        float alpha=opening?heldPrintAlpha:strength*Mathf.SmoothStep(0f,1f,t);
-        SetPrint(alpha,travel,direction);
+        bool opaque=opening?t<=0f:t>=1f;
+        bool transparent=opening?t>=1f:t<=0f;
+        coverFill.color=effectsEnabled?(Color)RuruTransitionMatte.SinglePlateInk:(Color)RuruConsoleUI.Ink;
+        // Endpoints do not depend on a texture or on whether a frame was
+        // skipped. The solid hold remains visible throughout real loading.
+        coverGroup.alpha=effectsEnabled?(opaque?1f:0f):CoverOpacity(t,opening,false);
+        bool moving=effectsEnabled&&!opaque&&!transparent;
+        singlePlate.enabled=moving;
+        if(!moving)return;
+        Vector2 viewport=cover.rect.size;
+        var rt=singlePlate.rectTransform;
+        Vector2 size=SinglePlateSize(viewport);
+        if(rt.sizeDelta!=size)rt.sizeDelta=size;
+        rt.anchoredPosition=new Vector2(SinglePlatePosition(viewport,t,opening,direction),0f);
     }
 
     private void UpdateLoadingText(float elapsed)
     {
         float t=Mathf.Clamp01((elapsed-LoadingTextDelaySeconds)/LoadingTextFadeSeconds);
         loadingTextGroup.alpha=Mathf.SmoothStep(0f,1f,t);
-        // The graphic is a transition, not extra loading-screen content.
-        SetPrint(heldPrintAlpha*(1f-loadingTextGroup.alpha),0f,1);
-        // Only real waits reveal the text. No fake percentage or extra hold.
-        if(loadingLabel!=null) loadingLabel.characterSpacing=Mathf.Lerp(10f,6f,t);
+        if(loadingLabel!=null)loadingLabel.characterSpacing=Mathf.Lerp(10f,6f,t);
     }
 
     private void SetLoadingTitle(string destination)
@@ -395,26 +277,23 @@ public sealed class SceneLoadingTransition : MonoBehaviour
 
     private IEnumerator Wipe(bool opening,int direction,int profile)
     {
+        // Slow only the authored wipe. Reduced effects retains its original
+        // quick fade; actual loading and gameplay handoff are unchanged.
         float seconds=effectsEnabled?TransitionSeconds(profile,opening):.12f;
         float elapsed=0f;
         float initialTextAlpha=loadingTextGroup.alpha;
-        ApplyVisuals(0f,opening);
         SetCover(0f,opening,direction,profile);
         while(elapsed<seconds)
         {
             yield return null;
             elapsed+=Time.unscaledDeltaTime;
             float t=Mathf.Clamp01(elapsed/seconds);
-            ApplyVisuals(t,opening);
             SetCover(t,opening,direction,profile);
             if(opening)loadingTextGroup.alpha=initialTextAlpha*(1f-Mathf.Clamp01(t*3f));
         }
-        ApplyVisuals(1f,opening);
         SetCover(1f,opening,direction,profile);
-        if(opening)RestoreVisuals();
-        // Guarantee that the fully opaque endpoint was rendered before any
-        // scene activation; keep input blocked until the reveal finishes.
-        else yield return null;
+        // Render one fully opaque frame before any scene activation.
+        if(!opening)yield return null;
     }
 
     private IEnumerator ChangeScene(string sceneName)
@@ -429,22 +308,22 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         overlayGroup.alpha=1f;
         loadingTextGroup.alpha=0f;
         SetLoadingTitle(sceneName);
-        CaptureVisuals(from,direction,false);
         SetCover(0f,false,direction,profile);
         loadingCanvas.enabled=true;
         yield return Wipe(false,direction,profile);
-        heldPrintAlpha=printGroup.alpha;
-        // Restore the authored UI underneath the completely opaque cover.
-        RestoreVisuals();
         // Activate only after a full opaque frame; actual loading time is
         // never padded with an artificial loading hold.
-        AsyncOperation operation=SceneManager.LoadSceneAsync(sceneName);
+        AsyncOperation operation=null;
+        try { operation=SceneManager.LoadSceneAsync(sceneName); }
+        catch(System.Exception ex) { Debug.LogException(ex); }
         if(operation==null)
         {
             Debug.LogError("[SceneLoading] Could not begin loading: "+sceneName);
             revealing=true;
             yield return Wipe(true,direction,profile);
             revealing=false;
+            singlePlate.enabled=false;
+            loadingTextGroup.alpha=0f;
             loadingCanvas.enabled=false;
             running=null;
             yield break;
@@ -488,13 +367,11 @@ public sealed class SceneLoadingTransition : MonoBehaviour
         }
         else
         {
-            heldPrintAlpha=printGroup.alpha;
-            CaptureVisuals(sceneName,direction,true);
             revealing=true;
             yield return Wipe(true,direction,profile);
         }
 
-        RestoreVisuals();
+        singlePlate.enabled=false;
         revealing=false;
         loadingCanvas.enabled=false;
         loadingTextGroup.alpha=0f;

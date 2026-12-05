@@ -173,12 +173,46 @@ public sealed class RuruFlowPolishEditModeTests
         }
         if (hasJacket)
         {
-            Assert.AreEqual(320f, slots[0].width * 1920f, .01f);
-            Assert.AreEqual(320f, slots[0].height * 1080f, .01f);
+            Assert.AreEqual(440f, slots[0].width * 1920f, .01f);
+            Assert.AreEqual(440f, slots[0].height * 1080f, .01f);
         }
         else Assert.AreEqual(Rect.zero, slots[0]);
         if (!hasArtist) Assert.AreEqual(Rect.zero, slots[3]);
         Assert.AreEqual(.5f, (slots[first].yMax + slots[last].yMin) * .5f, .035f);
+    }
+
+    [Test]
+    public void SongIntroductionUsesNeutralFrameAndPrintedCaption()
+    {
+        var type=RuntimeType("MouseBootSequenceUI");
+        var build=type.GetMethod("BuildSongIntroJacket",BindingFlags.Static|BindingFlags.NonPublic);
+        Assert.IsNotNull(build);
+        var host=new GameObject("IntroArtTest",typeof(RectTransform));
+        try
+        {
+            var jacket=UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image2/SongJaket/Lemon_Soda_J.png");
+            Assert.IsNotNull(jacket);
+            build.Invoke(null,new object[]{host.transform,new Rect(.3f,.3f,.4f,.4f),jacket});
+            var frame=host.transform.Find("TrackIntroductionJacket/JacketFrame").GetComponent("Image");
+            var art=host.transform.Find("TrackIntroductionJacket/JacketArtwork").GetComponent("Image");
+            Assert.AreEqual("Assets/Resources/RuruArt/UI/SongSelect/09_Jacket_Normal.png",
+                UnityEditor.AssetDatabase.GetAssetPath(frame.GetType().GetProperty("sprite").GetValue(frame) as Sprite));
+            Assert.AreSame(jacket,art.GetType().GetProperty("sprite").GetValue(art));
+            Assert.IsFalse((bool)frame.GetType().GetProperty("raycastTarget").GetValue(frame));
+            Assert.IsFalse((bool)art.GetType().GetProperty("raycastTarget").GetValue(art));
+            var layout=(Rect[])type.GetMethod("SongIntroLayout").Invoke(null,new object[]{true,true});
+            type.GetMethod("BuildSongIntroCaption",BindingFlags.Static|BindingFlags.NonPublic)
+                .Invoke(null,new object[]{host.transform,layout,true});
+            var caption=(RectTransform)host.transform.Find("TrackIntroductionCaption");
+            Assert.IsNotNull(caption);
+            Assert.Less(caption.anchorMin.y,layout[3].yMin);
+            Assert.Greater(caption.anchorMax.y,layout[1].yMax);
+            Assert.Less(caption.anchorMax.y,layout[0].yMin);
+            var plate=caption.GetComponent("Image");
+            Assert.AreEqual("Assets/Resources/RuruArt/UI/Result/07_Outcome.png",
+                UnityEditor.AssetDatabase.GetAssetPath(plate.GetType().GetProperty("sprite").GetValue(plate) as Sprite));
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
     }
 
     [TestCase(0f,true,true,true,false)]
@@ -230,9 +264,9 @@ public sealed class RuruFlowPolishEditModeTests
         float height=(float)type.GetField("MovementProfileHeight").GetRawConstantValue();
         float diameter=(float)type.GetField("MovementProfileDiameter").GetRawConstantValue();
         float body=(float)type.GetField("MovementProfileBodySize").GetRawConstantValue();
-        Assert.AreEqual(640f,width);
-        Assert.AreEqual(156f,height);
-        Assert.AreEqual(112f,diameter);
+        Assert.AreEqual(736f,width);
+        Assert.AreEqual(180f,height);
+        Assert.AreEqual(129f,diameter);
         Assert.GreaterOrEqual(body*2f/3f,20f);
         Assert.Less(64f+width,1920f-64f-440f);
         Assert.Less(diameter,height);
@@ -260,6 +294,24 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(expected,method.Invoke(null,new object[]{line,finished,auto,distance}));
     }
 
+    [Test]
+    public void TutorialSettingsReplayRequestIsOneShot()
+    {
+        var type=RuntimeType("MouseTutorialController");
+        var request=type.GetMethod("RequestStoryFreeReplay");
+        var consume=type.GetMethod("ConsumeStoryFreeReplay");
+        try
+        {
+            request.Invoke(null,new object[]{true});
+            Assert.IsTrue((bool)consume.Invoke(null,null));
+            Assert.IsFalse((bool)consume.Invoke(null,null));
+            request.Invoke(null,new object[]{true});
+            request.Invoke(null,new object[]{false});
+            Assert.IsFalse((bool)consume.Invoke(null,null));
+        }
+        finally{request.Invoke(null,new object[]{false});}
+    }
+
     [TestCase(null,false)]
     [TestCase(" ",false)]
     [TestCase(" Lulu In Beat ",false)]
@@ -274,4 +326,111 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(visible,method.Invoke(null,new object[]{artist}));
     }
 
+
+    [TestCase(null,null,"","",true)]
+    [TestCase("","","","ㅅ",true)]
+    [TestCase("","ㅅ","","소",true)]
+    [TestCase("","소","","솜",true)]
+    [TestCase("","솜","솜","ㄱ",true)]
+    [TestCase("솜","ㄱ","솜","겨",true)]
+    [TestCase("솜","겨","솜","",true)]
+    [TestCase("솜","겨","솜","겨",false)]
+    [TestCase("","か","","かな",true)]
+    [TestCase("","かな","","仮名",true)]
+    [TestCase("","ni","","你",true)]
+    [TestCase("Beat ","","Beat ","박",true)]
+    [TestCase("A","","AB","",true)]
+    [TestCase("AB","","AB","",false)]
+    public void SongSearchRefreshesOnUncommittedCompositionChanges(string before,string composingBefore,
+        string after,string composingAfter,bool expected)
+    {
+        var method=RuntimeType("SongSelectBrowseUI").GetMethod("SearchLabelNeedsRefresh");
+        Assert.IsNotNull(method);
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{before,composingBefore,after,composingAfter}));
+    }
+
+    [TestCase(20f,20f,.18f)]
+    [TestCase(100f,20f,.18f)]
+    [TestCase(132f,20f,.59f)]
+    [TestCase(164f,20f,1f)]
+    [TestCase(-84f,20f,1f)]
+    [TestCase(20f,132f,.59f)]
+    public void TutorialPanelFadesNearActualPinoBounds(float x,float y,float expected)
+    {
+        var method=RuntimeType("MouseTutorialController").GetMethod("PracticePanelTargetAlpha");
+        Assert.IsNotNull(method);
+        var panel=new Rect(0f,0f,100f,100f);
+        var pino=new Rect(x,y,20f,20f);
+        Assert.AreEqual(expected,(float)method.Invoke(null,new object[]{panel,pino}),.0001f);
+    }
+
+    [TestCase("TitleScene","SongSelectScene",.55f,.65f)]
+    [TestCase("SongSelectScene","StoryScene",.50f,.60f)]
+    [TestCase("Mouse","SongSelectScene",.50f,.60f)]
+    [TestCase("SongSelectScene","Mouse",.48f,.48f)]
+    [TestCase("Mouse","Mouse",.36f,.36f)]
+    [TestCase("TitleScene","Tutorial",.48f,.48f)]
+    public void SceneTransitionUsesDeliberateNavigationPacing(string from,string to,float closing,float opening)
+    {
+        var type=RuntimeType("SceneLoadingTransition");
+        var profile=type.GetMethod("TransitionProfile",BindingFlags.Public|BindingFlags.Static);
+        var seconds=type.GetMethod("TransitionSeconds",BindingFlags.Public|BindingFlags.Static);
+        Assert.IsNotNull(profile);
+        Assert.IsNotNull(seconds);
+        int p=(int)profile.Invoke(null,new object[]{from,to});
+        Assert.AreEqual(closing,(float)seconds.Invoke(null,new object[]{p,false}),.0001f);
+        Assert.AreEqual(opening,(float)seconds.Invoke(null,new object[]{p,true}),.0001f);
+    }
+
+    [TestCase(1920f,1080f)]
+    [TestCase(1280f,720f)]
+    [TestCase(2560f,1440f)]
+    [TestCase(2560f,1080f)]
+    [TestCase(1024f,768f)]
+    [TestCase(720f,1280f)]
+    public void SingleWipePlateCoversViewportAndHasExactEndpoints(float width,float height)
+    {
+        var type=RuntimeType("SceneLoadingTransition");
+        var sizeMethod=type.GetMethod("SinglePlateSize",BindingFlags.Public|BindingFlags.Static);
+        var positionMethod=type.GetMethod("SinglePlatePosition",BindingFlags.Public|BindingFlags.Static);
+        Assert.IsNotNull(sizeMethod);
+        Assert.IsNotNull(positionMethod);
+        var viewport=new Vector2(width,height);
+        var size=(Vector2)sizeMethod.Invoke(null,new object[]{viewport});
+        Assert.GreaterOrEqual(size.y,height);
+        // Dark ink is the intersection of top and bottom edges of the
+        // reference SVG. It must cover the viewport without relying on lips.
+        float inkLeft=size.x*(423f/2950f-.5f);
+        float inkRight=size.x*(2517f/2950f-.5f);
+        Assert.LessOrEqual(inkLeft,-width*.5f);
+        Assert.GreaterOrEqual(inkRight,width*.5f);
+        foreach(int direction in new[]{-1,1})
+        {
+            System.Func<float,bool,float> pos=(t,opening)=>
+                (float)positionMethod.Invoke(null,new object[]{viewport,t,opening,direction});
+            float extent=(width+size.x)*.5f;
+            Assert.Greater(direction*pos(0f,false),extent);
+            Assert.AreEqual(0f,pos(1f,false),.001f);
+            Assert.AreEqual(0f,pos(0f,true),.001f);
+            Assert.Less(direction*pos(1f,true),-extent);
+            // A stalled frame can overshoot the whole animation; clamping
+            // still reaches the exact fully covered/fully transparent pose.
+            Assert.AreEqual(0f,pos(2.5f,false),.001f);
+            Assert.AreEqual(pos(1f,true),pos(2.5f,true),.001f);
+            float previous=direction*pos(0f,false);
+            for(int i=1;i<=30;i++)
+            {
+                float next=direction*pos(i/30f,false);
+                Assert.LessOrEqual(next,previous+.001f);
+                previous=next;
+            }
+            previous=direction*pos(0f,true);
+            for(int i=1;i<=30;i++)
+            {
+                float next=direction*pos(i/30f,true);
+                Assert.LessOrEqual(next,previous+.001f);
+                previous=next;
+            }
+        }
+    }
 }

@@ -575,13 +575,15 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.IsNotNull(stats.Find("ScoreDisplay/NewRecord"));
             Assert.AreEqual(1f,outcome.GetComponent<CanvasGroup>().alpha);
             Assert.IsNotNull(title);
+            Assert.IsNull(stats.Find("ResultJacket"),"Result header must not contain the introduction jacket");
+            Assert.That(title.anchorMin.x,Is.EqualTo(.135f).Within(.0001f));
             Assert.AreEqual(title.anchorMin.y,outcome.anchorMin.y,.0001f);
             Assert.AreEqual(title.anchorMax.y,outcome.anchorMax.y,.0001f);
             Assert.Less(title.anchorMax.x,outcome.anchorMin.x,"Song title and result status need separate space");
             var scoreStyle=stats.Find("ScoreDisplay/ScoreValue").GetComponent("TextMeshProUGUI");
             var rankStyle=stats.Find("ScoreDisplay/RankBadge/RankValue").GetComponent("TextMeshProUGUI");
             var scoreCaption=stats.Find("ScoreDisplay/ScoreCaption").GetComponent("TextMeshProUGUI");
-            Assert.AreEqual("Bold",scoreStyle.GetType().GetProperty("fontStyle").GetValue(scoreStyle).ToString());
+            Assert.AreEqual("Normal",scoreStyle.GetType().GetProperty("fontStyle").GetValue(scoreStyle).ToString());
             StringAssert.Contains("Italic",rankStyle.GetType().GetProperty("fontStyle").GetValue(rankStyle).ToString());
             Assert.Greater((float)rankStyle.GetType().GetProperty("fontSizeMax").GetValue(rankStyle),
                 (float)scoreStyle.GetType().GetProperty("fontSizeMax").GetValue(scoreStyle));

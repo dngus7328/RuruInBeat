@@ -1375,8 +1375,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 var badge=rowRankBadges[i];
                 badge.gameObject.SetActive(i==CarouselCenterSlot);
                 badge.preserveAspect=true;
-                // Inset into the artwork aperture, not over the double frame.
-                Place(badge.rectTransform,.72f,.72f,.86f,.86f);
+                // Large selected-rank stamp bridges the top-right rim.
+                // It stays within the central slot's horizontal footprint.
+                Place(badge.rectTransform,.70f,.73f,.98f,1.01f);
             }
         }
         // Fixed stage overlay: never inherits a sliding cartridge's size
@@ -1385,7 +1386,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             SongSelectAuthoredArt.Load("10_Selection_Marker"),Vector2.zero,Vector2.one);
         if(fixedSelectionArrow!=null)
         {
-            PlacePixels(fixedSelectionArrow.rectTransform,918,158,84,84);
+            PlacePixels(fixedSelectionArrow.rectTransform,918,180,84,84);
             fixedSelectionArrow.preserveAspect=true;
             fixedSelectionArrow.rectTransform.localRotation=Quaternion.Euler(0,0,-90f);
             fixedSelectionArrow.enabled=false;
@@ -2012,7 +2013,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if (previewSource != null)
             previewSource.Stop();
-        MouseModeSongSelection.ChooseWithLanguage(chart, TitleLanguage);
+        MouseModeSongSelection.ChooseWithArtwork(chart,TitleLanguage,CurrentSong!=null?CurrentSong.jacket:null);
         if (!SceneLoadingTransition.Load(gameplaySceneName))
         {
             // Failed transition: do not leave the menu permanently locked.
