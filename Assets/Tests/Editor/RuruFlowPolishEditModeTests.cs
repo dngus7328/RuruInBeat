@@ -327,6 +327,21 @@ public sealed class RuruFlowPolishEditModeTests
     }
 
 
+    [TestCase(20f,20f,.18f)]
+    [TestCase(100f,20f,.18f)]
+    [TestCase(132f,20f,.59f)]
+    [TestCase(164f,20f,1f)]
+    [TestCase(-84f,20f,1f)]
+    [TestCase(20f,132f,.59f)]
+    public void TutorialPanelFadesNearActualPinoBounds(float x,float y,float expected)
+    {
+        var method=RuntimeType("MouseTutorialController").GetMethod("PracticePanelTargetAlpha");
+        Assert.IsNotNull(method);
+        var panel=new Rect(0f,0f,100f,100f);
+        var pino=new Rect(x,y,20f,20f);
+        Assert.AreEqual(expected,(float)method.Invoke(null,new object[]{panel,pino}),.0001f);
+    }
+
     [TestCase("TitleScene","SongSelectScene",.55f,.65f)]
     [TestCase("SongSelectScene","StoryScene",.50f,.60f)]
     [TestCase("Mouse","SongSelectScene",.50f,.60f)]
