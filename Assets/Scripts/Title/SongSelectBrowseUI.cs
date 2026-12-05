@@ -53,6 +53,68 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
 
     public bool SearchFocused => search != null && search.isFocused;
 
+    private bool carouselMounted;
+    private Sprite carouselDropdown;
+    private Color carouselInk;
+    public bool CarouselFilterOpen => filterPanel != null && filterPanel.gameObject.activeSelf;
+    private static void CarouselPlace(RectTransform r,Transform parent,float x,float y,float w,float h)
+    {
+        r.SetParent(parent,false);
+        r.anchorMin=r.anchorMax=new Vector2(0,1);r.pivot=new Vector2(.5f,.5f);
+        r.anchoredPosition=new Vector2(x+w*.5f,-y-h*.5f);r.sizeDelta=new Vector2(w,h);
+        r.localScale=Vector3.one;r.localRotation=Quaternion.identity;
+    }
+    private static void CarouselCaption(TMP_Text label,float max,Color ink)
+    {
+        if(label==null)return;
+        label.color=ink;label.enableAutoSizing=true;label.fontSizeMax=max;label.fontSizeMin=17;
+        label.enableWordWrapping=false;label.overflowMode=TextOverflowModes.Overflow;
+    }
+    public void MountCarouselControls(RectTransform root,Sprite searchArt,Sprite dropdownArt,Color ink)
+    {
+        carouselMounted=true;carouselDropdown=dropdownArt;carouselInk=ink;
+        if(search!=null)
+        {
+            CarouselPlace((RectTransform)search.transform,root,940,29,304,56);
+            if(searchBackground!=null){searchBackground.sprite=searchArt;searchBackground.type=Image.Type.Simple;searchBackground.color=Color.white;}
+            if(search.textViewport!=null)CarouselPlace(search.textViewport,search.transform,65,5,215,46);
+            CarouselCaption(search.textComponent,24,ink);
+            CarouselCaption(searchPlaceholder,22,new Color32(111,91,124,255));
+            search.caretColor=ink;search.customCaretColor=true;
+        }
+        if(sortButton!=null)
+        {
+            CarouselPlace((RectTransform)sortButton.transform,root,1254,29,212,56);
+            var face=sortButton.targetGraphic as Image;
+            if(face!=null){face.sprite=dropdownArt;face.type=Image.Type.Simple;face.color=Color.white;}
+            if(sortCaption!=null)CarouselPlace(sortCaption.rectTransform,sortButton.transform,20,4,151,46);
+            CarouselCaption(sortCaption,24,ink);
+        }
+        if(filterToggle!=null)
+        {
+            CarouselPlace((RectTransform)filterToggle.transform,root,1478,29,212,56);
+            var face=filterToggle.targetGraphic as Image;
+            if(face!=null){face.sprite=dropdownArt;face.type=Image.Type.Simple;face.color=Color.white;}
+            if(filterToggleCaption!=null)CarouselPlace(filterToggleCaption.rectTransform,filterToggle.transform,20,4,151,46);
+            CarouselCaption(filterToggleCaption,24,ink);
+        }
+        if(filterPanel!=null)
+        {
+            CarouselPlace(filterPanel,root,1190,96,500,330);
+            filterRestPosition=filterPanel.anchoredPosition;
+            filterPanel.SetAsLastSibling();
+        }
+        if(emptyCaption!=null)
+        {
+            CarouselPlace(emptyCaption.rectTransform,root,510,420,900,100);
+            CarouselCaption(emptyCaption,30,Color.white);
+        }
+        if(prevPage!=null)prevPage.gameObject.SetActive(false);
+        if(nextPage!=null)nextPage.gameObject.SetActive(false);
+        if(pageCaption!=null)pageCaption.gameObject.SetActive(false);
+    }
+
+
     private void SetSearchFocusAppearance(bool focused)
     {
         if (searchBackground != null)
@@ -215,6 +277,11 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
                 background.sprite=levelActive||bpmActive||rankActive ? RuruConsoleUI.MainKey : RuruConsoleUI.AltKey;
             if(background != null) background.color=Color.white;
             if(filterToggleCaption!=null) filterToggleCaption.color=levelActive||bpmActive||rankActive ? RuruConsoleUI.Ink : RuruConsoleUI.Paper;
+            if(carouselMounted)
+            {
+                if(background!=null){background.sprite=carouselDropdown;background.type=Image.Type.Simple;background.color=levelActive||bpmActive||rankActive?(Color)new Color32(255,180,224,255):Color.white;}
+                if(filterToggleCaption!=null)filterToggleCaption.color=carouselInk;
+            }
         }
 
         int selected = levelMin >= 11 ? 3 : levelMin >= 6 ? 2 :
@@ -238,7 +305,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if(pageCaption != null)
             pageCaption.text=(page+1).ToString("00")+" / "+
                 Mathf.Max(1,pageCount).ToString("00");
-        bool manyPages=pageCount>1;
+        bool manyPages=!carouselMounted&&pageCount>1;
         if(prevPage != null)
         {
             prevPage.gameObject.SetActive(manyPages);
