@@ -1327,7 +1327,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             TextAt(selectedLevel,855,946,164,55,32,ink);
             TextAt(selectedBpm,1048,940,270,66,34,ink);
             if(selectedBpm!=null)selectedBpm.alignment=TextAlignmentOptions.MidlineLeft;
-            TextAt(bestRecord,630,700,660,64,54,RuruConsoleUI.Paper);
+            TextAt(bestRecord,1240,110,608,86,68,RuruConsoleUI.Paper);
+            if(bestRecord!=null)bestRecord.alignment=TextAlignmentOptions.MidlineRight;
             if(bestRecord!=null)
             {
                 bestRecord.outlineColor=new Color32(36,29,52,255);
@@ -1384,7 +1385,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             SongSelectAuthoredArt.Load("10_Selection_Marker"),Vector2.zero,Vector2.one);
         if(fixedSelectionArrow!=null)
         {
-            PlacePixels(fixedSelectionArrow.rectTransform,918,128,84,84);
+            PlacePixels(fixedSelectionArrow.rectTransform,918,158,84,84);
             fixedSelectionArrow.preserveAspect=true;
             fixedSelectionArrow.rectTransform.localRotation=Quaternion.Euler(0,0,-90f);
             fixedSelectionArrow.enabled=false;
