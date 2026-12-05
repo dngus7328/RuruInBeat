@@ -35,6 +35,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     private bool analysisFailed;
     private AudioSource cycleMusic;
     private double cycleTrackStart;
+    private int waitLoopSample=-1;
+    private bool warnedNoGrid;
     private int streak;
     private bool running;
     // Same production travel baseline and ring scale; the note is scaled down
@@ -104,7 +106,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         if(clip!=analyzedClip)
         {
             if(analysis!=null)StopCoroutine(analysis);
-            analysis=null;analyzedClip=clip;onsetEnvelope=null;analysisFailed=false;
+            analysis=null;analyzedClip=clip;onsetEnvelope=null;analysisFailed=false;waitLoopSample=-1;warnedNoGrid=false;
         }
         if(clip!=null&&onsetEnvelope==null&&!analysisFailed)
         {
@@ -116,7 +118,10 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         for(int i=0;i<beats.Length;i++)beats[i]=2.9f+.5f*i;
         if(clip!=null&&music.isPlaying&&onsetEnvelope!=null)
         {
-            double trackTime=music.timeSamples/(double)clip.frequency;
+            int sample=music.timeSamples;
+            if(waitLoopSample>=0&&sample>=waitLoopSample)return false;
+            waitLoopSample=-1;
+            double trackTime=sample/(double)clip.frequency;
             int center=Mathf.RoundToInt((float)(trackTime/envelopeStep));
             if(TryEstimateBeatGrid(onsetEnvelope,envelopeStep,center,out float interval,out float phase))
             {
@@ -124,11 +129,12 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
                 double last=first+interval*(beats.Length-1);
                 // Do not straddle the BGM loop with a guessed beat. Wait for
                 // its next real sample cycle instead.
-                if(last+.85d>=clip.length)return false;
+                if(last+.85d>=clip.length){waitLoopSample=sample;return false;}
                 for(int i=0;i<beats.Length;i++)beats[i]=(float)(first-trackTime+interval*i);
                 period=beats[beats.Length-1]+.85f;
                 cycleMusic=music;cycleTrackStart=trackTime;
             }
+            else if(!warnedNoGrid){warnedNoGrid=true;Debug.LogWarning("[SettingsPreview] No reliable local BGM beat grid; using free practice.");}
         }
         start=AudioSettingsClock();completedAt=-1d;streak=0;result.text="";combo.text="";
         result.alpha=1f;
@@ -248,6 +254,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     {
         StopPractice();
         if(analysis!=null){StopCoroutine(analysis);analysis=null;}
+        waitLoopSample=-1;
     }
     private void Update()
     {
