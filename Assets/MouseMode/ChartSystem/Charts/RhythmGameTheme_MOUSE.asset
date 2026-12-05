@@ -1561,7 +1561,7 @@ MonoBehaviour:
     - beat: 123.954632
       patternId: laser|x=0.5|angle=-9|sweep=0|width=0.116|warning=2.44043|duration=3.24115
     - beat: 138.616436
-      patternId: laser|x=0.3|angle=12|sweep=0|width=0.085|warning=2.47917|duration=2.03519
+      patternId: laser|x=0.3|angle=34|sweep=-56|width=0.085|warning=2.47917|duration=2.03519
     - beat: 150.6978494
       patternId: music_fan|source=0.65|lanes=13|flight=2|pulses=3|gapx=0.37|gapwidth=0.48|drift=0.025|p1=1.1277796|p2=2.1388916
     - beat: 170.8320459
