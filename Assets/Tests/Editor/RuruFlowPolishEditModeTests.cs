@@ -309,6 +309,24 @@ public sealed class RuruFlowPolishEditModeTests
     }
 
 
+    [TestCase("TitleScene","SongSelectScene",.55f,.65f)]
+    [TestCase("SongSelectScene","StoryScene",.50f,.60f)]
+    [TestCase("Mouse","SongSelectScene",.50f,.60f)]
+    [TestCase("SongSelectScene","Mouse",.48f,.48f)]
+    [TestCase("Mouse","Mouse",.36f,.36f)]
+    [TestCase("TitleScene","Tutorial",.48f,.48f)]
+    public void SceneTransitionUsesDeliberateNavigationPacing(string from,string to,float closing,float opening)
+    {
+        var type=RuntimeType("SceneLoadingTransition");
+        var profile=type.GetMethod("TransitionProfile",BindingFlags.Public|BindingFlags.Static);
+        var seconds=type.GetMethod("TransitionSeconds",BindingFlags.Public|BindingFlags.Static);
+        Assert.IsNotNull(profile);
+        Assert.IsNotNull(seconds);
+        int p=(int)profile.Invoke(null,new object[]{from,to});
+        Assert.AreEqual(closing,(float)seconds.Invoke(null,new object[]{p,false}),.0001f);
+        Assert.AreEqual(opening,(float)seconds.Invoke(null,new object[]{p,true}),.0001f);
+    }
+
     [TestCase(1920f,1080f)]
     [TestCase(1280f,720f)]
     [TestCase(2560f,1440f)]
