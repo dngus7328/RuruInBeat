@@ -1010,15 +1010,20 @@ public sealed class MouseSixSongScenePlayModeTests
             Assert.Greater(badges.Length,0);
             string status=(string)refresh.Invoke(menu,null);
             Assert.IsFalse(status.Contains("표시 오류"),status);
+            bool carousel=menu.transform.Find("SongSelectCarousel")!=null;
+            int shown=0;
             for(int i=0;i<Math.Min(count,badges.Length);i++)
             {
                 var badge=badges.GetValue(i) as Behaviour;
                 Assert.IsNotNull(badge);
+                if(carousel&&!badge.gameObject.activeInHierarchy)continue;
                 Assert.IsTrue(badge.isActiveAndEnabled,status);
+                shown++;
                 var sprite=badge.GetType().GetProperty("sprite").GetValue(badge) as Sprite;
                 Assert.IsNotNull(sprite);
                 Assert.AreEqual("Assets/Image2/Rank_AP.png",AssetDatabase.GetAssetPath(sprite));
             }
+            if(carousel)Assert.Greater(shown,0);
             var detail=Field(type,"bestRankBadge").GetValue(menu) as Behaviour;
             var record=Field(type,"bestRecord").GetValue(menu) as Component;
             Assert.IsNotNull(detail);
@@ -1041,6 +1046,35 @@ public sealed class MouseSixSongScenePlayModeTests
         Assert.Ignore("Editor-only QA preview.");
         yield break;
 #endif
+    }
+
+
+    [UnityTest]
+    public IEnumerator SongSelectCarouselUsesImportedSpritesAndStopsAtBothEnds()
+    {
+        yield return SceneManager.LoadSceneAsync("SongSelectScene",LoadSceneMode.Single);
+        yield return null;
+        var type=RuntimeType("SongSelectMenuUI");
+        var menu=UnityEngine.Object.FindObjectOfType(type) as MonoBehaviour;
+        Assert.IsNotNull(menu);
+        var root=menu.transform.Find("SongSelectCarousel");
+        Assert.IsNotNull(root,"Uploaded carousel sprites must load.");
+        Assert.IsFalse(menu.transform.Find("TrackListPanel").gameObject.activeSelf);
+        var slot=type.GetMethod("CarouselSlotIndex",BindingFlags.Public|BindingFlags.Static);
+        Assert.IsNotNull(slot);
+        Assert.AreEqual(-1,slot.Invoke(null,new object[]{0,-1,6}));
+        Assert.AreEqual(-1,slot.Invoke(null,new object[]{5,1,6}));
+        Assert.AreEqual(2,slot.Invoke(null,new object[]{0,2,6}));
+        Assert.AreEqual(-1,slot.Invoke(null,new object[]{0,0,0}));
+        var select=type.GetMethod("SelectTrack",BindingFlags.NonPublic|BindingFlags.Instance);
+        var move=type.GetMethod("MoveCarousel",BindingFlags.NonPublic|BindingFlags.Instance);
+        int count=(int)type.GetProperty("MatchCount").GetValue(menu);
+        Assert.GreaterOrEqual(count,1);
+        select.Invoke(menu,new object[]{0});move.Invoke(menu,new object[]{-1});
+        Assert.AreEqual(0,type.GetProperty("ArcadeSelectedIndex").GetValue(menu));
+        select.Invoke(menu,new object[]{count-1});move.Invoke(menu,new object[]{1});
+        Assert.AreEqual(count-1,type.GetProperty("ArcadeSelectedIndex").GetValue(menu));
+        Assert.IsNotNull(root.Find("PreviousSong"));Assert.IsNotNull(root.Find("NextSong"));
     }
 
 }
