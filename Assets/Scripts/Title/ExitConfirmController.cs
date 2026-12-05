@@ -162,7 +162,7 @@ public class ExitConfirmController : MonoBehaviour
         var image=button.targetGraphic as Image;
         if(image!=null){image.sprite=RuruSettingsPopLayout.Asset(primary?"02_Action_Selected":"02_Action_Normal");image.type=Image.Type.Simple;image.color=Color.white;}
         foreach(var label in button.GetComponentsInChildren<TMP_Text>(true))
-        {label.color=primary?RuruConsoleUI.Paper:RuruConsoleUI.Ink;RuruConsoleUI.StyleActionCaption(label,32f);}
+        {label.color=RuruConsoleUI.Ink;RuruConsoleUI.StyleActionCaption(label,32f);}
         RuruSettingsButtonFeedback.Attach(button);
     }
 
