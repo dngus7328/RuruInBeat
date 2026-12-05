@@ -469,6 +469,12 @@ public sealed class MouseSixSongScenePlayModeTests
                     Assert.That(bounds.center.x,Is.EqualTo(rect.rect.center.x).Within(16f),path+" optical center");
                 }
                 AssertInsetCaption("SettingsPopChrome/Title",474f);
+                var titleRect=(RectTransform)window.Find("SettingsPopChrome/Title");
+                Assert.AreEqual(new Vector2(.5f,.5f),titleRect.pivot);
+                Assert.AreEqual(new Vector2(449f,-67f),titleRect.anchoredPosition);
+                Assert.That(Mathf.DeltaAngle(titleRect.localEulerAngles.z,5.3f),Is.EqualTo(0f).Within(.01f));
+                Assert.That(Mathf.DeltaAngle(window.Find("ContentRoot/GamePage/SettingsPlayPreview/PreviewCaption").localEulerAngles.z,0f),
+                    Is.EqualTo(0f).Within(.01f));
                 AssertInsetCaption("ContentRoot/GamePage/SettingsPlayPreview/PreviewCaption",330f);
                 foreach(string tab in new[]{"SoundButton","GameButton","DisplayButton","ControlButton","EtcButton"})
                     AssertInsetCaption("CategoryArea/"+tab+"/Label",232f);
