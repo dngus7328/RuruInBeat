@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// Search, level filters, sorting and six-slot page navigation for the
@@ -39,6 +40,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     private TMP_Text[] rankCaptions;
     private TMP_Text rankHeading;
     private bool eventsBound;
+    private string lastSearchCommitted, lastSearchComposition;
     private SongSelectLanguage language;
 
     private static readonly Color Field = new Color(.145f,.125f,.194f,1f);
@@ -597,6 +599,39 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
 
         filterPanel.SetAsLastSibling();
         filterPanel.gameObject.SetActive(false);
+    }
+
+    // TMP 3.0.x can miss a composition-only change between key events.
+    // Refresh its own label, never write unfinished IME text into field.text:
+    // TMP still owns insertion, selection, cancellation and the real caret.
+    private void LateUpdate()
+    {
+        if(!SearchFocused || search.textComponent==null)
+        {
+            lastSearchCommitted=null;
+            lastSearchComposition=null;
+            return;
+        }
+
+        var events=EventSystem.current;
+        var module=events!=null?events.currentInputModule:null;
+        var input=module!=null?module.input:null;
+        string composition=(input!=null?input.compositionString:Input.compositionString)??"";
+        string committed=search.text??"";
+        if(!SearchLabelNeedsRefresh(lastSearchCommitted,lastSearchComposition,committed,composition))
+            return;
+
+        lastSearchCommitted=committed;
+        lastSearchComposition=composition;
+        RuruConsoleUI.EnsureGlyphs(search.textComponent.font,committed+composition);
+        search.ForceLabelUpdate();
+    }
+
+    public static bool SearchLabelNeedsRefresh(string previousCommitted,string previousComposition,
+        string committed,string composition)
+    {
+        return !string.Equals(previousCommitted,committed,System.StringComparison.Ordinal) ||
+            !string.Equals(previousComposition,composition,System.StringComparison.Ordinal);
     }
 
     private void Update()
