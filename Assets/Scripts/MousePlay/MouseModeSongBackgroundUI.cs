@@ -23,6 +23,14 @@ public sealed class MouseModeSongBackgroundUI : MonoBehaviour
         typeof(MouseModeChartPlayer).GetField("chartAsset",
             BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
 
+    public const float ReadabilitySaturation = .45f;
+    public const float ReadabilityDetail = .65f;
+    public const float ReadabilityFloor = .018f;
+    private Material readabilityMaterial;
+    private Material originalMaterial;
+    private Color originalTint;
+    private bool readabilityApplied;
+
     private Sprite originalBackground;
     private MouseModeChartAsset lastSong;
     private Sprite lastSelectedSprite;
@@ -46,7 +54,49 @@ public sealed class MouseModeSongBackgroundUI : MonoBehaviour
 
     private void OnEnable()
     {
+        ApplyReadability();
         RefreshBackground();
+    }
+
+    private void ApplyReadability()
+    {
+        if (backgroundImage == null || readabilityApplied) return;
+        originalMaterial = backgroundImage.material;
+        originalTint = backgroundImage.color;
+        readabilityApplied = true;
+        Shader shader = Resources.Load<Shader>("RuruPlayfieldReadability");
+        if (shader == null || !shader.isSupported)
+        {
+            Color fallback = originalTint;
+            fallback.r *= .75f; fallback.g *= .75f; fallback.b *= .75f;
+            backgroundImage.color = fallback;
+            Debug.LogWarning("Playfield readability shader unavailable; using dimmed background.", this);
+            return;
+        }
+        readabilityMaterial = new Material(shader) { name = "Ruru Playfield Readability (Runtime)" };
+        readabilityMaterial.SetFloat("_Saturation", ReadabilitySaturation);
+        readabilityMaterial.SetFloat("_Detail", ReadabilityDetail);
+        readabilityMaterial.SetFloat("_Floor", ReadabilityFloor);
+        backgroundImage.material = readabilityMaterial;
+    }
+
+    private void RestoreReadability()
+    {
+        if (!readabilityApplied) return;
+        if (backgroundImage != null)
+        {
+            if (readabilityMaterial != null && backgroundImage.material == readabilityMaterial)
+                backgroundImage.material = originalMaterial;
+            if (readabilityMaterial == null) backgroundImage.color = originalTint;
+        }
+        if (readabilityMaterial != null)
+        {
+            if (Application.isPlaying) Destroy(readabilityMaterial);
+            else DestroyImmediate(readabilityMaterial);
+        }
+        readabilityMaterial = null;
+        originalMaterial = null;
+        readabilityApplied = false;
     }
 
     private void Update()
@@ -118,7 +168,7 @@ public sealed class MouseModeSongBackgroundUI : MonoBehaviour
         impactStart=double.NegativeInfinity;
     }
 
-    private void OnDisable(){ClearAttackImpact();}
+    private void OnDisable(){ClearAttackImpact();RestoreReadability();}
 
     public void RefreshBackground()
     {

@@ -204,9 +204,9 @@ public sealed class RuruLaserSweepWarning : MaskableGraphic
         float prevD=0f,prevHalf=MouthHalfWidth(width);
         float tileLength=Mathf.Clamp(width*1.8f,180f,420f);
         float uvShift=Mathf.Repeat(phase*3.1f,1f);
-        Color edge=mode==1?new Color(1f,.61f,.68f,.76f+.20f*progress):
-            new Color(1f,.76f,.52f,.72f);
-        Color wash=new Color(.85f,.30f,.43f,.018f+.035f*progress);
+        Color edge=mode==1?new Color(1f,.67f,.72f,.88f+.12f*progress):
+            new Color(1f,.78f,.67f,.86f);
+        Color wash=new Color(.85f,.30f,.43f,.025f+.045f*progress);
         Color liveTint=new Color(1f,1f,Mathf.Lerp(.94f,1f,progress),1f);
         for(int i=1;i<=FlareSegments+1;i++)
         {

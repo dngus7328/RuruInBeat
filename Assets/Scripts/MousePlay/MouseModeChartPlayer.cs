@@ -4122,15 +4122,20 @@ namespace LuluInBeat.MouseMode.ChartSystem
             );
         }
 
+        public static Color ReadableNoteColor(MouseModeNoteKind kind)
+        {
+            if (kind == MouseModeNoteKind.Left) return new Color(.78f, .59f, .98f, 1f);
+            if (kind == MouseModeNoteKind.Right) return new Color(.40f, .87f, .91f, 1f);
+            return new Color(.99f, .79f, .38f, 1f);
+        }
+
         private Color NoteColor(
             MouseModeNoteKind kind
         )
         {
             if (useDistinctNotePalette)
             {
-                if (kind == MouseModeNoteKind.Left) return new Color(0.67f, 0.47f, 0.84f);
-                if (kind == MouseModeNoteKind.Right) return new Color(0.34f, 0.76f, 0.78f);
-                return new Color(0.94f, 0.70f, 0.32f);
+                return ReadableNoteColor(kind);
             }
             if (kind == MouseModeNoteKind.Left) return leftColor;
             if (kind == MouseModeNoteKind.Right) return rightColor;
@@ -4239,8 +4244,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     float dy=(y+.5f-size*.5f)*texel;
                     float r=Mathf.Sqrt(dx*dx+dy*dy);
                     float outer=Mathf.Clamp01((30.5f-r)/texel+.5f);
-                    float main=outer*Mathf.Clamp01((r-29.1f)/texel+.5f);
-                    float ink=outer*Mathf.Clamp01((r-28.55f)/texel+.5f);
+                    float main=outer*Mathf.Clamp01((r-28.85f)/texel+.5f);
+                    float ink=outer*Mathf.Clamp01((r-28.2f)/texel+.5f);
                     float accent=0f;
                     if(r>=27.2f&&r<=29.25f)
                     {
@@ -4251,9 +4256,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
                         accent=sector*Mathf.Clamp01((r-27.55f)/texel+.5f)*
                             Mathf.Clamp01((29.2f-r)/texel+.5f);
                     }
-                    float alpha=Mathf.Max(ink*.72f,Mathf.Max(main,accent*.90f));
+                    float alpha=Mathf.Max(ink*.92f,Mathf.Max(main,accent*.90f));
                     float highlight=Mathf.Max(main,accent*.88f);
-                    byte shade=(byte)Mathf.RoundToInt(Mathf.Lerp(120f,255f,highlight));
+                    byte shade=(byte)Mathf.RoundToInt(Mathf.Lerp(66f,255f,highlight));
                     pixels[y*size+x]=new Color32(shade,shade,shade,(byte)Mathf.RoundToInt(alpha*255f));
                 }
             texture.SetPixels32(pixels);
