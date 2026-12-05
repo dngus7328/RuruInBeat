@@ -271,7 +271,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             }
         }
 
-        var back=Art(window,"SettingsBackButton","08_BackButton",RuruConsoleUI.StoryBackX,RuruConsoleUI.StoryBackY,RuruConsoleUI.StoryBackWidth,RuruConsoleUI.StoryBackHeight);
+        // Settings uses the same story artwork and dimensions, with a lower header alignment.
+        var back=Art(window,"SettingsBackButton","08_BackButton",RuruConsoleUI.StoryBackX,32f,RuruConsoleUI.StoryBackWidth,RuruConsoleUI.StoryBackHeight);
         back.raycastTarget=true;
         var button=back.gameObject.AddComponent<Button>();button.targetGraphic=back;
         RuruConsoleUI.ApplyStoryBackArtwork(button);
