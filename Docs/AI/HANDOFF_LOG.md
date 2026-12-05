@@ -749,3 +749,9 @@
 
 ## 2026-12-06 / PROFESSOR-ALPHA-REVIEW
 - 사용자 오늘 교수님 과제 검사를 위한 1차 테스트 제출 검토. 기준 main 63da288e09e873a506c7d8d27909fd13cdc6f54c 및 인계/제작/QA 문서와 열린 PR 확인. 1차 게임성, 2차 상품성 평가 분리 제안 유지. 실행 검증 및 배포 권리 확인된 빌드를 교수님 제한 공유로 권장; 미확인 자산은 직접 시연 우선. 제출·코드·에셋 변경 없음.
+
+## 2026-12-06 / TITLE-FRAME-INTEGRATION-SETTINGS-BACK-OFFSET
+- 사용자 첨부 투명 프레임 다운로드.webp를 우측 타이틀 예시처럼 기존 TitleScene에 적용, 로고·버튼 확대 금지. 추가 지시 설정 뒤로가기는 조금 아래로. 기준 main 99937b457a05f32eabb8a697aadb1ba3cfdee084, AGENTS/인덱스/변경표/인계/모션·아트 명세와 실제 TitleScene, TitleIntroAnimation, TitleMenuController 및 기존 배경 실물 확인.
+- 설정 뒤로가기 좌상단 y10→32 (22px 하향은 제작 판단), x16 및 172×102 공통 스토리 원본·화살표·기능 유지. main 16ba82ef76b36ffcec9eca5e84e075869fec6dca.
+- 실제 첨부 1920×1080 RGBA WebP를 색/알파 픽셀 그대로 PNG 변환, 412954 bytes, SHA256 ef15e98b8fe6100e8573840c9276fef3129bb8b5365c9db39f6077f321038c7a, Git blob d136b103ce768e6595c381ae6d0b0145b956c20f. Assets/Image2/Title/Ruru_Title_Frame.png 및 Sprite meta (압축 없음, full rect, alpha transparency) 등록. TitleScene Canvas 자식 Background → TitleFrame(전체 stretch, raycast off) → Logo → 기존 MenuRoot/모달 순서. 기존 배경·로고·버튼의 RectTransform/스프라이트/모션/리스너를 그대로 보존; 씬 diff에서 신규 레이어 및 형제 참조만 역변환한 뒤 기존 씬 전체 텍스트 동일 확인. 실제 PNG SHA와 연결 확인, main 63da288e09e873a506c7d8d27909fd13cdc6f54c. 전송용 임시 Library 텍스트는 제거.
+- 실제 GitHub 원본 배경·첨부 프레임·기존 로고를 독립 PNG 합성하여 위치/색/투명 영역 검수. 기존 배경 구도 차이로 상단 머리끝과 책상 일부가 프레임에 가려지는 부분이 남음; 기존 원화 위치 변경 및 프레임 변형은 별도 승인 없이 수행하지 않음. 실제 Unity 컴파일/화면/모션/클릭/화면비 검수 NOT_RUN. 다음: 사용자 실제 타이틀 확인 후 원화 구도 조정 필요 여부 판단.
