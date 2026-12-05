@@ -67,10 +67,10 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         var pager=transform.Find("TrackListPanel/BrowsePager") as RectTransform;
         if(pager!=null)
         {
-            SongSelectMenuUI.PlacePixels(pager,748,880,424,62);
+            SongSelectMenuUI.PlacePixels(pager,748,785,424,62);
             if(prevPage!=null)SetRelative(prevPage.transform as RectTransform,0,0,.285f,1);
             if(nextPage!=null)SetRelative(nextPage.transform as RectTransform,.715f,0,1,1);
-            if(pageCaption!=null){SetRelative(pageCaption.rectTransform,.30f,0,.70f,1);pageCaption.fontSize=24;pageCaption.color=RuruConsoleUI.Paper;}
+            if(pageCaption!=null){SetRelative(pageCaption.rectTransform,.30f,0,.70f,1);pageCaption.enableAutoSizing=true;pageCaption.fontSizeMin=20;pageCaption.fontSizeMax=28;pageCaption.fontSize=28;pageCaption.color=RuruConsoleUI.Paper;}
         }
         if(emptyCaption!=null)SongSelectMenuUI.PlacePixels(emptyCaption.rectTransform,510,360,900,110);
         if(filterPanel!=null)

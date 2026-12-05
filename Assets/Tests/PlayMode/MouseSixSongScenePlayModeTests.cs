@@ -1079,10 +1079,28 @@ public sealed class MouseSixSongScenePlayModeTests
             return child.GetComponent("Image");
         }
         AssertArt(ImageAt("Background/AuthoredHeader"),"01_Header");
-        AssertArt(ImageAt("Background/AuthoredFooter"),"02_Footer");
+        AssertArt(ImageAt("SelectedTrackPanel/AuthoredFooter"),"02_Footer");
         AssertArt(ImageAt("TrackListPanel/SongRow_03/CartridgeCover/AuthoredJacketFrame"),"08_Jacket_Selected");
         AssertArt(ImageAt("TrackListPanel/SongRow_02/CartridgeCover/AuthoredJacketFrame"),"09_Jacket_Normal");
         AssertArt(ImageAt("SelectedTrackPanel/AuthoredLevelPlate"),"07_Level");
+        var detail=menu.transform.Find("SelectedTrackPanel") as RectTransform;
+        Assert.IsNotNull(detail);
+        var footer=detail.Find("AuthoredFooter") as RectTransform;
+        Assert.That(footer.anchorMax.y,Is.EqualTo(.33f).Within(.001f));
+        foreach(string fieldName in new[]{"selectedTitle","selectedLevel","selectedBpm","bestRecord"})
+        {
+            var label=Field(type,fieldName).GetValue(menu) as Component;
+            Assert.IsNotNull(label,fieldName);
+            var rect=label.transform as RectTransform;
+            Assert.AreSame(detail,rect.parent,fieldName);
+            Assert.That(rect.anchorMax.y,Is.LessThan(.15f),fieldName);
+            Assert.That(rect.anchorMin.y,Is.GreaterThan(.05f),fieldName);
+            var color=(Color)label.GetType().GetProperty("color").GetValue(label);
+            Assert.That(color.grayscale,Is.LessThan(.25f),fieldName);
+            Assert.That(color.a,Is.EqualTo(1f).Within(.001f),fieldName);
+        }
+        var pager=menu.transform.Find("TrackListPanel/BrowsePager") as RectTransform;
+        Assert.That(pager.anchorMin.y,Is.GreaterThan(.20f));
         AssertArt(ImageAt("TrackListPanel/BrowseBar/SearchBySongTitle"),"04_Search");
         AssertArt(ImageAt("TrackListPanel/BrowseBar/FilterToggle"),"05_Dropdown");
         AssertArt(ImageAt("TrackListPanel/BrowseBar/SortButton"),"05_Dropdown");
