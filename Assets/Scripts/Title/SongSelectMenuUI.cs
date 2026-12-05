@@ -1624,7 +1624,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if (selectedBpm != null)
             selectedBpm.text = valid
                 ? (CarouselActive
-                    ? "BPM "+chart.data.bpm.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)
+                    ? "BPM "+System.Math.Round(chart.data.bpm, System.MidpointRounding.AwayFromZero).ToString("0", System.Globalization.CultureInfo.InvariantCulture)
                     : chart.data.bpm.ToString("0")+" BPM")
                 : "-- BPM";
         // Play duration is not part of this compact PC song-select view.

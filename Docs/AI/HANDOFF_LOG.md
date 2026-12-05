@@ -664,3 +664,7 @@
 - 사용자 검색 글자 칸 지적. 기준 main aedee3079be92b925f904e23ac3a2bd9d80d3f31, 실제 04_Search PNG·씬 TMP 입력 참조·BrowseUI·기존 회귀 확인. 내장 돋보기 x20% 끝과 우측 사선 x92% 대비 기존 x18% 시작이 겹침 원인. viewport x26~88%, y16~84%로 변경, 입력/안내 동일 기준 정렬, 입력 26 고정·가로 스크롤, 안내 26~20·대비색, 기존 caret/IME/검색 이벤트 유지. 검색 버튼 외형/위치·기타 UI·PNG·씬·저장 불변. 실씬 회귀에 viewport/입력/마스크/커서 및 검색 0곡→복원 검사 추가. 좌표·색상 제작 판단. Unity 컴파일/실제 렌더/IME 검수 NOT_RUN. 원복 aedee3079be92b925f904e23ac3a2bd9d80d3f31.
 
 - PR #87 main 병합 a81ae0ac82e0d2f4636525a33e674cd541da3c19, main 검색 영역 및 고정 입력 크기 코드 확인. 실제 Unity 화면 및 입력 테스트 미확정.
+
+
+## 2026-12-06 / SONG-SELECT-INTEGER-BPM-DISPLAY
+- 사용자 정수 BPM 표시에 동의. 기준 main 4a26913b49bfdac13e489d95a2bcb4dacf126ebe, 실제 선곡 표시/정렬/필터 코드 확인. CarouselActive의 BPM 문자열만 반올림 정수(중간값 올림)로 변경. 기존 소수 데이터·정렬(원본 bpm 비교)·필터·채보·음원·저장·배치 불변. 명세 이전 소수 표시 규칙 대체. 정적 단일 문자열 변경 검토, 실제 Unity 렌더 NOT_RUN. 원복 4a26913b49bfdac13e489d95a2bcb4dacf126ebe.
