@@ -48,6 +48,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private TMP_Text failedOverlay;
     private RectTransform portraitMotion;
     private Vector2 portraitRest;
+    private Vector2 portraitBaseAnchorMin, portraitBaseAnchorMax;
     private int finalScore;
     private string finalRank;
     private float revealStart = -1f;
@@ -647,6 +648,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             if(portrait==null)
                 Debug.LogError("Missing dedicated Pino result portrait: "+finalRank);
             pinoResultPortrait.sprite=portrait;
+            ApplyResultPortraitPlacement(finalRank);
             pinoResultPortrait.gameObject.SetActive(portrait!=null);
         }
         if(scoreLabel!=null)scoreLabel.text=FormatScoreDisplay(0);
@@ -943,6 +945,21 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         return button;
     }
 
+    // S and A have an intentionally truncated lower silhouette in the
+    // supplied 544x544 artwork. Keep the original sprite and its scale;
+    // tuck only those two cut edges behind the existing foreground plate.
+    public static float ResultPortraitVerticalOffset(string rank)
+        => rank=="S"||rank=="A"?-.055f:0f;
+
+    private void ApplyResultPortraitPlacement(string rank)
+    {
+        if(portraitMotion==null)return;
+        Vector2 shift=Vector2.up*ResultPortraitVerticalOffset(rank);
+        portraitMotion.anchorMin=portraitBaseAnchorMin+shift;
+        portraitMotion.anchorMax=portraitBaseAnchorMax+shift;
+        portraitMotion.anchoredPosition=portraitRest;
+    }
+
     private void BuildFallbackPanel()
     {
         resultPanel = new GameObject("ResultPanel_Runtime",typeof(RectTransform),typeof(Image));
@@ -971,6 +988,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         var visual=RuruConsoleUI.Region(stage,"PinoMonitor",.022f,.060f,.412f,.87f);
         var portrait=RuruConsoleUI.Region(visual,"PortraitWell",-.035f,.11f,1.005f,1.02f);
         portraitMotion=portrait;portraitRest=portrait.anchoredPosition;
+        portraitBaseAnchorMin=portrait.anchorMin;portraitBaseAnchorMax=portrait.anchorMax;
         portraitReveal=portrait.gameObject.AddComponent<CanvasGroup>();
         portraitReveal.blocksRaycasts=false;portraitReveal.interactable=false;
         pinoResultPortrait=portrait.gameObject.AddComponent<Image>();
