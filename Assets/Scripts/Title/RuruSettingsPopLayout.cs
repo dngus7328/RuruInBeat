@@ -117,7 +117,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
     {
         if(button==null)return;
         var t=button.GetComponentInChildren<TMP_Text>(true);
-        Caption(t,18f,3f,w-36f,h-12f,size,Ink,TextAlignmentOptions.Center);
+        Caption(t,18f,3f,w-36f,h-12f,size,Ink,TextAlignmentOptions.Center,false);
     }
 
     // Reuses the real SettingsPanel and its window. No new scene, save data or BGM.
@@ -199,11 +199,11 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
                     break;
                 case "ControlPage":
                     var guide=page.Find("MouseControlGuide") as RectTransform;
-                    Place(guide,434,250,937,580);
+                    StyleControlGuide(guide);
                     break;
                 case "EtcPage":
                     var about=TextAt(page,"Text (TMP)");
-                    Caption(about,444,270,900,370,34,Ink,TextAlignmentOptions.TopLeft,false,true);
+                    Caption(about,444,278,900,340,34,Ink,TextAlignmentOptions.TopLeft,false,true);
                     break;
             }
         }
@@ -247,16 +247,15 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         // The mouse-guide builder hid this older button. Retain its real
         // ResetAllSettingsButton listener and confirmation references.
         reset.SetParent(other,false);
-        Place(reset as RectTransform,780,690,490,86);
+        Place(reset as RectTransform,936,690,300,94);
         var b=reset.GetComponent<Button>();
         if(b!=null)
         {
-            Face(b.targetGraphic as Image,"10_Tab_Normal",true);
-            CenterButtonText(b,490,86,36);
+            StyleActionButton(b,300,94,36,false);
             RuruLocale.Bind(b.GetComponentInChildren<TMP_Text>(true),"초기화");
             RuruMenuMotion.Attach(b);
         }
-        Label(other,"ResetCaption","설정 기본값 초기화",444,690,320,86,34,Ink);
+        Label(other,"ResetCaption","설정 기본값 초기화",444,690,460,94,34,Ink,TextAlignmentOptions.MidlineLeft,false);
         Art(other,"ResetDivider","16_RowDivider",434,675,937,8);
         reset.gameObject.SetActive(true);
         // Full-stage modal raycast barrier: no tab or title interaction behind it.
@@ -268,8 +267,78 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         shield.enabled=true;shield.sprite=null;shield.overrideSprite=null;
         shield.type=Image.Type.Simple;shield.color=new Color(.10f,.06f,.16f,.65f);
         shield.raycastTarget=true;
+        StyleResetPopup(popup);
         resetPopup=popup.gameObject;
         resetPopup.SetActive(false);
+    }
+
+    // Reuse the existing buttons and their listeners. No confirmation semantics
+    // or save keys are replaced by this presentation.
+    private static void StyleActionButton(Button button,float w,float h,float fontSize,bool primary)
+    {
+        if(button==null)return;
+        var face=button.targetGraphic as Image;
+        Face(face,primary?"10_Tab_Selected":"10_Tab_Normal",true);
+        button.transition=Selectable.Transition.SpriteSwap;
+        var state=button.spriteState;
+        state.highlightedSprite=Asset("10_Tab_Hover");
+        state.selectedSprite=Asset(primary?"10_Tab_Selected":"10_Tab_Hover");
+        state.pressedSprite=Asset("10_Tab_Pressed");
+        state.disabledSprite=Asset("10_Tab_Disabled");
+        button.spriteState=state;
+        CenterButtonText(button,w,h,fontSize);
+        RuruMenuMotion.Attach(button);
+    }
+
+    private static Image Solid(Transform parent,string name,float x,float y,float w,float h,Color color)
+    {
+        var image=Rect(parent,name,x,y,w,h).gameObject.AddComponent<Image>();
+        image.color=color;image.raycastTarget=false;return image;
+    }
+
+    private static void StyleResetPopup(RectTransform popup)
+    {
+        var old=popup.Find("Image")?.GetComponent<Image>();
+        if(old!=null)old.enabled=false;
+        // All positions are relative to the full reference stage, not the
+        // legacy 680x380 dialog's center anchors.
+        var border=Solid(popup,"PopDialogBorder",568,364,784,352,Ink);
+        border.transform.SetAsFirstSibling();
+        var body=Solid(popup,"PopDialogPaper",572,368,776,344,Paper);
+        body.transform.SetSiblingIndex(1);
+        var accent=Solid(popup,"PopDialogAccent",572,368,776,10,new Color32(250,105,184,255));
+        accent.transform.SetSiblingIndex(2);
+        var message=TextAt(popup,"MessageText");
+        Caption(message,620,398,680,148,36,Ink,TextAlignmentOptions.Center,false,true);
+        if(message!=null)message.transform.SetAsLastSibling();
+        var yes=popup.Find("ConfirmButton")?.GetComponent<Button>();
+        var no=popup.Find("CancelButton")?.GetComponent<Button>();
+        if(yes!=null){Place(yes.transform as RectTransform,660,576,280,100);StyleActionButton(yes,280,100,36,false);yes.transform.SetAsLastSibling();}
+        if(no!=null){Place(no.transform as RectTransform,980,576,280,100);StyleActionButton(no,280,100,36,false);no.transform.SetAsLastSibling();}
+    }
+
+    private static void StyleControlGuide(RectTransform guide)
+    {
+        if(guide==null)return;
+        Place(guide,434,250,937,580);
+        var shell=guide.GetComponent<Image>();if(shell!=null)shell.enabled=false;
+        Hide(guide,"Heading");
+        string[] keys={"MOVE","L","R","W"};
+        for(int i=0;i<keys.Length;i++)
+        {
+            var tile=guide.Find("MouseGuide_"+keys[i]) as RectTransform;
+            if(tile==null)continue;
+            Place(tile,0,i*112,937,104);
+            var old=tile.GetComponent<Image>();if(old!=null)old.enabled=false;
+            var icon=tile.Find("GuideIcon")?.GetComponent<Image>();
+            if(icon!=null){Place(icon.rectTransform,8,10,78,78);icon.preserveAspect=true;icon.raycastTarget=false;}
+            Caption(TextAt(tile,"Input"),110,0,218,100,32,Ink,TextAlignmentOptions.MidlineLeft,false,true);
+            Caption(TextAt(tile,"Instruction"),345,0,580,100,29,Ink,TextAlignmentOptions.MidlineLeft,false,true);
+            Art(tile,"PopDivider","16_RowDivider",0,104,937,4);
+        }
+        Caption(TextAt(guide,"PauseHelp"),8,470,455,82,30,Ink,TextAlignmentOptions.MidlineLeft,false,true);
+        var replay=guide.Find("ReplayTutorial")?.GetComponent<Button>();
+        if(replay!=null){Place(replay.transform as RectTransform,480,464,445,100);StyleActionButton(replay,445,100,32,false);}
     }
 
     private static void StyleTab(SettingsCategoryController.CategoryItem item,int index)
@@ -287,7 +356,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         button.navigation=new Navigation{mode=Navigation.Mode.None};
         button.transition=Selectable.Transition.SpriteSwap;
         Face(item.selectedBG.GetComponent<Image>(),"11_SelectBurst");
-        Place(item.selectedBG.transform as RectTransform,315,-55,84,102);
+        Place(item.selectedBG.transform as RectTransform,315,-45,72,90);
         var focus=item.focusBG.GetComponent<Image>();
         if(focus!=null){focus.enabled=false;focus.raycastTarget=false;}
         item.focusBG.SetActive(false);
@@ -315,8 +384,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
     private static void Row(Transform row,float center)
     {
         Place(row as RectTransform,434,center-35,937,70);
-        Caption(TextAt(row,"Label"),10,0,325,70,40,Ink);
-        Art(row,"PopDivider","16_RowDivider",0,98,937,8);
+        Caption(TextAt(row,"Label"),10,0,325,70,38,Ink,TextAlignmentOptions.MidlineLeft,false);
+        Art(row,"PopDivider","16_RowDivider",0,96,937,4);
     }
     private static void SliderRow(Transform row,float center)
     {
@@ -324,18 +393,18 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         var slider=row.GetComponentInChildren<Slider>(true);
         if(slider==null)return;
         var sr=slider.transform as RectTransform;
-        Place(sr,344,0,429,70);
+        Place(sr,344,0,416,70);
         var hit=sr.GetComponent<Image>();
         if(hit==null)hit=sr.gameObject.AddComponent<Image>();
         hit.color=Color.clear;hit.raycastTarget=true;
         var track=sr.Find("Background")?.GetComponent<Image>();
         Face(track,"12_SliderTrack");
-        if(track!=null)Place(track.rectTransform,0,16,429,37);
+        if(track!=null)Place(track.rectTransform,0,20,416,30);
         var fill=slider.fillRect;
         if(fill!=null)
         {
             var area=fill.parent as RectTransform;
-            Place(area,9,24,411,21);
+            Place(area,22,25,372,20);
             fill.anchorMin=Vector2.zero;fill.anchorMax=Vector2.one;
             fill.pivot=new Vector2(.5f,.5f);fill.offsetMin=fill.offsetMax=Vector2.zero;
             var f=fill.GetComponent<Image>();Face(f,"13_SliderFill");
@@ -344,12 +413,19 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         var knob=slider.handleRect;
         if(knob!=null)
         {
-            Place(knob.parent as RectTransform,9,0,411,70);
-            knob.anchorMin=knob.anchorMax=new Vector2(slider.normalizedValue,.5f);
-            knob.pivot=new Vector2(.5f,.5f);knob.sizeDelta=new Vector2(53,55);
+            Place(knob.parent as RectTransform,22,0,372,70);
+            // Slider.UpdateVisuals drives both anchors; the cross axis is
+            // stretched from 0 to 1. Use the desired height minus parent
+            // height, so a value change cannot stretch the round sprite.
+            knob.anchorMin=new Vector2(slider.normalizedValue,0f);
+            knob.anchorMax=new Vector2(slider.normalizedValue,1f);
+            knob.pivot=new Vector2(.5f,.5f);
+            knob.sizeDelta=new Vector2(46f,46f*55f/53f-70f);
             knob.anchoredPosition=Vector2.zero;knob.localScale=Vector3.one;
             var k=knob.GetComponent<Image>();Face(k,"14_SliderKnob",true);
+            if(k!=null)k.preserveAspect=true;
             slider.targetGraphic=k;
+            slider.transition=Selectable.Transition.ColorTint;
         }
         var value=TextAt(row,"ValueText");
         var unit=TextAt(row,"UnitText")??TextAt(row,"ms")??TextAt(row,"'%'");
@@ -357,13 +433,13 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         plate.transform.SetAsFirstSibling();
         if(unit!=null)
         {
-            Caption(value,803,0,77,65,40,Ink,TextAlignmentOptions.MidlineRight);
-            Caption(unit,880,0,42,65,34,Ink,TextAlignmentOptions.MidlineLeft);
+            Caption(value,797,0,88,65,36,Ink,TextAlignmentOptions.MidlineRight,false);
+            Caption(unit,887,0,43,65,31,Ink,TextAlignmentOptions.MidlineLeft,false);
             value?.transform.SetAsLastSibling();unit.transform.SetAsLastSibling();
         }
         else
         {
-            Caption(value,797,0,132,65,40,Ink,TextAlignmentOptions.Center);
+            Caption(value,797,0,132,65,36,Ink,TextAlignmentOptions.Center,false);
             value?.transform.SetAsLastSibling();
         }
         // Refresh Unity's driven fill/handle anchors, without firing any save listeners.
@@ -390,18 +466,30 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
     {
         if(row==null)return;Row(row,center);
         var backing=row.Find("Image")?.GetComponent<Image>();
-        if(backing!=null){Face(backing,"15_ValuePlate");Place(backing.rectTransform,410,0,408,70);}
-        Caption(TextAt(row,"ValueText"),430,2,368,64,34,Ink,TextAlignmentOptions.Center,false);
-        foreach(var pair in new[]{new{ name="LeftButton",x=344f},new{ name="RightButton",x=824f}})
-        {
-            var b=row.Find(pair.name)?.GetComponent<Button>();
-            if(b==null)continue;
-            Place(b.transform as RectTransform,pair.x,3,62,62);
-            // The original selector's arrow Graphic and disabled tint are preserved.
-            var image=b.targetGraphic as Image;
-            if(image!=null)image.preserveAspect=true;
-        }
+        if(backing!=null){Face(backing,"15_ValuePlate");Place(backing.rectTransform,430,2,376,66);}
+        Caption(TextAt(row,"ValueText"),447,3,340,64,32,Ink,TextAlignmentOptions.Center,false);
+        StyleSelectorArrow(row.Find("LeftButton")?.GetComponent<Button>(),344,false);
+        StyleSelectorArrow(row.Find("RightButton")?.GetComponent<Button>(),824,true);
     }
+    private static void StyleSelectorArrow(Button button,float x,bool right)
+    {
+        if(button==null)return;
+        Place(button.transform as RectTransform,x,7,80,54);
+        var face=button.targetGraphic as Image;
+        Face(face,"08_BackButton",true);
+        button.transition=Selectable.Transition.ColorTint;
+        var colors=button.colors;
+        colors.normalColor=Color.white;colors.highlightedColor=new Color32(255,218,237,255);
+        colors.pressedColor=new Color32(224,163,216,255);colors.selectedColor=colors.highlightedColor;
+        colors.disabledColor=new Color32(147,135,157,255);button.colors=colors;
+        var arrow=Art(button.transform,"PopDirection","09_BackArrow",21,7,38,30);
+        arrow.preserveAspect=true;
+        // Flip only the arrow, not the asymmetric button art or hitbox.
+        var rt=arrow.rectTransform;rt.pivot=new Vector2(.5f,.5f);
+        rt.anchoredPosition=new Vector2(40,-22);
+        rt.localScale=new Vector3(right?-1f:1f,1f,1f);
+    }
+
     private static void LanguageRow(Transform row,float center)
     {
         if(row==null)return;Row(row,center);

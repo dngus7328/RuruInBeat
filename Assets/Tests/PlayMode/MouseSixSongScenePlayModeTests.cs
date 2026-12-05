@@ -167,6 +167,20 @@ public sealed class MouseSixSongScenePlayModeTests
             Assert.AreEqual("12_SliderTrack",slider.transform.Find("Background").GetComponent<UnityEngine.UI.Image>().sprite.name);
             Assert.AreEqual("13_SliderFill",slider.fillRect.GetComponent<UnityEngine.UI.Image>().sprite.name);
             Assert.AreEqual("14_SliderKnob",slider.handleRect.GetComponent<UnityEngine.UI.Image>().sprite.name);
+            Assert.IsTrue(slider.handleRect.GetComponent<UnityEngine.UI.Image>().preserveAspect);
+            float previous=slider.value;
+            foreach(float fraction in new[]{0f,.5f,1f})
+            {
+                slider.SetValueWithoutNotify(Mathf.Lerp(slider.minValue,slider.maxValue,fraction));
+                Canvas.ForceUpdateCanvases();
+                Assert.That(slider.handleRect.rect.width,Is.EqualTo(46f).Within(.1f),row);
+                Assert.That(slider.handleRect.rect.height,Is.EqualTo(46f*55f/53f).Within(.1f),row);
+                var corners=new Vector3[4];slider.handleRect.GetWorldCorners(corners);
+                var valuePlate=sound.Find(row+"/PopValuePlate") as RectTransform;
+                var plateCorners=new Vector3[4];valuePlate.GetWorldCorners(plateCorners);
+                Assert.Less(corners[2].x,plateCorners[0].x,row+" knob/value collision");
+            }
+            slider.SetValueWithoutNotify(previous);
         }
         string[] pages={"SoundPage","GamePage","DisplayPage","ControlPage","EtcPage"};
         string[] tabs={"SoundButton","GameButton","DisplayButton","ControlButton","EtcButton"};
@@ -178,11 +192,34 @@ public sealed class MouseSixSongScenePlayModeTests
             for(int j=0;j<pages.Length;j++)
                 Assert.AreEqual(i==j,content.Find(pages[j]).gameObject.activeInHierarchy,pages[j]);
         }
+        foreach(string selector in new[]{"WindowModeRow","ResolutionRow","FrameRateRow"})
+        {
+            var row=content.Find("DisplayPage/"+selector);
+            var left=row.Find("LeftButton/PopDirection");
+            var right=row.Find("RightButton/PopDirection");
+            Assert.NotNull(left,selector);Assert.NotNull(right,selector);
+            Assert.AreEqual(1f,left.localScale.x,selector);
+            Assert.AreEqual(-1f,right.localScale.x,selector);
+        }
         var reset=content.Find("EtcPage/ResetControlsButton").GetComponent<UnityEngine.UI.Button>();
         reset.onClick.Invoke();
         yield return null;
         var popup=window.Find("ResetConfirmPanel");
         Assert.IsTrue(popup.gameObject.activeInHierarchy);
+        Canvas.ForceUpdateCanvases();
+        var paper=popup.Find("PopDialogPaper") as RectTransform;
+        Assert.NotNull(paper);
+        var paperCorners=new Vector3[4];paper.GetWorldCorners(paperCorners);
+        foreach(string name in new[]{"MessageText","ConfirmButton","CancelButton"})
+        {
+            var child=popup.Find(name) as RectTransform;
+            Assert.NotNull(child,name);
+            var corners=new Vector3[4];child.GetWorldCorners(corners);
+            Assert.GreaterOrEqual(corners[0].x,paperCorners[0].x,name);
+            Assert.GreaterOrEqual(corners[0].y,paperCorners[0].y,name);
+            Assert.LessOrEqual(corners[2].x,paperCorners[2].x,name);
+            Assert.LessOrEqual(corners[2].y,paperCorners[2].y,name);
+        }
         Invoke(menu,"CloseSettings");
         yield return new WaitForSecondsRealtime(.16f);
         Assert.IsFalse(popup.gameObject.activeSelf);

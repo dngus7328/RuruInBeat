@@ -42,7 +42,8 @@ public class ResetAllSettingsButton : MonoBehaviour
 
         if (confirmPanel != null)
         {
-            ExitConfirmController.CompactPopup(confirmPanel.transform,messageText,confirmButton,cancelButton);
+            if(confirmPanel.GetComponentInParent<RuruSettingsPopLayout>(true)==null)
+                ExitConfirmController.CompactPopup(confirmPanel.transform,messageText,confirmButton,cancelButton);
             confirmPanel.SetActive(false);
         }
     }
