@@ -19,6 +19,7 @@ public static class MouseModeBulletPatternLibrary
         public float pauseStart, pauseLength;
         public int color;
         public bool aimAtPino;
+        public bool splitFragment;
         // Choreographed paths preserve normalized geometry on different aspect ratios.
         public bool referenceAspect;
         public float boostBeat, boostSpeed, boostWarn;
@@ -235,7 +236,8 @@ public static class MouseModeBulletPatternLibrary
     private static void Add(List<Pellet> list, float beat, float x, float y,
         float angle, float speed, int color = 0, float life = 13f,
         float accel = 0f, float wave = 0f, float freq = 0f, float phase = 0f,
-        float turn = 0f, float bend = 0f, float pause = 0f, float pauseLen = 0f)
+        float turn = 0f, float bend = 0f, float pause = 0f, float pauseLen = 0f,
+        bool splitFragment = false)
     {
         list.Add(new Pellet
         {
@@ -252,6 +254,7 @@ public static class MouseModeBulletPatternLibrary
             turnDegrees = bend,
             pauseStart = pause,
             pauseLength = pauseLen,
+            splitFragment = splitFragment,
             color = color
         });
     }
@@ -570,7 +573,7 @@ public static class MouseModeBulletPatternLibrary
                         if (wing == 0) continue;
                         Add(s, start + 2f, split.x + .5f,
                             .5f - split.y, -90f + wing * 14f,
-                            .180f, 3, 9f);
+                            .180f, 3, 9f, splitFragment: true);
                     }
                 }
                 // Short central seed makes the splitting wings a dodge choice
@@ -679,7 +682,7 @@ public static class MouseModeBulletPatternLibrary
                         if (wing == 0) continue;
                         Add(s, start + 2f, splitPoint.x + .5f,
                             .5f - splitPoint.y, -90f + wing * 17f,
-                            v * 1.05f, 3, 9f);
+                            v * 1.05f, 3, 9f, splitFragment: true);
                     }
                 }
                 break;
@@ -802,7 +805,7 @@ public static class MouseModeBulletPatternLibrary
                     {
                         if (wing == 0) continue;
                         Add(s, start + 2.2f, split.x + .5f, .5f - split.y,
-                            -90f + wing * 16f, v * .91f, 3, 10f);
+                            -90f + wing * 16f, v * .91f, 3, 10f, splitFragment: true);
                     }
                 }
                 break;
@@ -873,7 +876,7 @@ public static class MouseModeBulletPatternLibrary
                     Pellet parent = s[s.Count - 1];
                     Vector2 split = Position(parent, 2f, 1f, 1f);
                     for (int j = -2; j <= 2; j++)
-                        Add(s, seed * .9f + 2f, split.x + .5f, .5f - split.y, -90f + j * 17f, v * .79f, 3, 12f);
+                        Add(s, seed * .9f + 2f, split.x + .5f, .5f - split.y, -90f + j * 17f, v * .79f, 3, 12f, splitFragment: true);
                 }
                 break;
             case "adv_orbit":

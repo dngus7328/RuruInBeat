@@ -143,8 +143,8 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
                 searchBackground.color=Color.white;
                 if(search!=null)
                 {
-                    SongSelectAuthoredArt.Caption(search.textComponent,44f,18f,RuruConsoleUI.Ink);
-                    SongSelectAuthoredArt.Caption(searchPlaceholder,44f,18f,RuruConsoleUI.Ink);
+                    SongSelectAuthoredArt.Caption(search.textComponent,90f,18f,RuruConsoleUI.Ink);
+                    SongSelectAuthoredArt.Caption(searchPlaceholder,90f,18f,RuruConsoleUI.Ink);
                     search.caretColor=RuruConsoleUI.Ink;
                     search.customCaretColor=true;
                 }

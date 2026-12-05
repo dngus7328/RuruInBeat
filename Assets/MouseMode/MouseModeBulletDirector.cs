@@ -264,13 +264,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private readonly List<SpecialAttack> specialAttacks = new List<SpecialAttack>();
     private MouseModeSongBackgroundUI attackImpactBackground;
 
-    private sealed class RainCue
-    {
-        public AttackSpec spec;
-        public float beat;
-        public double visibleStart, visibleEnd, firstImpact, secondsPerBeat;
-    }
-    private readonly List<RainCue> rainCues = new List<RainCue>();
     private readonly List<(double seconds, RuruSfx.Cue cue)> attackSounds =
         new List<(double seconds, RuruSfx.Cue cue)>();
     private readonly List<(AudioSource source, double until)> attackVoices =
@@ -924,7 +917,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             int shotStart = shots.Count;
             int advancedStart = advancedShots.Count;
             int specialStart = specialAttacks.Count;
-            int rainStart = rainCues.Count;
             double secondsPerBeat = MouseModeChartTiming.SecondsPerBeatAt(chart, attack.beat);
             AttackSpec spec = ParseAttack(attack.patternId);
             if (spec.kind == AttackKind.Rain)
@@ -953,8 +945,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             // Derive the appearance from the same scheduled actual shots.
             // This covers rain, advanced patterns, lasers and explosions without
             // having to guess timing from the visible beat alone.
-            bool fixedEmitter=ResolveAttackEmitter(spec,shotStart,advancedStart,out Vector2 source);
-            QueueEnemy01Cue(enemyCues,spec,shotStart,advancedStart,specialStart,rainStart,fixedEmitter,source);
+            ResolveAttackEmitter(spec, shotStart, advancedStart);
+            QueueEnemy01Cues(enemyCues, shotStart, advancedStart, specialStart);
         }
         if (enemy01 != null)
             enemy01.SetCues(enemyCues);
@@ -1191,7 +1183,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public MouseModeChartData musicalChart;
         public float musicalLaunchBeat;
         public bool hitPino;
-        public bool burstFragment,remoteSource;
+        public bool burstFragment, splitFragment, remoteSource;
     }
 
     public static readonly string[] AdvancedPatternIds =
@@ -1215,7 +1207,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
 
     private void QueueAdvanced(double launch, double duration, Vector2 origin,
         float angleDegrees, float pixelsPerSecond, int colorIndex = 0,
-        bool aimedAtLaunch = false, bool burstFragment = false)
+        bool aimedAtLaunch = false, bool burstFragment = false, bool splitFragment = false)
     {
         float r = angleDegrees * Mathf.Deg2Rad;
         advancedShots.Add(new AdvancedShot
@@ -1227,7 +1219,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             speed = pixelsPerSecond,
             colorIndex = colorIndex,
             aimedAtLaunch = aimedAtLaunch,
-            burstFragment = burstFragment
+            burstFragment = burstFragment,
+            splitFragment = splitFragment
         });
     }
 
@@ -1440,7 +1433,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                     if (j == 0) continue; // seed divides into two readable wings
                     QueueAdvanced(fire + 2.25 * beatSec, duration,
                         split, -90f + Mathf.Sign(j) *
-                        (38f + (Mathf.Abs(j) - 1f) * 14f), speed * 1.06f, 3);
+                        (38f + (Mathf.Abs(j) - 1f) * 14f), speed * 1.06f, 3, splitFragment: true);
                 }
             }
         }
@@ -1545,7 +1538,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 Vector2 splitPoint = origin + Vector2.down * primarySpeed * (float)(2 * beatSec);
                 for (int child = -3; child <= 3; child++)
                     QueueAdvanced(startTime + 2 * beatSec, 8.0 * beatSec,
-                        splitPoint, -90f + child * 18f, speed * .88f, 3);
+                        splitPoint, -90f + child * 18f, speed * .88f, 3, splitFragment: true);
             }
         }
         return true;
@@ -1838,18 +1831,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private void AddRainPattern(AttackSpec spec, float baseBeat,
         MouseModeChartData chart, double secondsPerBeat)
     {
-        double firstImpact = MouseModeChartTiming.BeatToSeconds(chart, baseBeat);
-        rainCues.Add(new RainCue
-        {
-            spec = spec,
-            beat = baseBeat,
-            firstImpact = firstImpact,
-            secondsPerBeat = secondsPerBeat,
-            visibleStart = MouseModeChartTiming.BeatToSeconds(chart,
-                baseBeat - fallDurationBeats - spec.warning),
-            visibleEnd = MouseModeChartTiming.BeatToSeconds(chart,
-                baseBeat + spec.duration + exitDurationBeats)
-        });
         for (int row = 0; row < spec.rows; row++)
         {
             float t = spec.rows <= 1 ? 0f : row / (float)(spec.rows - 1);
@@ -1966,10 +1947,9 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             Mathf.Abs(first.y-other.y)<=Mathf.Max(1f,height)*.025f;
     }
 
-    private bool ResolveAttackEmitter(AttackSpec spec,int shotStart,int advancedStart,out Vector2 normalized)
+    private void ResolveAttackEmitter(AttackSpec spec, int shotStart, int advancedStart)
     {
-        normalized=new Vector2(.5f,MouseModeBulletPatternLibrary.ChoreographySourceY);
-        if(spec.kind!=AttackKind.Legacy||bulletLayer==null)return false;
+        if(spec.kind!=AttackKind.Legacy||bulletLayer==null)return;
         float w=Mathf.Max(1f,bulletLayer.rect.width),h=Mathf.Max(1f,bulletLayer.rect.height);
         int count=shots.Count-shotStart,advancedCount=advancedShots.Count-advancedStart;
         if(count>0&&advancedCount==0)
@@ -1979,11 +1959,11 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 if(Mathf.Abs(shots[i].fromX-x)>.025f||shots[i].rain)common=false;
             if(common)
             {
-                normalized=new Vector2(Mathf.Clamp(x,.12f,.88f),MouseModeBulletPatternLibrary.ChoreographySourceY);
+                Vector2 normalized=new Vector2(Mathf.Clamp(x,.12f,.88f),MouseModeBulletPatternLibrary.ChoreographySourceY);
                 Vector2 source=LocalPoint(normalized.x,normalized.y);
                 for(int i=shotStart;i<shots.Count;i++)
                 {shots[i].fromX=normalized.x;shots[i].originY=source.y;}
-                return true;
+                return;
             }
         }
         if(count==0&&advancedCount>0)
@@ -1993,13 +1973,12 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             bool common=n.x>=.08f&&n.x<=.92f&&n.y>=.10f&&n.y<=.45f;
             for(int i=advancedStart;i<advancedShots.Count;i++)
                 if(!IsVisibleSingleEmitter(origin,advancedShots[i].start,w,h))common=false;
-            if(common){normalized=n;return true;}
+            if(common)return;
         }
         // A formation summoned at multiple locations keeps those actual
         // origins. Do not pretend that all pellets came from one sprite.
         for(int i=shotStart;i<shots.Count;i++)shots[i].remoteSource=true;
         for(int i=advancedStart;i<advancedShots.Count;i++)advancedShots[i].remoteSource=true;
-        return false;
     }
 
     private void BeginLaunchVisuals()
@@ -2127,7 +2106,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         if (bulletLayer == null) return;
         projectileViewport = ResolveProjectileViewport();
         BeginLaunchVisuals();
-        if (enemy01 != null) enemy01.Tick(now);
+        if (enemy01 != null) enemy01.Tick(now, projectileViewport);
 
         Vector2 pinoLocal = PinoLocalCenter();
         // Sample AFTER PinoMouseCursorUI.Update (director execution order 2000).
@@ -2454,85 +2433,84 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         enemy01.Setup(bulletLayer);
     }
 
-    private void QueueEnemy01Cue(
-        List<MouseEnemy01TelegraphUI.Cue> output,
-        AttackSpec spec, int shotStart, int advancedStart,
-        int specialStart,int rainStart,bool fixedEmitter,Vector2 sourceNormalized)
+    private void QueueEnemy01Cues(List<MouseEnemy01TelegraphUI.Cue> output,
+        int shotStart, int advancedStart, int specialStart)
     {
         if (!showAnimatedEnemyBeforeAttacks) return;
 
-        double warningAt = double.PositiveInfinity;
-        double firstFire = double.PositiveInfinity;
-        double lastFire = double.NegativeInfinity;
-        var volleyTimes = new List<double>();
-
-        // Warning time comes from the existing bullet schedule.
-        // Exit uses LAST RELEASE, not the shot lifetime: bullets can remain
-        // on screen after their emitter has disappeared.
+        // Use the same local origins as the actual projectile simulation.
+        float width = Mathf.Max(1f, bulletLayer.rect.width);
+        float height = Mathf.Max(1f, bulletLayer.rect.height);
+        var sources = new Dictionary<Vector2, (double warning, SortedSet<double> releases)>();
         for (int i = shotStart; i < shots.Count; i++)
         {
             Shot shot = shots[i];
-            warningAt = Math.Min(warningAt,
-                Math.Min(shot.warningStart, shot.launchTime));
-            firstFire = Math.Min(firstFire, shot.launchTime);
-            lastFire = Math.Max(lastFire, shot.launchTime);
-            volleyTimes.Add(shot.launchTime);
+            Vector2 origin = new Vector2(Mathf.Clamp01(shot.fromX), .5f - shot.originY / height);
+            AddEnemyRelease(sources, origin, shot.warningStart, shot.launchTime);
         }
-        for (int i = advancedStart; spec.kind!=AttackKind.Burst && i < advancedShots.Count; i++)
+        for (int i = advancedStart; i < advancedShots.Count; i++)
         {
             AdvancedShot shot = advancedShots[i];
-            warningAt = Math.Min(warningAt, shot.launch);
-            firstFire = Math.Min(firstFire, shot.launch);
-            lastFire = Math.Max(lastFire, shot.launch);
-            volleyTimes.Add(shot.launch);
+            if (shot.burstFragment || shot.splitFragment || shot.motion.splitFragment) continue;
+
+            Vector2 origin = shot.proceduralMotion ? shot.motion.origin :
+                new Vector2(.5f + shot.start.x / width, .5f - shot.start.y / height);
+            AddEnemyRelease(sources, origin, shot.launch, shot.launch);
         }
+
+        foreach (var source in sources)
+        {
+            var releases = new double[source.Value.releases.Count];
+            source.Value.releases.CopyTo(releases);
+            float spacing = float.PositiveInfinity;
+            foreach (Vector2 other in sources.Keys)
+            {
+                if (source.Key.Equals(other)) continue;
+                Vector2 offset = other - source.Key;
+                spacing = Mathf.Min(spacing, new Vector2(offset.x * width, offset.y * height).magnitude);
+            }
+            AddEnemyCue(output, source.Key, source.Value.warning, releases,
+                releases[releases.Length - 1], true, Mathf.Max(26f, spacing * .95f));
+        }
+
         for (int i = specialStart; i < specialAttacks.Count; i++)
         {
             SpecialAttack attack = specialAttacks[i];
-            warningAt = Math.Min(warningAt, attack.warnStart);
-            // A burst's enemy fires the bomb at warning start. Its later
-            // fragments come from the bomb, not from the distant enemy.
-            double release=attack.spec.kind==AttackKind.Burst?attack.warnStart:attack.fireStart;
-            firstFire = Math.Min(firstFire, release);
-            double last = attack.spec.kind == AttackKind.Laser ? attack.fireEnd : release;
-            lastFire = Math.Max(lastFire, last);
-            volleyTimes.Add(release);
+            bool laser = attack.spec.kind == AttackKind.Laser;
+            Vector2 origin = laser ? LaserSourceNormalized(attack.spec.x) :
+                new Vector2(attack.spec.sourceX, MouseModeBulletPatternLibrary.ChoreographySourceY);
+            double release = laser ? attack.fireStart : attack.warnStart;
+            AddEnemyCue(output, origin, attack.warnStart, new[] { release },
+                laser ? attack.fireEnd : release, false);
         }
-        for (int i = rainStart; i < rainCues.Count; i++)
-        {
-            RainCue attack = rainCues[i];
-            warningAt = Math.Min(warningAt, attack.visibleStart);
-            double first = attack.firstImpact -
-                fallDurationBeats * attack.secondsPerBeat;
-            firstFire = Math.Min(firstFire, first);
-            double last = first + Mathf.Max(.25f,
-                attack.spec.duration - .55f) * attack.secondsPerBeat;
-            lastFire = Math.Max(lastFire, last);
-        }
+    }
 
-        if (double.IsInfinity(warningAt) ||
-            double.IsInfinity(firstFire) || double.IsInfinity(lastFire))
-            return;
+    private static void AddEnemyRelease(
+        Dictionary<Vector2, (double warning, SortedSet<double> releases)> sources,
+        Vector2 origin, double warning, double release)
+    {
+        if (!sources.TryGetValue(origin, out var source))
+            source = (warning, new SortedSet<double>());
+        source.releases.Add(release);
+        sources[origin] = (Math.Min(source.warning, warning), source.releases);
+    }
 
-        volleyTimes.Sort();
-        // Several pellets fired in the same frame are one visible attack.
-        var pulses = new List<double>();
-        foreach(double time in volleyTimes)
-            if(pulses.Count==0 || time-pulses[pulses.Count-1]>.035d)
-                pulses.Add(time);
-
+    private void AddEnemyCue(List<MouseEnemy01TelegraphUI.Cue> output,
+        Vector2 origin, double warning, double[] releases, double lastFire,
+        bool showAtViewportEdge, float sizeLimit = 0f)
+    {
         output.Add(new MouseEnemy01TelegraphUI.Cue
         {
-            volleyTimes = pulses.ToArray(),
-            appearAt = Math.Max(0d, warningAt - enemyLeadBeforeWarning),
-            fireAt = firstFire,
+            appearAt = Math.Max(0d, warning - enemyLeadBeforeWarning),
+            fireAt = releases[0],
             lastShotAt = lastFire,
             disappearAt = Math.Max(0.01d, lastFire + enemyLeaveAfterAttack),
-            fixedSource=spec.kind==AttackKind.Laser||spec.kind==AttackKind.Burst||fixedEmitter,
-            sourceY=fixedEmitter?sourceNormalized.y:MouseModeBulletPatternLibrary.ChoreographySourceY,
-            sourceX=spec.kind==AttackKind.Laser?LaserSourceNormalized(spec.x).x:
-                spec.kind==AttackKind.Burst?spec.sourceX:
-                fixedEmitter?sourceNormalized.x:spec.kind==AttackKind.Legacy?.5f:Mathf.Clamp(spec.x,.14f,.86f)
+            fixedSource = true,
+            sourceX = origin.x,
+            sourceY = origin.y,
+            volleyTimes = releases,
+            showAtViewportEdge = showAtViewportEdge,
+            sizeLimit = sizeLimit
         });
     }
 
@@ -3197,7 +3175,6 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         foreach (SpecialAttack a in specialAttacks)
             if (a.root != null) Destroy(a.root.gameObject);
         specialAttacks.Clear();
-        rainCues.Clear();
         if(launchGraphic!=null){launchGraphic.BeginFrame();launchGraphic.EndFrame();}
         if (enemy01 != null) enemy01.SetCues(null);
     }

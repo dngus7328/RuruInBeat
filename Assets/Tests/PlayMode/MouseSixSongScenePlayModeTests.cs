@@ -469,6 +469,12 @@ public sealed class MouseSixSongScenePlayModeTests
                     Assert.That(bounds.center.x,Is.EqualTo(rect.rect.center.x).Within(16f),path+" optical center");
                 }
                 AssertInsetCaption("SettingsPopChrome/Title",474f);
+                var titleRect=(RectTransform)window.Find("SettingsPopChrome/Title");
+                Assert.AreEqual(new Vector2(.5f,.5f),titleRect.pivot);
+                Assert.AreEqual(new Vector2(449f,-67f),titleRect.anchoredPosition);
+                Assert.That(Mathf.DeltaAngle(titleRect.localEulerAngles.z,5.3f),Is.EqualTo(0f).Within(.01f));
+                Assert.That(Mathf.DeltaAngle(window.Find("ContentRoot/GamePage/SettingsPlayPreview/PreviewCaption").localEulerAngles.z,0f),
+                    Is.EqualTo(0f).Within(.01f));
                 AssertInsetCaption("ContentRoot/GamePage/SettingsPlayPreview/PreviewCaption",330f);
                 foreach(string tab in new[]{"SoundButton","GameButton","DisplayButton","ControlButton","EtcButton"})
                     AssertInsetCaption("CategoryArea/"+tab+"/Label",232f);
@@ -1009,6 +1015,57 @@ public sealed class MouseSixSongScenePlayModeTests
         }
 #else
         Assert.Ignore("Scene asset load requires Unity Editor PlayMode.");
+        yield break;
+#endif
+    }
+
+    [UnityTest]
+    public IEnumerator SongSelectUsesAuthoredSpritesWithoutMovingBakedControls()
+    {
+#if UNITY_EDITOR
+        yield return SceneManager.LoadSceneAsync("SongSelectScene",LoadSceneMode.Single);
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+        var type=RuntimeType("SongSelectMenuUI");
+        var menu=UnityEngine.Object.FindObjectOfType(type) as MonoBehaviour;
+        Assert.IsNotNull(menu);
+        const string root="Assets/Resources/RuruArt/UI/SongSelect/";
+        void AssertArt(Component component,string asset)
+        {
+            Assert.IsNotNull(component,asset);
+            var sprite=component.GetType().GetProperty("sprite").GetValue(component) as Sprite;
+            Assert.IsNotNull(sprite,asset);
+            Assert.AreEqual(root+asset+".png",AssetDatabase.GetAssetPath(sprite));
+        }
+        Component ImageAt(string path)
+        {
+            var child=menu.transform.Find(path);
+            Assert.IsNotNull(child,path);
+            return child.GetComponent("Image");
+        }
+        AssertArt(ImageAt("Background/AuthoredHeader"),"01_Header");
+        AssertArt(ImageAt("Background/AuthoredFooter"),"02_Footer");
+        AssertArt(ImageAt("SelectedTrackPanel/JacketImage_Replaceable/AuthoredJacketFrame"),"08_Jacket_Selected");
+        AssertArt(ImageAt("SelectedTrackPanel/AuthoredLevelPlate"),"07_Level");
+        AssertArt(ImageAt("TrackListPanel/BrowseBar/SearchBySongTitle"),"04_Search");
+        AssertArt(ImageAt("TrackListPanel/BrowseBar/FilterToggle"),"05_Dropdown");
+        AssertArt(ImageAt("TrackListPanel/BrowseBar/SortButton"),"05_Dropdown");
+        foreach(string name in new[]{"backButton","storyLibraryButton"})
+        {
+            var button=Field(type,name).GetValue(menu) as Component;
+            Assert.IsNotNull(button);
+            var target=button.GetType().GetProperty("targetGraphic").GetValue(button) as Component;
+            AssertArt(target,name=="backButton"?"03_Back":"06_Story");
+        }
+        var list=menu.transform.Find("TrackListPanel") as RectTransform;
+        Assert.AreEqual(new Vector2(.565f,.08f),list.anchorMin);
+        Assert.AreEqual(new Vector2(.966f,.873f),list.anchorMax);
+        var frame=menu.transform.Find("SelectedTrackPanel/JacketImage_Replaceable/AuthoredJacketFrame") as RectTransform;
+        Assert.That(Mathf.Abs(frame.rect.width-frame.rect.height),Is.LessThan(.1f));
+        var image=frame.GetComponent("Image");
+        Assert.IsFalse((bool)image.GetType().GetProperty("raycastTarget").GetValue(image));
+#else
+        Assert.Ignore("Editor-only asset path validation.");
         yield break;
 #endif
     }

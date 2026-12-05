@@ -1221,6 +1221,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             heading.color = RuruConsoleUI.Ink;
             heading.enableAutoSizing = true;
             heading.fontSizeMax = Mathf.Min(heading.fontSizeMax,40f);
+            // Keep the title inside the cream plate, not across its dark cut.
+            heading.margin=new Vector4(heading.margin.x,heading.margin.y,420f,heading.margin.w);
             heading.fontSizeMin = Mathf.Min(heading.fontSizeMin,24f);
         }
         SongSelectAuthoredArt.ButtonFace(backButton,"03_Back",true);
@@ -1234,7 +1236,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(storyLibraryButton!=null && SongSelectAuthoredArt.Load("06_Story")!=null)
         {
             var caption=storyLibraryButton.transform.Find("ButtonText")?.GetComponent<TMP_Text>();
-            SongSelectAuthoredArt.Caption(caption,38f,18f,Color.white);
+            SongSelectAuthoredArt.Caption(caption,56f,8f,RuruConsoleUI.Ink);
         }
 
         authoredSelectedFrame=SongSelectAuthoredArt.Load("08_Jacket_Selected");
@@ -1887,6 +1889,6 @@ internal static class SongSelectAuthoredArt
         caption.margin=new Vector4(left,caption.margin.y,right,caption.margin.w);
         caption.enableAutoSizing=true;
         caption.fontSizeMin=Mathf.Min(caption.fontSizeMin,14f);
-        caption.overflowMode=TextOverflowModes.Truncate;
+        // Do not silently truncate localized labels or modify the input's overflow policy.
     }
 }
