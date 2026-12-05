@@ -3,15 +3,15 @@ using UnityEngine.UI;
 
 public class EffectToggleUI : MonoBehaviour
 {
-    [Header("¹öÆ°")]
+    [Header("ë²„íŠ¼")]
     [SerializeField] private Button onButton;
     [SerializeField] private Button offButton;
 
-    [Header("¹öÆ° ÀÌ¹ÌÁö")]
+    [Header("ë²„íŠ¼ ì´ë¯¸ì§€")]
     [SerializeField] private Image onButtonImage;
     [SerializeField] private Image offButtonImage;
 
-    [Header("½ºÇÁ¶óÀÌÆ®")]
+    [Header("ìŠ¤í”„ë¼ì´íŠ¸")]
     [SerializeField] private Sprite selectedSprite;
     [SerializeField] private Sprite unselectedSprite;
 
@@ -84,6 +84,14 @@ public class EffectToggleUI : MonoBehaviour
 
             SaveManager.Instance.SaveNow();
         }
+    }
+
+    public void UsePopAppearance(Sprite selected,Sprite normal)
+    {
+        selectedSprite=selected;unselectedSprite=normal;
+        if(onButtonImage!=null){onButtonImage.type=Image.Type.Simple;onButtonImage.color=Color.white;}
+        if(offButtonImage!=null){offButtonImage.type=Image.Type.Simple;offButtonImage.color=Color.white;}
+        RefreshVisual();
     }
 
     private void RefreshVisual()

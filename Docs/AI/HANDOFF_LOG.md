@@ -370,3 +370,7 @@
 
 ## 2026-12-05 / POP-BEAT-SONGSELECT-VISUAL
 - 사용자 피드백: 설명보다 실제 전체 화면 디자인 필요. 기준 main 26ff3623319d3bcb433510398eceb434c0b9c8c2, 열린 PR, AGENTS/인덱스/변경표/인계/전 그래픽 계약 및 실제 SongSelectScene.unity의 좌측 상세·우측 목록·검색/필터/정렬/스토리/복귀·시작 배치 확인. Cotton Pulse_J.png 및 타이틀 버튼 원본 직접 시각 확인. 기존 기능과 좌우 구조에 근거한 선곡 전체 화면 시각 콘셉트 제작 방향; 시안은 원본 픽셀 합성/Unity 구현 및 사용자 배치 변경 승인과 구별. 실제 합성·실행·다국어/부품화 검수 NOT_RUN. 코드·씬·자산 변경 없음.
+
+## 2026-12-05 / SETTINGS-POP-FULLSCREEN
+- 사용자 승인: 설정 전용 씬 계획 취소, 기존 TitleScene의 SettingsPanel을 1920×1080 전체 화면으로 확장하고 제공한 원본 화면·파츠를 적용. 기준 main ad34ed39c586dc10aa9f2987469172b1c6ad73a0. Assets/Resources/RuruArt/UI/Setting/ 24개 등록 확인(사용자 제공 22개 및 hover/disabled 2개). 기존 TitleMenuController 열기/닫기, BGM, 저장/슬라이더/선택기/튜토리얼 기능 유지. 기존 Window 및 실제 페이지를 런타임 배치, Sound→Game→Display→Controls→Other 순서, 우측 미리보기 영역은 참고 화면처럼 빈 자리(실제 미리보기 기능 추가 범위 아님). 16:9 fit, 바깥 배경 덮기, TMP 3개 언어 유지. 설정 UI만 변경.
+- 신규 RuruSettingsPopLayout, 카테고리/토글 외형 연결, TitleScene 루트 스케일과 Window 오프셋, 미리보기 라벨 번역 및 EditMode 검사 추가. 원본 PNG 교체 없음. 정적 소스·리소스 경로 및 YAML 대조, Unity 컴파일/PlayMode/3언어 실화면 미실행. 후보 브랜치에서 검수 후 main 반영 여부 결정.

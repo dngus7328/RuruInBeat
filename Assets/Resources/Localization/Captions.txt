@@ -136,3 +136,4 @@ ESC  /  일시정지 및 재개	Esc / Pause or resume	Esc / 一時停止・再�
 사운드 설정	Audio settings	サウンド設定
 조작 설정	Controls	操作設定
 기타 설정	Other settings	その他の設定
+플레이 미리보기	Play preview	プレイプレビュー

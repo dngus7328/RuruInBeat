@@ -35,6 +35,8 @@ public class SettingsCategoryController : MonoBehaviour
     private int focusIndex;
     private Slider comboOpacitySlider;
     private TMP_Text comboOpacityNumber;
+    private bool popMode;
+    private RuruSettingsPopLayout popLayout;
 
     private void Start()
     {
@@ -43,8 +45,10 @@ public class SettingsCategoryController : MonoBehaviour
             return;
         }
 
+        popMode=RuruSettingsPopLayout.CanApply(categories);
+        if(popMode) System.Array.Sort(categories,(a,b)=>RuruSettingsPopLayout.Order(a).CompareTo(RuruSettingsPopLayout.Order(b)));
         selectedIndex = Mathf.Clamp(
-            defaultIndex,
+            popMode?0:defaultIndex,
             0,
             categories.Length - 1
         );
@@ -99,6 +103,17 @@ public class SettingsCategoryController : MonoBehaviour
                     if (label.text.Trim() == RuruLocale.Translate("레인 타격 표시") || label.text.Trim() == "레인 타격 표시")
                         RuruLocale.Bind(label,"판정 효과 표시");
             }
+        }
+        if(popMode)
+        {
+            TitleMenuController title=null;
+            foreach(var root in gameObject.scene.GetRootGameObjects())
+            {
+                title=root.GetComponentInChildren<TitleMenuController>(true);
+                if(title!=null)break;
+            }
+            popLayout=RuruSettingsPopLayout.Apply(categories,title);
+            popMode=popLayout!=null;
         }
         RuruLocale.BindRoot(transform);
         foreach(var category in categories)
@@ -244,9 +259,9 @@ public class SettingsCategoryController : MonoBehaviour
             var b=languageButtons[i]; if(b==null)continue;
             bool selected=(int)RuruLocale.Current==i;
             var image=b.targetGraphic as Image;
-            if(image!=null)image.sprite=selected?RuruConsoleUI.MainKey:RuruConsoleUI.AltKey;
+            if(image!=null){image.sprite=popMode?RuruSettingsPopLayout.Asset(selected?"10_Tab_Selected":"10_Tab_Normal"):(selected?RuruConsoleUI.MainKey:RuruConsoleUI.AltKey);if(popMode){image.type=Image.Type.Simple;image.color=Color.white;}}
             var label=b.GetComponentInChildren<TMP_Text>(true);
-            if(label!=null){label.color=selected?RuruConsoleUI.Ink:RuruConsoleUI.Paper;label.fontStyle=selected?FontStyles.Bold|FontStyles.Underline:FontStyles.Bold;}
+            if(label!=null){label.color=popMode||selected?RuruConsoleUI.Ink:RuruConsoleUI.Paper;label.fontStyle=selected?FontStyles.Bold|FontStyles.Underline:FontStyles.Bold;}
         }
     }
     private void OnDestroy(){RuruLocale.LanguageChanged-=RefreshLanguageSelector;}
@@ -364,6 +379,14 @@ public class SettingsCategoryController : MonoBehaviour
 
     private void Update()
     {
+        if(popMode&&(popLayout==null||!popLayout.IsOpen))return;
+        if(popMode&&EventSystem.current!=null&&EventSystem.current.currentSelectedGameObject!=null)
+        {
+            var focused=EventSystem.current.currentSelectedGameObject;
+            bool tab=false;
+            foreach(var item in categories)if(item.button!=null&&item.button.gameObject==focused){tab=true;break;}
+            if(!tab)return;
+        }
         if (categories == null || categories.Length == 0)
         {
             return;
@@ -459,6 +482,7 @@ public class SettingsCategoryController : MonoBehaviour
         }
 
         CategoryItem item = categories[index];
+        if(popMode){RuruSettingsPopLayout.TabState(item,index==selectedIndex,true);return;}
 
         if (item.focusAnimation != null)
         {
@@ -478,6 +502,7 @@ public class SettingsCategoryController : MonoBehaviour
         }
 
         CategoryItem item = categories[index];
+        if(popMode){RuruSettingsPopLayout.TabState(item,index==selectedIndex,false);return;}
 
         if (item.focusAnimation != null)
         {
@@ -527,6 +552,12 @@ public class SettingsCategoryController : MonoBehaviour
             bool selected =
                 i == selectedIndex;
 
+            if(popMode)
+            {
+                RuruSettingsPopLayout.TabState(categories[i],selected,false);
+                if(categories[i].page!=null)categories[i].page.SetActive(selected);
+                continue;
+            }
             if (categories[i].selectedBG != null)
             {
                 categories[i].selectedBG.SetActive(selected);

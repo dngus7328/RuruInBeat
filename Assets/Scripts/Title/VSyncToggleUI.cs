@@ -3,15 +3,15 @@ using UnityEngine.UI;
 
 public class VSyncToggleUI : MonoBehaviour
 {
-    [Header("πˆ∆∞")]
+    [Header("Î≤ÑÌäº")]
     [SerializeField] private Button onButton;
     [SerializeField] private Button offButton;
 
-    [Header("πˆ∆∞ ¿ÃπÃ¡ˆ")]
+    [Header("Î≤ÑÌäº Ïù¥ÎØ∏ÏßÄ")]
     [SerializeField] private Image onButtonImage;
     [SerializeField] private Image offButtonImage;
 
-    [Header("Ω∫«¡∂Û¿Ã∆Æ")]
+    [Header("Ïä§ÌîÑÎùºÏù¥Ìä∏")]
     [SerializeField] private Sprite selectedSprite;
     [SerializeField] private Sprite unselectedSprite;
 
@@ -100,6 +100,14 @@ public class VSyncToggleUI : MonoBehaviour
     {
         QualitySettings.vSyncCount =
             currentValue ? 1 : 0;
+    }
+
+    public void UsePopAppearance(Sprite selected,Sprite normal)
+    {
+        selectedSprite=selected;unselectedSprite=normal;
+        if(onButtonImage!=null){onButtonImage.type=Image.Type.Simple;onButtonImage.color=Color.white;}
+        if(offButtonImage!=null){offButtonImage.type=Image.Type.Simple;offButtonImage.color=Color.white;}
+        RefreshVisual();
     }
 
     private void RefreshVisual()
