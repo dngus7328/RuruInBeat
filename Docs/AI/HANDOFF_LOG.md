@@ -303,3 +303,6 @@
 
 ## 2026-12-05 / PINO-OUTLINE-VISUAL-DEFECT
 - 사용자 확대 캡처에서 피노 원래 선화 바깥에 검은 윤곽이 중첩되어 실루엣이 두껍고 어색해짐 확인. 기준 main 24ddca4fa0d0424aecad31666fedc4d5689709b7, PinoMouseCursorUI.Awake 195~202의 PR #69 신규 Unity UI Outline(effectDistance 1.5/-1.5, alpha .92)이 주요 원인 후보. 원화 이미지를 바꾼 것이 아닌 런타임 효과. 제안: 피노에 자동 추가한 Outline 블록만 제거하여 기존 선화 복원, 배경/노트/탄막 개선 유지. 필요 시 별도 작은 실제 충돌점 표시를 검토하되 임의 추가 금지. PR #70 피벗 보정과 독립, 사용자 승인 전 코드/씬 변경 없음. 실제 Unity 수정 전후 캡처 NOT_RUN.
+
+## 2026-12-05 / NOTE-SPEED-READABILITY-CLARIFICATION
+- 사용자 질문: 노트 속도에 따른 노트 수 변화가 적절한가. main 38b94a57216777d6085d90605f6744a416023efb 및 AGENTS/인계/ChartPlayer EffectiveNoteLead·ApproachTravelForSpeed 재확인. 전체 채보 이벤트·판정 시각은 유지되고 출현 선행 시간과 동시 화면 노트 수만 달라지는 정상적인 표시 속도 설정임을 설명. 공간형 채보의 인식 문제를 속도 설정으로만 해결하지 말고 순서·공간 모티프·음악 싱크를 개선하는 기존 방향 유지. 신규 설정/채보 수정 승인 없음, 문서 기록만 변경, Unity NOT_RUN.
