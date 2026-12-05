@@ -516,3 +516,7 @@
 
 ## 2026-12-05 / SONG-SELECT-DIRECT-VISUAL-CHAT-RESUME
 - 기준 main 20fc3934506363f6c07e4a6819df28177713f494, AGENTS/제작 인덱스/변경표/인계/SONG-01~13/시각 납품 기준 및 열린 PR 확인. 사용자 첨부는 직전 SONG-SELECT-DIRECT-VISUAL-WORK의 마지막 선곡 생성 이미지와 대화 길이 제한 화면. 신규 디자인 승인/부품화 지시는 명시되지 않음. 기존 상하단 소형 UI, 중앙 가로 재킷 탐색, 실제 선택곡 원화 감광, 타이틀 조형 통일 방향 유지. 다음은 실제 원본 재킷/배경 합성 및 화면 디자인 검수, 승인 후 분리 부품화. 코드/씬/에셋 변경 없음, Unity 및 원본 픽셀 검수 NOT_RUN.
+
+
+## 2026-12-05 / SONG-SELECT-DIRECT-COMPOSITE-REVIEW
+- 사용자 반복 생성 시안의 완성도 지적 후 직접 합성으로 제작 방법 변경. 기준 main acc3e6ecec20c2dc03f4c9c67a4daa0cf0f19697, 이전 인계/같은 대화에서 확인한 실제 선곡 씬, SONG-01~13, 시각 납품 계약 적용. GitHub 실제 Assets/Image2/SongIllust/BOOTBEAT.png, SongJaket/BOOTBEAT_J.png, Cotton Pulse_J.png, Pop'n Dash_J.png를 base64로 읽고 PNG DEFLATE/필터 해석, RGB 평균 다운샘플·색상 양자화한 160×90 배경, 128×128 선택곡, 64×64 이웃곡 2종을 작업 환경에 복원. 외부 직접 파일 반입 제한으로 원본 해상도 합성은 BLOCKED. PIL 2배 AA 직접 UI 제작 후 1920×1080 합성 PNG RuruInBeat_SongSelect_DesignReview.png, 상단 78px/하단 112px, 소형 43px 조작부, 중앙 404px 원본 비율 재킷/인접 304·246px, 얇은 카트리지 프레임 및 분홍 선택, 37% 감광·3.8px 블러, 첫 곡 왼쪽 비움 및 기록 없음 숨김. 프레임 충돌 검사 실패 1회 후 위치 수정·재검사 PASS, 960×540 축소 화면 직접 시각 확인. 수치/색/프레임 제작 판단, 원본 저해상도 샘플 및 Noto/DejaVu 대체 글꼴 사용. 정적 디자인 검토용 결과이며 원본 고해상도/TMP/상태·모션/Unity 실행 및 독립 부품 납품은 별도. 사용자 최종 승인 전, 코드·씬·에셋 변경 없음.
