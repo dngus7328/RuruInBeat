@@ -326,4 +326,74 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(visible,method.Invoke(null,new object[]{artist}));
     }
 
+
+    [TestCase("TitleScene","SongSelectScene",.55f,.65f)]
+    [TestCase("SongSelectScene","StoryScene",.50f,.60f)]
+    [TestCase("Mouse","SongSelectScene",.50f,.60f)]
+    [TestCase("SongSelectScene","Mouse",.48f,.48f)]
+    [TestCase("Mouse","Mouse",.36f,.36f)]
+    [TestCase("TitleScene","Tutorial",.48f,.48f)]
+    public void SceneTransitionUsesDeliberateNavigationPacing(string from,string to,float closing,float opening)
+    {
+        var type=RuntimeType("SceneLoadingTransition");
+        var profile=type.GetMethod("TransitionProfile",BindingFlags.Public|BindingFlags.Static);
+        var seconds=type.GetMethod("TransitionSeconds",BindingFlags.Public|BindingFlags.Static);
+        Assert.IsNotNull(profile);
+        Assert.IsNotNull(seconds);
+        int p=(int)profile.Invoke(null,new object[]{from,to});
+        Assert.AreEqual(closing,(float)seconds.Invoke(null,new object[]{p,false}),.0001f);
+        Assert.AreEqual(opening,(float)seconds.Invoke(null,new object[]{p,true}),.0001f);
+    }
+
+    [TestCase(1920f,1080f)]
+    [TestCase(1280f,720f)]
+    [TestCase(2560f,1440f)]
+    [TestCase(2560f,1080f)]
+    [TestCase(1024f,768f)]
+    [TestCase(720f,1280f)]
+    public void SingleWipePlateCoversViewportAndHasExactEndpoints(float width,float height)
+    {
+        var type=RuntimeType("SceneLoadingTransition");
+        var sizeMethod=type.GetMethod("SinglePlateSize",BindingFlags.Public|BindingFlags.Static);
+        var positionMethod=type.GetMethod("SinglePlatePosition",BindingFlags.Public|BindingFlags.Static);
+        Assert.IsNotNull(sizeMethod);
+        Assert.IsNotNull(positionMethod);
+        var viewport=new Vector2(width,height);
+        var size=(Vector2)sizeMethod.Invoke(null,new object[]{viewport});
+        Assert.GreaterOrEqual(size.y,height);
+        // Dark ink is the intersection of top and bottom edges of the
+        // reference SVG. It must cover the viewport without relying on lips.
+        float inkLeft=size.x*(423f/2950f-.5f);
+        float inkRight=size.x*(2517f/2950f-.5f);
+        Assert.LessOrEqual(inkLeft,-width*.5f);
+        Assert.GreaterOrEqual(inkRight,width*.5f);
+        foreach(int direction in new[]{-1,1})
+        {
+            System.Func<float,bool,float> pos=(t,opening)=>
+                (float)positionMethod.Invoke(null,new object[]{viewport,t,opening,direction});
+            float extent=(width+size.x)*.5f;
+            Assert.Greater(direction*pos(0f,false),extent);
+            Assert.AreEqual(0f,pos(1f,false),.001f);
+            Assert.AreEqual(0f,pos(0f,true),.001f);
+            Assert.Less(direction*pos(1f,true),-extent);
+            // A stalled frame can overshoot the whole animation; clamping
+            // still reaches the exact fully covered/fully transparent pose.
+            Assert.AreEqual(0f,pos(2.5f,false),.001f);
+            Assert.AreEqual(pos(1f,true),pos(2.5f,true),.001f);
+            float previous=direction*pos(0f,false);
+            for(int i=1;i<=30;i++)
+            {
+                float next=direction*pos(i/30f,false);
+                Assert.LessOrEqual(next,previous+.001f);
+                previous=next;
+            }
+            previous=direction*pos(0f,true);
+            for(int i=1;i<=30;i++)
+            {
+                float next=direction*pos(i/30f,true);
+                Assert.LessOrEqual(next,previous+.001f);
+                previous=next;
+            }
+        }
+    }
 }

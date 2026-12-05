@@ -13,6 +13,8 @@ public sealed class RuruTransitionMatte : MaskableGraphic
     private readonly List<int> accents = new List<int>(1600);
     private readonly List<Vector2> polygon = new List<Vector2>(8);
     private readonly List<Vector2> scratch = new List<Vector2>(8);
+    private bool fixedPlate;
+    public static readonly Color32 SinglePlateInk=new Color32(36,25,50,255);
     private float coverage;
     private int profile, direction = 1;
     private bool revealing, showAccent;
@@ -30,11 +32,53 @@ public sealed class RuruTransitionMatte : MaskableGraphic
         SetVerticesDirty();
     }
 
+    public void ConfigureSinglePlate()
+    {
+        fixedPlate=true;
+        SetVerticesDirty();
+    }
+
+    // Exact vector bands of the reviewed Wipe_Plate.svg; a single graphic,
+    // 28 vertices, no texture, no per-frame mesh recreation during travel.
+    private static void PlateBand(VertexHelper vh,Rect rect,float left,float right,Color32 tint)
+    {
+        int i=vh.currentVertCount;
+        AddPlateVertex(vh,rect,left-350f,0f,tint);
+        AddPlateVertex(vh,rect,right-350f,0f,tint);
+        AddPlateVertex(vh,rect,right,1f,tint);
+        AddPlateVertex(vh,rect,left,1f,tint);
+        vh.AddTriangle(i,i+1,i+2);
+        vh.AddTriangle(i,i+2,i+3);
+    }
+
+    private static void AddPlateVertex(VertexHelper vh,Rect rect,float x,float y,Color32 tint)
+    {
+        UIVertex v=UIVertex.simpleVert;
+        v.position=new Vector3(rect.xMin+rect.width*x/2950f,rect.yMin+rect.height*y,0f);
+        v.color=tint;
+        vh.AddVert(v);
+    }
+
+    private static void BuildSinglePlate(VertexHelper vh,Rect rect)
+    {
+        Color32 lavender=new Color32(194,151,231,255);
+        Color32 pink=new Color32(244,72,157,255);
+        Color32 cream=new Color32(252,242,239,255);
+        PlateBand(vh,rect,350f,365f,lavender);
+        PlateBand(vh,rect,365f,413f,pink);
+        PlateBand(vh,rect,413f,423f,cream);
+        PlateBand(vh,rect,423f,2867f,SinglePlateInk);
+        PlateBand(vh,rect,2867f,2877f,cream);
+        PlateBand(vh,rect,2877f,2925f,pink);
+        PlateBand(vh,rect,2925f,2950f,lavender);
+    }
+
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
         Rect rect = rectTransform.rect;
         if (rect.width <= 0f || rect.height <= 0f) return;
+        if(fixedPlate){BuildSinglePlate(vh,rect);return;}
         BuildGeometry(profile, coverage, rect.width / rect.height,
             direction, revealing, showAccent, origin, positions, accents);
         Color32 main = color;
