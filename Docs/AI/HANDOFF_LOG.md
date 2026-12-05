@@ -674,3 +674,5 @@
 
 ## 2026-12-06 / SONG-SELECT-FIXED-ARROW-SCORE-LIGHT
 - 사용자 고정 큰 선택 화살표, 스토리 표시 강조, 100만점 숫자 색 변경 및 큰 은은한 기록 요청. 기준 main 758d68f95d5b3609a3109783261e8c5adac1a9a5, 실제 마커 PNG(우향), 기존 캐러셀/기록/스토리·TMP SDF shader 확인. 독립 하향 84px 화살표, 기존 스토리 알림 34px/느린 색상 breathing, BEST 숫자54/접두사65%, 만점 숫자만 골드, 일반·만점 SDF soft underlay와 효과 OFF 대응. 기존 원본 PNG/씬/카탈로그/기록·해금/입력·판정 보존, 크기/좌표/광량 제작 판단. 기존 실씬 회귀 갱신(고정 화살표/0곡/만점 문자열/일반 기록). 정적 소스 대조, Unity 컴파일/실제 렌더·효과/PlayMode NOT_RUN. 원복 758d68f95d5b3609a3109783261e8c5adac1a9a5.
+
+- PR #89 main 병합 55ac420bb1e9d68fc43cc6396921c0af592b420f 및 main 고정 화살표/기록 확대/만점 색/스토리 강조 확인. Unity 렌더 및 회귀 실행 미확정.
