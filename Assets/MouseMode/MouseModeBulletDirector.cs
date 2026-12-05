@@ -1607,7 +1607,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 // Baked hazard outline remains opaque. The pale-to-deep
                 // cue is essential, even with optional effects switched off.
                 shot.image.color=Color.Lerp(new Color(1f,.91f,.94f,1f),
-                    new Color(.78f,.49f,.62f,1f),charge);
+                    new Color(.93f,.68f,.74f,1f),charge);
                 shot.image.sprite=GetProjectileSprite(0,false);
             }
             if (shot.proceduralMotion)
@@ -3175,8 +3175,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         tex.filterMode=FilterMode.Bilinear;tex.wrapMode=TextureWrapMode.Clamp;
         var pixels=new Color32[n*n];
         Color ink=new Color32(52,24,43,255);
-        Color body=key==0?new Color32(240,80,110,255):key==1?new Color32(221,74,130,255):
-            key==2?new Color32(243,112,63,255):new Color32(218,72,100,255);
+        Color body=key==0?new Color32(255,103,119,255):key==1?new Color32(244,91,125,255):
+            key==2?new Color32(255,121,100,255):new Color32(244,85,104,255);
         Color core=new Color32(255,230,208,255);
         for(int y=0;y<n;y++)for(int x=0;x<n;x++)
         {
@@ -3185,7 +3185,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             float a=Mathf.Clamp01(d*48f+.5f);
             // Dark boundary, saturated dangerous shell and cream center.
             // Keep bright/ dark side by side even over a pale song image.
-            Color col=Color.Lerp(ink,body,Mathf.Clamp01((d-.10f)*48f));
+            Color col=Color.Lerp(ink,body,Mathf.Clamp01((d-.125f)*48f));
             float inner=PelletShape(key,px*1.80f,py*1.70f);
             col=Color.Lerp(col,core,Mathf.Clamp01((inner-.12f)*48f));
             col.a=a;
