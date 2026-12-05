@@ -172,9 +172,9 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             StyleTab(items[i],i);
             var page=items[i].page.transform as RectTransform;
             Place(page,0,0,Width,Height);
-            Hide(page,"Icon"); Hide(page,"Label");
             foreach(Transform child in page)
-                if(child.name=="Guide")child.gameObject.SetActive(false);
+                if(child.name=="Guide"||child.name=="Label"||child.name=="Icon")
+                    child.gameObject.SetActive(false);
             switch(page.name)
             {
                 case "SoundPage":
@@ -203,7 +203,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
                     break;
                 case "EtcPage":
                     var about=TextAt(page,"Text (TMP)");
-                    Caption(about,444,270,900,500,34,Ink,TextAlignmentOptions.TopLeft,false,true);
+                    Caption(about,444,270,900,370,34,Ink,TextAlignmentOptions.TopLeft,false,true);
                     break;
             }
         }
@@ -216,6 +216,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Art(back.transform,"BackArrow","09_BackArrow",46,23,92,73);
         if(title!=null)button.onClick.AddListener(title.CloseSettings);
         RuruMenuMotion.Attach(button);
+        layout.ReuseReset(content);
         layout.Refit();
         return layout;
     }
@@ -226,7 +227,50 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         float s=FitScale(panel.rect.width,panel.rect.height);
         if(s>0f)stage.localScale=new Vector3(s,s,1f);
     }
-    public bool IsOpen => panel!=null&&panel.gameObject.activeInHierarchy&&!RuruMenuFade.IsClosing(panel.gameObject);
+    public bool IsOpen => panel!=null&&panel.gameObject.activeInHierarchy&&!RuruMenuFade.IsClosing(panel.gameObject)
+        &&(resetPopup==null||!resetPopup.activeInHierarchy);
+
+    public bool TryDismissPopup()
+    {
+        if(resetPopup==null||!resetPopup.activeInHierarchy)return false;
+        RuruMenuFade.Close(resetPopup);
+        return true;
+    }
+
+    private void ReuseReset(Transform content)
+    {
+        var control=content.Find("ControlPage");
+        var other=content.Find("EtcPage");
+        var reset=control?.Find("ResetControlsButton");
+        var popup=control?.Find("ResetConfirmController/ResetConfirmPanel") as RectTransform;
+        if(other==null||reset==null||popup==null)return;
+        // The mouse-guide builder hid this older button. Retain its real
+        // ResetAllSettingsButton listener and confirmation references.
+        reset.SetParent(other,false);
+        Place(reset as RectTransform,780,690,490,86);
+        var b=reset.GetComponent<Button>();
+        if(b!=null)
+        {
+            Face(b.targetGraphic as Image,"10_Tab_Normal",true);
+            CenterButtonText(b,490,86,36);
+            RuruLocale.Bind(b.GetComponentInChildren<TMP_Text>(true),"초기화");
+            RuruMenuMotion.Attach(b);
+        }
+        Label(other,"ResetCaption","설정 기본값 초기화",444,690,320,86,34,Ink);
+        Art(other,"ResetDivider","16_RowDivider",434,675,937,8);
+        reset.gameObject.SetActive(true);
+        // Full-stage modal raycast barrier: no tab or title interaction behind it.
+        popup.SetParent(stage,false);Place(popup,0,0,Width,Height);
+        popup.SetAsLastSibling();
+        Hide(popup,"Blocker");
+        var shield=popup.GetComponent<Image>();
+        if(shield==null)shield=popup.gameObject.AddComponent<Image>();
+        shield.enabled=true;shield.sprite=null;shield.overrideSprite=null;
+        shield.type=Image.Type.Simple;shield.color=new Color(.10f,.06f,.16f,.65f);
+        shield.raycastTarget=true;
+        resetPopup=popup.gameObject;
+        resetPopup.SetActive(false);
+    }
 
     private static void StyleTab(SettingsCategoryController.CategoryItem item,int index)
     {
@@ -338,7 +382,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             CenterButtonText(b,246,70,35);
         }
         var effect=row.GetComponentInChildren<EffectToggleUI>(true);
-        if(effect!=null)effect.UsePopAppearance(Asset("10_Tab_Selected"),Asset("10_Tab_Normal"));
+        if(effect!=null&&effect.enabled)effect.UsePopAppearance(Asset("10_Tab_Selected"),Asset("10_Tab_Normal"));
         var vsync=row.GetComponentInChildren<VSyncToggleUI>(true);
         if(vsync!=null)vsync.UsePopAppearance(Asset("10_Tab_Selected"),Asset("10_Tab_Normal"));
     }
@@ -367,6 +411,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             if(b==null)continue;
             Place(b.transform as RectTransform,344+i*192,0,184,70);
             CenterButtonText(b,184,70,28);
+            var label=b.GetComponentInChildren<TMP_Text>(true);
+            if(label!=null)label.fontStyle=i==(int)RuruLocale.Current?FontStyles.Bold|FontStyles.Underline:FontStyles.Bold;
         }
     }
 }

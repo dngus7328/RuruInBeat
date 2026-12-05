@@ -127,6 +127,69 @@ public sealed class MouseSixSongScenePlayModeTests
                 "Modal return must release the visual latch.");
     }
 
+
+    [UnityTest]
+    public IEnumerator SettingsPopOpensRealPanelAndPreservesExistingControls()
+    {
+        yield return SceneManager.LoadSceneAsync("TitleScene",LoadSceneMode.Single);
+        yield return null;
+        var menuType=RuntimeType("TitleMenuController");
+        var menu=UnityEngine.Object.FindObjectOfType(menuType) as MonoBehaviour;
+        Assert.NotNull(menu);
+        var intro=UnityEngine.Object.FindObjectOfType(RuntimeType("TitleIntroAnimation")) as MonoBehaviour;
+        if(intro!=null)intro.StopAllCoroutines();
+        menuType.GetMethod("SetInputEnabled").Invoke(menu,new object[]{true});
+        var panel=(GameObject)Field(menuType,"settingsPanel").GetValue(menu);
+        var settings=(UnityEngine.UI.Button)Field(menuType,"settingsButton").GetValue(menu);
+        settings.onClick.Invoke();
+        yield return new WaitForSecondsRealtime(.22f);
+        Assert.IsTrue(panel.activeInHierarchy);
+        var root=panel.GetComponent<RectTransform>();
+        Assert.AreEqual(Vector3.one,root.localScale);
+        Assert.AreEqual(Vector2.zero,root.offsetMin);
+        Assert.AreEqual(Vector2.zero,root.offsetMax);
+        var window=panel.transform.Find("Window");
+        Assert.NotNull(window.GetComponent(RuntimeType("RuruSettingsPopLayout")));
+        Assert.AreEqual(new Vector2(1920,1080),((RectTransform)window).sizeDelta);
+        var content=window.Find("ContentRoot");
+        var sound=content.Find("SoundPage");
+        Assert.IsTrue(sound.gameObject.activeInHierarchy);
+        string[] rows={"MasterVolumeRow","MusicVolumeRow","SFXVolumeRow","HitSoundVolumeRow"};
+        foreach(string row in rows)
+        {
+            var slider=sound.Find(row+"/Slider").GetComponent<UnityEngine.UI.Slider>();
+            Assert.NotNull(slider);
+            Assert.AreEqual(0f,slider.minValue);
+            Assert.AreEqual(100f,slider.maxValue);
+            Assert.AreEqual("12_SliderTrack",slider.transform.Find("Background").GetComponent<UnityEngine.UI.Image>().sprite.name);
+            Assert.AreEqual("13_SliderFill",slider.fillRect.GetComponent<UnityEngine.UI.Image>().sprite.name);
+            Assert.AreEqual("14_SliderKnob",slider.handleRect.GetComponent<UnityEngine.UI.Image>().sprite.name);
+        }
+        string[] pages={"SoundPage","GamePage","DisplayPage","ControlPage","EtcPage"};
+        string[] tabs={"SoundButton","GameButton","DisplayButton","ControlButton","EtcButton"};
+        for(int i=0;i<tabs.Length;i++)
+        {
+            var b=window.Find("CategoryArea/"+tabs[i]).GetComponent<UnityEngine.UI.Button>();
+            b.onClick.Invoke();
+            yield return null;
+            for(int j=0;j<pages.Length;j++)
+                Assert.AreEqual(i==j,content.Find(pages[j]).gameObject.activeInHierarchy,pages[j]);
+        }
+        var reset=content.Find("EtcPage/ResetControlsButton").GetComponent<UnityEngine.UI.Button>();
+        reset.onClick.Invoke();
+        yield return null;
+        var popup=window.Find("ResetConfirmPanel");
+        Assert.IsTrue(popup.gameObject.activeInHierarchy);
+        Invoke(menu,"CloseSettings");
+        yield return new WaitForSecondsRealtime(.16f);
+        Assert.IsFalse(popup.gameObject.activeSelf);
+        Assert.IsTrue(panel.activeSelf);
+        window.Find("SettingsBackButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+        yield return new WaitForSecondsRealtime(.16f);
+        Assert.IsFalse(panel.activeSelf);
+        Assert.IsTrue(settings.IsInteractable());
+    }
+
     [UnityTest]
     public IEnumerator SharedMenuMotionKeepsHitGeometryAndRestoresModalState()
     {

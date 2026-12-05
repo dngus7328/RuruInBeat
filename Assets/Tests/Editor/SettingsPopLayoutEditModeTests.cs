@@ -1,17 +1,22 @@
+using System;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.UI;
-using UnityEditor;
 
 public class SettingsPopLayoutEditModeTests
 {
+    private static Type LayoutType()
+    {
+        var type=Type.GetType("RuruSettingsPopLayout, Assembly-CSharp");
+        Assert.NotNull(type);
+        return type;
+    }
     [TestCase(1920f,1080f,1f)]
     [TestCase(1280f,720f,2f/3f)]
     [TestCase(2560f,1440f,4f/3f)]
     [TestCase(2560f,1080f,1f)]
     public void ReferenceStageKeepsAspect(float w,float h,float expected)
     {
-        Assert.That(RuruSettingsPopLayout.FitScale(w,h),Is.EqualTo(expected).Within(.0001f));
+        Assert.That((float)LayoutType().GetMethod("FitScale").Invoke(null,new object[]{w,h}),Is.EqualTo(expected).Within(.0001f));
     }
 
     [Test]
@@ -23,7 +28,7 @@ public class SettingsPopLayoutEditModeTests
             "14_SliderKnob","15_ValuePlate","16_RowDivider","17_PreviewFrame","18_PreviewBackground",
             "19_PreviewHeader","20_Footer"};
         foreach(string name in names)
-            Assert.IsNotNull(RuruSettingsPopLayout.Asset(name),name);
+            Assert.IsNotNull(LayoutType().GetMethod("Asset").Invoke(null,new object[]{name}),name);
     }
 
     [Test]
@@ -33,12 +38,12 @@ public class SettingsPopLayoutEditModeTests
         try
         {
             var rt=go.GetComponent<RectTransform>();
-            RuruSettingsPopLayout.Place(rt,434,304,937,70);
+            LayoutType().GetMethod("Place").Invoke(null,new object[]{rt,434f,304f,937f,70f});
             Assert.AreEqual(new Vector2(0,1),rt.anchorMin);
             Assert.AreEqual(new Vector2(0,1),rt.anchorMax);
             Assert.AreEqual(new Vector2(434,-304),rt.anchoredPosition);
             Assert.AreEqual(new Vector2(937,70),rt.sizeDelta);
         }
-        finally { Object.DestroyImmediate(go); }
+        finally { UnityEngine.Object.DestroyImmediate(go); }
     }
 }
