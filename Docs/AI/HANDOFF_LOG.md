@@ -315,3 +315,6 @@
 
 ## 2026-12-05 / FIRST-SIGHT-CODEX-PROMPT
 - 사용자 요청: 초견 대응을 위한 Codex 실행 프롬프트. 기준 main 74948c9cb80f53cb68c997e51afb922e4074ed01, AGENTS/AI_HANDOFF/HANDOFF_LOG/CHART_BULLET_DESIGN/CODEX_CHART_PRODUCTION_SYSTEM §10 확인. 이전 피드백(7~8개 누적 시 순서 인식 실패, 일부 박자 불일치 체감, 탄막 자체는 쉬움)을 근거로 전 일반곡의 리듬·시각 순서·음악 및 회피를 진단하고 문제 구간을 실제 수정하는 실행 지시를 제공. 기존 독립 도구 우선 재사용, 신규 도구는 Lv.4에서 검증 후 확대, 미래 정보 없는 플레이 화면 및 실제 첫 시도/재시도 분리, 고정 노트 상한·속도 강제·일괄 판정 완화 금지, 레벨·저장·사용자 배치 보존. 별도 브랜치, 승인 없는 main 병합 금지. 프롬프트 및 인계 기록만 변경, 실제 코드/채보 제작·Unity/사람 초견 검수 NOT_RUN.
+
+## 2026-12-05 / PINO-OUTLINE-REMOVE-MAIN
+- 사용자 명시 병합 요청으로 PR #71 main 병합 완료(ecafbf1e714baeb1d7e71c36911746471f82f480). main의 PinoMouseCursorUI에서 런타임 Outline 자동 생성 제거 확인. CI 47482627129: 컴파일/셰이더 오류 검색 결과 없음, EditMode 508/521, PlayMode 8/10으로 PR #69와 동일한 실패 항목 유지. 실제 수정 후 화면 비교 NOT_RUN. PR #70 히트박스 보정은 별도 미병합 상태로 유지.
