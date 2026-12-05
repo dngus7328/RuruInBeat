@@ -771,3 +771,5 @@
 
 ## 2026-12-06 / ALPHA-CREDITS-IMPLEMENTATION
 - 사용자 크레딧 및 라이선스 표기 요청, 수록곡 전부 Suno 확인, 판정 효과음 ChatGPT 자체 제작으로 알고 있다고 진술(개별 생성 증빙 미확인). 기준 main 88569dcb95e9cedf5ed3b617c8080cf35b71d0e9, 최신 인계/제작 명세/실제 크레딧 스크립트/씬/현지화/빌드 설정 확인. PR #99 https://github.com/dngus7328/RuruInBeat/pull/99 (draft), head 4bf20597ee138aa0f3fd7b9bda567c6ea7bea3c4. 한국어/영어/일본어 크레딧, 정보란, Paperlogy 및 M PLUS 1p OFL 전문과 Pixabay 기록을 포함한 THIRD_PARTY_NOTICES.txt, Windows 빌드 후 동봉 처리 및 현지화 회귀 검사 추가. 기존 씬의 두 TMP 문구 이외 직렬화 값 불변, TSV 141행 구조/중복 검사 PASS. Unity 실행/실제 화면/빌드 검수 미실행, PR EditMode/PlayMode 진행 중, 최신 main과 병합 가능 확인. BGM 및 개별 음원 권리 확인 별도. 사용자 추가 문의 AI 사용 공개 관련: Steamworks Content Survey에서 실제 플레이어에게 제공되는 사전 생성 콘텐츠 고지 요구 확인, GDC 2026년 11월 조사 및 공개 스팀 사례 소개. AI 사용 범위를 정확히 알리고 수업 규정과 배포 권리 별도 확인 권장. main 병합 미실행, 승인 대기.
+
+- 2026-12-06 사용자 명시 병합 승인: PR #99 main 병합 `693a5ab5ac7f92f1e0d33ce179de5554287f0eaa` (head `4bf20597ee138aa0f3fd7b9bda567c6ea7bea3c4`). 병합 직전 main `4f83f5acf39095b4e063da457753d01174a22a5c`의 프레임 메타 및 인계 문서 변경 보존, 충돌 없음. main 크레딧/출처 문서 실제 존재 확인. PR Unity EditMode/PlayMode 진행 중; 실제 화면, Windows 빌드 동봉 확인 및 개별 권리 검수 미완료. 다음: Pull origin 후 3개 언어 크레딧과 빌드 출력의 THIRD_PARTY_NOTICES.txt 확인.
