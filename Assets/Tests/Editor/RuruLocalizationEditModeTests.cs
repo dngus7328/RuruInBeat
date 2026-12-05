@@ -80,7 +80,7 @@ public sealed class RuruLocalizationEditModeTests
     public void RequiredSettingsAndConfirmCaptionsAreLocalized()
     {
         foreach(string source in new[]{"게임 설정","화면 설정","사운드 설정","조작 설정","기타 설정",
-            "게임","화면","사운드","조작","기타","언어","콤보 불투명도","취소","네","아니오",
+            "게임","화면","사운드","조작","기타","언어","콤보 불투명도","취소","네","아니오","미리보기 안 어디든 클릭",
             "정말 게임을 종료하시겠습니까?","모든 설정을 기본값으로 초기화합니다. 하시겠습니까?"})
         {
             Assert.IsTrue(Has(source),source);
