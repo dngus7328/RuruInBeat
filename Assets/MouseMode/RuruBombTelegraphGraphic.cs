@@ -84,8 +84,8 @@ public sealed class RuruBombTelegraphGraphic : MaskableGraphic
     {
         vh.Clear();
         if(size<1f)return;
-        Color amber=new Color(1f,.78f,.43f,.88f);
-        Color coral=new Color(1f,.42f,.47f,.98f);
+        Color amber=new Color(1f,.69f,.58f,.95f);
+        Color coral=new Color(1f,.43f,.51f,1f);
         if(firing)
         {
             float t=Mathf.Clamp01(elapsed/FlashSeconds);
