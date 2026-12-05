@@ -103,6 +103,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private bool carouselInitialized;
     private int carouselStep;
     private Image carouselLevelPlate;
+    private TMP_Text carouselLaunchHint;
     public int SongIndexForSlot(int slot)
     {
         if(CarouselActive)return slot>=0&&slot<CarouselSlots&&selectedIndex>=0?selectedIndex+slot-CarouselCenterSlot:-1;
@@ -996,6 +997,13 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void UpdateSelectionHint()
     {
         if (sortLabel != null) sortLabel.gameObject.SetActive(false);
+        if(carouselLaunchHint!=null)
+        {
+            carouselLaunchHint.gameObject.SetActive(CurrentChart!=null);
+            string copy=SongSelectLocalization.Get(interfaceLanguage,cartridgeClickArmed?"again":"hint");
+            RuruConsoleUI.EnsureGlyphs(carouselLaunchHint.font,copy);
+            carouselLaunchHint.text=copy;
+        }
     }
 
     private void CycleSort()
@@ -1234,11 +1242,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(bg!=null)
         {
             var scrim=bg.Find("LeftScrim")?.GetComponent<Image>();
-            if(scrim!=null){Place(scrim.rectTransform,0,0,1,1);scrim.color=new Color32(24,18,36,140);}
+            if(scrim!=null){Place(scrim.rectTransform,0,0,1,1);scrim.color=new Color32(24,18,36,192);}
             Hide(bg,"BrowseSurface");Hide(bg,"CompositionDivider");
             if(selectedSongBackdrop!=null){selectedSongBackdrop.color=new Color(1,1,1,.85f);selectedSongBackdrop.preserveAspect=true;}
             SongSelectAuthoredArt.Layer(bg,"AuthoredHeader",SongSelectAuthoredArt.Load("01_Header"),new Vector2(0,.73f),Vector2.one);
-            SongSelectAuthoredArt.Layer(bg,"AuthoredFooter",SongSelectAuthoredArt.Load("02_Footer"),Vector2.zero,new Vector2(1,.24f));
+            // Footer belongs to the same fitted stage as its labels, below.
         }
         TextAt(ChildText("PageHeading"),235,18,350,76,44,RuruConsoleUI.Ink);
         SongSelectAuthoredArt.ButtonFace(backButton,"03_Back",true);
@@ -1262,17 +1270,34 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         {
             FitStage(detail);
             foreach(Transform child in detail)child.gameObject.SetActive(false);
-            TextAt(selectedTitle,475,648,970,66,48,RuruConsoleUI.Paper);
-            TextAt(selectedSongOriginalName,500,714,920,34,25,RuruConsoleUI.Muted);
-            TextAt(artistLabel,720,752,480,40,26,RuruConsoleUI.Paper);
-            TextAt(selectedLevel,485,746,142,55,28,RuruConsoleUI.Ink);
-            TextAt(selectedBpm,1280,746,155,55,27,RuruConsoleUI.Paper);
-            TextAt(bestRecord,735,802,430,58,34,RuruConsoleUI.Paper);
-            if(bestRankBadge!=null){bestRankBadge.gameObject.SetActive(true);bestRankBadge.preserveAspect=true;PlacePixels(bestRankBadge.rectTransform,1180,797,70,68);}
+            // The approved reference prints metadata on the cream footer,
+            // not over the changing song illustration. Match the plate and
+            // labels to the same 16:9 stage, including ultrawide/windowed.
+            var footer=SongSelectAuthoredArt.Layer(detail,"AuthoredFooter",
+                SongSelectAuthoredArt.Load("02_Footer"),Vector2.zero,new Vector2(1,.33f));
+            if(footer!=null)footer.transform.SetAsFirstSibling();
+            Color ink=RuruConsoleUI.Ink;
+            TextAt(selectedTitle,255,943,432,64,46,ink);
+            if(selectedTitle!=null)selectedTitle.alignment=TextAlignmentOptions.MidlineLeft;
+            TextAt(selectedSongOriginalName,255,1008,432,28,22,ink);
+            if(selectedSongOriginalName!=null)selectedSongOriginalName.alignment=TextAlignmentOptions.MidlineLeft;
+            TextAt(artistLabel,720,1008,510,28,22,ink);
+            if(artistLabel!=null)artistLabel.alignment=TextAlignmentOptions.MidlineLeft;
+            TextAt(selectedLevel,700,949,155,53,28,ink);
+            TextAt(selectedBpm,870,943,240,64,31,ink);
+            if(selectedBpm!=null)selectedBpm.alignment=TextAlignmentOptions.MidlineLeft;
+            TextAt(bestRecord,1120,943,270,64,30,ink);
+            if(bestRankBadge!=null){bestRankBadge.gameObject.SetActive(true);bestRankBadge.preserveAspect=true;PlacePixels(bestRankBadge.rectTransform,1398,947,56,56);}
+            var hintObject=new GameObject("CarouselLaunchHint",typeof(RectTransform),typeof(CanvasRenderer),typeof(TextMeshProUGUI));
+            hintObject.layer=detail.gameObject.layer;
+            hintObject.transform.SetParent(detail,false);
+            carouselLaunchHint=hintObject.GetComponent<TMP_Text>();
+            carouselLaunchHint.font=selectedTitle!=null?selectedTitle.font:RuruConsoleUI.Font();
+            TextAt(carouselLaunchHint,560,851,800,42,29,RuruConsoleUI.Paper);
             if(selectedLevel!=null)
             {
                 carouselLevelPlate=SongSelectAuthoredArt.Layer(detail,"AuthoredLevelPlate",SongSelectAuthoredArt.Load("07_Level"),Vector2.zero,Vector2.one);
-                if(carouselLevelPlate!=null){PlacePixels(carouselLevelPlate.rectTransform,485,746,142,55);carouselLevelPlate.transform.SetSiblingIndex(selectedLevel.transform.GetSiblingIndex());}
+                if(carouselLevelPlate!=null){PlacePixels(carouselLevelPlate.rectTransform,700,949,155,53);carouselLevelPlate.transform.SetSiblingIndex(selectedLevel.transform.GetSiblingIndex());}
             }
         }
         if(playButton!=null)playButton.gameObject.SetActive(false);
@@ -1553,7 +1578,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
         if (selectedBpm != null)
             selectedBpm.text = valid
-                ? chart.data.bpm.ToString("0") + " BPM"
+                ? (CarouselActive
+                    ? "BPM "+chart.data.bpm.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)
+                    : chart.data.bpm.ToString("0")+" BPM")
                 : "-- BPM";
         // Play duration is not part of this compact PC song-select view.
         // Keep the original serialized reference for legacy scenes without
@@ -1616,9 +1643,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         RefreshBestRecord(valid?chart:null);
         if(changed)
         {
-            foreach(var label in new[]{selectedTitle,artistLabel,selectedLevel,selectedBpm,
-                selectedDuration,selectedSongOriginalName,bestRecord})
-                RuruMenuFade.Refresh(label,.58f);
+            // Footer text remains fully opaque during selection changes.
+            if(!CarouselActive)
+                foreach(var label in new[]{selectedTitle,artistLabel,selectedLevel,selectedBpm,
+                    selectedDuration,selectedSongOriginalName,bestRecord})
+                    RuruMenuFade.Refresh(label,.58f);
             if(valid&&trackButtons!=null&&trackButtons.Length>0)
             {
                 int slot=CarouselActive?CarouselCenterSlot:selectedIndex%PageSize;
