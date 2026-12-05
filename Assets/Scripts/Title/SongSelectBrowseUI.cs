@@ -90,7 +90,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         var pager=transform.Find("TrackListPanel/BrowsePager") as RectTransform;
         if(pager!=null)
         {
-            SongSelectMenuUI.PlacePixels(pager,748,750,424,66);
+            SongSelectMenuUI.PlacePixels(pager,748,774,424,64);
             if(prevPage!=null)SetRelative(prevPage.transform as RectTransform,0,0,.285f,1);
             if(nextPage!=null)SetRelative(nextPage.transform as RectTransform,.715f,0,1,1);
             if(pageCaption!=null){SetRelative(pageCaption.rectTransform,.30f,0,.70f,1);SongSelectAuthoredArt.Type(pageCaption,32,24,RuruConsoleUI.Paper);pageCaption.alignment=TextAlignmentOptions.Center;}

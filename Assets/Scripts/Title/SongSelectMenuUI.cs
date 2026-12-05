@@ -1262,11 +1262,27 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             var caption=storyLibraryButton.transform.Find("ButtonText")?.GetComponent<TMP_Text>();
             if(caption!=null)
             {
-                Place(caption.rectTransform,.34f,.10f,.82f,.90f);
+                Place(caption.rectTransform,.43f,.10f,.91f,.90f);
                 SongSelectAuthoredArt.Type(caption,28,20,RuruConsoleUI.Ink);
+                caption.alignment=TextAlignmentOptions.Center;
             }
             var dot=storyLibraryButton.transform.Find("UnreadDot") as RectTransform;
-            if(dot!=null)Place(dot,.83f,.22f,.92f,.78f);
+            if(dot!=null)
+            {
+                // Independent corner notification, not a third inline label.
+                Place(dot,.88f,.79f,1.00f,1.25f);
+                dot.SetAsLastSibling();
+                var dotText=dot.GetComponent<TMP_Text>();
+                if(dotText!=null)
+                {
+                    SongSelectAuthoredArt.Type(dotText,26,24,new Color32(243,209,140,255));
+                    dotText.fontStyle=FontStyles.Normal;
+                    dotText.alignment=TextAlignmentOptions.Center;
+                    dotText.outlineColor=new Color32(36,29,52,255);
+                    dotText.outlineWidth=.18f;
+                    dotText.raycastTarget=false;
+                }
+            }
         }
         FitStage(listArea);
         foreach(Transform child in listArea)
@@ -1282,29 +1298,48 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             // labels to the same 16:9 stage, including ultrawide/windowed.
             var footer=SongSelectAuthoredArt.Layer(detail,"AuthoredFooter",
                 SongSelectAuthoredArt.Load("02_Footer"),Vector2.zero,new Vector2(1,.33f));
-            if(footer!=null)footer.transform.SetAsFirstSibling();
+            if(footer!=null)
+            {
+                footer.transform.SetAsFirstSibling();
+                // Join the left screen edge to the sloped cream face with a
+                // continuous rear color plate. The original double outline
+                // remains in front; transparent corner pixels cannot reveal art.
+                var backingObject=new GameObject("FooterLeftClosure",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));
+                backingObject.layer=detail.gameObject.layer;
+                backingObject.transform.SetParent(detail,false);
+                var backing=backingObject.GetComponent<Image>();
+                backing.color=new Color32(175,115,226,255);
+                backing.raycastTarget=false;
+                PlacePixels(backing.rectTransform,0,906,126,174);
+                backing.transform.SetAsFirstSibling();
+            }
             Color ink=RuruConsoleUI.Ink;
-            TextAt(selectedTitle,230,940,470,66,55,ink);
+            TextAt(selectedTitle,230,940,600,66,55,ink);
             if(selectedTitle!=null)selectedTitle.alignment=TextAlignmentOptions.MidlineLeft;
-            TextAt(selectedSongOriginalName,230,1005,470,30,25,ink);
+            TextAt(selectedSongOriginalName,230,1005,600,30,25,ink);
             if(selectedSongOriginalName!=null)selectedSongOriginalName.alignment=TextAlignmentOptions.MidlineLeft;
-            TextAt(artistLabel,725,1005,400,28,23,ink);
+            TextAt(artistLabel,855,1005,400,28,23,ink);
             if(artistLabel!=null)artistLabel.alignment=TextAlignmentOptions.MidlineLeft;
-            TextAt(selectedLevel,725,946,164,55,32,ink);
-            TextAt(selectedBpm,912,940,245,66,34,ink);
+            TextAt(selectedLevel,855,946,164,55,32,ink);
+            TextAt(selectedBpm,1048,940,270,66,34,ink);
             if(selectedBpm!=null)selectedBpm.alignment=TextAlignmentOptions.MidlineLeft;
-            TextAt(bestRecord,1172,940,308,66,35,ink);
+            TextAt(bestRecord,690,704,540,54,38,RuruConsoleUI.Paper);
+            if(bestRecord!=null)
+            {
+                bestRecord.outlineColor=new Color32(36,29,52,255);
+                bestRecord.outlineWidth=.16f;
+            }
             if(bestRankBadge!=null)bestRankBadge.gameObject.SetActive(false);
             var hintObject=new GameObject("CarouselLaunchHint",typeof(RectTransform),typeof(CanvasRenderer),typeof(TextMeshProUGUI));
             hintObject.layer=detail.gameObject.layer;
             hintObject.transform.SetParent(detail,false);
             carouselLaunchHint=hintObject.GetComponent<TMP_Text>();
             carouselLaunchHint.font=selectedTitle!=null?selectedTitle.font:RuruConsoleUI.Font();
-            TextAt(carouselLaunchHint,480,830,960,46,32,RuruConsoleUI.Paper);
+            TextAt(carouselLaunchHint,480,850,960,42,30,RuruConsoleUI.Paper);
             if(selectedLevel!=null)
             {
                 carouselLevelPlate=SongSelectAuthoredArt.Layer(detail,"AuthoredLevelPlate",SongSelectAuthoredArt.Load("07_Level"),Vector2.zero,Vector2.one);
-                if(carouselLevelPlate!=null){PlacePixels(carouselLevelPlate.rectTransform,725,946,164,55);carouselLevelPlate.transform.SetSiblingIndex(selectedLevel.transform.GetSiblingIndex());}
+                if(carouselLevelPlate!=null){PlacePixels(carouselLevelPlate.rectTransform,855,946,164,55);carouselLevelPlate.transform.SetSiblingIndex(selectedLevel.transform.GetSiblingIndex());}
             }
         }
         if(playButton!=null)playButton.gameObject.SetActive(false);
@@ -1331,7 +1366,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             }
             if(rowRankBadges!=null&&i<rowRankBadges.Length&&rowRankBadges[i]!=null)
             {
-                var badge=rowRankBadges[i];badge.gameObject.SetActive(true);badge.preserveAspect=true;Place(badge.rectTransform,.77f,.75f,.97f,.95f);
+                var badge=rowRankBadges[i];
+                badge.gameObject.SetActive(i==CarouselCenterSlot);
+                badge.preserveAspect=true;
+                // Inset into the artwork aperture, not over the double frame.
+                Place(badge.rectTransform,.72f,.72f,.86f,.86f);
             }
             if(i==CarouselCenterSlot)
             {
@@ -1395,7 +1434,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             var row=trackButtons[slot];if(row==null)continue;
             row.gameObject.SetActive(valid);row.interactable=valid;
             var entry=valid?matchedSongs[index]:null;
-            if(rowRankBadges!=null&&slot<rowRankBadges.Length)SetRankBadge(rowRankBadges[slot],entry!=null?entry.charts[0]:null);
+            if(rowRankBadges!=null&&slot<rowRankBadges.Length)SetRankBadge(rowRankBadges[slot],slot==CarouselCenterSlot&&entry!=null?entry.charts[0]:null);
             if(slot>=CarouselSlots)continue;
             if(carouselEntries[slot]!=entry)changed=true;
             carouselEntries[slot]=entry;
@@ -1701,8 +1740,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 var child=trackButtons[slot].transform.Find("BestRankBadge");
                 if(child!=null)badge=child.GetComponent<Image>();
             }
-            SetRankBadge(badge,chart);
-            if(best<600000)continue;
+            bool showSlot=!CarouselActive||slot==CarouselCenterSlot;
+            SetRankBadge(badge,showSlot?chart:null);
+            if(!showSlot||best<600000)continue;
             expected++;
             if(badge==null)missingSlots++;
             else if(badge.sprite==null)missingSprites++;
