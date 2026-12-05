@@ -573,3 +573,8 @@
 
 ## 2026-12-05 / SETTINGS-LOCALIZED-CAPTION-CENTERING
 - 사용자 #75 본문 정렬 개선 체감 확인 및 한·영·일 실화면 첨부: 다른 언어의 글자 한쪽 치우침, 영문 SETTINGS/CONTROLS/PLAY PREVIEW 사선 경계 침범. 기준 main 2bdce11ca48e0f0ab5ab625cd4dbe63f9939d0c6, AGENTS/인덱스/변경표/인계/UI 세부 명세/공통 표준/변경 통제/Unity UI 계약 및 실제 RuruSettingsPopLayout/RuruLocale/기존 언어 PlayMode 대조. [PR #76](https://github.com/dngus7328/RuruInBeat/pull/76) 후보 b16f9bcc696779e9613bb4ccf62fb0abaa5083f9: 제목 x212/폭474, 탭 로컬 x46/폭232, 미리보기 제목 x1440/폭330 중앙 정렬, TMP 좌우10 여백/자동 크기, 게임 행 라벨 9px 폭 축소로 간격 확보. 수치는 제작 판단. 번역 원문, 폰트/이탤릭, 배경·버튼·클릭 영역·본문·미리보기 기능·저장 유지. 언어 전환 실씬 테스트에 7개 라벨의 실제 TMP 메시 경계·중심 검사 추가. 소스 diff/정적 좌표 대조 완료, 실제 Unity 컴파일/검사/렌더 NOT_RUN. 후보 코드·테스트 두 파일, main 병합 승인 대기. 다음은 CI와 세 언어 실제 화면 확인.
+
+
+## 2026-12-05 / SETTINGS-CAPTION-MERGE-AND-IMPORTANT-FIX-POLICY
+- 사용자 최신 지시: 중요한 수정은 별도 병합 요청을 반복하지 말고 미리 병합한다. 사용자 요청 범위의 필수 버그/UI 오류 수정에 대해 변경 범위·충돌·관련 검수 확인 후 main 반영까지 진행할 수 있도록 승인. 신규 기능, 게임 규칙/원화/확정 배치의 임의 변경, 파괴적 변경에 대한 별도 승인 규칙은 유지한다. 관련 검수 실패 시 원인 확인, 전체 CI 실패와 개별 검수 통과 구분.
+- PR #76 후보 b16f9bcc696779e9613bb4ccf62fb0abaa5083f9를 main 07df08bfca8d034f8223b081e777ab307b4d8b76에 사용자 승인으로 병합. 병합 커밋 e5447e2d7708b68b6ab0d0de40ea8208e9b5ecb6 및 main 코드 blob 9227c138ab45be54e2b4c5645da8b6c1ce3fa936 확인. CI 47531019615 실제 UI 캡처 작업 성공, 47531019617 Unity 컴파일 및 언어 전환/라벨 경계 PlayMode 검사 통과. 전체 EditMode 533/546 및 PlayMode 9/12로 실패 상태(채보/탄막 수·PCM·구형 판정 및 튜토리얼 스프라이트 기대값 등 이번 변경과 별개). 캡처 픽셀 육안 검수는 별도. 다음 작업은 실제 사용자 화면 확인 및 기존 테스트 실패 독립 교정.
