@@ -368,7 +368,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 );
 
                 float alpha = Mathf.Lerp(
-                    noteStartOpacity,
+                    Mathf.Max(noteStartOpacity, .78f),
                     1f,
                     amount
                 );
