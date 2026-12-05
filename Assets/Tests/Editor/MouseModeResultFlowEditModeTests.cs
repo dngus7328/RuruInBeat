@@ -449,34 +449,42 @@ public sealed class MouseModeResultFlowEditModeTests
             var strip=(RectTransform)visual.Find("ReactionStrip");
             var reaction=(RectTransform)visual.Find("PinoReaction");
             Assert.IsNotNull(portrait);
-            var accent=visual.Find("ReactionAccent");
-            Assert.Less(portrait.GetSiblingIndex(),strip.GetSiblingIndex(),"Dialogue surface must be in front of the portrait");
-            Assert.Less(strip.GetSiblingIndex(),accent.GetSiblingIndex());
-            Assert.Less(accent.GetSiblingIndex(),reaction.GetSiblingIndex());
+            Assert.Less(portrait.GetSiblingIndex(),strip.GetSiblingIndex(),"Dialogue must cover the portrait's lower edge");
+            Assert.Less(strip.GetSiblingIndex(),reaction.GetSiblingIndex());
             var image=strip.GetComponent("Image");
             Assert.IsNotNull(image);
-            var storyLayout=Type.GetType("RuruDialogueLayout, Assembly-CSharp");
-            Assert.IsNotNull(storyLayout);
-            var storySurface=(Color)storyLayout.GetField("Surface").GetValue(null);
-            Assert.AreEqual(storySurface,(Color)image.GetType().GetProperty("color").GetValue(image));
-            Assert.IsNull(image.GetType().GetProperty("sprite").GetValue(image));
+            const string art="Assets/Resources/RuruArt/UI/Result/";
+            void AssertArt(Transform node,string name)
+            {
+                Assert.IsNotNull(node,name);
+                var component=node.GetComponent("Image");
+                Assert.IsNotNull(component,name);
+                var sprite=component.GetType().GetProperty("sprite").GetValue(component) as Sprite;
+                Assert.IsNotNull(sprite,name);
+                Assert.AreEqual(art+name+".png",AssetDatabase.GetAssetPath(sprite));
+            }
+            AssertArt(stage.Find("InformationSurface"),"01_InformationSurface");
+            AssertArt(stage.Find("HeaderArtwork"),"02_Header");
+            AssertArt(stage.Find("FooterArtwork"),"03_Footer");
+            AssertArt(strip,"04_Reaction");
+            AssertArt(stage.Find("ResultRetry"),"05_Retry");
+            AssertArt(stage.Find("ResultSongSelect"),"06_SongSelect");
+            AssertArt(stage.Find("ResultStatisticsCard/Outcome/OutcomePlate"),"07_Outcome");
+            AssertArt(stage.Find("ResultStatisticsCard/Judgment_PERFECT/JudgmentAccent"),"08_JudgmentAccent");
+            AssertArt(stage.Find("ResultStatisticsCard/ScoreDisplay/ScoreTrack"),"09_ScoreTrack");
             var reactionText=reaction.GetComponent("TextMeshProUGUI");
             Assert.IsNotNull(reactionText);
-            Assert.AreEqual("MidlineLeft",reactionText.GetType().GetProperty("alignment").GetValue(reactionText).ToString());
-            Assert.AreEqual(.5f,(reaction.anchorMin.x+reaction.anchorMax.x)*.5f,.0001f);
-            Assert.Less((reaction.anchorMin.y+reaction.anchorMax.y)*.5f,.055f,"Move text lower than the previous layout");
+            Assert.AreEqual("Center",reactionText.GetType().GetProperty("alignment").GetValue(reactionText).ToString());
             Assert.GreaterOrEqual(reaction.anchorMin.y,strip.anchorMin.y);
             Assert.LessOrEqual(reaction.anchorMax.y,strip.anchorMax.y);
-            Assert.Less(portrait.anchorMin.y,strip.anchorMax.y,"Portrait overlaps upper dialogue surface");
-            Assert.Greater(portrait.anchorMin.y,reaction.anchorMax.y,"Text band remains clear");
+            Assert.Less(portrait.anchorMin.y,strip.anchorMax.y,"Portrait overlaps upper dialogue face");
             float visualWidth=(visual.anchorMax.x-visual.anchorMin.x)*1920f;
             float visualHeight=(visual.anchorMax.y-visual.anchorMin.y)*1080f;
             float fit=Mathf.Min(visualWidth*(portrait.anchorMax.x-portrait.anchorMin.x),
                 visualHeight*(portrait.anchorMax.y-portrait.anchorMin.y));
             Assert.GreaterOrEqual(fit,700f);
-            Assert.Greater((portrait.anchorMin.y-reaction.anchorMax.y)*visualHeight,3f,"Idle bob must not reach the text band");
-            Assert.Less(visual.anchorMax.x+(portrait.anchorMax.x-1f)*(visual.anchorMax.x-visual.anchorMin.x),
-                ((RectTransform)stage.Find("ResultStatisticsCard")).anchorMin.x,"Portrait cannot reach statistics");
+            var scoreValue=stage.Find("ResultStatisticsCard/ScoreDisplay/ScoreValue").GetComponent("TextMeshProUGUI");
+            Assert.That(((Color)scoreValue.GetType().GetProperty("color").GetValue(scoreValue)).grayscale,Is.LessThan(.2f));
             Assert.IsNotNull(stage.Find("SongArtwork"));
             Assert.IsNull(stage.Find("BeatResonance"),"The header must stay static");
             var wave=stage.Find("ResultStatisticsCard/Outcome/BeatResonance");

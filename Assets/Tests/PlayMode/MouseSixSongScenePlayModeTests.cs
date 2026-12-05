@@ -1107,8 +1107,10 @@ public sealed class MouseSixSongScenePlayModeTests
         var bestLabel=Field(type,"bestRecord").GetValue(menu) as Component;
         Assert.IsNotNull(bestLabel);
         var bestRect=bestLabel.transform as RectTransform;
-        Assert.That(bestRect.anchorMin.y,Is.GreaterThan(.29f));
-        Assert.That(bestRect.anchorMax.y,Is.LessThan(.36f));
+        Assert.That(bestRect.anchorMin.y,Is.GreaterThan(.81f));
+        Assert.That(bestRect.anchorMax.y,Is.LessThan(.91f));
+        Assert.That(bestRect.anchorMin.x,Is.GreaterThan(.64f));
+        Assert.That(bestRect.anchorMax.x,Is.LessThan(.97f));
         var bestColor=(Color)bestLabel.GetType().GetProperty("color").GetValue(bestLabel);
         Assert.That(bestColor.grayscale,Is.GreaterThan(.8f));
         var pager=menu.transform.Find("TrackListPanel/BrowsePager") as RectTransform;
@@ -1122,8 +1124,8 @@ public sealed class MouseSixSongScenePlayModeTests
         Assert.IsNotNull(fixedArrow);
         AssertArt(fixedArrow.GetComponent("Image"),"10_Selection_Marker");
         Assert.That(Mathf.DeltaAngle(fixedArrow.localEulerAngles.z,-90f),Is.EqualTo(0f).Within(.01f));
-        Assert.AreEqual(new Vector2(918f/1920f,1f-212f/1080f),fixedArrow.anchorMin);
-        Assert.AreEqual(new Vector2(1002f/1920f,1f-128f/1080f),fixedArrow.anchorMax);
+        Assert.AreEqual(new Vector2(918f/1920f,1f-242f/1080f),fixedArrow.anchorMin);
+        Assert.AreEqual(new Vector2(1002f/1920f,1f-158f/1080f),fixedArrow.anchorMax);
         var arrowSize=fixedArrow.sizeDelta;
         var arrowMin=fixedArrow.anchorMin;
         var arrowMax=fixedArrow.anchorMax;
@@ -1282,7 +1284,7 @@ public sealed class MouseSixSongScenePlayModeTests
             var format=type.GetMethod("FormatCarouselBestRecord");
             Assert.AreEqual("<size=65%>BEST</size>  803,672",format.Invoke(null,new object[]{803672}));
             Assert.AreEqual("",format.Invoke(null,new object[]{0}));
-            Assert.AreEqual(54f,record.GetType().GetProperty("fontSizeMax").GetValue(record));
+            Assert.AreEqual(68f,record.GetType().GetProperty("fontSizeMax").GetValue(record));
             SessionState.SetInt(modeKey,2);
             refresh.Invoke(menu,null);
             foreach(Behaviour badge in badges) Assert.IsFalse(badge.isActiveAndEnabled);

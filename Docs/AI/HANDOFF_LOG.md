@@ -676,3 +676,7 @@
 - 사용자 고정 큰 선택 화살표, 스토리 표시 강조, 100만점 숫자 색 변경 및 큰 은은한 기록 요청. 기준 main 758d68f95d5b3609a3109783261e8c5adac1a9a5, 실제 마커 PNG(우향), 기존 캐러셀/기록/스토리·TMP SDF shader 확인. 독립 하향 84px 화살표, 기존 스토리 알림 34px/느린 색상 breathing, BEST 숫자54/접두사65%, 만점 숫자만 골드, 일반·만점 SDF soft underlay와 효과 OFF 대응. 기존 원본 PNG/씬/카탈로그/기록·해금/입력·판정 보존, 크기/좌표/광량 제작 판단. 기존 실씬 회귀 갱신(고정 화살표/0곡/만점 문자열/일반 기록). 정적 소스 대조, Unity 컴파일/실제 렌더·효과/PlayMode NOT_RUN. 원복 758d68f95d5b3609a3109783261e8c5adac1a9a5.
 
 - PR #89 main 병합 55ac420bb1e9d68fc43cc6396921c0af592b420f 및 main 고정 화살표/기록 확대/만점 색/스토리 강조 확인. Unity 렌더 및 회귀 실행 미확정.
+
+
+## 2026-12-06 / RESULT-PRINTED-LAYOUT-AND-SONG-SELECT-RECORD
+- 사용자 RESULT 시안 그대로 UI 교체, 기존 다른 피노 원화 보존 요청 및 선곡 고정 화살표 하향/BEST 우상단 확대 추가. 기준 main 041553611e3f23969f5bde384248e9ff104af12c; AGENTS/인계/제작 인덱스/변경표/RES-01~14/이미지·QA 명세, 실제 MouseModeResultFlow 및 A랭크 피노 원본 확인. 문자 없는 RGBA 독립 PNG 9종 제작 및 Unity importer meta, 런타임 결과 패널에 원본 곡 배경·6종 피노·실제 기록/상태/대사/버튼 연결. 기존 판정·저장·스토리·모션 처리 불변, 밝은 정보판 대비용 표시 색 조정. 선곡 화살표 30px 하향, BEST 최대68/우측 상단. 좌표/팔레트 제작 판단. 원본 에셋 및 씬 불변, 기존 EditMode/PlayMode 검사 갱신. PNG 규격/원본 일부 시각 확인; 실제 원화/폰트 전체 합성, Unity 컴파일/실제 렌더·입력·모션 검수 NOT_RUN. 원복 041553611e3f23969f5bde384248e9ff104af12c.
