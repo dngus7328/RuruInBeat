@@ -58,25 +58,54 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         var bar=transform.Find("TrackListPanel/BrowseBar") as RectTransform;
         if(bar!=null)
         {
-            SongSelectMenuUI.PlacePixels(bar,650,22,870,65);
+            SongSelectMenuUI.PlacePixels(bar,670,20,865,66);
             var heading=bar.Find("LibraryListTitle");if(heading!=null)heading.gameObject.SetActive(false);
-            if(search!=null){SetRelative(search.transform as RectTransform,0,0,.50f,1);SongSelectAuthoredArt.Caption(search.textComponent,74,20,RuruConsoleUI.Ink);SongSelectAuthoredArt.Caption(searchPlaceholder,74,20,RuruConsoleUI.Ink);}
+            if(search!=null)
+            {
+                SetRelative(search.transform as RectTransform,0,0,.50f,1);
+                if(search.textViewport!=null)SetRelative(search.textViewport,.18f,.08f,.92f,.92f);
+                if(search.textComponent!=null)
+                {
+                    SongSelectAuthoredArt.Type(search.textComponent,28,22,RuruConsoleUI.Ink);
+                    search.textComponent.alignment=TextAlignmentOptions.MidlineLeft;
+                    // TMP_InputField scrolls the user's typed text in its viewport.
+                    search.textComponent.overflowMode=TextOverflowModes.Masking;
+                }
+                if(searchPlaceholder!=null)
+                {
+                    SongSelectAuthoredArt.Type(searchPlaceholder,28,20,RuruConsoleUI.Ink);
+                    searchPlaceholder.alignment=TextAlignmentOptions.MidlineLeft;
+                }
+            }
             if(sortButton!=null)SetRelative(sortButton.transform as RectTransform,.52f,0,.75f,1);
             if(filterToggle!=null)SetRelative(filterToggle.transform as RectTransform,.77f,0,1,1);
+            foreach(var caption in new[]{sortCaption,filterToggleCaption})
+                if(caption!=null)
+                {
+                    SetRelative(caption.rectTransform,.09f,.08f,.76f,.92f);
+                    SongSelectAuthoredArt.Type(caption,28,20,RuruConsoleUI.Ink);
+                    caption.alignment=TextAlignmentOptions.Center;
+                }
         }
         var pager=transform.Find("TrackListPanel/BrowsePager") as RectTransform;
         if(pager!=null)
         {
-            SongSelectMenuUI.PlacePixels(pager,748,785,424,62);
+            SongSelectMenuUI.PlacePixels(pager,748,750,424,66);
             if(prevPage!=null)SetRelative(prevPage.transform as RectTransform,0,0,.285f,1);
             if(nextPage!=null)SetRelative(nextPage.transform as RectTransform,.715f,0,1,1);
-            if(pageCaption!=null){SetRelative(pageCaption.rectTransform,.30f,0,.70f,1);pageCaption.enableAutoSizing=true;pageCaption.fontSizeMin=20;pageCaption.fontSizeMax=28;pageCaption.fontSize=28;pageCaption.color=RuruConsoleUI.Paper;}
+            if(pageCaption!=null){SetRelative(pageCaption.rectTransform,.30f,0,.70f,1);SongSelectAuthoredArt.Type(pageCaption,32,24,RuruConsoleUI.Paper);pageCaption.alignment=TextAlignmentOptions.Center;}
         }
-        if(emptyCaption!=null)SongSelectMenuUI.PlacePixels(emptyCaption.rectTransform,510,360,900,110);
+        if(emptyCaption!=null){SongSelectMenuUI.PlacePixels(emptyCaption.rectTransform,510,360,900,110);SongSelectAuthoredArt.Type(emptyCaption,36,24,RuruConsoleUI.Paper);}
         if(filterPanel!=null)
         {
             SongSelectMenuUI.PlacePixels(filterPanel,1030,95,500,330);
             filterRestPosition=filterPanel.anchoredPosition;
+            foreach(var label in filterPanel.GetComponentsInChildren<TMP_Text>(true))
+            {
+                var font=RuruConsoleUI.Font();
+                if(font!=null){label.font=font;label.fontSharedMaterial=font.material;RuruConsoleUI.EnsureGlyphs(font,label.text);}
+                label.fontStyle=FontStyles.Bold;label.fontWeight=FontWeight.Regular;
+            }
         }
         RaiseCarouselControls();
     }
@@ -341,6 +370,14 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             pageCaption.gameObject.SetActive(manyPages);
         if(emptyCaption != null)
             emptyCaption.gameObject.SetActive(matches==0);
+        if(carousel)
+        {
+            foreach(var label in new[]{searchPlaceholder,sortCaption,filterToggleCaption,pageCaption,emptyCaption})
+                if(label!=null)RuruConsoleUI.EnsureGlyphs(label.font,label.text);
+            if(filterPanel!=null)
+                foreach(var label in filterPanel.GetComponentsInChildren<TMP_Text>(true))
+                    RuruConsoleUI.EnsureGlyphs(label.font,label.text);
+        }
     }
 
     // The menu intentionally hit-tests cartridges directly. Never allow
