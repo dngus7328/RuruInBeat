@@ -2093,9 +2093,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         }
         lastSongSeconds = now;
         ScheduleAttackAudio(now);
-        // Match the rhythm note player: the stage stays clear throughout
-        // READY / 3 / 2 / 1. Enemy warnings, pellets and lasers start only
-        // once the actual scheduled music begins at song time zero.
+        // The silent lead-in previews notes. Enemy warnings and attacks
+        // still start at the shared music and gameplay time zero.
         if (now < 0d)
             return;
 

@@ -275,17 +275,20 @@ public sealed class MouseRuntimeRulesEditModeTests
     }
 
     [TestCase(-1.5d, 0.14d, 2.2d, false)]
-    [TestCase(-0.01d, 0.14d, 2.2d, false)]
+    [TestCase(-0.81d, 0.14d, 2.2d, false)]
+    [TestCase(-0.80d, 0.14d, 2.2d, true)]
+    [TestCase(-0.01d, 0.14d, 2.2d, true)]
+    [TestCase(-0.80d, 0.14d, 0.70d, false)]
     [TestCase(0d, 0.14d, 2.2d, true)]
     [TestCase(0.14d, 0.14d, 2.2d, true)]
     [TestCase(2d, 3d, 0.70d, false)]
     [TestCase(2.30d, 3d, 0.70d, true)]
-    public void NoNotesAppearUntilScheduledAudioStart(
+    public void NotesCanApproachFromGoBeforeScheduledAudioStart(
         double songSeconds, double hitTime, double lead, bool expected)
     {
         Type player = Resolve(
             "LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
-        bool actual = (bool)Call(player, "CanSpawnNoteAfterSongBegins",
+        bool actual = (bool)Call(player, "CanSpawnNoteAfterGo",
             songSeconds, hitTime, lead);
         Assert.AreEqual(expected, actual);
     }

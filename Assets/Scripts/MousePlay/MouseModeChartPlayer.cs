@@ -368,19 +368,20 @@ namespace LuluInBeat.MouseMode.ChartSystem
         public bool IsChartPaused { get { return chartPaused; } }
         public double ChartDspOrigin { get { return startDsp; } }
 
-        // Unlike SongElapsedSeconds (clamped at zero), this is false through
-        // the entire silent READY/3/2/1 pre-roll and true only at real DSP GO.
-        // Boot controls must not depend on catching a short-lived GO text frame.
+        public const double SongStartDelayAfterGo = 0.8d;
+
+        public bool HasReachedGo
+        {
+            get { return running && !chartPaused && ChartClockSeconds >= -SongStartDelayAfterGo; }
+        }
+
         public bool HasReachedSongStart
         {
-            get { return running && !chartPaused && AudioSettings.dspTime >= startDsp; }
+            get { return running && !chartPaused && ChartClockSeconds >= 0d; }
         }
 
         private float earnedScore;
         private double startDsp;
-        // READY / 3 / 2 / 1 are silent pre-roll. GO, music and the very
-        // first visible note begin together at song time zero.
-        // Do not shift any authored beat or musical hit time.
 
         private bool running;
         private bool chartPaused;
@@ -995,14 +996,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
             chartPaused = false;
             rescheduleAudioOnResume = false;
 
-            // Never show an active note before the actual audio starts.
-            // Older logic inserted up to two seconds of extra silent play
-            // time so early notes approached before the first sound.
-            // It looked like the chart was playing ahead of the song.
-            double preRoll = 3.0d + readySeconds;
-
-            // GO is at the exact scheduled first audio sample (DSP).
-            startDsp = AudioSettings.dspTime + preRoll;
+            // The song and all playable events share DSP zero. GO precedes
+            // that boundary to give opening notes time to approach.
+            startDsp = AudioSettings.dspTime + 3.0d + readySeconds + SongStartDelayAfterGo;
 
             songAudio.clip = chartAsset.song;
 
@@ -1174,23 +1170,21 @@ namespace LuluInBeat.MouseMode.ChartSystem
             double inputSeconds =
                 songSeconds + EffectiveJudgeOffsetSeconds();
 
-            // Countdown GO and the first audio sample use the same DSP start.
-            double countdownSeconds = songSeconds;
-            UpdateCountdown(countdownSeconds);
+            UpdateCountdown(songSeconds + SongStartDelayAfterGo);
             UpdateFeedbacks(Time.unscaledDeltaTime);
             UpdateTapPulses(Time.unscaledDeltaTime);
             UpdateDistinctJudgementEffects(Time.unscaledDeltaTime);
             UpdateJudgedEchoes(Time.unscaledDeltaTime);
             UpdateHitPops(Time.unscaledDeltaTime);
 
-            // No pre-song chart graphics, attacks or inputs are allowed.
-            if (songSeconds < 0d)
+            // During the silent lead-in, notes approach without consuming input.
+            if (songSeconds < -SongStartDelayAfterGo)
                 return;
 
             // 노트 생성.
             while (
                 nextSpawn < notes.Count &&
-                CanSpawnNoteAfterSongBegins(songSeconds,
+                CanSpawnNoteAfterGo(songSeconds,
                     notes[nextSpawn].hitTime, EffectiveNoteLead(chart))
             )
             {
@@ -1198,39 +1192,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 nextSpawn++;
             }
 
-            // 탄막 이벤트.
-            while (
-                nextAttack < attacks.Count &&
-                MouseModeChartTiming.BeatToSeconds(
-                    chart,
-                    attacks[nextAttack].beat
-                ) <= songSeconds
-            )
-            {
-                AttackTriggered?.Invoke(
-                    attacks[nextAttack]
-                );
-
-                nextAttack++;
-            }
-
-            // 입력 처리. 새 Input System: 이벤트 시각 / 구형 Input: 프레임 지연 추정.
-            // 게임 시작 전 입력은 HandleRhythmInput에서 무시합니다.
-#if UNITY_EDITOR
-            if(RuruEditorQARunner.Active&&editorQAAuto)
-            {
-                queuedInputs.Clear();
-                EditorQAAutoJudge(songSeconds);
-            }
-            else
-#endif
-            {
-#if ENABLE_INPUT_SYSTEM
-                ProcessInputQueue();
-#else
-                ProcessLegacyMouseInputs();
-#endif
-            }
+            if (songSeconds >= 0d)
+                UpdatePlayableEvents(chart, songSeconds);
 
             // Cytus의 공통 타이밍 가이드 원리를 참고한 시각 우선순위.
             // 개별 노트마다 큰 원을 모두 표시하지 않고, 다음 판정 노트
@@ -1338,8 +1301,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     );
 
                     if (
-                        inputSeconds >
-                        note.hitTime + goodWindow
+                        songSeconds >= 0d &&
+                        inputSeconds > note.hitTime + goodWindow
                     )
                     {
                         if (
@@ -1389,13 +1352,50 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 : 0d;
             double finishAt = Math.Max(audioDuration,
                 lastJudgementTime + goodWindow);
-            if (!songCompleted && totalJudgeCount > 0 &&
+            if (songSeconds >= 0d && !songCompleted && totalJudgeCount > 0 &&
                 judgedCount >= totalJudgeCount &&
                 songSeconds >= finishAt)
             {
                 songCompleted = true;
                 running = false;
                 SongCompleted?.Invoke();
+            }
+        }
+
+        private void UpdatePlayableEvents(MouseModeChartData chart, double songSeconds)
+        {
+            // 탄막 이벤트.
+            while (
+                nextAttack < attacks.Count &&
+                MouseModeChartTiming.BeatToSeconds(
+                    chart,
+                    attacks[nextAttack].beat
+                ) <= songSeconds
+            )
+            {
+                AttackTriggered?.Invoke(
+                    attacks[nextAttack]
+                );
+
+                nextAttack++;
+            }
+
+            // 입력 처리. 새 Input System: 이벤트 시각 / 구형 Input: 프레임 지연 추정.
+            // 게임 시작 전 입력은 HandleRhythmInput에서 무시합니다.
+#if UNITY_EDITOR
+            if(RuruEditorQARunner.Active&&editorQAAuto)
+            {
+                queuedInputs.Clear();
+                EditorQAAutoJudge(songSeconds);
+            }
+            else
+#endif
+            {
+#if ENABLE_INPUT_SYSTEM
+                ProcessInputQueue();
+#else
+                ProcessLegacyMouseInputs();
+#endif
             }
         }
 
@@ -2992,10 +2992,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
             countdownText.enabled = false;
         }
 
-        // A note may start approaching immediately after song DSP zero.
-        // Clear GO at least 600ms before the first hit, not just 80ms.
-        // Short intros therefore show a shorter GO; long intros keep the
-        // familiar half-second overlay. Never shift the song or the notes.
+        // Keep the GO overlay clear of the first hit. The argument is
+        // measured from GO, including the silent lead-in.
         public static double GoVisibleSeconds(double firstHitSeconds)
         {
             if (double.IsNaN(firstHitSeconds))
@@ -3005,7 +3003,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
         }
 
         private void UpdateCountdown(
-            double songSeconds
+            double secondsSinceGo
         )
         {
             if (countdownText == null)
@@ -3014,7 +3012,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             // Never reveal READY from the underlying legacy Text.
             countdownText.enabled = false;
 
-            double remaining = -songSeconds;
+            double remaining = -secondsSinceGo;
             string cue=remaining>3d?"READY":remaining>2d?"3":remaining>1d?"2":remaining>0d?"1":"GO!";
             bool phaseChanged=lastCountdownCue!=cue;
             lastCountdownCue=cue;
@@ -3023,14 +3021,13 @@ namespace LuluInBeat.MouseMode.ChartSystem
             // the WAV. Dismiss GO before that hit rather than covering it.
             double firstHit = notes.Count > 0
                 ? notes[0].hitTime : double.PositiveInfinity;
-            bool visible=songSeconds<GoVisibleSeconds(firstHit);
+            bool visible=secondsSinceGo<GoVisibleSeconds(firstHit + SongStartDelayAfterGo);
             countdownText.text=cue;
             countdownText.gameObject.SetActive(visible);
 
-            // Numeric cues belong to an actual displayed number. GO remains
-            // tied to the scheduled music start even for very early notes.
+            // Count-in sounds follow GO rather than the later audio start.
             if(phaseChanged&&(remaining>0d&&visible||
-                remaining<=0d&&songSeconds<.12d))
+                remaining<=0d&&secondsSinceGo<.12d))
                 RuruSfx.Countdown(cue);
         }
 
@@ -4109,15 +4106,10 @@ namespace LuluInBeat.MouseMode.ChartSystem
             }
         }
 
-        // A first note can occur only 100-300ms into the source WAV.
-        // In that case it becomes visible on the first audio sample, never
-        // while the game is still showing READY / 3 / 2 / 1.
-        // Authoring an actual quiet intro would require changing the audio,
-        // which this runtime must not do.
-        public static bool CanSpawnNoteAfterSongBegins(
+        public static bool CanSpawnNoteAfterGo(
             double songSeconds, double noteHitTime, double approachSeconds)
         {
-            return songSeconds >= 0d &&
+            return songSeconds >= -SongStartDelayAfterGo &&
                    songSeconds >= noteHitTime - approachSeconds;
         }
 
