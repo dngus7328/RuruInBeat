@@ -14,6 +14,29 @@ public sealed class RuruFlowPolishEditModeTests
         return type;
     }
 
+    [TestCase(2.90f,false,true,true,0)]
+    [TestCase(3.40f,true,true,true,1)]
+    [TestCase(3.40f,false,true,true,-1)]
+    [TestCase(2.90f,false,false,true,-1)]
+    [TestCase(3.40f,true,true,false,-1)]
+    [TestCase(3.02f,false,true,true,0)]
+    [TestCase(3.04f,false,true,true,-1)]
+    public void SettingsPracticeSelectsMatchingTapByTimeNotPointerPosition(float time,bool right,bool first,bool second,int expected)
+    {
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("FindTapIndex");
+        Assert.IsNotNull(method);
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{time,right,new[]{2.9f,3.4f},new[]{false,true},new[]{first,second},.13f}));
+    }
+
+    [Test]
+    public void SettingsPracticeHasSharedProductionNoteBodyAndTextureFactories()
+    {
+        var player=RuntimeType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        Assert.NotNull(player.GetMethod("CreateNoteBody"));
+        Assert.NotNull(player.GetMethod("MakeTexture"));
+        Assert.NotNull(player.GetMethod("MakeApproachTexture"));
+    }
+
     [Test]
     public void ReturningFromGameplayPreservesLastBrowsedChart()
     {
