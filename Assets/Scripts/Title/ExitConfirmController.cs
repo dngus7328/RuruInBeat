@@ -108,8 +108,10 @@ public class ExitConfirmController : MonoBehaviour
         }
         foreach(var label in button.GetComponentsInChildren<TMP_Text>(true))
         {
-            label.alignment=TextAlignmentOptions.Center;label.margin=Vector4.zero;label.raycastTarget=false;
-            label.rectTransform.offsetMin=new Vector2(24,8);label.rectTransform.offsetMax=new Vector2(-36,-14);
+            RuruConsoleUI.StyleActionCaption(label,32f);
+            label.rectTransform.anchorMin=new Vector2(.12f,.12f);
+            label.rectTransform.anchorMax=new Vector2(.81f,.88f);
+            label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
         }
         button.transform.SetAsLastSibling();
     }
@@ -160,7 +162,7 @@ public class ExitConfirmController : MonoBehaviour
         var image=button.targetGraphic as Image;
         if(image!=null){image.sprite=RuruSettingsPopLayout.Asset(primary?"02_Action_Selected":"02_Action_Normal");image.type=Image.Type.Simple;image.color=Color.white;}
         foreach(var label in button.GetComponentsInChildren<TMP_Text>(true))
-        {label.color=RuruConsoleUI.Ink;label.font=RuruConsoleUI.Font();label.enableAutoSizing=true;label.fontSizeMin=22;label.fontSizeMax=30;}
+        {label.color=primary?RuruConsoleUI.Paper:RuruConsoleUI.Ink;RuruConsoleUI.StyleActionCaption(label,32f);}
         RuruSettingsButtonFeedback.Attach(button);
     }
 
