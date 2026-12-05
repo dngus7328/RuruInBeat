@@ -743,3 +743,6 @@
 ## 2026-12-06 / BACK-BUTTON-SHARED-STORY-ART-FIX
 - 사용자 PR #98 적용 후 실제 선곡/설정 스크린샷에서 뒤로가기 외형·크기·위치 불일치 지적. 기준 main 6401f97a825be0fdba8d7ae47e95d43850c6d94b, AGENTS/인덱스/변경표/인계/UI 명세 및 실제 씬 BackToTitle의 자식 targetGraphic/스토리·설정·선곡 코드 대조. 원본 5종 PNG 실물 확인: 이전에는 서로 다른 얼굴/화살표 및 선곡 preserveAspect=true라 같은 RectTransform 수치만으로 동일한 외형을 만들 수 없었음.
 - 기존 스토리 C02_BackButton/C03_BackArrow를 공통화, RuruConsoleUI.ApplyStoryBackArtwork로 동일 이미지, 화살표 .27/.24~.73/.76 앵커, 동일 비율 정책 및 입력 피드백 적용. 기존 클릭 리스너 보존. 스토리 기준 172×102, 좌상단 16,10(세 화면 동일 위치 통일은 제작 판단), 설정 고정 16:9 스테이지/스토리 fit 스테이지/선곡 부모 크기 변경에 따른 동일 fit rect 사용. 선곡 제목 x208로 최소 재배치. 기존 PNG·씬 YAML·검색·모션·게임 로직 불변. main 수정 bea4682b07f82c67cd586f7181f24547686c43f6, 9b806561eb2a4db84904b1fd7753a016140c7d2c, 257feeb6c76fcc8c39b3432aefac4610f70ead77, 46505eeaa64e845538391845605b95c1634b402c. 5개 해상도/화면비 독립 좌표 계산 PASS 및 Editor 회귀 추가 8a685b1fa89e64311ed6d1e8293abc1bd072e731. Unity 컴파일/실제 세 화면 렌더·클릭 검수 NOT_RUN. 사용자 실화면 결과와 코드 수치 일치 검증은 구분한다.
+
+## 2026-12-06 / FIRST-DEMO-TEST-READINESS
+- 사용자 1차 데모 배포 테스트 가능 여부 문의. 기준 main 16ba82ef76b36ffcec9eca5e84e075869fec6dca, 개발 현황판/QA/리소스 권리/열린 PR/해당 커밋 checks 확인. Windows 패키지·EditMode·PlayMode·화면 캡처 모두 진행 중; 이전 빌드 성공은 최신 빌드 합격 증거 아님. 권리 확인 및 깨끗한 PC 실행, 저장/진행 차단 검수 필요. 권리 확인된 빌드에서 소규모 비공개 테스트 권장(제안), 초견 조작/박자/노트 밀도/탄막 가독성/재도전·저장/성능 피드백 수집. 공개 배포 승인 아님. 코드/에셋/빌드 배포 변경 없음.
