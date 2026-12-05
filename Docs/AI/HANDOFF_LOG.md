@@ -768,3 +768,6 @@
 
 ## 2026-12-06 / TITLE-FRAME-VISUAL-FOLLOWUP
 - 사용자 실제 타이틀 캡처에서 프레임 정상 표시 확인(main 89b814af338e5977e71d192186a5dcf3a0db959a 기준). AGENTS/인덱스/변경표/인계/모션 및 실제 TitleScene/TitleIntroAnimation 확인. 하단 종료 버튼과 프레임 장식 간 여백 부족, 기존 원화 머리 끝 상단 프레임 가림, 메뉴 간격 및 밝은 배경 대비가 시각 검토 대상. 제작안: 버튼·로고 크기는 유지, 메뉴 행 간격 축소 및 전체 소폭 상향, 상단 프레임과 원화 겹침 완화. 기존 사용자 배치 보호에 따라 아직 승인되지 않은 코드/씬/아트 수정 없음. 사용자 의도 확인 후 적용.
+
+## 2026-12-06 / ALPHA-CREDITS-IMPLEMENTATION
+- 사용자 크레딧 및 라이선스 표기 요청, 수록곡 전부 Suno 확인, 판정 효과음 ChatGPT 자체 제작으로 알고 있다고 진술(개별 생성 증빙 미확인). 기준 main 88569dcb95e9cedf5ed3b617c8080cf35b71d0e9, 최신 인계/제작 명세/실제 크레딧 스크립트/씬/현지화/빌드 설정 확인. PR #99 https://github.com/dngus7328/RuruInBeat/pull/99 (draft), head 4bf20597ee138aa0f3fd7b9bda567c6ea7bea3c4. 한국어/영어/일본어 크레딧, 정보란, Paperlogy 및 M PLUS 1p OFL 전문과 Pixabay 기록을 포함한 THIRD_PARTY_NOTICES.txt, Windows 빌드 후 동봉 처리 및 현지화 회귀 검사 추가. 기존 씬의 두 TMP 문구 이외 직렬화 값 불변, TSV 141행 구조/중복 검사 PASS. Unity 실행/실제 화면/빌드 검수 미실행, PR EditMode/PlayMode 진행 중, 최신 main과 병합 가능 확인. BGM 및 개별 음원 권리 확인 별도. 사용자 추가 문의 AI 사용 공개 관련: Steamworks Content Survey에서 실제 플레이어에게 제공되는 사전 생성 콘텐츠 고지 요구 확인, GDC 2026년 11월 조사 및 공개 스팀 사례 소개. AI 사용 범위를 정확히 알리고 수업 규정과 배포 권리 별도 확인 권장. main 병합 미실행, 승인 대기.
