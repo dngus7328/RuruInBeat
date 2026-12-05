@@ -288,3 +288,7 @@
 ## 2026-12-05 / PINO-HITBOX-STATIC-REVIEW
 - 사용자 요청에 따라 main 11a82b6c76abfd02c20d08d98acfb94f7f40f261의 실제 Mouse/Tutorial 씬과 PinoMouseCursorUI, PinoTiltUI, MouseModeBulletDirector를 대조. 두 씬 모두 60×80 UI rect, CircleCollider2D radius 7, offset(-30,-42.39), 씬 pivot(1,1). Awake에서 pivot(.5,.5)로 변경하고 collider offset을 보정하지 않으므로 런타임 원 중심이 rect 좌하단 밖으로 밀리는 정적 결함 확인. 기존 collider 활성 시 fallback radius 12가 아닌 7 사용. 기울기 ±13도도 같은 transform을 회전. 일반탄 반경 visible size×.24, advanced는 visible size×.77×.24, 상대 swept 검사. 레이저는 TaperedBeamContact가 실제 폭 polygon에 대해 radius를 추가하는데 호출에서 width*.5+피노 반경을 전달하여 반폭 중복 팽창하는 별도 정적 결함. 폭탄 예고/섬광은 충돌 없음, 자탄 독립 판정.
 - 제안(미승인): radius 7 유지, 기존 pivot 기준을 중앙 기준으로 환산한 offset(0,-2.39)을 후보로 실제 스프라이트/회전/판정 마커와 비교, 레이저 polygon 확장에는 피노 radius만 사용 및 경계 회귀 추가. 게임 코드/씬 수정 없음, Unity 실측/화면 검수 NOT_RUN. 다음 작업은 사용자 승인 시 위 두 결함 교정 및 실제 7곡/레이저 경계/회피 검수.
+
+## 2026-12-05 / DIFFICULTY-PLAYER-FEEDBACK-02
+- 사용자 추가 실플레이 피드백: 게임은 어려운데 탄막 자체는 매우 쉬움. 직전 복합 부담/피격 중심 가설을 수정하고 리듬 입력·시인성·판정 소비·음악적 패턴 우선 진단. 기준 main f4aa559fe2d555a19896b6335570a7dd16c80aca, AGENTS/인계/6곡 Editor JSON 및 ChartPlayer 607–785 확인. 실제 tempo map으로 클릭 간격 계산: Lv.4 클릭 193/휠 7, 0.26초 미만 양의 클릭 간격 54개, 1초 최대 클릭 5, 최단 약 197ms; Lv.5 클릭 231/휠 9, 20개, 최대 4, 최단 약 196ms. Lv.4/5 저장 approachSeconds 1.75/.68, 실제 런타임 설정 별도 확인 필요. 잠금 모드에서 위치 조준 독립, 오입력·조기 입력이 노트 MISS 소비, 헛클릭도 점수 감점. 간격 통계는 오류 확정이 아님.
+- 제안(미승인): 리듬 단독에서 순서·색/기호·접근원·시간 및 입력 소비 검수, 저레벨의 음악적 반복과 읽기 쉬운 공간 패턴, 의미 있는 탄막 집중 악구를 별도로 개선. 단순 탄막 약화나 전곡 판정 완화 금지. 실제 곡/판정 분포/피격 및 최신 플레이 영상 미확인; 코드·차트 변경 없음, Unity NOT_RUN.
