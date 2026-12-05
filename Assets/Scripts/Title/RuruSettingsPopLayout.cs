@@ -187,12 +187,12 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Art(chrome,"Header","07_Header",164,0,772,168);
         var titleCaption=Label(chrome,"Title","설정",212,12,474,110,92,Ink,TextAlignmentOptions.Center);
         InsetCenteredCaption(titleCaption);
-        // Match the measured rising edge of 07_Header (about 5.3 degrees).
+        // Use a gentler tilt than the header edge to balance the italic glyphs.
         // Rotate about the caption's existing visual center, not its top-left.
         var titleRect=titleCaption.rectTransform;
         titleRect.pivot=new Vector2(.5f,.5f);
         titleRect.anchoredPosition=new Vector2(449f,-67f);
-        titleRect.localRotation=Quaternion.Euler(0f,0f,5.3f);
+        titleRect.localRotation=Quaternion.Euler(0f,0f,2.5f);
         Art(chrome,"Footer","20_Footer",1317,934,584,118);
         Label(chrome,"BackHint","esc를 누르면 돌아갑니다.",1440,966,405,52,30,Paper,TextAlignmentOptions.Center,false);
 
