@@ -309,3 +309,6 @@
 
 ## 2026-12-05 / FIRST-SIGHT-CHART-DIRECTION
 - 사용자 명시: 유저가 화면/음악을 분석하며 초견에도 어느 정도 칠 수 있어야 한다. 기준 main 0e3a0d33877b1bcc826a77c50cfa4a5d11f2454f, AGENTS/인계/CHART_BULLET_DESIGN/LEVEL_DESIGN_BALANCE/CODEX_CHART_PRODUCTION_SYSTEM 확인. 초견 대응 가능성을 채보 및 Codex 검수 계약에 추가. 해당 레벨 숙련자의 입력 순서·음악·위험 인지와 실제 손 실행을 분리하고 첫 시도/재시도 비교, 미래 정보 없는 실제 화면 분석. 초견 클리어 보장·고정 노트 수·레벨 완화는 요구하지 않음. 문서만 변경, 코드/채보/판정 유지. 실제 Unity/청취/사람 초견 검수 NOT_RUN. 다음 AI는 실제 채보 제작 승인 범위에서 이 게이트를 적용.
+
+## 2026-12-05 / PINO-OUTLINE-REMOVE
+- 사용자 승인으로 [PR #71](https://github.com/dngus7328/RuruInBeat/pull/71) 생성. 기준 main 960a18d530df52b303377383f2b77fb9de4000ea, 후보 5f2862eb43f398c1841909ff48bc1faed69650f7. PinoMouseCursorUI.Awake에서 PR #69로 추가한 Outline 생성 8줄만 삭제. Mouse/Tutorial의 Pino 직렬화 컴포넌트에는 별도 Outline 효과 설정 없음 확인. 원본 스프라이트·애니메이션·배치·피격 및 배경/노트/탄막 개선 유지. PR #70 히트박스 보정 독립 유지. 정적 diff 검수 완료, Unity 실행/수정 후 실제 화면 비교 NOT_RUN. PR #71 main 미병합; 사용자 병합 승인 및 CI 확인 후 적용.
