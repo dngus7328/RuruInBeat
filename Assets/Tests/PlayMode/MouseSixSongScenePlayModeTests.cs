@@ -468,11 +468,14 @@ public sealed class MouseSixSongScenePlayModeTests
                     Assert.LessOrEqual(bounds.max.x,rect.rect.xMax+1f,path+" right glyph overflow");
                     Assert.That(bounds.center.x,Is.EqualTo(rect.rect.center.x).Within(16f),path+" optical center");
                 }
-                AssertInsetCaption("SettingsPopChrome/Title",474f);
+                var titleCenter=(Vector2)Field(controllerType,"titleCenter").GetValue(controller);
+                var titleSize=(Vector2)Field(controllerType,"titleSize").GetValue(controller);
+                var titleRotation=(float)Field(controllerType,"titleRotation").GetValue(controller);
+                AssertInsetCaption("SettingsPopChrome/Title",Mathf.Max(32f,titleSize.x));
                 var titleRect=(RectTransform)window.Find("SettingsPopChrome/Title");
                 Assert.AreEqual(new Vector2(.5f,.5f),titleRect.pivot);
-                Assert.AreEqual(new Vector2(449f,-67f),titleRect.anchoredPosition);
-                Assert.That(Mathf.DeltaAngle(titleRect.localEulerAngles.z,2.5f),Is.EqualTo(0f).Within(.01f));
+                Assert.AreEqual(new Vector2(titleCenter.x,-titleCenter.y),titleRect.anchoredPosition);
+                Assert.That(Mathf.DeltaAngle(titleRect.localEulerAngles.z,Mathf.Clamp(titleRotation,-15f,15f)),Is.EqualTo(0f).Within(.01f));
                 Assert.That(Mathf.DeltaAngle(window.Find("ContentRoot/GamePage/SettingsPlayPreview/PreviewCaption").localEulerAngles.z,0f),
                     Is.EqualTo(0f).Within(.01f));
                 AssertInsetCaption("ContentRoot/GamePage/SettingsPlayPreview/PreviewCaption",330f);
@@ -481,6 +484,38 @@ public sealed class MouseSixSongScenePlayModeTests
                 Assert.IsTrue(System.IO.File.Exists(testPath),"Language was not saved.");
                 var round=JsonUtility.FromJson(System.IO.File.ReadAllText(testPath),data.GetType());
                 Assert.AreEqual(i,languageField.GetValue(round));
+            }
+
+            // Change the same serialized fields the Inspector edits and verify
+            // the generated title updates, without rebuilding the settings UI.
+            var centerField=Field(controllerType,"titleCenter");
+            var sizeField=Field(controllerType,"titleSize");
+            var rotationField=Field(controllerType,"titleRotation");
+            var fontField=Field(controllerType,"titleFontSize");
+            var previousCenter=centerField.GetValue(controller);
+            var previousSize=sizeField.GetValue(controller);
+            var previousRotation=rotationField.GetValue(controller);
+            var previousFont=fontField.GetValue(controller);
+            try
+            {
+                centerField.SetValue(controller,new Vector2(455f,70f));
+                sizeField.SetValue(controller,new Vector2(460f,100f));
+                rotationField.SetValue(controller,1.25f);
+                fontField.SetValue(controller,80f);
+                yield return null;
+                yield return null;
+                var rt=(RectTransform)panel.transform.Find("Window/SettingsPopChrome/Title");
+                Assert.AreEqual(new Vector2(455f,-70f),rt.anchoredPosition);
+                Assert.AreEqual(new Vector2(460f,100f),rt.sizeDelta);
+                Assert.That(Mathf.DeltaAngle(rt.localEulerAngles.z,1.25f),Is.EqualTo(0f).Within(.01f));
+                Assert.AreEqual(80f,(float)textType.GetProperty("fontSizeMax").GetValue(rt.GetComponent(textType)));
+            }
+            finally
+            {
+                centerField.SetValue(controller,previousCenter);
+                sizeField.SetValue(controller,previousSize);
+                rotationField.SetValue(controller,previousRotation);
+                fontField.SetValue(controller,previousFont);
             }
         }
         finally
