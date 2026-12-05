@@ -324,3 +324,6 @@
 
 ## 2026-12-05 / PINO-HIT-TINT-REVIEW
 - 사용자 실플레이 피드백: 피격 시 너무 빨갛게 물듦. 기준 main fb2cbc92b534c0065043836edcb900aebade4c30. Assets/Resources/PinoHitFeedback.cs의 redDuration .20, redTint(1,.22,.28,1), MultiplyTint로 Image/SpriteRenderer RGB를 200ms 동안 고정 곱셈 후 원복; Mouse/Tutorial 씬에 별도 redTint/duration 직렬화 없음, Director.RegisterHit에서 동적 생성 및 별도 피격 애니메이션/음향/HIT 팝업 호출 확인. 과도한 녹색·청색 감쇄가 직접적인 원인 후보. 제안(미승인): 원본 색상을 기준으로 약한 코랄 tint를 100~120ms 동안 부드럽게 감쇠(예: 강도 .25 곱셈 혼합, 최저 G .805/B .82), 애니메이션·HIT·음향·무적/피격/점수 유지, 외곽선/전 화면 적색 플래시 추가 금지. 실제 픽셀/실행 검수 NOT_RUN. 이번에는 문서만 수정.
+
+## 2026-12-05 / PINO-HIT-TINT-MAIN
+- 사용자 명시 main 적용 요청으로 [PR #72](https://github.com/dngus7328/RuruInBeat/pull/72) 구현 및 병합 완료(36ce491ad14a63304ab2b59c1e549dfdf24cf5d7). 기준 aea587f297d920ecac9ddb322f43cd0d73866651, 후보 57a00a0112f03598d63cd999bb6a220319b66652. PinoHitFeedback 적색 200→120ms, 강도 최대 .25(기존 RGB 곱셈과 원본의 혼합, 최대 G 감소19.5%/B18%), SmoothStep 감쇠, 원본 alpha 유지 및 재피격 시 색 누적 방지. 피격 애니메이션/HIT/효과음/무적/피해/채보 불변. 변경 2개 C# 파일 및 실제 색상 함수 회귀 1개 추가. main 반영 확인, CI 47484408733 병합 시 실행 중, 실제 화면/Unity 검수 미완료. #70 히트박스 PR은 별도 미병합. 다음 작업: CI 확인 및 피격 전후 실제 색/표정/복귀 비교.
