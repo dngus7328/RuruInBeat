@@ -41,6 +41,10 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     private TMP_Text rankHeading;
     private bool eventsBound;
     private string lastSearchCommitted, lastSearchComposition;
+    private Button clearSearchButton;
+    private const float SearchTextRight=.76f;
+    private const float SearchClearLeft=.78f;
+    private const float SearchClearRight=.89f;
     private SongSelectLanguage language;
 
     private static readonly Color Field = new Color(.145f,.125f,.194f,1f);
@@ -106,7 +110,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         // extends to roughly x=58 (20%); the lower right edge is at 92%.
         // Reserve a separate safe rectangle for both glyphs and caret.
         if(search.textViewport!=null)
-            SetRelative(search.textViewport,.26f,.16f,.88f,.84f);
+            SetRelative(search.textViewport,.26f,.16f,SearchTextRight,.84f);
         var typed=search.textComponent;
         if(typed!=null)
         {
@@ -114,6 +118,8 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             SongSelectAuthoredArt.Type(typed,26,26,RuruConsoleUI.Ink);
             typed.alignment=TextAlignmentOptions.MidlineLeft;
             typed.enableAutoSizing=false;
+            typed.enableWordWrapping=false;
+            typed.richText=false;
             typed.fontSize=26;
             // Let TMP_InputField scroll long queries instead of shrinking
             // them. The existing RectMask2D clips the text and selection.
@@ -133,6 +139,59 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         search.selectionColor=new Color32(192,172,229,150);
         // Existing TMP_InputField owns the caret, selection, IME and events.
         search.ForceLabelUpdate();
+    }
+
+    private void EnsureClearSearchButton()
+    {
+        if(search==null||search.textViewport==null||search.textComponent==null)return;
+        var viewport=search.textViewport;
+        viewport.anchorMax=new Vector2(SearchTextRight,viewport.anchorMax.y);
+        viewport.offsetMax=new Vector2(0f,viewport.offsetMax.y);
+        search.lineType=TMP_InputField.LineType.SingleLine;
+        search.richText=false;
+        search.textComponent.richText=false;
+        search.textComponent.enableWordWrapping=false;
+        search.textComponent.enableAutoSizing=false;
+        search.textComponent.overflowMode=TextOverflowModes.Masking;
+        if(clearSearchButton!=null)return;
+        var go=new GameObject("ClearSongSearch",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image),typeof(Button));
+        var rt=(RectTransform)go.transform;
+        rt.SetParent(search.transform,false);
+        SetRelative(rt,SearchClearLeft,.12f,SearchClearRight,.88f);
+        var bg=go.GetComponent<Image>();bg.color=Color.clear;bg.raycastTarget=true;
+        clearSearchButton=go.GetComponent<Button>();
+        clearSearchButton.targetGraphic=bg;
+        clearSearchButton.navigation=new Navigation{mode=Navigation.Mode.None};
+        clearSearchButton.transition=Selectable.Transition.None;
+        // Fixed independent hit area. Two strokes require no font glyph.
+        // Keep X active even when an IME-only character is lost on pointer down.
+        for(int i=0;i<2;i++)
+        {
+            var stroke=new GameObject("CrossStroke"+i,typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));
+            var sr=(RectTransform)stroke.transform;sr.SetParent(rt,false);
+            sr.anchorMin=sr.anchorMax=sr.pivot=new Vector2(.5f,.5f);
+            sr.anchoredPosition=Vector2.zero;sr.sizeDelta=new Vector2(19f,2.8f);
+            sr.localRotation=Quaternion.Euler(0f,0f,i==0?45f:-45f);
+            var image=stroke.GetComponent<Image>();image.color=RuruConsoleUI.Ink;image.raycastTarget=false;
+        }
+        clearSearchButton.onClick.AddListener(ClearSearch);
+        RuruMenuMotion.Attach(clearSearchButton);
+        RuruButtonHoverZoom.Attach(clearSearchButton);
+        search.ForceLabelUpdate();
+    }
+
+    private void ClearSearch()
+    {
+        if(search==null||owner==null)return;
+        search.DeactivateInputField();
+        if(EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(null);
+        search.SetTextWithoutNotify("");
+        search.stringPosition=0;
+        search.caretPosition=0;
+        if(search.textComponent!=null)search.textComponent.rectTransform.anchoredPosition=Vector2.zero;
+        lastSearchCommitted=lastSearchComposition=null;
+        search.ForceLabelUpdate();
+        owner.SetSearchQuery("");
     }
 
     private static void SetRelative(RectTransform rt,float l,float b,float r,float t)
@@ -169,6 +228,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if (menu.SceneLayoutBaked) ApplyAuthoredBrowseArtwork();
         BindRankControls();
         BindControls();
+        EnsureClearSearchButton();
         SetLanguage(initialLanguage);
         Refresh(1,15,60,240,60,240,0,0,1,0);
     }
@@ -286,7 +346,9 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         {
             search.onSelect.AddListener(_ => SetSearchFocusAppearance(true));
             search.onDeselect.AddListener(_ => SetSearchFocusAppearance(false));
-            search.onValueChanged.AddListener(owner.SetSearchQuery);
+            // Focused edits are coalesced with IME changes in LateUpdate.
+            search.onValueChanged.AddListener(value=>{if(!SearchFocused)owner.SetSearchQuery(value);});
+            search.onEndEdit.AddListener(value=>owner.SetSearchQuery(value));
         }
     }
 
@@ -606,8 +668,10 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     // TMP still owns insertion, selection, cancellation and the real caret.
     private void LateUpdate()
     {
+        if(search==null||owner==null)return;
         if(!SearchFocused || search.textComponent==null)
         {
+            if(lastSearchCommitted!=null)owner.SetSearchQuery(search.text);
             lastSearchCommitted=null;
             lastSearchComposition=null;
             return;
@@ -621,10 +685,23 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if(!SearchLabelNeedsRefresh(lastSearchCommitted,lastSearchComposition,committed,composition))
             return;
 
-        lastSearchCommitted=committed;
-        lastSearchComposition=composition;
         RuruConsoleUI.EnsureGlyphs(search.textComponent.font,committed+composition);
         search.ForceLabelUpdate();
+        // TMP may delete a selected range at IME start. Its public string
+        // anchor includes the composition length; read it after refreshing.
+        committed=search.text??"";
+        lastSearchCommitted=committed;
+        lastSearchComposition=composition;
+        owner.SetSearchQuery(ComposeLiveSearchQuery(committed,composition,search.selectionStringAnchorPosition));
+    }
+
+    public static string ComposeLiveSearchQuery(string committed,string composition,int anchorWithComposition)
+    {
+        committed=committed??"";
+        if(string.IsNullOrEmpty(composition))return committed;
+        int index=Mathf.Clamp(anchorWithComposition-composition.Length,0,committed.Length);
+        if(index>0&&index<committed.Length&&char.IsHighSurrogate(committed[index-1])&&char.IsLowSurrogate(committed[index]))index--;
+        return committed.Insert(index,composition);
     }
 
     public static bool SearchLabelNeedsRefresh(string previousCommitted,string previousComposition,
@@ -653,7 +730,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
 
         if(filterClosing&&filterPanel!=null&&filterPanel.gameObject.activeSelf)
         {
-            filterEnter=RuruMenuMotion.Effects?Mathf.Max(0f,filterEnter-Time.unscaledDeltaTime/.10f):0f;
+            filterEnter=RuruMenuMotion.Effects?Mathf.Max(0f,filterEnter-Time.unscaledDeltaTime/.20f):0f;
             float eased=1f-(1f-filterEnter)*(1f-filterEnter);
             if(filterPanelGroup!=null)filterPanelGroup.alpha=eased;
             filterPanel.anchoredPosition=filterRestPosition+filterOpenOffset*(1f-eased);
@@ -663,7 +740,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if(filterPanel != null && filterPanel.gameObject.activeSelf && filterEnter<1f)
         {
             filterEnter=!RuruMenuMotion.Effects?1f:Mathf.Min(1f,filterEnter+
-                Time.unscaledDeltaTime/.18f);
+                Time.unscaledDeltaTime/.32f);
             float eased=1f-(1f-filterEnter)*(1f-filterEnter);
             filterPanel.anchoredPosition=
                 filterRestPosition+filterOpenOffset*(1f-eased);
