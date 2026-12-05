@@ -23,7 +23,13 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     private RuruSettingsPopLayout owner;
     private RectTransform field;
     private NoteSoundManager sound;
-    private TMP_Text result,combo;
+    private TMP_Text combo;
+    // One independent, non-interactive verdict per resolved note. These are
+    // siblings of the notes so removing a note does not remove its feedback.
+    private readonly TMP_Text[] verdicts=new TMP_Text[4],timings=new TMP_Text[4];
+    private readonly string[] verdictGrades=new string[4];
+    private readonly Vector2[] verdictOrigins=new Vector2[4];
+    private readonly float[] verdictStarted=new float[4];
     private Sprite disc,ring,square,approach;
     private Texture2D discTex,ringTex,squareTex,approachTex;
     private double start, completedAt=-1d;
@@ -43,6 +49,11 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     // to fit the existing 467x542 practice area, not a full gameplay field.
     private const float Diameter=78f,Period=5.25f,Lead=1.75f,RingScale=3.3f;
     private const float FinishHold=.16f,FinishFade=.36f;
+    // Match the production verdict's 104-unit note baseline and 320ms
+    // animation. Scale only the geometry to the 78-unit practice notes.
+    private const float VerdictRatio=Diameter/104f;
+    private const float VerdictWidth=210f*VerdictRatio,VerdictHeight=42f*VerdictRatio;
+    private const float VerdictLifetime=.32f,VerdictFade=.18f,VerdictRise=24f*VerdictRatio;
 
     public void Initialize(RuruSettingsPopLayout layout)
     {
@@ -71,8 +82,27 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
             bursts[i]=MakeImage("Impact_"+i,ring,positions[i],Diameter,Color.white);
             SetVisible(i,false);bursts[i].enabled=false;
         }
-        result=RuruConsoleUI.Text(field,"Judgement","",.08f,.045f,.92f,.15f,28,Color.white,TextAlignmentOptions.Center);
-        result.text="";
+        for(int i=0;i<verdicts.Length;i++)
+        {
+            var verdict=RuruConsoleUI.Text(field,"PracticeJudge_"+i,"",0,0,1,1,30,Color.white,TextAlignmentOptions.Center);
+            verdict.enableAutoSizing=false;verdict.enableWordWrapping=false;
+            verdict.fontStyle=FontStyles.Bold;verdict.raycastTarget=false;
+            verdict.outlineColor=new Color32(26,23,41,191);verdict.outlineWidth=.12f;
+            var rt=verdict.rectTransform;
+            rt.anchorMin=rt.anchorMax=new Vector2(0f,1f);rt.pivot=new Vector2(.5f,.5f);
+            rt.sizeDelta=new Vector2(VerdictWidth,VerdictHeight);
+            verdicts[i]=verdict;
+            var timing=RuruConsoleUI.Text(rt,"InputTimingError","",0,0,1,1,14f*VerdictRatio,Color.white,TextAlignmentOptions.Center);
+            timing.enableAutoSizing=false;timing.enableWordWrapping=false;
+            timing.fontStyle=FontStyles.Bold;timing.raycastTarget=false;
+            timing.outlineColor=new Color32(26,23,41,191);timing.outlineWidth=.12f;
+            var tr=timing.rectTransform;
+            tr.anchorMin=tr.anchorMax=tr.pivot=new Vector2(.5f,.5f);
+            tr.sizeDelta=new Vector2(196f*VerdictRatio,20f*VerdictRatio);
+            tr.anchoredPosition=new Vector2(0f,-29f*VerdictRatio);
+            timings[i]=timing;
+            verdict.gameObject.SetActive(false);
+        }
         var voice=new GameObject("PracticeAudio",typeof(AudioSource));
         voice.transform.SetParent(transform,false);
         sound=voice.AddComponent<NoteSoundManager>();
@@ -136,8 +166,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
             }
             else if(!warnedNoGrid){warnedNoGrid=true;Debug.LogWarning("[SettingsPreview] No reliable local BGM beat grid; using free practice.");}
         }
-        start=AudioSettingsClock();completedAt=-1d;streak=0;result.text="";combo.text="";
-        result.alpha=1f;
+        start=AudioSettingsClock();completedAt=-1d;streak=0;combo.text="";
+        ClearVerdicts();
         for(int i=0;i<4;i++){resolved[i]=available[i]=false;flashed[i]=-100;SetVisible(i,false);bursts[i].enabled=false;}
         return true;
     }
@@ -249,6 +279,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     {
         if(running)foreach(var source in GetComponentsInChildren<AudioSource>(true))source.Stop();
         running=false;
+        ClearVerdicts();
+        if(combo!=null)combo.text="";
     }
     private void OnDisable()
     {
@@ -258,15 +290,15 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     }
     private void Update()
     {
-        if(owner==null||result==null)return;
+        if(owner==null||combo==null)return;
         if(!owner.IsOpen||!Application.isFocused||AudioListener.pause||SceneLoadingTransition.IsLoading)
         {StopPractice();for(int i=0;i<4;i++){SetVisible(i,false);bursts[i].enabled=false;}return;}
         if(!running){if(!Restart())return;running=true;}
         float now=PracticeTime();
-        if(now<-.001f){StopPractice();for(int i=0;i<4;i++){SetVisible(i,false);bursts[i].enabled=false;}result.text=combo.text="";return;}
+        if(now<-.001f){StopPractice();for(int i=0;i<4;i++){SetVisible(i,false);bursts[i].enabled=false;}return;}
         if(now>=period&&completedAt>=0d&&AudioSettingsClock()-completedAt>=FinishHold+FinishFade)
         {
-            if(!Restart()){StopPractice();result.text=combo.text="";return;}
+            if(!Restart()){StopPractice();return;}
             now=0f;
         }
         var data=SaveManager.Instance!=null?SaveManager.Instance.Data:null;
@@ -277,7 +309,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         for(int i=0;i<4;i++)
         {
             if(!resolved[i]&&judged>beats[i]+MouseModeChartPlayer.DefaultGoodWindow)
-            {resolved[i]=true;ShowResult(NoteSoundManager.NoteJudgement.Miss); /* quiet while adjusting settings */}
+            {resolved[i]=true;ShowResult(NoteSoundManager.NoteJudgement.Miss,i); /* quiet while adjusting settings */}
             bool visible=!resolved[i]&&now>=beats[i]-lead;
             available[i]=visible;SetVisible(i,visible);
             if(visible)
@@ -306,9 +338,9 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         float brightness=data!=null?Mathf.Clamp01(data.brightness/100f):1f;
         var bg=transform.parent.GetComponent<Image>();if(bg!=null)bg.color=new Color(brightness,brightness,brightness,1);
         float finishAlpha=completedAt<0d?1f:CompletionOpacity((float)(AudioSettingsClock()-completedAt));
-        result.alpha=finishAlpha;
+        UpdateVerdicts();
         combo.color=new Color(1,1,1,(data!=null?data.comboOpacity:.25f)*finishAlpha);
-        if(finishAlpha<=0f){result.text="";combo.text="";}
+        if(finishAlpha<=0f)combo.text="";
     }
 
     public static float CompletionOpacity(float secondsSinceFinish)
@@ -334,12 +366,87 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         }
         return index;
     }
-    private void ShowResult(NoteSoundManager.NoteJudgement grade)
+    private void ClearVerdicts()
+    {
+        for(int i=0;i<verdicts.Length;i++)
+        {
+            verdictGrades[i]=null;
+            if(verdicts[i]!=null)verdicts[i].gameObject.SetActive(false);
+        }
+    }
+
+    // Coordinates are top-left practice pixels. As in ShowFeedback in the
+    // chart player, the verdict is centred below the actual judged note.
+    // Reserve the peak pop and timing readout within the existing mask.
+    public static Vector2 VerdictOrigin(Vector2 center,Vector2 area,string grade)
+    {
+        float peak=MouseModeChartPlayer.JudgementLabelImpact(grade);
+        float marginX=VerdictWidth*.5f*peak;
+        float minY=VerdictRise+VerdictHeight*.5f*peak;
+        float maxY=area.y-(29f+10f)*VerdictRatio*peak;
+        float x=area.x>=2f*marginX?Mathf.Clamp(center.x,marginX,area.x-marginX):area.x*.5f;
+        float y=maxY>=minY?Mathf.Clamp(center.y+Diameter*.5f+18f*VerdictRatio+VerdictHeight*.5f,minY,maxY):area.y*.5f;
+        return new Vector2(x,y);
+    }
+
+    private void ShowVerdict(int index,string grade,double inputErrorMilliseconds)
+    {
+        if(index<0||index>=verdicts.Length||verdicts[index]==null)return;
+        var verdict=verdicts[index];
+        var timing=timings[index];
+        verdictGrades[index]=grade;
+        verdictStarted[index]=Time.unscaledTime;
+        verdictOrigins[index]=VerdictOrigin(positions[index],field.rect.size,grade);
+        verdict.text=grade;
+        verdict.fontSize=Mathf.Round(25f*(grade=="PERFECT"?40f/26f:grade=="GREAT"?36f/26f:grade=="GOOD"?32f/26f:34f/26f)*VerdictRatio);
+        verdict.color=MouseModeChartPlayer.JudgementColor(grade);
+        bool showTiming=grade!="MISS"&&!double.IsNaN(inputErrorMilliseconds)&&!double.IsInfinity(inputErrorMilliseconds)&&Math.Abs(inputErrorMilliseconds)>=15d;
+        timing.text=showTiming?MouseModeChartPlayer.TimingDeviationLabel(inputErrorMilliseconds):"";
+        timing.color=new Color(.82f,.78f,.86f,.93f);
+        verdict.rectTransform.SetAsLastSibling();
+        verdict.gameObject.SetActive(true);
+        timing.gameObject.SetActive(showTiming);
+        ApplyVerdictFrame(index,0f);
+    }
+
+    private void ApplyVerdictFrame(int index,float elapsed)
+    {
+        var verdict=verdicts[index];
+        string grade=verdictGrades[index];
+        float progress=Mathf.Clamp01(elapsed/VerdictLifetime);
+        float eased=1f-(1f-progress)*(1f-progress);
+        Vector2 origin=verdictOrigins[index];
+        verdict.rectTransform.anchoredPosition=new Vector2(origin.x,-origin.y+VerdictRise*eased);
+        verdict.rectTransform.localScale=Vector3.one*MouseModeChartPlayer.JudgementLabelScale(grade,progress);
+        Color tint=MouseModeChartPlayer.JudgementColor(grade);
+        tint.a=1f-Mathf.Clamp01((elapsed-(VerdictLifetime-VerdictFade))/VerdictFade);
+        verdict.color=tint;
+        timings[index].color=new Color(.82f,.78f,.86f,(1f-progress)*.93f);
+    }
+
+    private void UpdateVerdicts()
+    {
+        for(int i=0;i<verdicts.Length;i++)
+        {
+            if(verdictGrades[i]==null)continue;
+            float elapsed=Time.unscaledTime-verdictStarted[i];
+            if(elapsed>=VerdictLifetime)
+            {
+                verdictGrades[i]=null;
+                verdicts[i].gameObject.SetActive(false);
+                continue;
+            }
+            ApplyVerdictFrame(i,Mathf.Max(0f,elapsed));
+        }
+    }
+
+    private void ShowResult(NoteSoundManager.NoteJudgement grade,int index=-1,double inputErrorMilliseconds=double.NaN)
     {
         if(grade==NoteSoundManager.NoteJudgement.Miss){streak=0;combo.text="";}
         else {streak++;combo.text=streak.ToString();}
-        result.text=grade.ToString().ToUpperInvariant();
-        result.color=MouseModeChartPlayer.JudgementColor(result.text);
+        // Empty taps retain their existing combo/audio penalty but, like
+        // RegisterEmptyClick in gameplay, do not fabricate a judged note.
+        ShowVerdict(index,grade.ToString().ToUpperInvariant(),inputErrorMilliseconds);
         MarkCompletion();
     }
     public void OnPointerDown(PointerEventData e)
@@ -366,7 +473,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         var grade=distance<=MouseModeChartPlayer.DefaultPerfectWindow?NoteSoundManager.NoteJudgement.Perfect:
             distance<=MouseModeChartPlayer.DefaultGreatWindow?NoteSoundManager.NoteJudgement.Great:NoteSoundManager.NoteJudgement.Good;
         resolved[index]=true;flashed[index]=Time.unscaledTime;
-        ShowResult(grade);impactColors[index]=result.color;
+        ShowResult(grade,index,(now-beats[index])*1000d);
+        impactColors[index]=MouseModeChartPlayer.JudgementColor(grade.ToString().ToUpperInvariant());
         sound?.PlayJudgement(type,grade);
         SetVisible(index,false);
     }
