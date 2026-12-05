@@ -280,3 +280,7 @@
 
 ## 2026-12-05 / PLAYFIELD-VISUAL-CONTRAST-MAIN
 - 사용자 명시 병합 요청으로 PR #69를 draft 해제 후 main에 merge. GitHub 병합 SHA 45dc01108bd68b8cce43e86704556c2eb952c85c. 병합 전 main 8aa438ab0e282b5d9289ea11f16cc6098d5b37c1, PR head 9c1288106d40cc827426d1fb9d6590b9d925d40b. CI 47480596769 로그 확인: C# 컴파일 오류 및 shader error 검색 결과 없음, 신규 shader 리소스/휠 알파 2개 테스트 PASS, EditMode 508/521, PlayMode 8/10(전체 FAIL: 기존 채보/공격 구조 및 PCM, 레이저 표면, 동타/입력 기대값 등). 전체 합격 또는 실화면 합격 아님. 최신 main의 신규 변경을 GitHub merge로 보존. 이후 실제 7곡 화면 가독성 및 전체 회귀 검사 필요.
+
+## 2026-12-05 / DIFFICULTY-PLAYER-FEEDBACK-01
+- 사용자 실제 플레이 체감: 게임이 너무 어려우며 본인 숙련도 문제인지 질문. 기준 main 11a82b6c76abfd02c20d08d98acfb94f7f40f261, AGENTS/인계/레벨·채보·Codex 제작 문서, Mouse.unity 240–244, 406–420, ChartPlayer/BulletDirector/ResultFlow 확인. 일반곡 안정화 100, 피격 -12/무적 1.35초, PERFECT +1, GREAT/GOOD 0, MISS -1, 피격당 10000점 감점, 클리어 600000점 및 안정화 조건. 판정 ±80/105/130ms. 최근 탄막 틈·밀도 보강 및 가독성 PR #69 병합, 전체 통합 회피·사람 플레이 검증 미완료. 과거 Lv.4 MISS 표시 61 및 노트 혼란 이력. 현재 사용자 플레이 곡/판정·피격/실패 원인은 아직 미확인.
+- 평가: 개인 숙련도 단정 금지. 단일 손의 리듬+회피 복합 부담, 시각 가독성/입력 소비, 회복 비용 및 실제 안전 경로를 분리 진단. 제안(미승인): Lv.4 동일 구간 리듬 단독/회피 단독/통합 A/B 및 실제 결과의 판정·헛클릭·피격·안정화 비교, 이후 확인된 원인만 국소 수정. 저레벨 접근성 및 고득점 도전 분리, 레벨/판정/회복/점수 임의 변경 금지. 이번 대화는 평가 및 인계 기록만, Unity 실행 NOT_RUN.
