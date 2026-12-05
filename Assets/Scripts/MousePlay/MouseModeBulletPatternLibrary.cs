@@ -960,11 +960,13 @@ public static class MouseModeBulletPatternLibrary
         float drift=Mathf.Clamp(GetParameter(encoded,"drift",.10f),-.35f,.35f);
         float lo=Mathf.Clamp(GetParameter(encoded,"lo",.04f),.015f,.80f);
         float hi=Mathf.Clamp(GetParameter(encoded,"hi",.96f),lo+.15f,.985f);
+        int defaultForm = Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded, "form", 0f)), 0, 3);
         float previous=0f;
         for(int row=0;row<pulses;row++)
         {
             float at=row==0?0f:Mathf.Clamp(GetParameter(encoded,"p"+row,previous+1f),previous+.125f,32f);
             previous=at;
+            int form = Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded, "f"+row, defaultForm)), 0, 3);
             float source=Mathf.Clamp(GetParameter(encoded,"s"+row,defaultSource),.12f,.88f);
             // Per-volley openings allow a musical response to turn the dodge
             // route back across the field without altering release times.
@@ -977,7 +979,6 @@ public static class MouseModeBulletPatternLibrary
                 // The authored release beat and target gap are shared, but
                 // each form has a different silhouette and arrival rhythm.
                 // form=0 preserves the original equal-arrival trajectory.
-                int form=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"form",0f)),0,3);
                 float distance=Mathf.Sqrt(dx*dx+dy*dy);
                 float travel=flight;
                 float curve=Mathf.Clamp(GetParameter(encoded,"curve",0f),-.075f,.075f);
