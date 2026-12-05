@@ -81,14 +81,15 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
     private void ClickPulse()
     {
         if(!isActiveAndEnabled||!Effects)return;
-        pulse=.105f;
+        pulse=.23f;
+        compression=Mathf.Max(compression,.45f);
     }
     public void OnPointerEnter(PointerEventData e){hover=true;}
     public void OnPointerExit(PointerEventData e){hover=pressed=false;}
     public void OnPointerDown(PointerEventData e)
     {
         if(e.button==PointerEventData.InputButton.Left && button!=null && button.IsInteractable())
-            pressed=true;
+            {pressed=true;compression=Mathf.Max(compression,.45f);if(mesh!=null)mesh.SetDirty();}
     }
     public void OnPointerUp(PointerEventData e)
     {
@@ -114,10 +115,10 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
         bool focus=enabledNow&&(hover||keyboardChoice||
             (button.navigation.mode!=Navigation.Mode.None&&EventSystem.current!=null&&
              EventSystem.current.currentSelectedGameObject==gameObject));
-        bool activePress=enabledNow&&(pressed||pulse>.065f);
+        bool activePress=enabledNow&&(pressed||pulse>.16f);
         float oldCompression=compression, oldHighlight=highlight;
-        compression=effects?Follow(compression,activePress?1f:0f,dt,activePress?.055f:.105f):0f;
-        highlight=effects?Follow(highlight,accepted||focus||pulse>0f&&enabledNow?1f:0f,dt,.085f):0f;
+        compression=effects?Follow(compression,activePress?1f:0f,dt,activePress?.075f:.20f):0f;
+        highlight=effects?Follow(highlight,accepted||focus||pulse>0f&&enabledNow?1f:0f,dt,.16f):0f;
         pulse=Mathf.Max(0f,pulse-dt);
         if(mesh!=null&&(oldCompression!=compression||oldHighlight!=highlight))mesh.SetDirty();
         if(hasCaption&&caption!=null)
