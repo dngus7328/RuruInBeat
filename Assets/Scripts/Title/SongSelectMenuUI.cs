@@ -401,6 +401,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 TMP_Settings.defaultFontAsset, interfaceLanguage);
 
         HidePreviewControls();
+        BuildCarouselLayout();
         // The bake and the legacy constructor both may have changed targetGraphic.
         if (previewButton != null)
             previewToggleBackground = previewButton.targetGraphic as Image;
@@ -948,6 +949,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if (gameLaunchInProgress || matchedSongs.Count == 0)
             return;
+        if (carouselRoot != null) { MoveCarousel(direction); return; }
         int target = Mathf.Clamp(pageIndex + direction, 0,
             PageCount - 1);
         if (target == pageIndex) return;
@@ -972,6 +974,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     private void UpdateSelectionHint()
     {
+        if (carouselRoot != null)
+        {
+            carouselHint.text = matchedSongs.Count == 0 ? "" : SongSelectLocalization.Get(TitleLanguage,"again");
+            return;
+        }
         if (sortLabel != null) sortLabel.gameObject.SetActive(false);
     }
 
@@ -1151,7 +1158,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
         // Selection made on entry, or by the wheel/keyboard, is not armed:
         // the first physical click only selects; a repeat click plays.
-        if (cartridgeClickArmed && selectedIndex == index)
+        if ((cartridgeClickArmed || carouselRoot != null) && selectedIndex == index)
         {
             Debug.Log("[SongSelect] Second cartridge click: " +
                 matchedSongs[index].title + " -> game");
@@ -1198,6 +1205,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     private void RefreshList()
     {
+        if (carouselRoot != null) { RefreshCarousel(); return; }
         int first = pageIndex * PageSize;
         if (trackCountLabel != null)
         {
@@ -1375,7 +1383,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         }
 
         RefreshBestRecord(valid?chart:null);
-        if(changed)
+        if (carouselRoot != null) RefreshCarouselDetails(chart, valid);
+        if(changed && carouselRoot == null)
         {
             foreach(var label in new[]{selectedTitle,artistLabel,selectedLevel,selectedBpm,
                 selectedDuration,selectedSongOriginalName,bestRecord})
@@ -1407,6 +1416,20 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(rankTheme==null)rankTheme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
         SortSongs(true);
         RefreshStoryUnread();
+        if (carouselRoot != null)
+        {
+            int expectedCarousel=0, visibleCarousel=0;
+            foreach (var tile in carouselTiles)
+            {
+                if (tile.Index<0 || tile.Index>=matchedSongs.Count) continue;
+                if (DisplayBestScore(matchedSongs[tile.Index].charts[0])<600000) continue;
+                expectedCarousel++;
+                if (tile.Rank.isActiveAndEnabled && tile.Rank.sprite!=null) visibleCarousel++;
+            }
+            RefreshBestRecord(CurrentChart);
+            bool detailOK=DisplayBestScore(CurrentChart)<600000 || (bestRankBadge!=null && bestRankBadge.isActiveAndEnabled && bestRecord!=null && bestRecord.gameObject.activeInHierarchy);
+            return "선곡 랭크 · 재킷 "+visibleCarousel+"/"+expectedCarousel+(expectedCarousel==visibleCarousel&&detailOK?"":" · 표시 오류")+" · 저장 차단";
+        }
         int first=pageIndex*PageSize,expected=0,visible=0,missingSlots=0,missingSprites=0;
         for(int slot=0;slot<trackButtons.Length;slot++)
         {
@@ -1528,6 +1551,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
         // Do not consume typing keys while the search field has focus.
         bool searching = browseUI != null && browseUI.SearchFocused;
+        if (carouselRoot != null) TickCarousel();
         if (!searching)
         {
             if (Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter))
@@ -1537,6 +1561,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 return;
             }
             if (Input.GetKeyDown(KeyCode.F2)) CycleSort();
+            if (carouselRoot != null && (browseUI == null || !browseUI.CarouselFilterOpen))
+            {
+                if (Input.GetKeyDown(KeyCode.LeftArrow)) MoveCarousel(-1);
+                if (Input.GetKeyDown(KeyCode.RightArrow)) MoveCarousel(1);
+            }
             if (Input.GetKeyDown(KeyCode.DownArrow))
                 SelectTrack(Mathf.Min(selectedIndex + 1,
                     matchedSongs.Count - 1));
@@ -1555,7 +1584,14 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
         // Mouse wheel turns a full 2x3 page; the right-side jacket/preview
         // stays in place. One wheel event is never a launch click.
-        if (listArea != null && matchedSongs.Count > 0 &&
+        if (carouselRoot != null && !searching && matchedSongs.Count > 0 &&
+            (browseUI == null || !browseUI.CarouselFilterOpen) &&
+            RectTransformUtility.RectangleContainsScreenPoint(carouselWheelArea, Input.mousePosition))
+        {
+            float wheel = Input.mouseScrollDelta.y;
+            if (Mathf.Abs(wheel) > .01f) MoveCarousel(wheel > 0 ? -1 : 1);
+        }
+        else if (carouselRoot == null && listArea != null && matchedSongs.Count > 0 &&
             (browseUI == null ||
                 !browseUI.BlocksCartridgeClick(Input.mousePosition)) &&
             RectTransformUtility.RectangleContainsScreenPoint(
@@ -1641,7 +1677,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         {
             RuruMenuMotion.Accept(playButton);
             int slot=selectedIndex%PageSize;
-            if(trackButtons!=null&&slot>=0&&slot<trackButtons.Length)
+            if(carouselRoot!=null)
+            {
+                foreach(var tile in carouselTiles) if(tile.Index==selectedIndex) RuruMenuMotion.Accept(tile.Button);
+            }
+            else if(trackButtons!=null&&slot>=0&&slot<trackButtons.Length)
                 RuruMenuMotion.Accept(trackButtons[slot]);
         }
     }
@@ -1691,6 +1731,278 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         gameLaunchInProgress=true;
         if(previewSource!=null)previewSource.Stop();
         MouseModeSongSelection.Choose(null);
+    }
+
+
+    // Uploaded sprite pack is the only visual source for the new carousel.
+    // The old serialized layout stays intact as an asset-missing fallback.
+    private RectTransform carouselRoot,carouselWheelArea;
+    private Image carouselBackdrop,carouselLevelFace;
+    private TMP_Text carouselHint,carouselHeading;
+    private Button carouselPrevious,carouselNext;
+    private TMP_FontAsset carouselFont;
+    private Sprite[] carouselArt;
+    private readonly List<CarouselTile> carouselTiles=new List<CarouselTile>(5);
+    private sealed class CarouselTile
+    {
+        public int Index=-1;
+        public RectTransform Rect;
+        public Image Cover,Frame,Marker,Rank;
+        public Button Button;
+        public Vector2 From,Target;
+        public float FromSize,TargetSize,Age;
+    }
+    private static readonly string[] CarouselArtNames={
+        "01_Header","02_Footer","03_Back","04_Search","05_Dropdown","06_Story",
+        "07_Level","08_Jacket_Selected","09_Jacket_Normal","10_Selection_Marker","11_Previous","12_Next"
+    };
+    private static readonly Color CarouselInk=new Color32(42,22,59,255);
+    private static readonly Color CarouselPaper=new Color32(255,246,246,255);
+
+    private RectTransform CarouselRect(string name,Transform parent,float x,float y,float w,float h)
+    {
+        var r=(RectTransform)new GameObject(name,typeof(RectTransform)).transform;
+        r.SetParent(parent,false);
+        PlaceCarousel(r,x,y,w,h);
+        return r;
+    }
+    private static void PlaceCarousel(RectTransform r,float x,float y,float w,float h)
+    {
+        r.anchorMin=r.anchorMax=new Vector2(0,1);
+        r.pivot=new Vector2(.5f,.5f);
+        r.anchoredPosition=new Vector2(x+w*.5f,-y-h*.5f);
+        r.sizeDelta=new Vector2(w,h);
+        r.localScale=Vector3.one;
+        r.localRotation=Quaternion.identity;
+    }
+    private Image CarouselImage(string name,Transform parent,float x,float y,float w,float h,Sprite sprite,Color color)
+    {
+        var img=CarouselRect(name,parent,x,y,w,h).gameObject.AddComponent<Image>();
+        img.sprite=sprite;img.color=color;img.type=Image.Type.Simple;img.raycastTarget=false;
+        return img;
+    }
+    private TMP_Text CarouselText(string name,Transform parent,float x,float y,float w,float h,float size,Color color,TextAlignmentOptions alignment)
+    {
+        var label=CarouselRect(name,parent,x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
+        label.font=carouselFont;label.fontSize=size;label.fontSizeMax=size;
+        label.fontSizeMin=Mathf.Max(17,size*.60f);label.enableAutoSizing=true;
+        label.enableWordWrapping=false;label.overflowMode=TextOverflowModes.Overflow;
+        label.color=color;label.alignment=alignment;label.raycastTarget=false;
+        return label;
+    }
+    private static void CarouselButtonStyle(Button button,Image face)
+    {
+        button.targetGraphic=face;face.raycastTarget=true;
+        button.transition=Selectable.Transition.ColorTint;
+        var colors=ColorBlock.defaultColorBlock;
+        colors.normalColor=Color.white;colors.highlightedColor=new Color32(255,220,240,255);
+        colors.pressedColor=new Color32(220,164,238,255);
+        colors.selectedColor=Color.white;colors.disabledColor=new Color32(160,142,176,150);
+        colors.fadeDuration=.08f;button.colors=colors;
+    }
+    private Button CarouselNav(string name,int art,float x,int direction)
+    {
+        var img=CarouselImage(name,carouselRoot,x,772,100,47,carouselArt[art],Color.white);
+        var button=img.gameObject.AddComponent<Button>();
+        CarouselButtonStyle(button,img);
+        button.onClick.AddListener(()=>MoveCarousel(direction));
+        return button;
+    }
+    private void BuildCarouselLayout()
+    {
+        if(browseUI==null||!(transform is RectTransform))return;
+        carouselArt=new Sprite[CarouselArtNames.Length];
+        for(int i=0;i<carouselArt.Length;i++)
+        {
+            carouselArt[i]=Resources.Load<Sprite>("RuruArt/UI/SongSelect/"+CarouselArtNames[i]);
+            if(carouselArt[i]==null)
+            {
+                Debug.LogWarning("[SongSelect] Missing carousel sprite: "+CarouselArtNames[i]+"; keeping library layout.",this);
+                return;
+            }
+        }
+        carouselFont=selectedTitle!=null&&selectedTitle.font!=null?selectedTitle.font:RuruConsoleUI.Font();
+        var legacy=new List<GameObject>();
+        for(int i=0;i<transform.childCount;i++)legacy.Add(transform.GetChild(i).gameObject);
+        carouselRoot=CarouselRect("SongSelectCarousel",transform,0,0,1920,1080);
+        carouselRoot.anchorMin=carouselRoot.anchorMax=new Vector2(.5f,.5f);
+        carouselRoot.anchoredPosition=Vector2.zero;
+        carouselRoot.gameObject.AddComponent<RectMask2D>();
+        FitCarousel();
+        CarouselImage("Base",carouselRoot,0,0,1920,1080,null,new Color32(37,20,56,255));
+        carouselBackdrop=CarouselImage("SelectedSongBackdrop",carouselRoot,0,0,1920,1080,null,Color.white);
+        carouselBackdrop.rectTransform.anchorMin=Vector2.zero;
+        carouselBackdrop.rectTransform.anchorMax=Vector2.one;
+        carouselBackdrop.rectTransform.offsetMin=carouselBackdrop.rectTransform.offsetMax=Vector2.zero;
+        var fitter=carouselBackdrop.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;fitter.aspectRatio=16f/9f;
+        CarouselImage("BackdropShade",carouselRoot,0,0,1920,1080,null,new Color32(28,15,43,155));
+        CarouselImage("Header",carouselRoot,0,0,1920,276*1920f/1648,carouselArt[0],Color.white);
+        CarouselImage("Footer",carouselRoot,0,1080-324*1920f/1648,1920,324*1920f/1648,carouselArt[1],Color.white);
+        carouselHeading=CarouselText("PageHeading",carouselRoot,182,7,360,80,54,CarouselInk,TextAlignmentOptions.MidlineLeft);
+        carouselWheelArea=CarouselRect("CarouselWheelArea",carouselRoot,0,150,1920,610);
+        for(int i=0;i<5;i++)
+        {
+            var tile=new CarouselTile();
+            tile.Rect=CarouselRect("Jacket_"+i,carouselWheelArea,0,0,404,404);
+            tile.Cover=CarouselImage("Cover",tile.Rect,0,0,404,404,null,Color.white);
+            tile.Cover.preserveAspect=true;
+            tile.Button=tile.Rect.gameObject.AddComponent<Button>();
+            CarouselButtonStyle(tile.Button,tile.Cover);
+            tile.Frame=CarouselImage("Frame",tile.Rect,-69,-69,542,542,carouselArt[7],Color.white);
+            tile.Marker=CarouselImage("SelectionMarker",tile.Rect,-47,-10,78,82,carouselArt[9],Color.white);
+            tile.Rank=CarouselImage("BestRankBadge",tile.Rect,330,-25,74,74,null,Color.white);
+            tile.Rank.preserveAspect=true;
+            var captured=tile;
+            tile.Button.onClick.AddListener(()=>OnCartridgeClicked(captured.Index));
+            carouselTiles.Add(tile);tile.Rect.gameObject.SetActive(false);
+        }
+        rowRankBadges=new Image[5];
+        for(int i=0;i<5;i++)rowRankBadges[i]=carouselTiles[i].Rank;
+        carouselPrevious=CarouselNav("PreviousSong",10,610,-1);
+        carouselNext=CarouselNav("NextSong",11,1210,1);
+        carouselHint=CarouselText("SelectionHint",carouselRoot,722,776,476,42,24,CarouselPaper,TextAlignmentOptions.Center);
+        selectedTitle=CarouselText("SelectedTitle",carouselRoot,245,915,450,63,42,CarouselInk,TextAlignmentOptions.MidlineLeft);
+        carouselLevelFace=CarouselImage("LevelFace",carouselRoot,710,920,142,55,carouselArt[6],Color.white);
+        selectedLevel=CarouselText("SelectedLevel",carouselRoot,723,924,116,44,30,CarouselInk,TextAlignmentOptions.Center);
+        selectedBpm=CarouselText("SelectedBpm",carouselRoot,875,919,245,55,27,CarouselInk,TextAlignmentOptions.MidlineLeft);
+        bestRecord=CarouselText("BestRecord",carouselRoot,1150,920,310,56,26,CarouselInk,TextAlignmentOptions.MidlineRight);
+        bestRankBadge=CarouselImage("BestRankBadge",carouselRoot,1470,899,83,83,null,Color.white);
+        bestRankBadge.preserveAspect=true;
+        if(backButton!=null)
+        {
+            backButton.transform.SetParent(carouselRoot,false);
+            PlaceCarousel((RectTransform)backButton.transform,24,12,124,79);
+            var img=backButton.targetGraphic as Image;
+            if(img!=null){img.sprite=carouselArt[2];img.type=Image.Type.Simple;img.color=Color.white;CarouselButtonStyle(backButton,img);}
+            foreach(var label in backButton.GetComponentsInChildren<TMP_Text>(true))label.gameObject.SetActive(false);
+        }
+        if(storyLibraryButton==null)storyLibraryButton=transform.Find("StoryLibraryButton")?.GetComponent<Button>();
+        if(storyLibraryButton!=null)
+        {
+            storyLibraryButton.transform.SetParent(carouselRoot,false);
+            PlaceCarousel((RectTransform)storyLibraryButton.transform,1704,29,180,56);
+            var img=storyLibraryButton.targetGraphic as Image;
+            if(img!=null){img.sprite=carouselArt[5];img.type=Image.Type.Simple;img.color=Color.white;CarouselButtonStyle(storyLibraryButton,img);}
+            var caption=storyLibraryButton.transform.Find("ButtonText")?.GetComponent<TMP_Text>();
+            if(caption!=null){PlaceCarousel(caption.rectTransform,53,5,112,44);caption.color=CarouselInk;caption.enableAutoSizing=true;caption.fontSizeMin=17;caption.fontSizeMax=25;caption.enableWordWrapping=false;}
+        }
+        browseUI.MountCarouselControls(carouselRoot,carouselArt[3],carouselArt[4],CarouselInk);
+        foreach(var go in legacy)
+        {
+            if(go==null||go==backButton?.gameObject||go==storyLibraryButton?.gameObject)continue;
+            go.SetActive(false);
+        }
+        selectedSongBackdrop=carouselBackdrop;
+    }
+    private void FitCarousel()
+    {
+        if(carouselRoot==null)return;
+        var canvas=(RectTransform)transform;
+        float scale=Mathf.Min(canvas.rect.width/1920f,canvas.rect.height/1080f);
+        if(scale>0)carouselRoot.localScale=new Vector3(scale,scale,1);
+    }
+    private void MoveCarousel(int direction)
+    {
+        if(gameLaunchInProgress||matchedSongs.Count==0||direction==0)return;
+        if(browseUI!=null&&browseUI.CarouselFilterOpen)return;
+        int target=Mathf.Clamp(selectedIndex+Math.Sign(direction),0,matchedSongs.Count-1);
+        if(target!=selectedIndex)SelectTrack(target);
+    }
+    public static int CarouselSlotIndex(int selected,int offset,int count)
+    {
+        if(count<=0||selected<0||selected>=count||offset<-2||offset>2)return -1;
+        int index=selected+offset;
+        return index>=0&&index<count?index:-1;
+    }
+    private void RefreshCarousel()
+    {
+        var old=new Dictionary<int,CarouselTile>();
+        foreach(var tile in carouselTiles)if(tile.Index>=0)old[tile.Index]=tile;
+        var assigned=new Dictionary<int,CarouselTile>();
+        for(int offset=-2;offset<=2;offset++)
+        {
+            int index=CarouselSlotIndex(selectedIndex,offset,matchedSongs.Count);
+            if(index>=0&&old.TryGetValue(index,out var tile))assigned[index]=tile;
+        }
+        for(int offset=-2;offset<=2;offset++)
+        {
+            int index=CarouselSlotIndex(selectedIndex,offset,matchedSongs.Count);
+            if(index<0||assigned.ContainsKey(index))continue;
+            foreach(var tile in carouselTiles)
+            {
+                if(assigned.ContainsValue(tile))continue;
+                assigned[index]=tile;break;
+            }
+        }
+        foreach(var tile in carouselTiles)
+        {
+            if(assigned.ContainsValue(tile))continue;
+            tile.Index=-1;tile.Rect.gameObject.SetActive(false);
+        }
+        foreach(var pair in assigned)
+        {
+            int index=pair.Key,offset=index-selectedIndex;
+            var tile=pair.Value;
+            bool existing=tile.Rect.gameObject.activeSelf&&tile.Index==index;
+            float size=offset==0?404:Math.Abs(offset)==1?304:246;
+            float center=960+(offset==0?0:Math.Sign(offset)*(Math.Abs(offset)==1?450:775));
+            var target=new Vector2(center,-304);
+            tile.From=existing?tile.Rect.anchoredPosition:target;
+            tile.FromSize=existing?tile.Rect.sizeDelta.x:size;
+            tile.Target=target;tile.TargetSize=size;
+            tile.Age=existing&&RuruMenuMotion.Effects?0:.2f;
+            tile.Index=index;tile.Cover.sprite=matchedSongs[index].jacket;
+            tile.Cover.color=offset==0?Color.white:(Color)(Math.Abs(offset)==1?new Color32(218,212,225,255):new Color32(184,177,195,255));
+            tile.Frame.sprite=carouselArt[offset==0?7:8];
+            tile.Marker.gameObject.SetActive(offset==0);
+            SetRankBadge(tile.Rank,matchedSongs[index].charts[0]);
+            tile.Rect.gameObject.SetActive(true);UpdateCarouselTile(tile);
+        }
+        if(assigned.TryGetValue(selectedIndex,out var active))active.Rect.SetAsLastSibling();
+        carouselPrevious.interactable=selectedIndex>0;
+        carouselNext.interactable=selectedIndex>=0&&selectedIndex<matchedSongs.Count-1;
+        UpdateSelectionHint();
+    }
+    private void UpdateCarouselTile(CarouselTile tile)
+    {
+        float t=Mathf.Clamp01(tile.Age/.2f);t=1-(1-t)*(1-t);
+        float size=Mathf.Lerp(tile.FromSize,tile.TargetSize,t);
+        tile.Rect.anchoredPosition=Vector2.Lerp(tile.From,tile.Target,t);
+        tile.Rect.sizeDelta=Vector2.one*size;
+        bool selected=tile.Index==selectedIndex;
+        // Align to the actual transparent square, not the padded PNG canvas.
+        float margin=size*(selected?69f/404:52f/304);
+        PlaceCarousel(tile.Cover.rectTransform,0,0,size,size);
+        PlaceCarousel(tile.Frame.rectTransform,-margin,-margin,size+2*margin,size+2*margin);
+        PlaceCarousel(tile.Marker.rectTransform,-47*size/404,-10*size/404,78*size/404,82*size/404);
+        PlaceCarousel(tile.Rank.rectTransform,size-62,-19,76,76);
+    }
+    private void TickCarousel()
+    {
+        FitCarousel();
+        foreach(var tile in carouselTiles)
+        {
+            if(tile.Index<0||tile.Age>=.2f)continue;
+            tile.Age=RuruMenuMotion.Effects?Mathf.Min(.2f,tile.Age+Time.unscaledDeltaTime):.2f;
+            UpdateCarouselTile(tile);
+        }
+    }
+    private void RefreshCarouselDetails(MouseModeChartAsset chart,bool valid)
+    {
+        carouselHeading.text=SongSelectLocalization.Get(TitleLanguage,"heading");
+        carouselLevelFace.gameObject.SetActive(valid);
+        selectedTitle.gameObject.SetActive(valid);selectedLevel.gameObject.SetActive(valid);selectedBpm.gameObject.SetActive(valid);
+        if(valid)
+        {
+            selectedLevel.text="Lv. "+chart.data.level;
+            selectedBpm.text="BPM "+chart.data.bpm.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture);
+        }
+        if(carouselBackdrop.sprite!=null)
+            carouselBackdrop.GetComponent<AspectRatioFitter>().aspectRatio=carouselBackdrop.sprite.rect.width/carouselBackdrop.sprite.rect.height;
+        carouselBackdrop.enabled=valid&&carouselBackdrop.sprite!=null;
+        foreach(var label in new[]{carouselHeading,selectedTitle,selectedLevel,selectedBpm,carouselHint,bestRecord})
+            if(label!=null)RuruLocale.PrepareFont(label.font,label.text);
     }
 
     private void BackToTitle()
