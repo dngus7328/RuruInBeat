@@ -106,4 +106,34 @@ public sealed class MouseApproachRingTimingEditModeTests
         NUnit.Framework.Assert.AreEqual(1.65f, (float)tail.Invoke(null, new object[] {.55f}), .001f);
     }
 
+    [Test]
+    public void GameplayBackgroundUsesBuildIncludedReadabilityShader()
+    {
+        var shader = UnityEngine.Resources.Load<UnityEngine.Shader>("RuruPlayfieldReadability");
+        Assert.IsNotNull(shader);
+        var material = new UnityEngine.Material(shader);
+        try
+        {
+            Assert.IsTrue(material.HasProperty("_Saturation"));
+            Assert.IsTrue(material.HasProperty("_Detail"));
+            Assert.IsTrue(material.HasProperty("_Floor"));
+            Assert.AreEqual(.45f, material.GetFloat("_Saturation"), .0001f);
+            Assert.AreEqual(.65f, material.GetFloat("_Detail"), .0001f);
+            Assert.AreEqual(.018f, material.GetFloat("_Floor"), .0001f);
+        }
+        finally { UnityEngine.Object.DestroyImmediate(material); }
+    }
+
+    [Test]
+    public void WheelOpacityPreservesHiddenAndFullEndpoints()
+    {
+        var type = Type.GetType("LuluInBeat.MouseMode.ChartSystem.RuruWheelRibbonGraphic, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var method = type.GetMethod("ReadablePathOpacity");
+        Assert.IsNotNull(method);
+        Assert.AreEqual(0f, (float)method.Invoke(null, new object[]{0f}), .0001f);
+        Assert.AreEqual(.8775f, (float)method.Invoke(null, new object[]{.65f}), .0001f);
+        Assert.AreEqual(1f, (float)method.Invoke(null, new object[]{1f}), .0001f);
+    }
+
 }
