@@ -147,4 +147,47 @@ public class SettingsPopLayoutEditModeTests
         }
         finally { UnityEngine.Object.DestroyImmediate(go); }
     }
+
+    [TestCase("PERFECT",0d)]
+    [TestCase("PERFECT",-30d)]
+    [TestCase("GREAT",92d)]
+    [TestCase("GOOD",-118d)]
+    [TestCase("MISS",double.NaN)]
+    public void PracticeVerdictAndTimingUseIndependentUntruncatedText(string grade,double error)
+    {
+        var canvas=new GameObject("Canvas",typeof(RectTransform),typeof(Canvas));
+        try
+        {
+            canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
+            var field=new GameObject("PracticeField",typeof(RectTransform),typeof(UnityEngine.UI.RectMask2D));
+            field.transform.SetParent(canvas.transform,false);
+            var rt=field.GetComponent<RectTransform>();rt.sizeDelta=new Vector2(467,542);
+            var type=Type.GetType("RuruSettingsPlayPreview, Assembly-CSharp");
+            Assert.NotNull(type);
+            var preview=field.AddComponent(type);
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            type.GetField("field",flags).SetValue(preview,rt);
+            type.GetMethod("CreateVerdictVisuals",flags).Invoke(preview,null);
+            type.GetMethod("ShowVerdict",flags).Invoke(preview,new object[]{0,grade,error});
+            Canvas.ForceUpdateCanvases();
+            var root=rt.Find("PracticeJudge_0");
+            Assert.NotNull(root);Assert.IsTrue(root.gameObject.activeSelf);
+            Assert.IsNull(root.GetComponent<TMPro.TMP_Text>());
+            var verdict=root.Find("Verdict").GetComponent<TMPro.TMP_Text>();
+            var timing=root.Find("InputTimingError").GetComponent<TMPro.TMP_Text>();
+            Assert.AreEqual(grade,verdict.text);
+            Assert.AreEqual(TMPro.TextOverflowModes.Overflow,verdict.overflowMode);
+            Assert.AreEqual(TMPro.TextOverflowModes.Overflow,timing.overflowMode);
+            Assert.AreEqual(grade!="MISS"&&!double.IsNaN(error)&&Math.Abs(error)>=15d,timing.gameObject.activeSelf);
+            Assert.AreSame(root,verdict.transform.parent);
+            Assert.AreSame(root,timing.transform.parent);
+            verdict.ForceMeshUpdate();
+            Assert.AreEqual(grade.Length,verdict.textInfo.characterCount);
+            for(int i=0;i<grade.Length;i++)Assert.IsTrue(verdict.textInfo.characterInfo[i].isVisible,grade+" glyph "+i);
+            Assert.Greater(verdict.color.a,0f);
+            type.GetMethod("ClearVerdicts",flags).Invoke(preview,null);
+            Assert.IsFalse(root.gameObject.activeSelf);
+        }
+        finally { UnityEngine.Object.DestroyImmediate(canvas); }
+    }
 }
