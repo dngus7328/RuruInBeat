@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
@@ -27,6 +28,18 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
     private static readonly string[] TabKeys = {"사운드","게임","화면","조작","기타"};
     private RectTransform stage, panel;
     private GameObject resetPopup;
+    private readonly List<ValueReadout> readouts=new List<ValueReadout>();
+    private sealed class ValueReadout
+    {
+        public TMP_Text number,unit,display;
+        public void Refresh()
+        {
+            if(number==null||display==null)return;
+            string suffix=unit!=null?unit.text.Trim():string.Empty;
+            string next=number.text.Trim()+(suffix=="ms"?" ms":suffix);
+            if(display.text!=next)display.text=next;
+        }
+    }
 
     public static Sprite Asset(string name) => Resources.Load<Sprite>(ResourceRoot+name);
     public static int Order(SettingsCategoryController.CategoryItem item) =>
@@ -79,6 +92,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         if(image==null)return;
         image.enabled=true; image.sprite=Asset(asset); image.overrideSprite=null;
         image.type=Image.Type.Simple; image.color=Color.white;
+        image.CrossFadeColor(Color.white,0f,true,true);
         image.preserveAspect=false; image.raycastTarget=raycast;
     }
     private static Image Art(Transform parent,string name,string asset,float x,float y,float w,float h)
@@ -178,17 +192,17 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             switch(page.name)
             {
                 case "SoundPage":
-                    SliderRow(page.Find("MasterVolumeRow"),339);
-                    SliderRow(page.Find("MusicVolumeRow"),479);
-                    SliderRow(page.Find("SFXVolumeRow"),619);
-                    SliderRow(page.Find("HitSoundVolumeRow"),759);
+                    layout.SliderRow(page.Find("MasterVolumeRow"),339);
+                    layout.SliderRow(page.Find("MusicVolumeRow"),479);
+                    layout.SliderRow(page.Find("SFXVolumeRow"),619);
+                    layout.SliderRow(page.Find("HitSoundVolumeRow"),759);
                     break;
                 case "GamePage":
-                    SliderRow(page.Find("TimingRow"),290);
-                    SliderRow(page.Find("NoteSpeedRow"),394);
-                    SliderRow(page.Find("BackgroundBrightnessRow"),498);
+                    layout.SliderRow(page.Find("TimingRow"),290);
+                    layout.SliderRow(page.Find("NoteSpeedRow"),394);
+                    layout.SliderRow(page.Find("BackgroundBrightnessRow"),498);
                     ToggleRow(page.Find("EffectRow"),602);
-                    SliderRow(page.Find("ComboOpacityRow"),706);
+                    layout.SliderRow(page.Find("ComboOpacityRow"),706);
                     LanguageRow(page.Find("InterfaceLanguageRow"),810);
                     break;
                 case "DisplayPage":
@@ -211,7 +225,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         var back=Art(window,"SettingsBackButton","08_BackButton",14,13,180,118);
         back.raycastTarget=true;
         var button=back.gameObject.AddComponent<Button>();button.targetGraphic=back;
-        button.transition=Selectable.Transition.ColorTint;
+        RuruSettingsButtonFeedback.Attach(button);
         button.navigation=new Navigation{mode=Navigation.Mode.None};
         Art(back.transform,"BackArrow","09_BackArrow",46,23,92,73);
         if(title!=null)button.onClick.AddListener(title.CloseSettings);
@@ -220,7 +234,11 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         layout.Refit();
         return layout;
     }
-    private void LateUpdate()=>Refit();
+    private void LateUpdate()
+    {
+        Refit();
+        foreach(var readout in readouts)readout.Refresh();
+    }
     private void Refit()
     {
         if(stage==null||panel==null)return;
@@ -279,13 +297,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         if(button==null)return;
         var face=button.targetGraphic as Image;
         Face(face,primary?"10_Tab_Selected":"10_Tab_Normal",true);
-        button.transition=Selectable.Transition.SpriteSwap;
-        var state=button.spriteState;
-        state.highlightedSprite=Asset("10_Tab_Hover");
-        state.selectedSprite=Asset(primary?"10_Tab_Selected":"10_Tab_Hover");
-        state.pressedSprite=Asset("10_Tab_Pressed");
-        state.disabledSprite=Asset("10_Tab_Disabled");
-        button.spriteState=state;
+        RuruSettingsButtonFeedback.Attach(button);
         CenterButtonText(button,w,h,fontSize);
         RuruMenuMotion.Attach(button);
     }
@@ -354,7 +366,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         var baseImage=button.GetComponent<Image>(); button.targetGraphic=baseImage;
         Face(baseImage,"10_Tab_Normal",true);
         button.navigation=new Navigation{mode=Navigation.Mode.None};
-        button.transition=Selectable.Transition.SpriteSwap;
+        RuruSettingsButtonFeedback.Attach(button);
         Face(item.selectedBG.GetComponent<Image>(),"11_SelectBurst");
         Place(item.selectedBG.transform as RectTransform,315,-45,72,90);
         var focus=item.focusBG.GetComponent<Image>();
@@ -373,11 +385,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         var image=b.targetGraphic as Image;
         if(image!=null)
             image.sprite=Asset(selected?"10_Tab_Selected":focused?"10_Tab_Hover":"10_Tab_Normal");
-        var state=b.spriteState;
-        state.highlightedSprite=Asset(selected?"10_Tab_Selected":"10_Tab_Hover");
-        state.selectedSprite=state.highlightedSprite;
-        state.pressedSprite=Asset("10_Tab_Pressed");state.disabledSprite=Asset("10_Tab_Disabled");
-        b.spriteState=state;
+        // Persistent selection lives in the base sprite; transient pointer feedback
+        // is handled independently, so Unity selection cannot hide hover/press.
         var label=TextAt(b.transform,"Label");if(label!=null)label.color=Ink;
     }
 
@@ -387,7 +396,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Caption(TextAt(row,"Label"),10,0,325,70,38,Ink,TextAlignmentOptions.MidlineLeft,false);
         Art(row,"PopDivider","16_RowDivider",0,96,937,4);
     }
-    private static void SliderRow(Transform row,float center)
+    private void SliderRow(Transform row,float center)
     {
         if(row==null)return;Row(row,center);
         var slider=row.GetComponentInChildren<Slider>(true);
@@ -404,7 +413,11 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         if(fill!=null)
         {
             var area=fill.parent as RectTransform;
-            Place(area,22,25,372,20);
+            // The supplied 429px track has an approximately 8px inner inset.
+            // Fill the complete interior, not just the handle-center travel.
+            // At intermediate values the <=14px endpoint difference is hidden
+            // by the 46px knob; at 100% no purple cap is left exposed.
+            Place(area,8,25,400,20);
             fill.anchorMin=Vector2.zero;fill.anchorMax=Vector2.one;
             fill.pivot=new Vector2(.5f,.5f);fill.offsetMin=fill.offsetMax=Vector2.zero;
             var f=fill.GetComponent<Image>();Face(f,"13_SliderFill");
@@ -431,16 +444,21 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         var unit=TextAt(row,"UnitText")??TextAt(row,"ms")??TextAt(row,"'%'");
         var plate=Art(row,"PopValuePlate","15_ValuePlate",786,-1,152,71);
         plate.transform.SetAsFirstSibling();
-        if(unit!=null)
+        // Keep serialized number/unit references alive for the original
+        // settings controllers and reset path, but render only one text run.
+        if(value!=null)
         {
-            Caption(value,797,0,88,65,36,Ink,TextAlignmentOptions.MidlineRight,false);
-            Caption(unit,887,0,43,65,31,Ink,TextAlignmentOptions.MidlineLeft,false);
-            value?.transform.SetAsLastSibling();unit.transform.SetAsLastSibling();
-        }
-        else
-        {
-            Caption(value,797,0,132,65,36,Ink,TextAlignmentOptions.Center,false);
-            value?.transform.SetAsLastSibling();
+            value.enabled=false;
+            value.raycastTarget=false;
+            if(unit!=null){unit.enabled=false;unit.raycastTarget=false;}
+            var display=Rect(row,"PopValueReadout",789,0,146,65).gameObject.AddComponent<TextMeshProUGUI>();
+            Caption(display,789,0,146,65,29,Ink,TextAlignmentOptions.Center,false);
+            display.enableAutoSizing=false;
+            display.fontSize=29f;
+            var readout=new ValueReadout{number=value,unit=unit,display=display};
+            readouts.Add(readout);
+            readout.Refresh();
+            display.transform.SetAsLastSibling();
         }
         // Refresh Unity's driven fill/handle anchors, without firing any save listeners.
         slider.SetValueWithoutNotify(slider.value);
@@ -455,6 +473,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             if(b==null)continue;
             Place(b.transform as RectTransform,344+260*i,0,246,70);
             Face(b.targetGraphic as Image,"10_Tab_Normal",true);
+            RuruSettingsButtonFeedback.Attach(b);
             CenterButtonText(b,246,70,35);
         }
         var effect=row.GetComponentInChildren<EffectToggleUI>(true);
@@ -477,11 +496,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Place(button.transform as RectTransform,x,7,80,54);
         var face=button.targetGraphic as Image;
         Face(face,"08_BackButton",true);
-        button.transition=Selectable.Transition.ColorTint;
-        var colors=button.colors;
-        colors.normalColor=Color.white;colors.highlightedColor=new Color32(255,218,237,255);
-        colors.pressedColor=new Color32(224,163,216,255);colors.selectedColor=colors.highlightedColor;
-        colors.disabledColor=new Color32(147,135,157,255);button.colors=colors;
+        RuruSettingsButtonFeedback.Attach(button);
         var arrow=Art(button.transform,"PopDirection","09_BackArrow",21,7,38,30);
         arrow.preserveAspect=true;
         // Flip only the arrow, not the asymmetric button art or hitbox.
@@ -499,6 +514,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
             if(b==null)continue;
             Place(b.transform as RectTransform,344+i*192,0,184,70);
             CenterButtonText(b,184,70,28);
+            RuruSettingsButtonFeedback.Attach(b);
             var label=b.GetComponentInChildren<TMP_Text>(true);
             if(label!=null)label.fontStyle=i==(int)RuruLocale.Current?FontStyles.Bold|FontStyles.Underline:FontStyles.Bold;
         }

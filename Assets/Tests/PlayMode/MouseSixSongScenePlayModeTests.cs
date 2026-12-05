@@ -180,7 +180,15 @@ public sealed class MouseSixSongScenePlayModeTests
                 var plateCorners=new Vector3[4];valuePlate.GetWorldCorners(plateCorners);
                 Assert.Less(corners[2].x,plateCorners[0].x,row+" knob/value collision");
             }
+            var fillImage=slider.fillRect.GetComponent<UnityEngine.UI.Image>();
+            Assert.That(slider.fillRect.rect.width,Is.EqualTo(400f).Within(.1f),row);
+            slider.SetValueWithoutNotify(slider.maxValue);
+            Assert.That(fillImage.fillAmount,Is.EqualTo(1f).Within(.001f),row);
             slider.SetValueWithoutNotify(previous);
+            var readout=sound.Find(row+"/PopValueReadout");
+            Assert.NotNull(readout,row);
+            Assert.IsFalse(((Behaviour)sound.Find(row+"/ValueText").GetComponent("TextMeshProUGUI")).enabled,row);
+            Assert.IsFalse(((Behaviour)sound.Find(row+"/UnitText").GetComponent("TextMeshProUGUI")).enabled,row);
         }
         string[] pages={"SoundPage","GamePage","DisplayPage","ControlPage","EtcPage"};
         string[] tabs={"SoundButton","GameButton","DisplayButton","ControlButton","EtcButton"};
@@ -201,12 +209,30 @@ public sealed class MouseSixSongScenePlayModeTests
             Assert.AreEqual(1f,left.localScale.x,selector);
             Assert.AreEqual(-1f,right.localScale.x,selector);
         }
+        foreach(string rowName in new[]{"TimingRow","NoteSpeedRow","BackgroundBrightnessRow","ComboOpacityRow"})
+            Assert.NotNull(content.Find("GamePage/"+rowName+"/PopValueReadout"),rowName);
         var reset=content.Find("EtcPage/ResetControlsButton").GetComponent<UnityEngine.UI.Button>();
         reset.onClick.Invoke();
         yield return null;
         var popup=window.Find("ResetConfirmPanel");
         Assert.IsTrue(popup.gameObject.activeInHierarchy);
         Canvas.ForceUpdateCanvases();
+        var choice=popup.Find("ConfirmButton").GetComponent<UnityEngine.UI.Button>();
+        var feedback=choice.GetComponent(RuntimeType("RuruSettingsButtonFeedback"));
+        Assert.NotNull(feedback);
+        var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+        pointer.button=UnityEngine.EventSystems.PointerEventData.InputButton.Left;
+        var face=choice.targetGraphic;
+        var normal=face.canvasRenderer.GetColor();
+        ((UnityEngine.EventSystems.IPointerEnterHandler)feedback).OnPointerEnter(pointer);
+        var hovered=face.canvasRenderer.GetColor();
+        ((UnityEngine.EventSystems.IPointerDownHandler)feedback).OnPointerDown(pointer);
+        var pressed=face.canvasRenderer.GetColor();
+        Assert.AreNotEqual(normal,hovered);
+        Assert.AreNotEqual(hovered,pressed);
+        ((UnityEngine.EventSystems.IPointerUpHandler)feedback).OnPointerUp(pointer);
+        ((UnityEngine.EventSystems.IPointerExitHandler)feedback).OnPointerExit(pointer);
+        Assert.AreEqual(normal,face.canvasRenderer.GetColor());
         var paper=popup.Find("PopDialogPaper") as RectTransform;
         Assert.NotNull(paper);
         var paperCorners=new Vector3[4];paper.GetWorldCorners(paperCorners);

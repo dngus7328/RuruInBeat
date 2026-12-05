@@ -638,6 +638,11 @@ public class SettingsCategoryController : MonoBehaviour
         });
 
         trigger.triggers.Add(enterEntry);
+        var exitEntry=new EventTrigger.Entry{eventID=EventTriggerType.PointerExit};
+        exitEntry.callback.AddListener(data=>{
+            if(popMode)RuruSettingsPopLayout.TabState(categories[index],index==selectedIndex,false);
+        });
+        trigger.triggers.Add(exitEntry);
     }
 
     // =====================================================
