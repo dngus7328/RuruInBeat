@@ -125,6 +125,8 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private GameObject dialogueOverlay;
     private GameObject guideRoot;
+    private CanvasGroup guideOcclusionGroup, profileOcclusionGroup;
+    private readonly Vector3[] pinoWorldCorners = new Vector3[4];
     private TextMeshProUGUI speakerText;
     private string activeSpeaker = "";
     private void SetSpeaker(string raw)
@@ -289,6 +291,51 @@ public sealed class MouseTutorialController : MonoBehaviour
     private static TMP_FontAsset LocateGameFont()
     {
         return RuruConsoleUI.Font();
+    }
+
+    // Compare the actual rendered Pino bounds in each panel's local space,
+    // rather than the OS cursor (which is locked during play).
+    public static float PracticePanelTargetAlpha(Rect panel, Rect pino)
+    {
+        float gapX = Mathf.Max(0f, Mathf.Max(panel.xMin-pino.xMax,pino.xMin-panel.xMax));
+        float gapY = Mathf.Max(0f, Mathf.Max(panel.yMin-pino.yMax,pino.yMin-panel.yMax));
+        float gap = Mathf.Sqrt(gapX*gapX+gapY*gapY);
+        return Mathf.Lerp(.18f,1f,Mathf.SmoothStep(0f,1f,Mathf.Clamp01(gap/64f)));
+    }
+
+    private void LateUpdate()
+    {
+        bool playing = !changingScene && !completed && !SceneLoadingTransition.IsLoading &&
+            Application.isFocused && pinoController!=null && !pinoController.IsPaused &&
+            pinoRect!=null && pinoRect.gameObject.activeInHierarchy &&
+            (movementPreludeActive || (playStarted && boot!=null && boot.IsGameplayStarted));
+        if(playing) pinoRect.GetWorldCorners(pinoWorldCorners);
+        UpdatePracticePanelAlpha(guideOcclusionGroup,playing);
+        UpdatePracticePanelAlpha(profileOcclusionGroup,playing);
+    }
+
+    private void UpdatePracticePanelAlpha(CanvasGroup group,bool playing)
+    {
+        if(group==null)return;
+        if(!group.gameObject.activeInHierarchy){group.alpha=1f;return;}
+        float target=1f;
+        var panel=group.transform as RectTransform;
+        if(playing && panel!=null)
+        {
+            Vector2 min=new Vector2(float.PositiveInfinity,float.PositiveInfinity);
+            Vector2 max=new Vector2(float.NegativeInfinity,float.NegativeInfinity);
+            for(int i=0;i<4;i++)
+            {
+                Vector2 local=panel.InverseTransformPoint(pinoWorldCorners[i]);
+                min=Vector2.Min(min,local);
+                max=Vector2.Max(max,local);
+            }
+            target=PracticePanelTargetAlpha(panel.rect,Rect.MinMaxRect(min.x,min.y,max.x,max.y));
+        }
+        // Fast fade when entering; gentle recovery when moving away.
+        // Alpha is visual only: existing skip button input remains unchanged.
+        float seconds=target<group.alpha?.075f:.18f;
+        group.alpha=Mathf.MoveTowards(group.alpha,target,.82f*Time.unscaledDeltaTime/seconds);
     }
 
     private void Update()
@@ -700,6 +747,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         profileWindow = RuruConsoleUI.Region(stage, "PinoMovementProfile",
             64f/1920f, 64f/1080f, (64f+MovementProfileWidth)/1920f,
             (64f+MovementProfileHeight)/1080f);
+        profileOcclusionGroup=profileWindow.gameObject.AddComponent<CanvasGroup>();
         var shade=RuruConsoleUI.Region(profileWindow,"ProfileShade",0,0,1,1);
         var backing=AddImage(shade,Color.white,false);
         backing.sprite=Resources.Load<Sprite>("RuruArt/UI/Tutorial/T01_ReactionPanel");
@@ -1314,6 +1362,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         root.sizeDelta = new Vector2(640f,176f);
         root.anchoredPosition = new Vector2(-64f,64f);
         guideRoot = root.gameObject;
+        guideOcclusionGroup=root.gameObject.AddComponent<CanvasGroup>();
         var shade=AddRect("GuideShade",root,Vector2.zero,Vector2.one);
         var backing=AddImage(shade,Color.white,false);
         backing.sprite=Resources.Load<Sprite>("RuruArt/UI/Tutorial/T02_InstructionPanel");
