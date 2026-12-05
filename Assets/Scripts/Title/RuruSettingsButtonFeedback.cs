@@ -131,8 +131,16 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
             // faces. Dark ink has stronger contrast than white on them.
             if(face.color!=Color.white)face.color=Color.white;
             if(actionCaptions==null||actionCaptions.Length==0)actionCaptions=button.GetComponentsInChildren<TMPro.TMP_Text>(true);
+            var shortcut=button.transform.Find("ShortcutKey");
             foreach(var label in actionCaptions)
-                if(label!=null&&label.name!="ShortcutKey"&&label.color!=RuruConsoleUI.Ink)label.color=RuruConsoleUI.Ink;
+            {
+                if(label==null)continue;
+                // ShortcutKey is the dark keycap Image; its TMP child is named Key.
+                // Keep its authored light foreground in every button state.
+                bool isShortcut=shortcut!=null&&label.transform.IsChildOf(shortcut);
+                Color desired=isShortcut?(Color)new Color32(235,223,249,255):RuruConsoleUI.Ink;
+                if(label.color!=desired)label.color=desired;
+            }
         }
         if(StateSprite(face.sprite,"Normal")!=null)
         {
