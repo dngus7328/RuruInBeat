@@ -145,7 +145,7 @@ MonoBehaviour:
     - id: 1
       kind: 1
       beat: 4.024
-      position: {x: 0.22, y: 0.6}
+      position: {x: 0.26, y: 0.515}
       endBeat: 5.024
       path: []
     - id: 482
@@ -432,7 +432,7 @@ MonoBehaviour:
     - id: 73
       kind: 0
       beat: 60.529875
-      position: {x: 0.26, y: 0.62}
+      position: {x: 0.38, y: 0.685}
       endBeat: 61.529875
       path: []
     - id: 74
@@ -938,7 +938,7 @@ MonoBehaviour:
     - id: 206
       kind: 1
       beat: 180.466125
-      position: {x: 0.64, y: 0.24}
+      position: {x: 0.68, y: 0.28}
       endBeat: 181.466125
       path: []
     - id: 207
@@ -1642,7 +1642,7 @@ MonoBehaviour:
     - id: 378
       kind: 1
       beat: 318.4977615
-      position: {x: 0.2, y: 0.86}
+      position: {x: 0.16, y: 0.7}
       endBeat: 319.4977615
       path: []
     - id: 379
@@ -1666,7 +1666,7 @@ MonoBehaviour:
     - id: 382
       kind: 1
       beat: 320.5044641
-      position: {x: 0.55, y: 0.84}
+      position: {x: 0.53, y: 0.68}
       endBeat: 321.5044641
       path: []
     - id: 383
@@ -2029,7 +2029,7 @@ MonoBehaviour:
     - id: 470
       kind: 1
       beat: 398.6266667
-      position: {x: 0.26, y: 0.32}
+      position: {x: 0.3, y: 0.335}
       endBeat: 399.6266667
       path: []
     - id: 471
@@ -2144,7 +2144,7 @@ MonoBehaviour:
     - beat: 249.0061369
       patternId: music_fan|source=0.22|lanes=27|flight=3.4833333|pulses=1|gapx=0.68|gapwidth=0.39|drift=0|form=1
     - beat: 251.994416
-      patternId: music_fan|source=0.64|lanes=41|flight=3.166667|pulses=7|gapx=0.35|gapwidth=0.215|drift=0.015|p1=0.996444|p2=2.246222|p3=3.242667|p4=3.749333|p5=4.999111|p6=6.4937777|lo=0.02|hi=0.98
+      patternId: music_fan|source=0.64|lanes=41|flight=3.166667|pulses=7|gapx=0.29|gapwidth=0.215|drift=0.045|p1=0.996444|p2=2.246222|p3=3.242667|p4=3.749333|p5=4.999111|p6=6.4937777|lo=0.02|hi=0.98
     - beat: 264.965188
       patternId: laser|x=0.36|angle=-24|sweep=48|width=0.115|warning=2.97667|duration=4.50934
     - beat: 278.6800204

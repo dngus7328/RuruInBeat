@@ -880,7 +880,7 @@ MonoBehaviour:
     - id: 338
       kind: 1
       beat: 180.457875
-      position: {x: 0.74, y: 0.62}
+      position: {x: 0.7, y: 0.535}
       endBeat: 181.457875
       path: []
     - id: 339
@@ -1185,7 +1185,7 @@ MonoBehaviour:
     - id: 387
       kind: 1
       beat: 250.49575
-      position: {x: 0.26, y: 0.32}
+      position: {x: 0.3, y: 0.385}
       endBeat: 251.49575
       path: []
     - id: 388

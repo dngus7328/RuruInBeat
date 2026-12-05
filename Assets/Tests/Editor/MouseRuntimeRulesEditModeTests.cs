@@ -202,12 +202,25 @@ public sealed class MouseRuntimeRulesEditModeTests
         int first = (int)Call(player, "NextRhythmSequenceNumber",
             10d, double.NegativeInfinity, 0);
         int simultaneous = (int)Call(player, "NextRhythmSequenceNumber",
-            10.04d, 10d, first);
+            10.0005d, 10d, first);
         int next = (int)Call(player, "NextRhythmSequenceNumber",
-            10.32d, 10d, simultaneous);
+            10.04d, 10d, simultaneous);
         Assert.AreEqual(1, first);
         Assert.AreEqual(1, simultaneous);
         Assert.AreEqual(2, next);
+    }
+
+    [TestCase(0d, 150f, false)]
+    [TestCase(.12d, 120f, true)]
+    [TestCase(.24d, 224f, true)]
+    [TestCase(.28d, 160f, false)]
+    [TestCase(.12d, 90f, false)]
+    [TestCase(.12d, 300f, false)]
+    public void QuickTapLinkOnlyConnectsNearbyConsecutiveOnsets(
+        double interval, float separation, bool expected)
+    {
+        Type player = Resolve("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        Assert.AreEqual(expected, (bool)Call(player, "IsQuickTapLink", interval, separation, 100f));
     }
 
     [TestCase(-200, -0.15d)]
