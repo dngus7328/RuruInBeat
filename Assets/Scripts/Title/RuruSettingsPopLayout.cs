@@ -34,6 +34,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
     private static readonly string[] Pages = {"SoundPage","GamePage","DisplayPage","ControlPage","EtcPage"};
     private static readonly string[] TabKeys = {"사운드","게임","화면","조작","기타"};
     private RectTransform stage, panel;
+    internal TitleMenuController PreviewMusicOwner {get;private set;}
     private TMP_Text titleCaption;
     private bool titleLayoutApplied;
     private Vector2 appliedTitleCenter, appliedTitleSize;
@@ -175,7 +176,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
     {
         if(button==null)return;
         var t=button.GetComponentInChildren<TMP_Text>(true);
-        Caption(t,18f,3f,w-36f,h-12f,size,Ink,TextAlignmentOptions.Center,false);
+        Caption(t,w*.12f,h*.12f,w*.69f,h*.76f,size,Ink,TextAlignmentOptions.Center,false);
+        RuruConsoleUI.StyleActionCaption(t,size);
     }
 
     // Reuses the real SettingsPanel and its window. No new scene, save data or BGM.
@@ -191,7 +193,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         var layout=window.GetComponent<RuruSettingsPopLayout>();
         if(layout!=null)return layout;
         layout=window.gameObject.AddComponent<RuruSettingsPopLayout>();
-        layout.panel=root; layout.stage=window;
+        layout.panel=root; layout.stage=window;layout.PreviewMusicOwner=title;
         root.anchorMin=Vector2.zero;root.anchorMax=Vector2.one;
         root.pivot=new Vector2(.5f,.5f);root.offsetMin=root.offsetMax=Vector2.zero;
         root.localScale=Vector3.one;
@@ -298,6 +300,8 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         var play=Rect(background.transform,"PracticeField",0,0,467,542);
         play.gameObject.AddComponent<RectMask2D>();
         play.gameObject.AddComponent<RuruSettingsPlayPreview>().Initialize(layout);
+        var hint=Label(preview,"PreviewInputHint","미리보기 안 어디든 클릭",1400,856,484,54,24,Ink,TextAlignmentOptions.Center,false);
+        RuruConsoleUI.StyleActionCaption(hint,24f,true);
     }
 
     private void Refit()

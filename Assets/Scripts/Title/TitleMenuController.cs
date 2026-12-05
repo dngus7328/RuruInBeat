@@ -25,6 +25,7 @@ public class TitleMenuController : MonoBehaviour
     [SerializeField] private AudioClip mainBgm;
 
     private AudioSource titleMusic;
+    internal AudioSource PreviewMusic => titleMusic;
     private float titleMusicFade;
     private Button[] menuButtons;
 
