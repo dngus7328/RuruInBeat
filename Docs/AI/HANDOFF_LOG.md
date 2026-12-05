@@ -643,3 +643,5 @@
 
 ## 2026-12-06 / SONG-SELECT-LOCALIZED-TYPOGRAPHY-POLISH
 - 사용자 실제 KO/EN/JA 선곡 캡처 및 직전 평가 전부 정리 요청. 기준 main 10914af0fa14c330fef4f1076e12d32155bb4779. 기존 실제 TMP 설정/씬 및 RuruLocale의 Paperlogy-7Bold+M PLUS 1p Bold fallback 확인. 제목 안전영역, 검색 viewport 및 조작부 크기·굵기, 스토리 내장 아이콘/알림점 간격, 하단 정보 위계 및 레벨/BPM/BEST 간격, 재킷 y455 중심 정렬, 상단 좌측 선택 마커, 랭크 중복 제거, 배경 감광 강화 적용. 원본 12 PNG/씬 직렬화/기능·기록/번역 원문 보존. 하단 장식 자체 크기 변경은 원본 PNG 보존 때문에 제외, 별도 벡터 후보 승인/교체와 분리. 3언어 메시 경계 및 rank 회귀 추가. 구체 크기/좌표/굵기는 제작 판단. 정적 변경 범위 검토, Unity 컴파일/PlayMode/실제 3언어 렌더 NOT_RUN. 원복 10914af0fa14c330fef4f1076e12d32155bb4779.
+
+- PR #84 main 병합 7b4c809d00df01066c0757894c48930d50d16ade 확인. main에서 폰트/제목/검색 viewport/세부 명세 반영 확인. 신규 실씬 3언어 메시 검사와 실제 화면은 NOT_RUN. 다음은 실제 렌더에서 영어 제목·스토리·긴 곡명 및 다섯 재킷 정렬을 검수하고 미적 합격 여부 확인.
