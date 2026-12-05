@@ -52,6 +52,44 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         new Color(.78f, .64f, .83f, .9f);
 
     public bool SearchFocused => search != null && search.isFocused;
+    public bool FilterOpen => filterPanel!=null&&filterPanel.gameObject.activeSelf;
+    internal void LayoutCarouselControls()
+    {
+        var bar=transform.Find("TrackListPanel/BrowseBar") as RectTransform;
+        if(bar!=null)
+        {
+            SongSelectMenuUI.PlacePixels(bar,650,22,870,65);
+            var heading=bar.Find("LibraryListTitle");if(heading!=null)heading.gameObject.SetActive(false);
+            if(search!=null){SetRelative(search.transform as RectTransform,0,0,.50f,1);SongSelectAuthoredArt.Caption(search.textComponent,74,20,RuruConsoleUI.Ink);SongSelectAuthoredArt.Caption(searchPlaceholder,74,20,RuruConsoleUI.Ink);}
+            if(sortButton!=null)SetRelative(sortButton.transform as RectTransform,.52f,0,.75f,1);
+            if(filterToggle!=null)SetRelative(filterToggle.transform as RectTransform,.77f,0,1,1);
+        }
+        var pager=transform.Find("TrackListPanel/BrowsePager") as RectTransform;
+        if(pager!=null)
+        {
+            SongSelectMenuUI.PlacePixels(pager,748,880,424,62);
+            if(prevPage!=null)SetRelative(prevPage.transform as RectTransform,0,0,.285f,1);
+            if(nextPage!=null)SetRelative(nextPage.transform as RectTransform,.715f,0,1,1);
+            if(pageCaption!=null){SetRelative(pageCaption.rectTransform,.30f,0,.70f,1);pageCaption.fontSize=24;pageCaption.color=RuruConsoleUI.Paper;}
+        }
+        if(emptyCaption!=null)SongSelectMenuUI.PlacePixels(emptyCaption.rectTransform,510,360,900,110);
+        if(filterPanel!=null)
+        {
+            SongSelectMenuUI.PlacePixels(filterPanel,1030,95,500,330);
+            filterRestPosition=filterPanel.anchoredPosition;
+        }
+        RaiseCarouselControls();
+    }
+    private static void SetRelative(RectTransform rt,float l,float b,float r,float t)
+    {
+        if(rt==null)return;rt.anchorMin=new Vector2(l,b);rt.anchorMax=new Vector2(r,t);rt.offsetMin=rt.offsetMax=Vector2.zero;
+    }
+    internal void RaiseCarouselControls()
+    {
+        var bar=transform.Find("TrackListPanel/BrowseBar");if(bar!=null)bar.SetAsLastSibling();
+        var pager=transform.Find("TrackListPanel/BrowsePager");if(pager!=null)pager.SetAsLastSibling();
+        if(filterPanel!=null)filterPanel.SetAsLastSibling();
+    }
 
     private void SetSearchFocusAppearance(bool focused)
     {
@@ -286,16 +324,18 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if(pageCaption != null)
             pageCaption.text=(page+1).ToString("00")+" / "+
                 Mathf.Max(1,pageCount).ToString("00");
-        bool manyPages=pageCount>1;
+        bool carousel=owner!=null&&owner.CarouselActive;
+        if(carousel){page=Mathf.Max(0,owner.ArcadeSelectedIndex);pageCount=Mathf.Max(1,matches);if(pageCaption!=null)pageCaption.text=matches>0?(page+1).ToString("00")+" / "+matches.ToString("00"):"00 / 00";}
+        bool manyPages=carousel||pageCount>1;
         if(prevPage != null)
         {
             prevPage.gameObject.SetActive(manyPages);
-            prevPage.interactable=page>0;
+            prevPage.interactable=matches>0&&page>0;
         }
         if(nextPage != null)
         {
             nextPage.gameObject.SetActive(manyPages);
-            nextPage.interactable=page<pageCount-1;
+            nextPage.interactable=matches>0&&page<pageCount-1;
         }
         if(pageCaption != null)
             pageCaption.gameObject.SetActive(manyPages);
@@ -308,9 +348,14 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
     public bool BlocksCartridgeClick(Vector2 screenPoint)
     {
         // The compact popover overlays the list; do not pass clicks through.
+        if(owner!=null&&owner.CarouselActive)
+        {
+            if(FilterOpen)return true;
+            var bar=transform.Find("TrackListPanel/BrowseBar") as RectTransform;
+            if(bar!=null&&RectTransformUtility.RectangleContainsScreenPoint(bar,screenPoint,null))return true;
+        }
         return filterPanel != null && filterPanel.gameObject.activeSelf &&
-            RectTransformUtility.RectangleContainsScreenPoint(
-                filterPanel,screenPoint,null);
+            RectTransformUtility.RectangleContainsScreenPoint(filterPanel,screenPoint,null);
     }
 
     public bool TryCloseFilterPanel()

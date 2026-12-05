@@ -1020,7 +1020,7 @@ public sealed class MouseSixSongScenePlayModeTests
     }
 
     [UnityTest]
-    public IEnumerator SongSelectUsesAuthoredSpritesWithoutMovingBakedControls()
+    public IEnumerator SongSelectUsesFiveJacketCarouselAndAuthoredSprites()
     {
 #if UNITY_EDITOR
         yield return SceneManager.LoadSceneAsync("SongSelectScene",LoadSceneMode.Single);
@@ -1045,7 +1045,8 @@ public sealed class MouseSixSongScenePlayModeTests
         }
         AssertArt(ImageAt("Background/AuthoredHeader"),"01_Header");
         AssertArt(ImageAt("Background/AuthoredFooter"),"02_Footer");
-        AssertArt(ImageAt("SelectedTrackPanel/JacketImage_Replaceable/AuthoredJacketFrame"),"08_Jacket_Selected");
+        AssertArt(ImageAt("TrackListPanel/SongRow_03/CartridgeCover/AuthoredJacketFrame"),"08_Jacket_Selected");
+        AssertArt(ImageAt("TrackListPanel/SongRow_02/CartridgeCover/AuthoredJacketFrame"),"09_Jacket_Normal");
         AssertArt(ImageAt("SelectedTrackPanel/AuthoredLevelPlate"),"07_Level");
         AssertArt(ImageAt("TrackListPanel/BrowseBar/SearchBySongTitle"),"04_Search");
         AssertArt(ImageAt("TrackListPanel/BrowseBar/FilterToggle"),"05_Dropdown");
@@ -1057,13 +1058,31 @@ public sealed class MouseSixSongScenePlayModeTests
             var target=button.GetType().GetProperty("targetGraphic").GetValue(button) as Component;
             AssertArt(target,name=="backButton"?"03_Back":"06_Story");
         }
-        var list=menu.transform.Find("TrackListPanel") as RectTransform;
-        Assert.AreEqual(new Vector2(.565f,.08f),list.anchorMin);
-        Assert.AreEqual(new Vector2(.966f,.873f),list.anchorMax);
-        var frame=menu.transform.Find("SelectedTrackPanel/JacketImage_Replaceable/AuthoredJacketFrame") as RectTransform;
+        Assert.IsTrue((bool)type.GetProperty("CarouselActive").GetValue(menu));
+        var slots=(Array)Field(type,"trackButtons").GetValue(menu);
+        var change=type.GetMethod("ChangePage");
+        var index=type.GetMethod("SongIndexForSlot");
+        int count=(int)type.GetProperty("MatchCount").GetValue(menu);
+        Assert.GreaterOrEqual(count,5);
+        change.Invoke(menu,new object[]{-count});
+        Assert.AreEqual(0,index.Invoke(menu,new object[]{2}));
+        Assert.IsFalse(((Component)slots.GetValue(0)).gameObject.activeSelf);
+        Assert.IsFalse(((Component)slots.GetValue(1)).gameObject.activeSelf);
+        change.Invoke(menu,new object[]{2});
+        yield return new WaitForSecondsRealtime(.25f);
+        for(int i=0;i<5;i++){Assert.IsTrue(((Component)slots.GetValue(i)).gameObject.activeSelf);Assert.AreEqual(i,index.Invoke(menu,new object[]{i}));}
+        Assert.IsFalse(((Component)slots.GetValue(5)).gameObject.activeSelf);
+        Canvas.ForceUpdateCanvases();
+        var frame=menu.transform.Find("TrackListPanel/SongRow_03/CartridgeCover/AuthoredJacketFrame") as RectTransform;
         Assert.That(Mathf.Abs(frame.rect.width-frame.rect.height),Is.LessThan(.1f));
         var image=frame.GetComponent("Image");
         Assert.IsFalse((bool)image.GetType().GetProperty("raycastTarget").GetValue(image));
+        change.Invoke(menu,new object[]{count});
+        Assert.AreEqual(count-1,index.Invoke(menu,new object[]{2}));
+        Assert.IsFalse(((Component)slots.GetValue(3)).gameObject.activeSelf);
+        Assert.IsFalse(((Component)slots.GetValue(4)).gameObject.activeSelf);
+        type.GetMethod("SetSearchQuery").Invoke(menu,new object[]{"__no_match__"});
+        for(int i=0;i<slots.Length;i++)Assert.IsFalse(((Component)slots.GetValue(i)).gameObject.activeSelf);
 #else
         Assert.Ignore("Editor-only asset path validation.");
         yield break;
@@ -1094,10 +1113,13 @@ public sealed class MouseSixSongScenePlayModeTests
             Assert.Greater(badges.Length,0);
             string status=(string)refresh.Invoke(menu,null);
             Assert.IsFalse(status.Contains("표시 오류"),status);
-            for(int i=0;i<Math.Min(count,badges.Length);i++)
+            var slotIndex=type.GetMethod("SongIndexForSlot");
+            for(int i=0;i<badges.Length;i++)
             {
                 var badge=badges.GetValue(i) as Behaviour;
                 Assert.IsNotNull(badge);
+                int songIndex=(int)slotIndex.Invoke(menu,new object[]{i});
+                if(songIndex<0||songIndex>=count){Assert.IsFalse(badge.isActiveAndEnabled);continue;}
                 Assert.IsTrue(badge.isActiveAndEnabled,status);
                 var sprite=badge.GetType().GetProperty("sprite").GetValue(badge) as Sprite;
                 Assert.IsNotNull(sprite);

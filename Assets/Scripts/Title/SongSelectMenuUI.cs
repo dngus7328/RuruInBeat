@@ -95,6 +95,18 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private Image authoredDetailArt;
     private Image[] authoredRowArt, authoredRowFrames, authoredRowMarkers;
     private Sprite authoredSelectedFrame, authoredNormalFrame;
+    public bool CarouselActive { get; private set; }
+    public const int CarouselCenterSlot=2, CarouselSlots=5;
+    private readonly SongEntry[] carouselEntries=new SongEntry[CarouselSlots];
+    private readonly Rect[] carouselFrom=new Rect[CarouselSlots], carouselTo=new Rect[CarouselSlots];
+    private float carouselMotion=1f;
+    private bool carouselInitialized;
+    private Image carouselLevelPlate;
+    public int SongIndexForSlot(int slot)
+    {
+        if(CarouselActive)return slot>=0&&slot<CarouselSlots&&selectedIndex>=0?selectedIndex+slot-CarouselCenterSlot:-1;
+        return pageIndex*PageSize+slot;
+    }
     private MouseModeChartAsset motionChart;
     private bool motionChartKnown;
     [SerializeField] private TMP_Text bestRecord;
@@ -178,7 +190,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private AudioClip previewRequestedClip;
     private bool previewPending;
     private float previewReadyAt;
-    private const float PreviewDebounce = .18f;
+    private const float PreviewDebounce = .30f;
     private const float PreviewFadeOut = .12f;
 
     private sealed class SongEntry
@@ -367,7 +379,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             // the same gesture. One release = exactly one selection.
             int slot = i;
             trackButtons[i].onClick.AddListener(
-                () => OnCartridgeClicked(pageIndex * PageSize + slot));
+                () => OnCartridgeClicked(SongIndexForSlot(slot)));
         }
 
         // Preview is automatic; the old toggle is not bound.
@@ -893,7 +905,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             return;
         searchQuery = next;
         ApplyBrowseFilters(CurrentSong != null ? CurrentSong.clip : null);
-        if (arcadeMotion != null) arcadeMotion.PulsePage(0);
+        if (!CarouselActive && arcadeMotion != null) arcadeMotion.PulsePage(0);
     }
 
     public void SetLevelRange(int minimum,int maximum)
@@ -952,6 +964,12 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if (gameLaunchInProgress || matchedSongs.Count == 0)
             return;
+        if(CarouselActive)
+        {
+            int next=Mathf.Clamp(selectedIndex+direction,0,matchedSongs.Count-1);
+            if(next!=selectedIndex)SelectTrack(next);
+            return;
+        }
         int target = Mathf.Clamp(pageIndex + direction, 0,
             PageCount - 1);
         if (target == pageIndex) return;
@@ -970,8 +988,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if (browseUI != null)
             browseUI.Refresh(levelMin,levelMax,BpmMin,BpmMax,
-                BpmBoundMin,BpmBoundMax,(int)sortMode,pageIndex,
-                PageCount,matchedSongs.Count);
+                BpmBoundMin,BpmBoundMax,(int)sortMode,CarouselActive?Mathf.Max(0,selectedIndex):pageIndex,
+                CarouselActive?Mathf.Max(1,matchedSongs.Count):PageCount,matchedSongs.Count);
     }
 
     private void UpdateSelectionHint()
@@ -985,7 +1003,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         sortMode = (SortMode)(((int)sortMode + 1) % 4);
         SortSongs(true);
         RefreshBrowseControls();
-        if (arcadeMotion != null) arcadeMotion.PulsePage(0);
+        if (!CarouselActive && arcadeMotion != null) arcadeMotion.PulsePage(0);
     }
 
     private int PageSize
@@ -1153,6 +1171,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if (index < 0 || index >= matchedSongs.Count ||
             gameLaunchInProgress) return;
 
+        if(CarouselActive&&browseUI!=null&&browseUI.FilterOpen)return;
         // Selection made on entry, or by the wheel/keyboard, is not armed:
         // the first physical click only selects; a repeat click plays.
         if (cartridgeClickArmed && selectedIndex == index)
@@ -1168,7 +1187,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         UpdateSelectionHint();
         Debug.Log("[SongSelect] First cartridge click: " +
             matchedSongs[index].title + " selected");
-        if (arcadeMotion != null)
+        if (!CarouselActive && arcadeMotion != null)
             arcadeMotion.LiftCartridge(index);
     }
 
@@ -1200,85 +1219,183 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(badge.enabled&&!badge.gameObject.activeSelf)badge.gameObject.SetActive(true);
     }
 
-    // The authored PNGs decorate the existing baked layout. Original button,
-    // input, list slot and information RectTransforms are never repositioned.
+    // Explicitly approved five-jacket carousel, reusing the baked scene
+    // and the existing buttons, catalog, input and localized labels.
     private void ApplyAuthoredSongSelectArtwork()
     {
-        Sprite header = SongSelectAuthoredArt.Load("01_Header");
-        Sprite footer = SongSelectAuthoredArt.Load("02_Footer");
-        var background = transform.Find("Background");
-        if (background != null)
-        {
-            // Add after the existing backdrop and scrims, before interactive UI.
-            SongSelectAuthoredArt.Layer(background, "AuthoredHeader", header,
-                new Vector2(0f,.70f), Vector2.one);
-            SongSelectAuthoredArt.Layer(background, "AuthoredFooter", footer,
-                Vector2.zero, new Vector2(1f,.20f));
-        }
-        var heading = ChildText("PageHeading");
-        if (heading != null && header != null)
-        {
-            heading.color = RuruConsoleUI.Ink;
-            heading.enableAutoSizing = true;
-            heading.fontSizeMax = Mathf.Min(heading.fontSizeMax,40f);
-            // Keep the title inside the cream plate, not across its dark cut.
-            heading.margin=new Vector4(heading.margin.x,heading.margin.y,420f,heading.margin.w);
-            heading.fontSizeMin = Mathf.Min(heading.fontSizeMin,24f);
-        }
-        SongSelectAuthoredArt.ButtonFace(backButton,"03_Back",true);
-        if(backButton!=null && SongSelectAuthoredArt.Load("03_Back")!=null)
-        {
-            // The original arrow is the complete back affordance.
-            var caption=backButton.GetComponentInChildren<TMP_Text>(true);
-            if(caption!=null) caption.enabled=false;
-        }
-        SongSelectAuthoredArt.ButtonFace(storyLibraryButton,"06_Story",false);
-        if(storyLibraryButton!=null && SongSelectAuthoredArt.Load("06_Story")!=null)
-        {
-            var caption=storyLibraryButton.transform.Find("ButtonText")?.GetComponent<TMP_Text>();
-            SongSelectAuthoredArt.Caption(caption,56f,8f,RuruConsoleUI.Ink);
-        }
-
+        if(listArea==null||trackButtons.Length<CarouselSlots)return;
         authoredSelectedFrame=SongSelectAuthoredArt.Load("08_Jacket_Selected");
         authoredNormalFrame=SongSelectAuthoredArt.Load("09_Jacket_Normal");
-        authoredDetailArt=SongSelectAuthoredArt.Frame(jacketImage,authoredSelectedFrame,out _);
-        if(selectedLevel!=null)
+        if(authoredSelectedFrame==null||authoredNormalFrame==null)return;
+        CarouselActive=true;
+        var bg=transform.Find("Background");
+        if(bg!=null)
         {
-            var levelPlate=SongSelectAuthoredArt.Layer(selectedLevel.transform.parent,
-                "AuthoredLevelPlate",SongSelectAuthoredArt.Load("07_Level"),
-                selectedLevel.rectTransform.anchorMin,selectedLevel.rectTransform.anchorMax);
-            if(levelPlate!=null)
+            var scrim=bg.Find("LeftScrim")?.GetComponent<Image>();
+            if(scrim!=null){Place(scrim.rectTransform,0,0,1,1);scrim.color=new Color32(24,18,36,140);}
+            Hide(bg,"BrowseSurface");Hide(bg,"CompositionDivider");
+            if(selectedSongBackdrop!=null){selectedSongBackdrop.color=new Color(1,1,1,.85f);selectedSongBackdrop.preserveAspect=true;}
+            SongSelectAuthoredArt.Layer(bg,"AuthoredHeader",SongSelectAuthoredArt.Load("01_Header"),new Vector2(0,.73f),Vector2.one);
+            SongSelectAuthoredArt.Layer(bg,"AuthoredFooter",SongSelectAuthoredArt.Load("02_Footer"),Vector2.zero,new Vector2(1,.24f));
+        }
+        TextAt(ChildText("PageHeading"),235,18,350,76,44,RuruConsoleUI.Ink);
+        SongSelectAuthoredArt.ButtonFace(backButton,"03_Back",true);
+        if(backButton!=null)
+        {
+            PlacePixels(backButton.transform as RectTransform,64,20,116,70);
+            var c=backButton.GetComponentInChildren<TMP_Text>(true);if(c!=null)c.enabled=false;
+        }
+        SongSelectAuthoredArt.ButtonFace(storyLibraryButton,"06_Story",false);
+        if(storyLibraryButton!=null)
+        {
+            PlacePixels(storyLibraryButton.transform as RectTransform,1630,23,224,64);
+            SongSelectAuthoredArt.Caption(storyLibraryButton.transform.Find("ButtonText")?.GetComponent<TMP_Text>(),70,10,RuruConsoleUI.Ink);
+        }
+        FitStage(listArea);
+        foreach(Transform child in listArea)
+            if(!child.name.StartsWith("SongRow_",StringComparison.Ordinal)&&child.name!="BrowseBar"&&child.name!="BrowsePager"&&child.name!="NoSearchResults"&&child.name!="SongFilterPanel")child.gameObject.SetActive(false);
+        if(browseUI!=null)browseUI.LayoutCarouselControls();
+        var detail=transform.Find("SelectedTrackPanel") as RectTransform;
+        if(detail!=null)
+        {
+            FitStage(detail);
+            foreach(Transform child in detail)child.gameObject.SetActive(false);
+            TextAt(selectedTitle,475,648,970,66,48,RuruConsoleUI.Paper);
+            TextAt(selectedSongOriginalName,500,714,920,34,25,RuruConsoleUI.Muted);
+            TextAt(artistLabel,720,752,480,40,26,RuruConsoleUI.Paper);
+            TextAt(selectedLevel,485,746,142,55,28,RuruConsoleUI.Ink);
+            TextAt(selectedBpm,1280,746,155,55,27,RuruConsoleUI.Paper);
+            TextAt(bestRecord,735,802,430,58,34,RuruConsoleUI.Paper);
+            if(bestRankBadge!=null){bestRankBadge.gameObject.SetActive(true);bestRankBadge.preserveAspect=true;PlacePixels(bestRankBadge.rectTransform,1180,797,70,68);}
+            if(selectedLevel!=null)
             {
-                var rt=levelPlate.rectTransform;
-                rt.offsetMin=selectedLevel.rectTransform.offsetMin;
-                rt.offsetMax=selectedLevel.rectTransform.offsetMax;
-                rt.SetSiblingIndex(selectedLevel.transform.GetSiblingIndex());
-                levelPlate.preserveAspect=true;
-                selectedLevel.color=RuruConsoleUI.Ink;
+                carouselLevelPlate=SongSelectAuthoredArt.Layer(detail,"AuthoredLevelPlate",SongSelectAuthoredArt.Load("07_Level"),Vector2.zero,Vector2.one);
+                if(carouselLevelPlate!=null){PlacePixels(carouselLevelPlate.rectTransform,485,746,142,55);carouselLevelPlate.transform.SetSiblingIndex(selectedLevel.transform.GetSiblingIndex());}
             }
         }
+        if(playButton!=null)playButton.gameObject.SetActive(false);
         authoredRowArt=new Image[trackButtons.Length];
         authoredRowFrames=new Image[trackButtons.Length];
         authoredRowMarkers=new Image[trackButtons.Length];
-        var marker=SongSelectAuthoredArt.Load("10_Selection_Marker");
         for(int i=0;i<trackButtons.Length;i++)
         {
-            if(trackButtons[i]==null) continue;
-            if(cartridgeCovers!=null && i<cartridgeCovers.Length)
-                authoredRowArt[i]=SongSelectAuthoredArt.Frame(cartridgeCovers[i],
-                    authoredNormalFrame,out authoredRowFrames[i]);
-            authoredRowMarkers[i]=SongSelectAuthoredArt.Layer(trackButtons[i].transform,
-                "AuthoredSelectionMarker",marker,new Vector2(.002f,.32f),new Vector2(.026f,.68f));
-            if(authoredRowMarkers[i]!=null)
+            var row=trackButtons[i];if(row==null)continue;
+            foreach(Transform child in row.transform)child.gameObject.SetActive(false);
+            if(i>=CarouselSlots){row.gameObject.SetActive(false);continue;}
+            SetCarouselPose(i,CarouselBounds(i));
+            row.navigation=new Navigation{mode=Navigation.Mode.None};
+            if(cartridgeFaces!=null&&i<cartridgeFaces.Length&&cartridgeFaces[i]!=null)
             {
-                authoredRowMarkers[i].preserveAspect=true;
-                authoredRowMarkers[i].enabled=false;
+                var hit=cartridgeFaces[i];hit.gameObject.SetActive(true);hit.sprite=null;hit.type=Image.Type.Simple;
+                hit.color=Color.clear;hit.raycastTarget=true;Place(hit.rectTransform,0,0,1,1);
+                row.targetGraphic=hit;row.transition=Selectable.Transition.None;
+            }
+            if(cartridgeCovers!=null&&i<cartridgeCovers.Length&&cartridgeCovers[i]!=null)
+            {
+                var cover=cartridgeCovers[i];cover.gameObject.SetActive(true);Place(cover.rectTransform,0,0,1,1);
+                authoredRowArt[i]=SongSelectAuthoredArt.Frame(cover,i==CarouselCenterSlot?authoredSelectedFrame:authoredNormalFrame,out authoredRowFrames[i]);
+            }
+            if(rowRankBadges!=null&&i<rowRankBadges.Length&&rowRankBadges[i]!=null)
+            {
+                var badge=rowRankBadges[i];badge.gameObject.SetActive(true);badge.preserveAspect=true;Place(badge.rectTransform,.77f,.75f,.97f,.95f);
+            }
+            if(i==CarouselCenterSlot)
+            {
+                var marker=SongSelectAuthoredArt.Layer(row.transform,"AuthoredSelectionMarker",SongSelectAuthoredArt.Load("10_Selection_Marker"),new Vector2(.46f,-.025f),new Vector2(.54f,.055f));
+                authoredRowMarkers[i]=marker;
+                if(marker!=null){marker.preserveAspect=true;marker.rectTransform.localRotation=Quaternion.Euler(0,0,90);}
             }
         }
+        listArea.SetAsLastSibling();
+    }
+    private static void Hide(Transform parent,string name)
+    {
+        var child=parent!=null?parent.Find(name):null;if(child!=null)child.gameObject.SetActive(false);
+    }
+    internal static void PlacePixels(RectTransform rt,float x,float y,float w,float h)
+    {
+        Place(rt,x/1920f,1-(y+h)/1080f,(x+w)/1920f,1-y/1080f);
+    }
+    private static void FitStage(RectTransform rt)
+    {
+        Place(rt,0,0,1,1);
+        var fit=rt.GetComponent<AspectRatioFitter>();if(fit==null)fit=rt.gameObject.AddComponent<AspectRatioFitter>();
+        fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=16f/9f;
+    }
+    private static void TextAt(TMP_Text label,float x,float y,float w,float h,float size,Color color)
+    {
+        if(label==null)return;
+        label.gameObject.SetActive(true);PlacePixels(label.rectTransform,x,y,w,h);
+        label.color=color;label.alignment=TextAlignmentOptions.Center;label.margin=Vector4.zero;
+        label.enableAutoSizing=true;label.fontSizeMin=18;label.fontSizeMax=size;
+        label.enableWordWrapping=false;label.overflowMode=TextOverflowModes.Overflow;label.raycastTarget=false;
+    }
+    public static Rect CarouselBounds(int slot)
+    {
+        switch(slot)
+        {
+            case 0:return new Rect(70,296,264,264);
+            case 1:return new Rect(349,238,350,350);
+            case 2:return new Rect(720,155,480,480);
+            case 3:return new Rect(1221,238,350,350);
+            default:return new Rect(1586,296,264,264);
+        }
+    }
+    private void SetCarouselPose(int slot,Rect r)
+    {
+        var rt=trackButtons[slot].transform as RectTransform;
+        if(rt!=null){PlacePixels(rt,r.x,r.y,r.width,r.height);rt.localRotation=Quaternion.identity;}
+    }
+    private static Rect LerpRect(Rect a,Rect b,float t)
+        => new Rect(Vector2.Lerp(a.position,b.position,t),Vector2.Lerp(a.size,b.size,t));
+    private void RefreshCarousel()
+    {
+        var old=(SongEntry[])carouselEntries.Clone();
+        var poses=new Rect[CarouselSlots];
+        float blend=1-Mathf.Pow(1-carouselMotion,3);
+        for(int i=0;i<CarouselSlots;i++)poses[i]=LerpRect(carouselFrom[i],carouselTo[i],blend);
+        bool changed=false;
+        for(int slot=0;slot<trackButtons.Length;slot++)
+        {
+            int index=SongIndexForSlot(slot);
+            bool valid=slot<CarouselSlots&&index>=0&&index<matchedSongs.Count;
+            var row=trackButtons[slot];if(row==null)continue;
+            row.gameObject.SetActive(valid);row.interactable=valid;
+            var entry=valid?matchedSongs[index]:null;
+            if(rowRankBadges!=null&&slot<rowRankBadges.Length)SetRankBadge(rowRankBadges[slot],entry!=null?entry.charts[0]:null);
+            if(slot>=CarouselSlots)continue;
+            if(carouselEntries[slot]!=entry)changed=true;
+            carouselEntries[slot]=entry;
+            carouselTo[slot]=CarouselBounds(slot);
+            int previous=entry!=null?Array.IndexOf(old,entry):-1;
+            // A newly entering card begins just outside its destination.
+            carouselFrom[slot]=carouselInitialized&&previous>=0?poses[previous]:carouselTo[slot];
+            if(authoredRowArt[slot]!=null)
+            {
+                var cover=entry!=null?entry.jacket:null;
+                authoredRowArt[slot].sprite=cover;authoredRowArt[slot].enabled=cover!=null;
+                if(cartridgeCovers!=null&&slot<cartridgeCovers.Length)cartridgeCovers[slot].sprite=cover;
+                float light=slot==2?1f:Mathf.Abs(slot-2)==1?.82f:.63f;
+                authoredRowArt[slot].color=new Color(light,light,light,1);authoredRowFrames[slot].color=new Color(light,light,light,1);
+            }
+            if(authoredRowMarkers[slot]!=null)authoredRowMarkers[slot].enabled=valid;
+        }
+        carouselMotion=changed&&carouselInitialized&&RuruMenuMotion.Effects?0:1;
+        carouselInitialized=true;TickCarousel(0);
+        if(trackButtons[CarouselCenterSlot]!=null)trackButtons[CarouselCenterSlot].transform.SetAsLastSibling();
+        browseUI?.RaiseCarouselControls();
+    }
+    private void TickCarousel(float dt)
+    {
+        if(!CarouselActive||!carouselInitialized)return;
+        carouselMotion=RuruMenuMotion.Effects?Mathf.Min(1,carouselMotion+dt/.20f):1;
+        float blend=1-Mathf.Pow(1-carouselMotion,3);
+        for(int i=0;i<CarouselSlots;i++)if(trackButtons[i]!=null)SetCarouselPose(i,LerpRect(carouselFrom[i],carouselTo[i],blend));
     }
 
     private void RefreshList()
     {
+        if(CarouselActive){RefreshCarousel();if(trackCountLabel!=null)trackCountLabel.gameObject.SetActive(false);return;}
         int first = pageIndex * PageSize;
         if (trackCountLabel != null)
         {
@@ -1412,7 +1529,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                     : "";
             else
                 selectedLevel.text = valid
-                    ? chart.data.level.ToString("00")
+                    ? (CarouselActive?Localized("rowLevel","LV "):"")+chart.data.level.ToString("00")
                     : "--";
         }
 
@@ -1434,7 +1551,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if (selectedDuration != null)
         {
             selectedDuration.text = duration;
-            selectedDuration.gameObject.SetActive(cartridgeFaces!=null);
+            selectedDuration.gameObject.SetActive(!CarouselActive&&cartridgeFaces!=null);
         }
 
         // Only a single chart is available; difficulty selection is gone.
@@ -1477,6 +1594,15 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 jacketPlaceholder.SetActive(!hasArt);
         }
 
+        if(CarouselActive)
+        {
+            if(selectedTitle!=null)selectedTitle.gameObject.SetActive(valid);
+            if(artistLabel!=null)artistLabel.gameObject.SetActive(valid&&!string.IsNullOrWhiteSpace(artistLabel.text));
+            if(selectedSongOriginalName!=null)selectedSongOriginalName.gameObject.SetActive(valid&&!string.IsNullOrWhiteSpace(selectedSongOriginalName.text));
+            if(selectedLevel!=null)selectedLevel.gameObject.SetActive(valid);
+            if(selectedBpm!=null)selectedBpm.gameObject.SetActive(valid);
+            if(carouselLevelPlate!=null)carouselLevelPlate.gameObject.SetActive(valid);
+        }
         RefreshBestRecord(valid?chart:null);
         if(changed)
         {
@@ -1485,7 +1611,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 RuruMenuFade.Refresh(label,.58f);
             if(valid&&trackButtons!=null&&trackButtons.Length>0)
             {
-                int slot=selectedIndex%PageSize;
+                int slot=CarouselActive?CarouselCenterSlot:selectedIndex%PageSize;
                 if(slot>=0&&slot<trackButtons.Length)RuruMenuMotion.Pulse(trackButtons[slot]);
             }
         }
@@ -1510,10 +1636,10 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(rankTheme==null)rankTheme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
         SortSongs(true);
         RefreshStoryUnread();
-        int first=pageIndex*PageSize,expected=0,visible=0,missingSlots=0,missingSprites=0;
+        int expected=0,visible=0,missingSlots=0,missingSprites=0;
         for(int slot=0;slot<trackButtons.Length;slot++)
         {
-            int index=first+slot;
+            int index=SongIndexForSlot(slot);
             var chart=index>=0&&index<matchedSongs.Count?matchedSongs[index].charts[0]:null;
             int best=DisplayBestScore(chart);
             var badge=rowRankBadges!=null&&slot<rowRankBadges.Length?rowRankBadges[slot]:null;
@@ -1626,6 +1752,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     private void Update()
     {
+        if(CarouselActive&&carouselMotion<1)TickCarousel(Time.unscaledDeltaTime);
         // Never restart preview or accept more clicks during insertion.
         if (gameLaunchInProgress || SceneLoadingTransition.IsLoading) return;
 
@@ -1640,10 +1767,10 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 return;
             }
             if (Input.GetKeyDown(KeyCode.F2)) CycleSort();
-            if (Input.GetKeyDown(KeyCode.DownArrow))
+            if (Input.GetKeyDown(KeyCode.DownArrow)||(CarouselActive&&Input.GetKeyDown(KeyCode.RightArrow)))
                 SelectTrack(Mathf.Min(selectedIndex + 1,
                     matchedSongs.Count - 1));
-            if (Input.GetKeyDown(KeyCode.UpArrow))
+            if (Input.GetKeyDown(KeyCode.UpArrow)||(CarouselActive&&Input.GetKeyDown(KeyCode.LeftArrow)))
                 SelectTrack(Mathf.Max(0,selectedIndex - 1));
             if (Input.GetKeyDown(KeyCode.PageDown)) ChangePage(1);
             if (Input.GetKeyDown(KeyCode.PageUp)) ChangePage(-1);
@@ -1658,7 +1785,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
         // Mouse wheel turns a full 2x3 page; the right-side jacket/preview
         // stays in place. One wheel event is never a launch click.
-        if (listArea != null && matchedSongs.Count > 0 &&
+        if (listArea != null && matchedSongs.Count > 0 && !searching &&
             (browseUI == null ||
                 !browseUI.BlocksCartridgeClick(Input.mousePosition)) &&
             RectTransformUtility.RectangleContainsScreenPoint(
@@ -1743,7 +1870,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         else
         {
             RuruMenuMotion.Accept(playButton);
-            int slot=selectedIndex%PageSize;
+            int slot=CarouselActive?CarouselCenterSlot:selectedIndex%PageSize;
             if(trackButtons!=null&&slot>=0&&slot<trackButtons.Length)
                 RuruMenuMotion.Accept(trackButtons[slot]);
         }
