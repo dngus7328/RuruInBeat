@@ -1776,20 +1776,17 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 if(browseUI==null||!browseUI.TryCloseFilterPanel())PlaySelected();
                 return;
             }
-            if(CarouselActive&&browseUI!=null&&browseUI.FilterOpen)
-            {
-                if(Input.GetKeyDown(KeyCode.Escape))browseUI.TryCloseFilterPanel();
-                return;
-            }
-            if (Input.GetKeyDown(KeyCode.F2)) CycleSort();
-            if (Input.GetKeyDown(KeyCode.DownArrow)||(CarouselActive&&Input.GetKeyDown(KeyCode.RightArrow)))
+            bool modal=CarouselActive&&browseUI!=null&&browseUI.FilterOpen;
+            if(modal&&Input.GetKeyDown(KeyCode.Escape))browseUI.TryCloseFilterPanel();
+            if (!modal&&Input.GetKeyDown(KeyCode.F2)) CycleSort();
+            if (!modal&&(Input.GetKeyDown(KeyCode.DownArrow)||(CarouselActive&&Input.GetKeyDown(KeyCode.RightArrow))))
                 SelectTrack(Mathf.Min(selectedIndex + 1,
                     matchedSongs.Count - 1));
-            if (Input.GetKeyDown(KeyCode.UpArrow)||(CarouselActive&&Input.GetKeyDown(KeyCode.LeftArrow)))
+            if (!modal&&(Input.GetKeyDown(KeyCode.UpArrow)||(CarouselActive&&Input.GetKeyDown(KeyCode.LeftArrow))))
                 SelectTrack(Mathf.Max(0,selectedIndex - 1));
-            if (Input.GetKeyDown(KeyCode.PageDown)) ChangePage(1);
-            if (Input.GetKeyDown(KeyCode.PageUp)) ChangePage(-1);
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (!modal&&Input.GetKeyDown(KeyCode.PageDown)) ChangePage(1);
+            if (!modal&&Input.GetKeyDown(KeyCode.PageUp)) ChangePage(-1);
+            if (!modal&&Input.GetKeyDown(KeyCode.Escape))
             {
                 // Escape first dismisses the focused filter drawer.
                 // Pressing it again returns to the title.
