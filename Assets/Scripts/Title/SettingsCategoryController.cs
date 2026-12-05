@@ -31,6 +31,28 @@ public class SettingsCategoryController : MonoBehaviour
     [Header("처음 선택")]
     [SerializeField] private int defaultIndex = 0;
 
+    [Header("설정 제목 배치 (1920 x 1080)")]
+    [Tooltip("제목 중앙 위치. X는 오른쪽, Y는 아래쪽으로 증가합니다.")]
+    [SerializeField] private Vector2 titleCenter = new Vector2(449f,67f);
+    [Tooltip("제목 텍스트 영역의 너비와 높이.")]
+    [SerializeField] private Vector2 titleSize = new Vector2(474f,110f);
+    [Tooltip("제목 전체의 Z축 회전. 양수는 오른쪽이 올라갑니다.")]
+    [SerializeField, Range(-15f,15f)] private float titleRotation = 2.5f;
+    [Tooltip("제목의 최대 TMP 글자 크기. 긴 번역은 자동 축소됩니다.")]
+    [SerializeField, Min(24f)] private float titleFontSize = 92f;
+
+    internal void ApplyTitleLayout(RuruSettingsPopLayout target)
+    {
+        if(target!=null)
+            target.SetTitleLayout(titleCenter,titleSize,titleRotation,titleFontSize);
+    }
+
+    private void LateUpdate()
+    {
+        // Only changed Inspector values are applied to the generated title.
+        if(popMode) ApplyTitleLayout(popLayout);
+    }
+
     private int selectedIndex;
     private int focusIndex;
     private Slider comboOpacitySlider;
@@ -112,7 +134,7 @@ public class SettingsCategoryController : MonoBehaviour
                 title=root.GetComponentInChildren<TitleMenuController>(true);
                 if(title!=null)break;
             }
-            popLayout=RuruSettingsPopLayout.Apply(categories,title);
+            popLayout=RuruSettingsPopLayout.Apply(categories,title,this);
             popMode=popLayout!=null;
         }
         RuruLocale.BindRoot(transform);
