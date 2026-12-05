@@ -1577,7 +1577,7 @@ MonoBehaviour:
     - beat: 207.3422168
       patternId: music_fan|source=0.5|lanes=21|flight=3.3671563|pulses=2|gapx=0.68|gapwidth=0.44|drift=0|curve=0.045|p1=0.755205
     - beat: 214.3451002
-      patternId: music_fan|source=0.64|lanes=37|flight=2.308907|pulses=6|gapx=0.36|gapwidth=0.3|drift=0.025|p1=0.9876992|p2=1.9882256|p3=2.9887521|p4=3.9892786|p5=4.9833903|lo=0.02|hi=0.98|g0=0.36|g1=0.4|g2=0.47|g3=0.55|g4=0.6|g5=0.52
+      patternId: music_fan|source=0.64|lanes=37|flight=2.04|pulses=6|gapx=0.36|gapwidth=0.3|drift=0.025|p1=0.9876992|p2=1.9882256|p3=2.9887521|p4=3.9892786|p5=4.9833903|lo=0.02|hi=0.98|g0=0.36|g1=0.4|g2=0.47|g3=0.55|g4=0.6|g5=0.52|s1=0.4|s3=0.54|focusfrom=0.0080171|focusuntil=4.5296270
     - beat: 226.3298246
       patternId: music_fan|source=0.18|lanes=15|flight=3.6139675|pulses=1|gapx=0.64|gapwidth=0.48|drift=0|curve=0.055
     - beat: 229.8377824

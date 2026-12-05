@@ -64,6 +64,8 @@ def timeline(asset):
         event = {"kind": kind, "t": to_time(0), "p": values,
                  "warn": max(0.0, min(to_time(-values.get("warning", 1.5)), to_time(0) - .65)),
                  "end": to_time(values.get("duration", 1.75))}
+        if values.get("focusuntil", 0) > max(0, values.get("focusfrom", 0)):
+            event["focus"] = [to_time(values.get("focusfrom", 0)), to_time(values["focusuntil"])]
         if kind == "music_fan":
             previous = 0.0
             release_beats = [previous]

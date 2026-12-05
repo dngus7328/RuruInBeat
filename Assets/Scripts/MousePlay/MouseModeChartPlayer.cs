@@ -2505,13 +2505,21 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 Mathf.Clamp01(secondsRemaining / .55f));
         }
 
-        // Limit distant visual information, not timing or input availability.
-        // A dense stream keeps seven ordered previews; all notes within .95s
-        // stay visible even if a very fast chord exceeds that budget.
+        // De-emphasize distant previews in dense passages while leaving a
+        // visible cue as they approach the active input group.
         public static float RhythmPreviewVisibility(int order, float secondsUntilHit)
         {
             if (order <= 7) return 1f;
-            return Mathf.Clamp01((1.10f - secondsUntilHit) / .15f);
+            return Mathf.Lerp(.38f,1f,Mathf.InverseLerp(1.10f,.95f,secondsUntilHit));
+        }
+
+        public static float RhythmBodyPriority(int order,float secondsUntilHit,
+            bool current,bool wheelPriority)
+        {
+            if(current) return wheelPriority?.80f:1f;
+            if(order==2) return Mathf.Lerp(.54f,.82f,Mathf.InverseLerp(.75f,.18f,secondsUntilHit));
+            float soon=Mathf.InverseLerp(.85f,.28f,secondsUntilHit);
+            return Mathf.Lerp(.25f,order==3?.60f:.50f,soon);
         }
 
         private void UpdateApproachRing(
@@ -2552,10 +2560,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
             // 현재 판정 대상이 될 때는 크기를 새로 계산하지 않고 밝기만 강조한다.
             if (note.visualPriorityGroup != null)
             {
-                note.visualPriorityGroup.alpha = previewVisibility * (isCurrentTarget
-                    ? (wheelPriority ? .80f : 1f) : queueNumber <= 3
-                        ? Mathf.Lerp(.67f, .88f, 1f - remaining)
-                        : Mathf.Lerp(.38f, .58f, 1f - remaining));
+                note.visualPriorityGroup.alpha = previewVisibility * RhythmBodyPriority(
+                    queueNumber,pendingSeconds,isCurrentTarget,wheelPriority);
             }
 
             if (note.approachImage != null)
