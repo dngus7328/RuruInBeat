@@ -321,3 +321,6 @@
 
 ## 2026-12-05 / PINO-HITBOX-PLAYER-FEEDBACK
 - 사용자 실플레이 피드백: 히트박스 위치 교정 후 체감 개선, 기존에는 보이는 피노와 떨어진 탄막에도 피격되는 현상. 기준 main a01ddf565e23d76659b8fc616f8a82db6c371a91 재확인 결과 PR #70은 열린 미병합 상태이며 main의 Mouse/Tutorial offset(-30,-42.39), pivot(1,1), runtime 중앙 pivot 변경 코드 그대로. 사용자의 로컬 적용 방식 및 빌드는 미확인. 피격 개선은 사용자 보고로 기록하고 main 반영 또는 전체 회귀 합격으로 간주하지 않음. 이번 대화는 문서만 갱신, 추가 코드 변경 없음. 다음 작업: #70 병합 승인 시 최신 main 및 PR #71 외곽선 제거 보존 확인 후 병합, 실제 판정 경계 검수.
+
+## 2026-12-05 / PINO-HIT-TINT-REVIEW
+- 사용자 실플레이 피드백: 피격 시 너무 빨갛게 물듦. 기준 main fb2cbc92b534c0065043836edcb900aebade4c30. Assets/Resources/PinoHitFeedback.cs의 redDuration .20, redTint(1,.22,.28,1), MultiplyTint로 Image/SpriteRenderer RGB를 200ms 동안 고정 곱셈 후 원복; Mouse/Tutorial 씬에 별도 redTint/duration 직렬화 없음, Director.RegisterHit에서 동적 생성 및 별도 피격 애니메이션/음향/HIT 팝업 호출 확인. 과도한 녹색·청색 감쇄가 직접적인 원인 후보. 제안(미승인): 원본 색상을 기준으로 약한 코랄 tint를 100~120ms 동안 부드럽게 감쇠(예: 강도 .25 곱셈 혼합, 최저 G .805/B .82), 애니메이션·HIT·음향·무적/피격/점수 유지, 외곽선/전 화면 적색 플래시 추가 금지. 실제 픽셀/실행 검수 NOT_RUN. 이번에는 문서만 수정.
