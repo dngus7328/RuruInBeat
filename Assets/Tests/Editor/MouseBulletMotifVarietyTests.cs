@@ -979,9 +979,12 @@ public sealed class MouseBulletMotifVarietyTests
     public void AllSixSongsGiveTheirFirstRhythmNoteTimeToBeReadAfterGo()
     {
         // The chart deliberately hides notes during silent READY/3/2/1.
-        // Opening hits inside the first 0.5s are unreadable, even when
-        // perfectly aligned to the WAV. Use the original audio timestamps;
-        // the song's DSP zero and every later hit are never shifted.
+        // Measure the first hit from GO using the runtime silent lead-in
+        // plus its authored timestamp relative to the audio.
+        Type player = Type.GetType(
+            "LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer, Assembly-CSharp");
+        Assert.IsNotNull(player);
+        double leadIn = (double)player.GetField("SongStartDelayAfterGo").GetRawConstantValue();
         string[] names =
         {
             "BOOTBEAT_MOUSE_LV6", "ArcadeGroove_MOUSE",
@@ -1013,7 +1016,7 @@ public sealed class MouseBulletMotifVarietyTests
                     null, new[] { data, (object)beat });
                 firstHit = Math.Min(firstHit, seconds);
             }
-            Assert.GreaterOrEqual(firstHit, 0.65d,
+            Assert.GreaterOrEqual(leadIn + firstHit, 0.65d,
                 name + " starts before a player can read the first note.");
         }
     }

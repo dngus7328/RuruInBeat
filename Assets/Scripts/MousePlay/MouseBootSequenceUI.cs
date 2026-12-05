@@ -518,10 +518,8 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
             AudioListener.pause)
             return;
 
-        // Use the scheduled DSP boundary, not a text frame. An opening
-        // note can occur within 150ms, so GO may disappear between frames.
-        // AudioSource.isPlaying is not reliable during PlayScheduled pre-roll.
-        if (chartPlayer == null || !chartPlayer.HasReachedSongStart)
+        // Allow movement during the silent approach at the DSP GO boundary.
+        if (chartPlayer == null || !chartPlayer.HasReachedGo)
             return;
 
         gameplayStarted = true;
