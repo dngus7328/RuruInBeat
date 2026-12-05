@@ -1112,6 +1112,40 @@ public sealed class MouseSixSongScenePlayModeTests
             AssertArt(target,name=="backButton"?"03_Back":"06_Story");
         }
         Assert.IsTrue((bool)type.GetProperty("CarouselActive").GetValue(menu));
+        var setLanguage=type.GetMethod("SetLanguage");
+        var langType=RuntimeType("SongSelectLanguage");
+        var oldLanguage=Field(type,"interfaceLanguage").GetValue(menu);
+        var textType=Type.GetType("TMPro.TMP_Text, Unity.TextMeshPro");
+        Assert.IsNotNull(textType);
+        try
+        {
+            for(int language=0;language<3;language++)
+            {
+                setLanguage.Invoke(menu,new[]{Enum.ToObject(langType,language)});
+                Canvas.ForceUpdateCanvases();
+                foreach(string path in new[]{
+                    "PageHeading","StoryLibraryButton/ButtonText",
+                    "TrackListPanel/BrowseBar/SearchBySongTitle/TextArea/Placeholder",
+                    "TrackListPanel/BrowseBar/FilterToggle/Caption",
+                    "TrackListPanel/BrowseBar/SortButton/Caption",
+                    "SelectedTrackPanel/CarouselLaunchHint"})
+                {
+                    var node=menu.transform.Find(path);
+                    Assert.IsNotNull(node,path);
+                    var label=node.GetComponent(textType);
+                    Assert.IsNotNull(label,path);
+                    var rect=(RectTransform)node;
+                    textType.GetMethod("ForceMeshUpdate",new[]{typeof(bool),typeof(bool)})
+                        .Invoke(label,new object[]{true,true});
+                    var bounds=(Bounds)textType.GetProperty("textBounds").GetValue(label);
+                    Assert.Greater(bounds.size.x,0f,path);
+                    Assert.GreaterOrEqual(bounds.min.x,rect.rect.xMin-2f,path+" left overflow");
+                    Assert.LessOrEqual(bounds.max.x,rect.rect.xMax+2f,path+" right overflow");
+                    Assert.AreEqual("Bold",textType.GetProperty("fontStyle").GetValue(label).ToString(),path);
+                }
+            }
+        }
+        finally {setLanguage.Invoke(menu,new[]{oldLanguage});}
         var slots=(Array)Field(type,"trackButtons").GetValue(menu);
         var change=type.GetMethod("ChangePage");
         var index=type.GetMethod("SongIndexForSlot");
@@ -1182,7 +1216,7 @@ public sealed class MouseSixSongScenePlayModeTests
             var record=Field(type,"bestRecord").GetValue(menu) as Component;
             Assert.IsNotNull(detail);
             Assert.IsNotNull(record);
-            Assert.IsTrue(detail.isActiveAndEnabled);
+            Assert.IsFalse(detail.isActiveAndEnabled,"Selected rank must appear only on the center jacket");
             Assert.IsTrue(record.gameObject.activeInHierarchy);
             Assert.AreEqual("BEST  1,000,000",record.GetType().GetProperty("text").GetValue(record));
             SessionState.SetInt(modeKey,2);
