@@ -445,6 +445,33 @@ public sealed class MouseSixSongScenePlayModeTests
                 Assert.AreEqual(i,languageField.GetValue(data));
                 Assert.AreEqual(expectedHeading[i],textType.GetProperty("text").GetValue(heading));
                 Assert.AreEqual(expectedTitle[i],textType.GetProperty("text").GetValue(title));
+                // Verify each localized caption in the actual settings panel,
+                // including glyph overhang rather than only the text rect.
+                Canvas.ForceUpdateCanvases();
+                var window=panel.transform.Find("Window");
+                void AssertInsetCaption(string path,float width)
+                {
+                    var node=window.Find(path);
+                    Assert.NotNull(node,path);
+                    var label=node.GetComponent(textType);
+                    Assert.NotNull(label,path);
+                    var rect=(RectTransform)node;
+                    Assert.That(rect.rect.width,Is.EqualTo(width).Within(.1f),path);
+                    Assert.AreEqual("Center",textType.GetProperty("alignment").GetValue(label).ToString(),path);
+                    Assert.AreEqual(new Vector4(10f,0f,10f,0f),
+                        (Vector4)textType.GetProperty("margin").GetValue(label),path);
+                    textType.GetMethod("ForceMeshUpdate",new[]{typeof(bool),typeof(bool)})
+                        .Invoke(label,new object[]{false,true});
+                    var bounds=(Bounds)textType.GetProperty("textBounds").GetValue(label);
+                    Assert.Greater(bounds.size.x,0f,path);
+                    Assert.GreaterOrEqual(bounds.min.x,rect.rect.xMin-1f,path+" left glyph overflow");
+                    Assert.LessOrEqual(bounds.max.x,rect.rect.xMax+1f,path+" right glyph overflow");
+                    Assert.That(bounds.center.x,Is.EqualTo(rect.rect.center.x).Within(16f),path+" optical center");
+                }
+                AssertInsetCaption("SettingsPopChrome/Title",474f);
+                AssertInsetCaption("ContentRoot/GamePage/SettingsPlayPreview/PreviewCaption",330f);
+                foreach(string tab in new[]{"SoundButton","GameButton","DisplayButton","ControlButton","EtcButton"})
+                    AssertInsetCaption("CategoryArea/"+tab+"/Label",232f);
                 Assert.IsTrue(System.IO.File.Exists(testPath),"Language was not saved.");
                 var round=JsonUtility.FromJson(System.IO.File.ReadAllText(testPath),data.GetType());
                 Assert.AreEqual(i,languageField.GetValue(round));
