@@ -268,3 +268,8 @@
 ## 2026-12-05 / PLAYFIELD-VISUAL-CONTRAST-IMPLEMENTATION
 - 사용자 승인으로 [PR #69](https://github.com/dngus7328/RuruInBeat/pull/69) 검수 후보 구현. 초기 기준 3f6de73c212b9812414513839e275b6e5dec8a0c, 작업 중 최신 main efbb16e813afd110946963951993ff1f578dbb56의 채보·탄막 변경 보존 및 병합 충돌 교정, 후보 head 9c1288106d40cc827426d1fb9d6590b9d925d40b. gameplay Background 전용 Resources shader(채도 .45, 디테일 .65, shadow floor .018; 기존 Image tint 유지, 미지원 시 감광 fallback, disable 복원). 기본 L/R/W 색상 명도 강화, 접근 원 밝은 띠·경계 강화, 노트 등장 최저 알파 .78, 휠 경로 알파 1.35배 clamp 및 내부 색면 강화, 탄막 코랄/적색·경계 강화, 레이저·폭탄 예고 대비, 피노 1.5px UI 외곽. 수치는 제작 판단, 블러와 독립 배경 밝기 UI는 보류.
 - 최신 main 대비 GitHub compare에서 시각 관련 C# 8개, 테스트 C# 1개, shader/meta만 변경 확인(11개), 씬·원화·채보·판정·충돌·저장 파일 보존. shader 리소스 및 휠 알파 경계 EditMode 테스트 2개 추가. Unity 실행 환경·로컬 git 네트워크 부재로 컴파일/테스트 실행/실제 7곡 화면·색각·해상도·플레이 검수 NOT_RUN. PR 미병합. 다음 작업은 실제 동일 구간 비교(효과 OFF/ON, 720/1080/1440p, 고밀도·휠·레이저), shader 및 테스트 실행 확인 후 사용자 승인 시 병합. 원복 기준 efbb16e813afd110946963951993ff1f578dbb56.
+
+
+## 2026-12-05 / UI-QUALITY-ALL-03 — 기존 시안 폐기 및 실제 캡처 기반 재설계 검토
+- 사용자: 이전 전면 UI 디자인에 강한 불만, 임의의 재킷·로고 변경 및 스크롤바 사양 이미지도 거절. 기존 타이틀 보존과 전체 UI 재설계를 계속하라는 승인. 기준 main a5d97e5820f74c6d2f4770d61e7c298e60694d86, AGENTS/제작 인덱스/변경표/인계/전면 UI 디자인 계약 §7 및 실제 12-04 Unity 캡처 artifact 15857480275 대조. DJMAX/Muse Dash/UNBEATABLE 실제 선곡 화면 비교. 생성된 두 이미지 폐기.
+- 실제 캡처의 캐릭터·재킷·곡명·기록 사용, 타이틀 보존, 설정 3언어 및 선곡/HUD/정지/결과/대화/이동실습 등 정적 재합성. 스토리 2상태는 RuruStoryLibraryUI 및 StoryFlowSettings 기반, 종료 확인/대화 기록은 재구성. 1920×1080 PNG 14장, 전후 비교/개요, ZIP 무결성 PASS. 대체 Noto Sans CJK 사용; 그래픽 조형 및 배치는 제작 판단, 미적 승인/원본 개별 자산 재합성/모든 상태·화면비·Unity 실행 NOT_RUN. 승인 전 독립 부품 제작 및 실제 적용 금지. 게임 코드/씬/자산 변경 없음. 다음 AI는 사용자 시각 피드백을 반영하고 이전 시안이나 생성 이미지를 승인 자산으로 사용하지 않는다.
