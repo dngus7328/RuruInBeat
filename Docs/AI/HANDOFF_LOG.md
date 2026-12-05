@@ -569,3 +569,7 @@
 
 ## 2026-12-05 / SONG-SELECT-MINIMAL-ALPHA-PACK
 - 사용자 지적: 투명하지 않은 이미지 및 불필요한 부품. 기준 main e536027ac40a7288c2574487ee1f4c86179f24d9, 직전 인계와 기존 선곡 명세 유지. 실제 이전 ReferenceUI ZIP 검사: 검은 불투명 placeholder 3개, RGB 확인 이미지 2개, 중복 상태 및 크기별 자산 포함. 기존 원본 조형 유지하며 상하단 하프톤 통합, 공용 드롭다운/비선택 프레임 재사용, 상태별 PNG 제거(런타임 tint/전환), 탐색 버튼 외부 잔상 제거. RuruInBeat_UI_12_Transparent.zip에 개별 RGBA PNG 12종만 포함. 모든 파일 alpha0/255 존재 및 alpha0 RGB=0, 정사각형 창 404×404/304×304 전 픽셀 RGBA=0, ZIP 무결성 PASS; 체크무늬 합성 별도 PNG 직접 시각 확인. 이전 화살표는 다음 화살표 좌우 반전, 비선택 프레임은 동일 비율 스케일 사용이라는 제작 판단. Unity 동작/실제 원화/TMP 검수 NOT_RUN, 코드/씬/에셋 변경 없음.
+
+
+## 2026-12-05 / SETTINGS-LOCALIZED-CAPTION-CENTERING
+- 사용자 #75 본문 정렬 개선 체감 확인 및 한·영·일 실화면 첨부: 다른 언어의 글자 한쪽 치우침, 영문 SETTINGS/CONTROLS/PLAY PREVIEW 사선 경계 침범. 기준 main 2bdce11ca48e0f0ab5ab625cd4dbe63f9939d0c6, AGENTS/인덱스/변경표/인계/UI 세부 명세/공통 표준/변경 통제/Unity UI 계약 및 실제 RuruSettingsPopLayout/RuruLocale/기존 언어 PlayMode 대조. [PR #76](https://github.com/dngus7328/RuruInBeat/pull/76) 후보 b16f9bcc696779e9613bb4ccf62fb0abaa5083f9: 제목 x212/폭474, 탭 로컬 x46/폭232, 미리보기 제목 x1440/폭330 중앙 정렬, TMP 좌우10 여백/자동 크기, 게임 행 라벨 9px 폭 축소로 간격 확보. 수치는 제작 판단. 번역 원문, 폰트/이탤릭, 배경·버튼·클릭 영역·본문·미리보기 기능·저장 유지. 언어 전환 실씬 테스트에 7개 라벨의 실제 TMP 메시 경계·중심 검사 추가. 소스 diff/정적 좌표 대조 완료, 실제 Unity 컴파일/검사/렌더 NOT_RUN. 후보 코드·테스트 두 파일, main 병합 승인 대기. 다음은 CI와 세 언어 실제 화면 확인.
