@@ -948,7 +948,7 @@ public static class MouseModeBulletPatternLibrary
     private static List<Pellet> GenerateMusicFan(string encoded)
     {
         var result=new List<Pellet>(120);
-        float source=Mathf.Clamp(GetParameter(encoded,"source",.5f),.12f,.88f);
+        float defaultSource=Mathf.Clamp(GetParameter(encoded,"source",.5f),.12f,.88f);
         int lanes=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"lanes",13f)),5,41);
         int pulses=Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded,"pulses",3f)),1,12);
         float flight=Mathf.Clamp(GetParameter(encoded,"flight",4f),2f,9f);
@@ -962,7 +962,10 @@ public static class MouseModeBulletPatternLibrary
         {
             float at=row==0?0f:Mathf.Clamp(GetParameter(encoded,"p"+row,previous+1f),previous+.125f,32f);
             previous=at;
-            float gap=Mathf.Clamp(initialGap+row*drift,.12f,.88f);
+            float source=Mathf.Clamp(GetParameter(encoded,"s"+row,defaultSource),.12f,.88f);
+            // Per-volley openings allow a musical response to turn the dodge
+            // route back across the field without altering release times.
+            float gap=Mathf.Clamp(GetParameter(encoded,"g"+row,initialGap+row*drift),.12f,.88f);
             for(int i=0;i<lanes;i++)
             {
                 float target=Mathf.Lerp(lo,hi,i/(float)(lanes-1));

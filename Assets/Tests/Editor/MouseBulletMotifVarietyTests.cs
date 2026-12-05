@@ -1481,4 +1481,37 @@ public sealed class MouseBulletMotifVarietyTests
             Assert.IsTrue(changed,"Form must change the actual motion, not just the name.");
         }
     }
+
+    [Test]
+    public void MusicFanCanReverseTheOpeningWithoutRetimingTheVolleys()
+    {
+        var generate=PatternType.GetMethod("Generate");
+        const string id="music_fan|source=.5|lanes=21|pulses=3|gapx=.3|gapwidth=.24|drift=0|p1=.625|p2=1.75";
+        var basis=(IList)generate.Invoke(null,new object[]{id});
+        var response=(IList)generate.Invoke(null,new object[]{id+"|g1=.7"});
+        var remote=(IList)generate.Invoke(null,new object[]{id+"|g1=.7|s1=.2"});
+        var type=basis[0].GetType();
+        var time=type.GetField("atBeat");
+        var angle=type.GetField("angle");
+        var origin=type.GetField("origin");
+        Assert.AreEqual(basis.Count,response.Count);
+        Assert.AreEqual(response.Count,remote.Count);
+        bool changed=false;
+        for(int i=0;i<basis.Count;i++)
+        {
+            Assert.AreEqual(time.GetValue(basis[i]),time.GetValue(response[i]));
+            Assert.AreEqual(time.GetValue(response[i]),time.GetValue(remote[i]));
+            if((float)time.GetValue(basis[i])==.625f)
+            {
+                changed |= !angle.GetValue(basis[i]).Equals(angle.GetValue(response[i]));
+                Assert.AreEqual(.2f,((Vector2)origin.GetValue(remote[i])).x,1e-6f);
+            }
+            else
+            {
+                Assert.AreEqual(basis[i],response[i]);
+                Assert.AreEqual(response[i],remote[i]);
+            }
+        }
+        Assert.IsTrue(changed);
+    }
 }

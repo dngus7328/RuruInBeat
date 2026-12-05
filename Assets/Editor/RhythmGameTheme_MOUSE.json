@@ -2966,7 +2966,7 @@
     },
     {
       "beat": 214.447717,
-      "patternId": "music_fan|source=0.64|lanes=35|flight=2.308907|pulses=6|gapx=0.36|gapwidth=0.3|drift=0.025|p1=1.000526|p2=2.001053|p3=3.001579|p4=4.002106|p5=4.8807735|lo=0.02|hi=0.98"
+      "patternId": "music_fan|source=0.64|lanes=37|flight=2.308907|pulses=6|gapx=0.36|gapwidth=0.3|drift=0.025|p1=1.000526|p2=2.001053|p3=3.001579|p4=4.002106|p5=4.8807735|lo=0.02|hi=0.98|g0=0.36|g1=0.4|g2=0.47|g3=0.55|g4=0.6|g5=0.52"
     },
     {
       "beat": 226.3298246,

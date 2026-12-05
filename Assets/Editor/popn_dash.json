@@ -2674,7 +2674,7 @@
     },
     {
       "beat": 67.9417607,
-      "patternId": "music_fan|source=0.35|lanes=39|flight=2.047297|pulses=4|gapx=0.66|gapwidth=0.25|drift=-0.025|p1=0.996484|p2=1.749147|p3=2.6449221|lo=0.02|hi=0.98"
+      "patternId": "music_fan|source=0.35|lanes=41|flight=2.047297|pulses=4|gapx=0.66|gapwidth=0.25|drift=-0.025|p1=0.996484|p2=1.749147|p3=2.6449221|lo=0.02|hi=0.98|g0=0.66|g1=0.58|g2=0.47|g3=0.39"
     },
     {
       "beat": 74.5885175,

@@ -105,9 +105,13 @@ function hazardFrame(chart,t,w,h,draw,geometry) {
     if (a.kind==="music_fan") {
       for (const [i,wave] of a.waves.entries()) {
         const age=currentBeat-musicalBeat(wave.t,chart.tempo);
+        const size=p.lanes??13, source=clamp(p[`s${i}`]??p.source??.5,.12,.88);
+        if (draw && t<wave.t && t>=wave.t-.28 && a.waves.some((_,row)=>p[`s${row}`]!==undefined)) {
+          const progress=1-(wave.t-t)/.28;
+          circle(source*w,.18*h,6+4*progress,"#ffc678",null,2);
+        }
         if (age<0 || age>20) continue;
-        const size=p.lanes??13, source=p.source??.5;
-        const gap=clamp((p.gapx??.5)+i*(p.drift??.1),.12,.88);
+        const gap=clamp(p[`g${i}`]??((p.gapx??.5)+i*(p.drift??.1)),.12,.88);
         for(let j=0;j<size;j++) {
           const target=lerp(p.lo??.04,p.hi??.96,j/(size-1));
           if (Math.abs(target-gap)<(p.gapwidth??.26)*.5) continue;
