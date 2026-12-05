@@ -277,8 +277,9 @@ public sealed class SceneLoadingTransition : MonoBehaviour
 
     private IEnumerator Wipe(bool opening,int direction,int profile)
     {
-        // Reduced effects uses the same pacing and input lock, with a plain fade.
-        float seconds=TransitionSeconds(profile,opening);
+        // Slow only the authored wipe. Reduced effects retains its original
+        // quick fade; actual loading and gameplay handoff are unchanged.
+        float seconds=effectsEnabled?TransitionSeconds(profile,opening):.12f;
         float elapsed=0f;
         float initialTextAlpha=loadingTextGroup.alpha;
         SetCover(0f,opening,direction,profile);
