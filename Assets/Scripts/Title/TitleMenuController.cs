@@ -492,6 +492,8 @@ public class TitleMenuController : MonoBehaviour
     {
         if (settingsPanel == null || !settingsOpened || RuruMenuFade.IsClosing(settingsPanel))
             return;
+        var pop=settingsPanel.GetComponentInChildren<RuruSettingsPopLayout>(true);
+        if(pop!=null&&pop.TryDismissPopup())return;
         RuruMenuFade.Close(settingsPanel,()=>{
             settingsOpened = false;
             RefreshMenuInteractability();

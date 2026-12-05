@@ -380,3 +380,11 @@
 
 ## 2026-12-05 / ATTACK-TRANSIENT-MAIN
 - 사용자 요청으로 공격음 첫 타격 보강을 main 0e7b576 위에 반영. RuruSfx의 런타임 클립 생성 → 탄막 발사/폭탄 폭발/레이저 점등 이벤트의 차트 DSP 예약 → PlayScheduled 연결을 확인했다. 정적 검사 0 오류와 PCM 비교를 다시 통과했다. Unity 실제 출력은 미검증이다.
+
+## 2026-12-05 / SETTINGS-POP-FULLSCREEN
+- 사용자 승인: 설정 전용 씬 계획 취소, 기존 TitleScene의 SettingsPanel을 1920×1080 전체 화면으로 확장하고 제공한 원본 화면·파츠를 적용. 기준 main ad34ed39c586dc10aa9f2987469172b1c6ad73a0. Assets/Resources/RuruArt/UI/Setting/ 24개 등록 확인(사용자 제공 22개 및 hover/disabled 2개). 기존 TitleMenuController 열기/닫기, BGM, 저장/슬라이더/선택기/튜토리얼 기능 유지. 기존 Window 및 실제 페이지를 런타임 배치, Sound→Game→Display→Controls→Other 순서, 우측 미리보기 영역은 참고 화면처럼 빈 자리(실제 미리보기 기능 추가 범위 아님). 16:9 fit, 바깥 배경 덮기, TMP 3개 언어 유지. 설정 UI만 변경.
+- 신규 RuruSettingsPopLayout, 카테고리/토글 외형 연결, TitleScene 루트 스케일과 Window 오프셋, 미리보기 라벨 번역 및 EditMode 검사 추가. 원본 PNG 교체 없음. 정적 소스·리소스 경로 및 YAML 대조, Unity 컴파일/PlayMode/3언어 실화면 미실행. 후보 브랜치에서 검수 후 main 반영 여부 결정.
+- 후속 정적 점검: 기존 기타/조작 페이지의 중복 헤더 숨김, 사용자가 기존 버튼 재사용을 요청했던 초기화를 기타에 배치하고 기존 ResetAllSettingsButton과 확인창 참조 유지. 확인창의 전체 입력 차단 및 ESC는 확인창 우선 닫기, 기존 콤보/효과 토글 초기화 UI 갱신 보완. 언어 선택 원문·한국어/일본어 유지, 영어 사운드 탭/4음량 표기는 제공 화면에 맞춤. 독립 테스트 asmdef의 Assembly-CSharp 접근은 리플렉션으로 수정, 실제 TitleScene 열기→5탭→슬라이더 참조→초기화 취소→복귀 PlayMode 검사 추가. 컴파일 및 검사는 CI 실행 전 NOT_RUN.
+
+## 2026-12-05 / SETTINGS-POP-APPLY-RECONCILE
+- 사용자 피드백: 설정 UI가 적용되지 않음. main 2990d492e0eda04a22704afd5b5bf9040b432fe0 및 PR #73 568d83f241812b9aeff156220bac7c457e7a81c7 대조: main 미병합 및 충돌. 최신 타이틀 글꼴/타이틀 라벨·공격음·Mouse 씬 변경을 보존하고 설정 Window 전체 화면 오프셋 및 PR 변경만 합침. 이전 CI 47503793651: 설정 EditMode 6/6, PlayMode 설정 검사의 마지막 IsInteractable 실패; 테스트가 타이틀 인트로 코루틴을 강제 종료하여 CanvasGroup 입력 잠금이 남는 문제를 정적 확인. 실제 인트로 완료와 버튼 활성화를 기다리도록 테스트 준비를 수정하고 마지막 검증은 유지. 새 CI 및 실제 3개 언어 화면 캡처는 NOT_RUN. 우측 실제 플레이 미리보기는 후속 범위, 빈 프레임 유지.
