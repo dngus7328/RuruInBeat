@@ -668,3 +668,5 @@
 
 ## 2026-12-06 / SONG-SELECT-INTEGER-BPM-DISPLAY
 - 사용자 정수 BPM 표시에 동의. 기준 main 4a26913b49bfdac13e489d95a2bcb4dacf126ebe, 실제 선곡 표시/정렬/필터 코드 확인. CarouselActive의 BPM 문자열만 반올림 정수(중간값 올림)로 변경. 기존 소수 데이터·정렬(원본 bpm 비교)·필터·채보·음원·저장·배치 불변. 명세 이전 소수 표시 규칙 대체. 정적 단일 문자열 변경 검토, 실제 Unity 렌더 NOT_RUN. 원복 4a26913b49bfdac13e489d95a2bcb4dacf126ebe.
+
+- PR #88 main 병합 93e6c3a232a4c23210daa41e1437e7b26c345caf 및 정수 표기·원본 BPM 정렬 유지 확인. 실제 Unity 렌더 미검증.
