@@ -670,3 +670,7 @@
 - 사용자 정수 BPM 표시에 동의. 기준 main 4a26913b49bfdac13e489d95a2bcb4dacf126ebe, 실제 선곡 표시/정렬/필터 코드 확인. CarouselActive의 BPM 문자열만 반올림 정수(중간값 올림)로 변경. 기존 소수 데이터·정렬(원본 bpm 비교)·필터·채보·음원·저장·배치 불변. 명세 이전 소수 표시 규칙 대체. 정적 단일 문자열 변경 검토, 실제 Unity 렌더 NOT_RUN. 원복 4a26913b49bfdac13e489d95a2bcb4dacf126ebe.
 
 - PR #88 main 병합 93e6c3a232a4c23210daa41e1437e7b26c345caf 및 정수 표기·원본 BPM 정렬 유지 확인. 실제 Unity 렌더 미검증.
+
+
+## 2026-12-06 / SONG-SELECT-FIXED-ARROW-SCORE-LIGHT
+- 사용자 고정 큰 선택 화살표, 스토리 표시 강조, 100만점 숫자 색 변경 및 큰 은은한 기록 요청. 기준 main 758d68f95d5b3609a3109783261e8c5adac1a9a5, 실제 마커 PNG(우향), 기존 캐러셀/기록/스토리·TMP SDF shader 확인. 독립 하향 84px 화살표, 기존 스토리 알림 34px/느린 색상 breathing, BEST 숫자54/접두사65%, 만점 숫자만 골드, 일반·만점 SDF soft underlay와 효과 OFF 대응. 기존 원본 PNG/씬/카탈로그/기록·해금/입력·판정 보존, 크기/좌표/광량 제작 판단. 기존 실씬 회귀 갱신(고정 화살표/0곡/만점 문자열/일반 기록). 정적 소스 대조, Unity 컴파일/실제 렌더·효과/PlayMode NOT_RUN. 원복 758d68f95d5b3609a3109783261e8c5adac1a9a5.
