@@ -122,6 +122,18 @@ public static class RuruConsoleUI
         return new Rect(origin+pixels.position*scale,pixels.size*scale);
     }
 
+    public static void StyleActionCaption(TMP_Text label,float maximum,bool wrap=false)
+    {
+        if(label==null)return;
+        var font=Font();
+        if(font!=null){label.font=font;label.fontSharedMaterial=font.material;EnsureGlyphs(font,label.text);}
+        label.fontStyle=FontStyles.Bold;label.fontWeight=FontWeight.Regular;
+        label.alignment=TextAlignmentOptions.Midline;
+        label.characterSpacing=0f;label.wordSpacing=0f;label.margin=Vector4.zero;
+        label.enableAutoSizing=true;label.fontSizeMin=16f;label.fontSizeMax=maximum;label.fontSize=maximum;
+        label.enableWordWrapping=wrap;label.overflowMode=TextOverflowModes.Truncate;label.raycastTarget=false;
+    }
+
     public static readonly Color Ink = new Color32(36, 29, 52, 255);
     public static readonly Color Paper = new Color32(241, 235, 249, 255);
     public static readonly Color Muted = new Color32(191, 180, 211, 255);
@@ -970,8 +982,7 @@ public sealed class RuruDialogueTools
             var shortcut=button.transform.Find("ShortcutKey");if(shortcut!=null)shortcut.gameObject.SetActive(false);
             var caption=button.GetComponentInChildren<TMP_Text>();
             SetToolbarRect(caption.rectTransform,.12f,.12f,.84f,.88f);
-            caption.alignment=TextAlignmentOptions.Center;caption.fontSizeMax=28;
-            caption.fontSizeMin=18;caption.enableWordWrapping=true;
+            RuruConsoleUI.StyleActionCaption(caption,28f,true);
         }
         skipConfirm.SetActive(false);
         mask=RuruConsoleUI.Strip(stage,"StoryCutMask",0,0,1,1,Color.clear);
