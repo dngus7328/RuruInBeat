@@ -189,10 +189,10 @@ public class TitleButtonAnimation : MonoBehaviour,
             if (submitRemaining <= 0f) SetPressed(false);
         }
         selectionMotion = Mathf.MoveTowards(selectionMotion, selected ? 1f : 0f,
-            dt / Mathf.Max(0.01f, selectionDuration));
+            dt / Mathf.Max(0.01f, selectionDuration * 1.65f));
         pressMotion = Mathf.MoveTowards(pressMotion, pressed ? 1f : 0f,
-            dt / Mathf.Max(0.01f, pressed ? pressDuration : releaseDuration * 0.55f));
-        if (!pressed) releaseElapsed = Mathf.Min(releaseDuration, releaseElapsed + dt);
+            dt / Mathf.Max(0.01f, pressed ? pressDuration * 1.2f : releaseDuration * 1.1f));
+        if (!pressed) releaseElapsed = Mathf.Min(releaseDuration, releaseElapsed + dt / 1.65f);
 
         if (face != null && (oldSelection != selectionMotion ||
             oldPress != pressMotion || oldRelease != releaseElapsed))
@@ -212,7 +212,7 @@ public class TitleButtonAnimation : MonoBehaviour,
         else hasPreviousGeometry = false;
 
         if (selected && selectionBurst != null && visible)
-            burstElapsed = Mathf.Min(burstElapsed + dt, burstDuration);
+            burstElapsed = Mathf.Min(burstElapsed + dt / 1.4f, burstDuration);
 
         UpdateDecorations(visible);
     }
@@ -415,7 +415,7 @@ public class TitleButtonAnimation : MonoBehaviour,
     public void PlaySubmitFeedback()
     {
         if (button == null || !button.IsInteractable()) return;
-        submitRemaining = 0.09f;
+        submitRemaining = 0.13f;
         SetPressed(true);
         // A keyboard submit can invoke the existing click action immediately.
         // Give it the same instant physical feedback as a pointer press.
