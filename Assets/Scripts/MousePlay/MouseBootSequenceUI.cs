@@ -292,10 +292,10 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         float shift = hasArtist ? 0f : 18f;
         return new[]
         {
-            hasJacket ? SongIntroSlot(800f, 282f + shift, 320f, 320f) : Rect.zero,
-            SongIntroSlot(360f, (hasJacket ? 614f : 474f) + shift, 1200f, 76f),
-            SongIntroSlot(660f, (hasJacket ? 696f : 552f) + shift, 600f, 38f),
-            hasArtist ? SongIntroSlot(560f, hasJacket ? 738f : 594f, 800f, 32f) : Rect.zero
+            hasJacket ? SongIntroSlot(746f, 225f + shift, 428f, 428f) : Rect.zero,
+            SongIntroSlot(360f, (hasJacket ? 666f : 474f) + shift, 1200f, 74f),
+            SongIntroSlot(660f, (hasJacket ? 746f : 552f) + shift, 600f, 42f),
+            hasArtist ? SongIntroSlot(560f, hasJacket ? 792f : 598f, 800f, 32f) : Rect.zero
         };
     }
 
@@ -303,6 +303,47 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
     {
         return new Rect(x / 1920f, 1f - (top + height) / 1080f,
             width / 1920f, height / 1080f);
+    }
+
+    private static void BuildSongIntroJacket(Transform stage,Rect slot,Sprite artwork)
+    {
+        if(artwork==null)return;
+        var well=RuruConsoleUI.Region(stage,"TrackIntroductionJacket",
+            slot.xMin,slot.yMin,slot.xMax,slot.yMax);
+        var frame=SongSelectAuthoredArt.Layer(well,"JacketFrame",
+            Resources.Load<Sprite>("RuruArt/UI/SongSelect/08_Jacket_Selected"),Vector2.zero,Vector2.one);
+        if(frame!=null)frame.preserveAspect=true;
+        // 428px frame with a 75% aperture retains the previous 320px jacket.
+        float inset=frame!=null?.125f:0f;
+        var jacket=RuruConsoleUI.Region(well,"JacketArtwork",
+            inset,inset,1f-inset,1f-inset).gameObject.AddComponent<Image>();
+        jacket.sprite=artwork;
+        jacket.preserveAspect=true;
+        jacket.raycastTarget=false;
+    }
+
+    private static void StyleSongIntroText(TMP_Text label,float minimum)
+    {
+        // Paperlogy 7Bold already has bold outlines. Use high contrast without
+        // synthetic bold or a blurred shadow over the song illustration.
+        label.fontStyle=FontStyles.Normal;
+        label.fontWeight=FontWeight.Regular;
+        label.enableWordWrapping=false;
+        label.fontSizeMin=minimum;
+        label.color=new Color32(252,242,239,255);
+        var mat=label.fontMaterial;
+        if(mat!=null)
+        {
+            if(mat.HasProperty("_FaceDilate"))mat.SetFloat("_FaceDilate",0f);
+            if(mat.HasProperty("_OutlineWidth"))mat.SetFloat("_OutlineWidth",.10f);
+            if(mat.HasProperty("_OutlineColor"))mat.SetColor("_OutlineColor",new Color32(36,29,52,255));
+            mat.DisableKeyword("UNDERLAY_ON");
+            mat.DisableKeyword("UNDERLAY_INNER");
+            mat.DisableKeyword("GLOW_ON");
+            mat.EnableKeyword("OUTLINE_ON");
+        }
+        label.UpdateMeshPadding();
+        label.SetMaterialDirty();
     }
 
     private IEnumerator ShowSongIntroduction(MouseModeChartAsset chart)
@@ -340,7 +381,7 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
             Rect spriteRect = chart.backgroundImage.rect;
             cover.aspectRatio = spriteRect.width / Mathf.Max(1f, spriteRect.height);
             var scrim = RuruConsoleUI.Strip(songIntroRoot, "TrackIntroductionDim", 0f, 0f, 1f, 1f,
-                new Color(0f, 0f, 0f, .70f));
+                new Color(0f, 0f, 0f, .82f));
             scrim.raycastTarget = false;
         }
 
@@ -350,37 +391,31 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         group.blocksRaycasts = false;
         group.alpha = 0f;
 
-        bool hasJacket = chart.songSelectJacket != null;
+        Sprite selectedArtwork=MouseModeSongSelection.DisplayJacket(chart);
+        bool hasJacket = selectedArtwork != null;
         bool hasArtist = ShouldShowSongIntroArtist(chart.artist);
         Rect[] layout = SongIntroLayout(hasJacket, hasArtist);
-        if (hasJacket)
-        {
-            Rect a = layout[0];
-            var jacket = RuruConsoleUI.Region(stage, "TrackIntroductionJacket",
-                a.xMin, a.yMin, a.xMax, a.yMax).gameObject.AddComponent<Image>();
-            jacket.sprite = chart.songSelectJacket;
-            jacket.preserveAspect = true;
-            jacket.raycastTarget = false;
-        }
+        if(hasJacket)BuildSongIntroJacket(stage,layout[0],selectedArtwork);
 
         string title = MouseModeSongSelection.DisplayTitle(chart);
         if (string.IsNullOrWhiteSpace(title)) title = chart.name;
         Rect titleRect = layout[1];
         var titleLabel = RuruConsoleUI.Text(stage, "TrackIntroductionTitle",
             title, titleRect.xMin, titleRect.yMin, titleRect.xMax, titleRect.yMax,
-            58f, RuruConsoleUI.Paper, TextAlignmentOptions.Center);
-        titleLabel.enableWordWrapping = false;
-        titleLabel.fontSizeMin = 28f;
+            60f, RuruConsoleUI.Paper, TextAlignmentOptions.Center);
+        StyleSongIntroText(titleLabel,32f);
         Rect levelRect = layout[2];
-        RuruConsoleUI.Text(stage, "TrackIntroductionLevel", "Lv. " + chart.data.level,
+        var levelLabel=RuruConsoleUI.Text(stage, "TrackIntroductionLevel", "Lv. " + chart.data.level,
             levelRect.xMin, levelRect.yMin, levelRect.xMax, levelRect.yMax,
-            32f, RuruConsoleUI.Lilac, TextAlignmentOptions.Center);
+            38f, RuruConsoleUI.Paper, TextAlignmentOptions.Center);
+        StyleSongIntroText(levelLabel,28f);
         if (hasArtist)
         {
             Rect artistRect = layout[3];
-            RuruConsoleUI.Text(stage, "TrackIntroductionArtist", chart.artist.Trim(),
+            var artistLabel=RuruConsoleUI.Text(stage, "TrackIntroductionArtist", chart.artist.Trim(),
                 artistRect.xMin, artistRect.yMin, artistRect.xMax, artistRect.yMax,
-                22f, RuruConsoleUI.Muted, TextAlignmentOptions.Center);
+                28f, RuruConsoleUI.Paper, TextAlignmentOptions.Center);
+            StyleSongIntroText(artistLabel,22f);
         }
 
         float enter = Mathf.Max(0f, songIntroEnterSeconds);

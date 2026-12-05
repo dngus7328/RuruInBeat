@@ -173,12 +173,35 @@ public sealed class RuruFlowPolishEditModeTests
         }
         if (hasJacket)
         {
-            Assert.AreEqual(320f, slots[0].width * 1920f, .01f);
-            Assert.AreEqual(320f, slots[0].height * 1080f, .01f);
+            Assert.AreEqual(428f, slots[0].width * 1920f, .01f);
+            Assert.AreEqual(428f, slots[0].height * 1080f, .01f);
         }
         else Assert.AreEqual(Rect.zero, slots[0]);
         if (!hasArtist) Assert.AreEqual(Rect.zero, slots[3]);
         Assert.AreEqual(.5f, (slots[first].yMax + slots[last].yMin) * .5f, .035f);
+    }
+
+    [Test]
+    public void SongIntroductionReusesOriginalSelectedJacketFrame()
+    {
+        var type=RuntimeType("MouseBootSequenceUI");
+        var build=type.GetMethod("BuildSongIntroJacket",BindingFlags.Static|BindingFlags.NonPublic);
+        Assert.IsNotNull(build);
+        var host=new GameObject("IntroArtTest",typeof(RectTransform));
+        try
+        {
+            var jacket=UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image2/SongJaket/Lemon_Soda_J.png");
+            Assert.IsNotNull(jacket);
+            build.Invoke(null,new object[]{host.transform,new Rect(.3f,.3f,.4f,.4f),jacket});
+            var frame=host.transform.Find("TrackIntroductionJacket/JacketFrame").GetComponent("Image");
+            var art=host.transform.Find("TrackIntroductionJacket/JacketArtwork").GetComponent("Image");
+            Assert.AreEqual("Assets/Resources/RuruArt/UI/SongSelect/08_Jacket_Selected.png",
+                UnityEditor.AssetDatabase.GetAssetPath(frame.GetType().GetProperty("sprite").GetValue(frame) as Sprite));
+            Assert.AreSame(jacket,art.GetType().GetProperty("sprite").GetValue(art));
+            Assert.IsFalse((bool)frame.GetType().GetProperty("raycastTarget").GetValue(frame));
+            Assert.IsFalse((bool)art.GetType().GetProperty("raycastTarget").GetValue(art));
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
     }
 
     [TestCase(0f,true,true,true,false)]
