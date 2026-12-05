@@ -727,3 +727,6 @@
 
 ## 2026-12-06 / SONG-SEARCH-IME-LIVE-LABEL
 - 사용자 요청: 곡명 검색창에서 다음 글자 입력 전 현재 조합 중인 글자를 표시, 다른 언어도 동일 적용. 기준 main ba7b2ba6dc21e9373ea6cc625c968f3297abaf6d. AGENTS/인덱스/변경표/인계/UI 명세, 실제 SongSelectBrowseUI/SongSelectMenuUI, TMP 3.0.7 소스의 compositionString/ForceLabelUpdate/UpdateLabel 확인. LateUpdate에서 실제 입력 모듈의 compositionString(없으면 Input.compositionString)과 확정 문자열 변화를 언어 구분 없이 감지, 기존 글리프 준비 및 TMP 자체 ForceLabelUpdate 호출. 조합문을 field.text에 직접 삽입하지 않고 기존 캐럿/선택/검색 필터/곡 선택/미리듣기/씬 배치 유지. 검색 결과 자체는 확정 문자 기준 유지라는 제작 판단. 수정 1b324a113d6bb121bfa9694498e71fd5b99eb0e9, 회귀 14사례(한글 자모, 일본어 가나·한자 변환, 영문, 중국어 조합 상태, 혼합 언어, 취소·변화 없음) de7b488e2591aa31a5e5668b3bd7cc94a48ff531 main 반영. 상태 비교 독립 검사 및 소스 대조; 실제 Windows IME/글리프·Unity 컴파일/렌더 NOT_RUN. 중국어 UI/검색 별칭 신규 추가는 범위 아님. 다음: 실제 각 언어 마지막 조합문, 취소/백스페이스/중간 입력/포커스 검수.
+
+## 2026-12-06 / TRANSITION-ANIMATION-ONLY-PACING
+- 사용자 정정: 씬 전환 애니메이션 부분만 느리게. 기준 main e190004c4c463597b7908670f7ee0a71f8e50745, AGENTS/인덱스/변경표/인계/모션 및 SceneLoadingTransition 실제 확인. 기존 색면 이동 .36~.65초 유지, 효과 OFF의 단색 페이드만 원래 .12초로 복원(제작 판단). 로딩 준비/활성화 즉시 진행 및 중복 입력 차단, 게임 암전 인계 .20초, 음악/카운트다운/다른 모션 불변. 수정 9dbe39fb4be221c1a51eeb145b87c0ddfdedae04 main. 코드 차이 정적 검수, Unity 실행/체감 NOT_RUN. 별도 가짜 로딩 대기 추가 없음.
