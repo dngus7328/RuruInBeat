@@ -181,7 +181,7 @@ public sealed class MouseSixSongScenePlayModeTests
                 Assert.Less(corners[2].x,plateCorners[0].x,row+" knob/value collision");
             }
             var fillImage=slider.fillRect.GetComponent<UnityEngine.UI.Image>();
-            Assert.That(slider.fillRect.rect.width,Is.EqualTo(400f).Within(.1f),row);
+            Assert.That(slider.fillRect.rect.width,Is.EqualTo(597f).Within(.1f),row);
             slider.SetValueWithoutNotify(slider.maxValue);
             Assert.That(fillImage.fillAmount,Is.EqualTo(1f).Within(.001f),row);
             slider.SetValueWithoutNotify(previous);
@@ -190,6 +190,24 @@ public sealed class MouseSixSongScenePlayModeTests
             Assert.IsFalse(((Behaviour)sound.Find(row+"/ValueText").GetComponent("TextMeshProUGUI")).enabled,row);
             Assert.IsFalse(((Behaviour)sound.Find(row+"/UnitText").GetComponent("TextMeshProUGUI")).enabled,row);
         }
+        // The real scene uses a centered 1200px content column only on pages
+        // without the gameplay preview. Verify actual runtime rectangles.
+        void AssertColumn(string path,float x,float width)
+        {
+            var rect=content.Find(path) as RectTransform;
+            Assert.NotNull(rect,path);
+            Assert.That(rect.anchoredPosition.x,Is.EqualTo(x).Within(.1f),path);
+            Assert.That(rect.sizeDelta.x,Is.EqualTo(width).Within(.1f),path);
+        }
+        foreach(string row in rows) AssertColumn("SoundPage/"+row,528f,1200f);
+        foreach(string row in new[]{"WindowModeRow","ResolutionRow","VSyncRow","FrameRateRow"})
+            AssertColumn("DisplayPage/"+row,528f,1200f);
+        AssertColumn("ControlPage/MouseControlGuide",528f,1200f);
+        AssertColumn("EtcPage/ResetDivider",528f,1200f);
+        AssertColumn("EtcPage/ResetControlsButton",1408f,300f);
+        AssertColumn("GamePage/TimingRow",434f,937f);
+        AssertColumn("GamePage/NoteSpeedRow",434f,937f);
+        AssertColumn("GamePage/SettingsPlayPreview/PreviewFrame",1397f,498f);
         string[] pages={"SoundPage","GamePage","DisplayPage","ControlPage","EtcPage"};
         string[] tabs={"SoundButton","GameButton","DisplayButton","ControlButton","EtcButton"};
         for(int i=0;i<tabs.Length;i++)
