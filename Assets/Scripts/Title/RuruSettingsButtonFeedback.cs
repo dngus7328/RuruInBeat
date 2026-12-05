@@ -122,6 +122,13 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
             Color color=RuruStoryLibraryUI.EpisodeRowTint(visible.name);
             if(face.color!=color)face.color=color;
         }
+        var visibleFace=face.overrideSprite!=null?face.overrideSprite:face.sprite;
+        if(visibleFace!=null&&(visibleFace.name.StartsWith("02_Action_")||visibleFace.name.StartsWith("C04_Action_")))
+        {
+            bool dark=visibleFace.name.EndsWith("_Selected")||visibleFace.name.EndsWith("_Pressed");
+            foreach(var label in button.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                if(label.name!="ShortcutKey"&&label.color!=(dark?RuruConsoleUI.Paper:RuruConsoleUI.Ink))label.color=dark?RuruConsoleUI.Paper:RuruConsoleUI.Ink;
+        }
         if(StateSprite(face.sprite,"Normal")!=null)
         {
             face.canvasRenderer.SetColor(Color.white);
