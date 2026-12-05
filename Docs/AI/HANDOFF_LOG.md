@@ -565,3 +565,7 @@
 
 ## 2026-12-05 / SETTINGS-CENTER-MAIN-MERGE
 - 사용자 명시 승인으로 PR #75 (3f1799014dbfd0d5ded704e45a3cdd82bca6ae09)를 main e536027ac40a7288c2574487ee1f4c86179f24d9에 병합. 병합 커밋 5c2490f72c33d9a6b98f10eb936cf62323f410ba. PR 병합 및 main 코드 blob 5f8e00363ac2afd87c0b98ca6214edea55d8ddb7 확인. 기존 게임 탭 미리보기 유지, 비게임 탭 중앙 정렬 반영. 병합 시 CI 47529750479 및 47529750554 진행 중으로 Unity 실행 및 실제 화면 검수 미확정. 다음 작업은 CI 결과와 실제 3언어 설정 화면 확인.
+
+
+## 2026-12-05 / SONG-SELECT-MINIMAL-ALPHA-PACK
+- 사용자 지적: 투명하지 않은 이미지 및 불필요한 부품. 기준 main e536027ac40a7288c2574487ee1f4c86179f24d9, 직전 인계와 기존 선곡 명세 유지. 실제 이전 ReferenceUI ZIP 검사: 검은 불투명 placeholder 3개, RGB 확인 이미지 2개, 중복 상태 및 크기별 자산 포함. 기존 원본 조형 유지하며 상하단 하프톤 통합, 공용 드롭다운/비선택 프레임 재사용, 상태별 PNG 제거(런타임 tint/전환), 탐색 버튼 외부 잔상 제거. RuruInBeat_UI_12_Transparent.zip에 개별 RGBA PNG 12종만 포함. 모든 파일 alpha0/255 존재 및 alpha0 RGB=0, 정사각형 창 404×404/304×304 전 픽셀 RGBA=0, ZIP 무결성 PASS; 체크무늬 합성 별도 PNG 직접 시각 확인. 이전 화살표는 다음 화살표 좌우 반전, 비선택 프레임은 동일 비율 스케일 사용이라는 제작 판단. Unity 동작/실제 원화/TMP 검수 NOT_RUN, 코드/씬/에셋 변경 없음.
