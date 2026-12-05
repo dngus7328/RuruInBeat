@@ -101,6 +101,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private readonly Rect[] carouselFrom=new Rect[CarouselSlots], carouselTo=new Rect[CarouselSlots];
     private float carouselMotion=1f;
     private bool carouselInitialized;
+    private int carouselStep;
     private Image carouselLevelPlate;
     public int SongIndexForSlot(int slot)
     {
@@ -1155,6 +1156,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if (index < 0 || index >= matchedSongs.Count ||
             gameLaunchInProgress) return;
 
+        carouselStep=CarouselActive?index-selectedIndex:0;
         if(selectedIndex!=index)RuruSfx.Play(RuruSfx.Cue.Click);
         selectedIndex = index;
         pageIndex = selectedIndex / PageSize;
@@ -1368,8 +1370,13 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             carouselEntries[slot]=entry;
             carouselTo[slot]=CarouselBounds(slot);
             int previous=entry!=null?Array.IndexOf(old,entry):-1;
-            // A newly entering card begins just outside its destination.
             carouselFrom[slot]=carouselInitialized&&previous>=0?poses[previous]:carouselTo[slot];
+            if(carouselInitialized&&previous<0&&valid&&Mathf.Abs(carouselStep)==1)
+            {
+                Rect incoming=carouselTo[slot];
+                incoming.x=carouselStep>0?1920f:-incoming.width;
+                carouselFrom[slot]=incoming;
+            }
             if(authoredRowArt[slot]!=null)
             {
                 var cover=entry!=null?entry.jacket:null;
@@ -1380,7 +1387,10 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             }
             if(authoredRowMarkers[slot]!=null)authoredRowMarkers[slot].enabled=valid;
         }
-        carouselMotion=changed&&carouselInitialized&&RuruMenuMotion.Effects?0:1;
+        // Sort/filter and distant jumps snap as a group; only adjacent
+        // browsing animates, so unrelated reordered jackets cannot cross.
+        carouselMotion=changed&&carouselInitialized&&Mathf.Abs(carouselStep)==1&&RuruMenuMotion.Effects?0:1;
+        carouselStep=0;
         carouselInitialized=true;TickCarousel(0);
         if(trackButtons[CarouselCenterSlot]!=null)trackButtons[CarouselCenterSlot].transform.SetAsLastSibling();
         browseUI?.RaiseCarouselControls();
@@ -1764,6 +1774,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             {
                 // A focused filter closes first; search typing is excluded above.
                 if(browseUI==null||!browseUI.TryCloseFilterPanel())PlaySelected();
+                return;
+            }
+            if(CarouselActive&&browseUI!=null&&browseUI.FilterOpen)
+            {
+                if(Input.GetKeyDown(KeyCode.Escape))browseUI.TryCloseFilterPanel();
                 return;
             }
             if (Input.GetKeyDown(KeyCode.F2)) CycleSort();

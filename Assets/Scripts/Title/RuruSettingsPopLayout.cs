@@ -34,6 +34,32 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
     private static readonly string[] Pages = {"SoundPage","GamePage","DisplayPage","ControlPage","EtcPage"};
     private static readonly string[] TabKeys = {"사운드","게임","화면","조작","기타"};
     private RectTransform stage, panel;
+    private TMP_Text titleCaption;
+    private bool titleLayoutApplied;
+    private Vector2 appliedTitleCenter, appliedTitleSize;
+    private float appliedTitleRotation, appliedTitleFontSize;
+
+    internal void SetTitleLayout(Vector2 center,Vector2 size,float rotation,float fontSize)
+    {
+        if(titleCaption==null)return;
+        size=new Vector2(Mathf.Max(32f,size.x),Mathf.Max(32f,size.y));
+        rotation=Mathf.Clamp(rotation,-15f,15f);
+        fontSize=Mathf.Max(24f,fontSize);
+        if(titleLayoutApplied && center==appliedTitleCenter && size==appliedTitleSize &&
+            Mathf.Approximately(rotation,appliedTitleRotation) &&
+            Mathf.Approximately(fontSize,appliedTitleFontSize))return;
+        var rt=titleCaption.rectTransform;
+        rt.pivot=new Vector2(.5f,.5f);
+        rt.sizeDelta=size;
+        rt.anchoredPosition=new Vector2(center.x,-center.y);
+        rt.localRotation=Quaternion.Euler(0f,0f,rotation);
+        titleCaption.fontSizeMin=24f;
+        titleCaption.fontSizeMax=fontSize;
+        titleCaption.fontSize=fontSize;
+        appliedTitleCenter=center; appliedTitleSize=size;
+        appliedTitleRotation=rotation; appliedTitleFontSize=fontSize;
+        titleLayoutApplied=true;
+    }
     private GameObject resetPopup;
     private readonly List<ValueReadout> readouts=new List<ValueReadout>();
     private sealed class ValueReadout
@@ -154,7 +180,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
 
     // Reuses the real SettingsPanel and its window. No new scene, save data or BGM.
     public static RuruSettingsPopLayout Apply(SettingsCategoryController.CategoryItem[] items,
-        TitleMenuController title)
+        TitleMenuController title,SettingsCategoryController owner)
     {
         var root=PanelOf(items);
         if(root==null)return null;
@@ -185,14 +211,9 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
         Art(chrome,"BottomPanel","05_BottomPanel",1207,1015,713,65);
         Art(chrome,"Halftone","06_Halftone",0,0,1920,1080);
         Art(chrome,"Header","07_Header",164,0,772,168);
-        var titleCaption=Label(chrome,"Title","설정",212,12,474,110,92,Ink,TextAlignmentOptions.Center);
-        InsetCenteredCaption(titleCaption);
-        // Match the measured rising edge of 07_Header (about 5.3 degrees).
-        // Rotate about the caption's existing visual center, not its top-left.
-        var titleRect=titleCaption.rectTransform;
-        titleRect.pivot=new Vector2(.5f,.5f);
-        titleRect.anchoredPosition=new Vector2(449f,-67f);
-        titleRect.localRotation=Quaternion.Euler(0f,0f,5.3f);
+        layout.titleCaption=Label(chrome,"Title","설정",0,0,32,32,24,Ink,TextAlignmentOptions.Center);
+        InsetCenteredCaption(layout.titleCaption);
+        owner.ApplyTitleLayout(layout);
         Art(chrome,"Footer","20_Footer",1317,934,584,118);
         Label(chrome,"BackHint","esc를 누르면 돌아갑니다.",1440,966,405,52,30,Paper,TextAlignmentOptions.Center,false);
 
