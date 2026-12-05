@@ -138,6 +138,12 @@ public sealed class MouseTutorialController : MonoBehaviour
     private TextMeshProUGUI dialogueText;
     private RuruDialogueTools dialogueTools;
     private static bool retryPracticeOnly;
+    private static bool requestedStoryFreeReplay;
+    private bool storyFreeReplay;
+    public static void RequestStoryFreeReplay(bool enabled=true){requestedStoryFreeReplay=enabled;}
+    public static bool ConsumeStoryFreeReplay(){bool requested=requestedStoryFreeReplay;requestedStoryFreeReplay=false;return requested;}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetReplayRequest(){requestedStoryFreeReplay=false;retryPracticeOnly=false;}
     public static void RequestPracticeRetry(bool enabled=true){retryPracticeOnly=enabled;}
     private bool allStepsPassed;
     private bool enteringPractice;
@@ -256,7 +262,11 @@ public sealed class MouseTutorialController : MonoBehaviour
         LoadStoryData();
         BuildDialogue();
         BuildGuide();
-        if(retryPracticeOnly){retryPracticeOnly=false;ShowOpening();SkipOpening();}
+        storyFreeReplay=ConsumeStoryFreeReplay();
+        bool practiceRetry=retryPracticeOnly;
+        retryPracticeOnly=false;
+        if(storyFreeReplay)BeginPractice();
+        else if(practiceRetry){ShowOpening();SkipOpening();}
         else ShowOpening();
     }
 
@@ -583,8 +593,11 @@ public sealed class MouseTutorialController : MonoBehaviour
         hasPreviousPosition = false;
         guideRoot.SetActive(true);
         UpdateGuide();
-        BuildMovementProfile();
-        profileWindow.gameObject.SetActive(true);
+        if(!storyFreeReplay)
+        {
+            BuildMovementProfile();
+            profileWindow.gameObject.SetActive(true);
+        }
         pinoController.SetTutorialFreeMovement(true);
 
         var lines = new List<StoryLine>();
@@ -595,8 +608,8 @@ public sealed class MouseTutorialController : MonoBehaviour
         lines.Add(new StoryLine { speaker = "피노", expression = 2, text = "좋아! 이 신호만으로도 어떻게든 해 보자!" });
         int lineIndex = 0;
         float visible = 0f, autoWait = 0f;
-        bool auto = false, lineFinished = false, dialogueDone = false;
-        ShowProfileLine(lines[0]);
+        bool auto = false, lineFinished = false, dialogueDone = storyFreeReplay;
+        if(!dialogueDone)ShowProfileLine(lines[0]);
         bool previousFrameValid = false;
         while (!changingScene && !completed)
         {
@@ -663,7 +676,7 @@ public sealed class MouseTutorialController : MonoBehaviour
             yield return null;
         }
         pinoController.SetTutorialFreeMovement(false);
-        profileWindow.gameObject.SetActive(false);
+        if(profileWindow!=null)profileWindow.gameObject.SetActive(false);
         movementPreludeActive = false;
         if (changingScene || completed) yield break;
         movementPreludeDone = true;
@@ -675,10 +688,10 @@ public sealed class MouseTutorialController : MonoBehaviour
         yield return null;
     }
 
-    public const float MovementProfileWidth = 640f;
-    public const float MovementProfileHeight = 156f;
-    public const float MovementProfileDiameter = 112f;
-    public const float MovementProfileBodySize = 30f;
+    public const float MovementProfileWidth = 736f;
+    public const float MovementProfileHeight = 180f;
+    public const float MovementProfileDiameter = 129f;
+    public const float MovementProfileBodySize = 32f;
 
     private void BuildMovementProfile()
     {
@@ -708,11 +721,11 @@ public sealed class MouseTutorialController : MonoBehaviour
         profileDisc = Sprite.Create(profileDiscTexture,new Rect(0,0,size,size),new Vector2(.5f,.5f));
         const float w = MovementProfileWidth, h = MovementProfileHeight, diameter = MovementProfileDiameter;
         float bottom=(h-diameter)*.5f;
-        var rim = RuruConsoleUI.Region(profileWindow,"ProfileRim",10f/w,(bottom-8f)/h,142f/w,(bottom+diameter+12f)/h);
+        var rim = RuruConsoleUI.Region(profileWindow,"ProfileRim",11.5f/w,(bottom-9f)/h,163.5f/w,(bottom+diameter+14f)/h);
         var rimImage = AddImage(rim,Color.white,false);
         rimImage.sprite=Resources.Load<Sprite>("RuruArt/UI/Tutorial/T03_ProfileRing");
         rimImage.preserveAspect=true;
-        var crop = RuruConsoleUI.Region(profileWindow,"CircularMask",18f/w,bottom/h,(18f+diameter)/w,(bottom+diameter)/h);
+        var crop = RuruConsoleUI.Region(profileWindow,"CircularMask",20.7f/w,bottom/h,(20.7f+diameter)/w,(bottom+diameter)/h);
         var disc = AddImage(crop,RuruDialogueLayout.Cream,false); disc.sprite=profileDisc;
         crop.gameObject.AddComponent<Mask>().showMaskGraphic=true;
         var portrait = AddRect("OriginalPinoExpression",crop,new Vector2(.5f,.5f),new Vector2(.5f,.5f));
@@ -722,16 +735,16 @@ public sealed class MouseTutorialController : MonoBehaviour
         var nameplate=RuruConsoleUI.Strip(profileWindow,"ProfileNameplate",.23f,.79f,.42f,1.03f,Color.white);
         nameplate.sprite=Resources.Load<Sprite>("RuruArt/UI/Tutorial/T05_Nameplate");
         var speaker=RuruConsoleUI.Text(profileWindow,"Speaker",RuruLocale.Speaker("피노"),.26f,.81f,.38f,1.01f,24f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
-        speaker.enableAutoSizing=false;
-        // Keep the portrait and text columns intact; use the former footer
-        // as breathing room for the longest existing Korean sentence.
-        profileText=RuruConsoleUI.Text(profileWindow,"Speech","",150f/w,12f/h,620f/w,111f/h,MovementProfileBodySize,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
+        StyleTutorialText(speaker,26f,22f);
+        profileText=RuruConsoleUI.Text(profileWindow,"Speech","",180f/w,23f/h,700f/w,122f/h,MovementProfileBodySize,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
+        StyleTutorialText(profileText,MovementProfileBodySize,22f);
         profileText.enableAutoSizing=false;
         profileText.enableWordWrapping=false;
         profileText.richText=false;
         profileText.overflowMode=TextOverflowModes.Overflow;
-        profileHint=RuruConsoleUI.Text(profileWindow,"ContinueHint","",240f/w,116f/h,620f/w,146f/h,20f,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineRight);
-        profileHint.enableAutoSizing=false;
+        profileHint=RuruConsoleUI.Text(profileWindow,"ContinueHint","",310f/w,126f/h,700f/w,148f/h,22f,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineRight);
+        StyleTutorialText(profileHint,22f,18f);
+        profileHint.enableAutoSizing=true;
         profileHint.richText=false;
         profileWindow.gameObject.SetActive(false);
     }
@@ -746,8 +759,9 @@ public sealed class MouseTutorialController : MonoBehaviour
         if(sprite!=null)
         {
             Vector4 placement=RuruDialogueLayout.PinoProfilePlacement(expression,sprite.rect.size);
-            profilePortrait.rectTransform.sizeDelta=new Vector2(placement.x,placement.y);
-            profilePortrait.rectTransform.anchoredPosition=new Vector2(placement.z,placement.w);
+            float scale=MovementProfileDiameter/112f;
+            profilePortrait.rectTransform.sizeDelta=new Vector2(placement.x,placement.y)*scale;
+            profilePortrait.rectTransform.anchoredPosition=new Vector2(placement.z,placement.w)*scale;
         }
         SetMovementProfileSpeech(RuruLocale.Translate(line.text??""));
     }
@@ -784,7 +798,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         RuruConsoleUI.EnsureGlyphs(profileText.font,speech);
         Canvas.ForceUpdateCanvases();
         var rect=profileText.rectTransform.rect;
-        float width=rect.width>30f?rect.width-2f:468f;
+        float width=rect.width>30f?rect.width-2f:518f;
         float height=rect.height>30f?rect.height-2f:97f;
         string wrapped=speech;
         // Japanese uses TMP line-breaking rules rather than the Korean
@@ -792,7 +806,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         if(RuruLocale.Current==SongSelectLanguage.Japanese)
         {
             profileText.enableWordWrapping=true;
-            for(float size=MovementProfileBodySize;size>=20f;size-=1f)
+            for(float size=MovementProfileBodySize;size>=22f;size-=1f)
             {
                 profileText.fontSize=size;
                 if(profileText.GetPreferredValues(speech,width,32767f).y<=height)break;
@@ -805,7 +819,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         profileText.enableWordWrapping=false;
         // Prefer the existing 30pt body. Reduce only when actual measured
         // line count/height requires it, never truncate a story line.
-        for(float size=MovementProfileBodySize;size>=20f;size-=1f)
+        for(float size=MovementProfileBodySize;size>=22f;size-=1f)
         {
             profileText.fontSize=size;
             Func<string,float> measure=value=>profileText.GetPreferredValues(value,32767f,32767f).x;
@@ -1078,6 +1092,11 @@ public sealed class MouseTutorialController : MonoBehaviour
     private void ShowClosingDialogue()
     {
         if (changingScene || dialogueOverlay == null) return;
+        if(storyFreeReplay&&CanExitPractice)
+        {
+            GoToSongSelect();
+            if(changingScene)return;
+        }
         var background = dialogueOverlay.GetComponent<Image>();
         if (background != null)
         {
@@ -1096,6 +1115,18 @@ public sealed class MouseTutorialController : MonoBehaviour
         // Practice separates the opening and closing story episodes.
         dialogueTools.BeginHistorySection();
         dialogueTools.SetSkipAllowed(true);
+        if(storyFreeReplay)
+        {
+            SetSpeaker("");
+            RuruDialogueLayout.UpdateSpeakerNameplate(speakerText);
+            luluPortrait.gameObject.SetActive(false);
+            pinoPortrait.gameObject.SetActive(false);
+            if(openingBackdrop!=null)openingBackdrop.enabled=false;
+            RuruLocale.Render(dialogueText,CanExitPractice?"곡 선택":"다시 연습");
+            dialogueText.maxVisibleCharacters=int.MaxValue;
+            ShowClosingActions();
+            return;
+        }
         if(!allStepsPassed)
         {
             SetSpeaker("루루");
@@ -1138,13 +1169,15 @@ public sealed class MouseTutorialController : MonoBehaviour
             var prompt=RuruConsoleUI.Region(overlay.transform,"Prompt",.23f,.28f,.77f,.74f);
             var art=prompt.gameObject.AddComponent<Image>();
             art.sprite=RuruSettingsPopLayout.Asset("01_ConfirmPanel");art.color=Color.white;art.raycastTarget=false;
-            RuruConsoleUI.Text(prompt,"Question","튜토리얼을 건너뛸까요?",.07f,.55f,.93f,.77f,36f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
-            var description=RuruConsoleUI.Text(prompt,"Description","연습을 생략하고 곡 선택으로 이동합니다.",.07f,.30f,.93f,.55f,24f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
+            var question=RuruConsoleUI.Text(prompt,"Question","튜토리얼을 건너뛸까요?",.07f,.57f,.93f,.78f,48f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
+            StyleTutorialText(question,48f,32f);
+            var description=RuruConsoleUI.Text(prompt,"Description","연습을 생략하고 곡 선택으로 이동합니다.",.09f,.32f,.91f,.55f,32f,RuruConsoleUI.Ink,TextAlignmentOptions.Center);
+            StyleTutorialText(description,32f,24f);
             description.enableWordWrapping=true;
-            description.fontSizeMin=20f;
-            description.overflowMode=TextOverflowModes.Overflow;
-            var yes=RuruDialogueLayout.Action(prompt,"Confirm","건너뛰기",.12f,.46f,ConfirmPracticeSkip,out _);
-            var no=RuruDialogueLayout.Action(prompt,"Cancel","취소",.54f,.88f,ClosePracticeSkip,out _);
+            var yes=RuruDialogueLayout.Action(prompt,"Confirm","건너뛰기",.12f,.46f,ConfirmPracticeSkip,out var yesLabel);
+            var no=RuruDialogueLayout.Action(prompt,"Cancel","취소",.54f,.88f,ClosePracticeSkip,out var noLabel);
+            LayoutTutorialAction(yes,yesLabel,.12f,.46f,.105f,.275f,32f);
+            LayoutTutorialAction(no,noLabel,.54f,.88f,.105f,.275f,32f);
             practiceSkipButtons=new[]{yes,no};
         }
         guideWasVisibleBeforeSkip=guideRoot!=null&&guideRoot.activeSelf;
@@ -1193,15 +1226,16 @@ public sealed class MouseTutorialController : MonoBehaviour
     private void GoToSongSelect()
     {
         if (changingScene || !CanExitPractice) return;
-        changingScene = StoryFlow.Load(StoryTrigger.AfterTutorial, SongSelectScene);
+        changingScene = storyFreeReplay?SceneLoadingTransition.Load(SongSelectScene):StoryFlow.Load(StoryTrigger.AfterTutorial, SongSelectScene);
     }
 
     private void RepeatTutorial()
     {
         if (changingScene) return;
         retryPracticeOnly=true;
+        if(storyFreeReplay)RequestStoryFreeReplay();
         changingScene = SceneLoadingTransition.Load(TutorialScene);
-        if(!changingScene)retryPracticeOnly=false;
+        if(!changingScene){retryPracticeOnly=false;RequestStoryFreeReplay(false);}
     }
 
     private void ShowLiveFeedback(string message, float duration)
@@ -1231,10 +1265,10 @@ public sealed class MouseTutorialController : MonoBehaviour
             guideIcon.gameObject.SetActive(sprite!=null);
             // Reserve the same icon column even for the combined practice.
             float left=PracticeGuideTextStart;
-            guideBody.rectTransform.anchorMin=new Vector2(left,.25f);
-            guideBody.rectTransform.anchorMax=new Vector2(.965f,.64f);
-            guideTitle.rectTransform.anchorMin=new Vector2(left,.68f);
-            guideTitle.rectTransform.anchorMax=new Vector2(.965f,.94f);
+            guideBody.rectTransform.anchorMin=new Vector2(left,.30f);
+            guideBody.rectTransform.anchorMax=new Vector2(.95f,.64f);
+            guideTitle.rectTransform.anchorMin=new Vector2(left,.66f);
+            guideTitle.rectTransform.anchorMax=new Vector2(.95f,.82f);
             guideIconChapter=chapter;
         }
     }
@@ -1277,7 +1311,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         // Non-interactive, compact guidance; never change the gameplay CanvasScaler.
         RectTransform root = AddRect("TutorialGuide", transform, Vector2.right, Vector2.right);
         root.pivot = Vector2.right;
-        root.sizeDelta = new Vector2(560f,137f);
+        root.sizeDelta = new Vector2(640f,176f);
         root.anchoredPosition = new Vector2(-64f,64f);
         guideRoot = root.gameObject;
         var shade=AddRect("GuideShade",root,Vector2.zero,Vector2.one);
@@ -1290,23 +1324,70 @@ public sealed class MouseTutorialController : MonoBehaviour
         RectTransform iconArea=AddRect("ControlIcon",root,new Vector2(.048f,.15f),new Vector2(.192f,.765f));
         guideIcon=AddImage(iconArea,Color.white,false);
         guideIcon.preserveAspect=true;
-        guideTitle=AddLabel(AddRect("ChapterTitle",root,new Vector2(.29f,.68f),new Vector2(.965f,.94f)),23f,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineLeft);
-        guideTitle.fontSizeMin=19f;
-        guideBody=AddLabel(AddRect("ChapterDescription",root,new Vector2(.29f,.25f),new Vector2(.965f,.64f)),20f,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
+        guideTitle=AddLabel(AddRect("ChapterTitle",root,new Vector2(.29f,.66f),new Vector2(.95f,.82f)),28f,RuruConsoleUI.Ink,TextAlignmentOptions.MidlineLeft);
+        StyleTutorialText(guideTitle,28f,22f);
+        guideBody=AddLabel(AddRect("ChapterDescription",root,new Vector2(.29f,.30f),new Vector2(.95f,.64f)),26f,RuruConsoleUI.Ink,TextAlignmentOptions.TopLeft);
+        StyleTutorialText(guideBody,26f,21f);
         guideBody.enableWordWrapping=true;
-        guideBody.fontSizeMin=17f;
-        guideBody.overflowMode=TextOverflowModes.Truncate;
-        guideBody.characterSpacing=0f;
         guideBody.wordSpacing=2f;
-        guideBody.lineSpacing=5f;
-        var skipGuide=RuruDialogueLayout.Action(root,"PracticeSkip","스킵",.63f,.97f,RequestPracticeSkip,out var skipLabel);
-        skipLabel.fontSize=18f;skipLabel.fontSizeMin=16f;skipLabel.fontSizeMax=18f;
+        guideBody.lineSpacing=2f;
+        var skipGuide=RuruDialogueLayout.Action(root,"PracticeSkip","스킵",.65f,.95f,RequestPracticeSkip,out var skipLabel);
+        LayoutTutorialAction(skipGuide,skipLabel,.65f,.95f,.10f,.29f,23f);
         FitGuide();
         // The power mask is inside HUDLayer. Place the practice guide below
         // that layer so it opens with the playfield rather than over black.
         Transform hudLayer = transform.Find("HUDLayer");
         if (hudLayer != null) root.SetSiblingIndex(hudLayer.GetSiblingIndex());
         else root.SetAsLastSibling();
+    }
+
+    // Local styling only: do not modify other scenes or shared font materials.
+    private static void StyleTutorialText(TMP_Text label,float size,float minimum)
+    {
+        label.fontStyle=FontStyles.Normal;
+        label.fontWeight=FontWeight.Regular;
+        label.enableVertexGradient=false;
+        label.enableAutoSizing=true;
+        label.fontSize=size;
+        label.fontSizeMin=minimum;
+        label.fontSizeMax=size;
+        label.characterSpacing=0f;
+        label.margin=Vector4.zero;
+        label.overflowMode=TextOverflowModes.Overflow;
+        var mat=label.fontMaterial;
+        if(mat!=null)
+        {
+            if(mat.HasProperty("_FaceDilate"))mat.SetFloat("_FaceDilate",0f);
+            if(mat.HasProperty("_OutlineWidth"))mat.SetFloat("_OutlineWidth",0f);
+            mat.DisableKeyword("OUTLINE_ON");
+            mat.DisableKeyword("UNDERLAY_ON");
+            mat.DisableKeyword("UNDERLAY_INNER");
+            mat.DisableKeyword("GLOW_ON");
+        }
+        label.UpdateMeshPadding();
+        label.SetMaterialDirty();
+    }
+
+    private static void LayoutTutorialAction(Button button,TMP_Text label,float l,float r,float b,float t,float size)
+    {
+        var rt=(RectTransform)button.transform;
+        rt.anchorMin=new Vector2(l,b);
+        rt.anchorMax=new Vector2(r,t);
+        rt.offsetMin=rt.offsetMax=Vector2.zero;
+        var key=button.transform.Find("ShortcutKey") as RectTransform;
+        label.rectTransform.anchorMin=new Vector2(.13f,.12f);
+        label.rectTransform.anchorMax=new Vector2(key!=null?.60f:.82f,.88f);
+        label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
+        label.alignment=TextAlignmentOptions.Center;
+        StyleTutorialText(label,size,size*.76f);
+        if(key!=null)
+        {
+            key.anchorMin=new Vector2(.63f,.18f);
+            key.anchorMax=new Vector2(.83f,.82f);
+            key.offsetMin=key.offsetMax=Vector2.zero;
+            var keyText=key.GetComponentInChildren<TMP_Text>(true);
+            if(keyText!=null)StyleTutorialText(keyText,21f,16f);
+        }
     }
 
     private void FitGuide()
