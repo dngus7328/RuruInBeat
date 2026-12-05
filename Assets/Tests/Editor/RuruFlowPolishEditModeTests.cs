@@ -366,6 +366,27 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(expected,method.Invoke(null,new object[]{committed,composing,anchor}));
     }
 
+    [TestCase(1920f,1080f,16f,10f,172f,102f)]
+    [TestCase(1280f,720f,10.666667f,6.666667f,114.666667f,68f)]
+    [TestCase(2560f,1440f,21.333333f,13.333333f,229.333333f,136f)]
+    [TestCase(2560f,1080f,336f,10f,172f,102f)]
+    [TestCase(1024f,768f,8.533333f,101.333333f,91.733333f,54.4f)]
+    public void StoryBackGeometryUsesIdenticalFittedStage(float width,float height,float x,float y,float w,float h)
+    {
+        var type=RuntimeType("RuruConsoleUI");
+        float bx=(float)type.GetField("StoryBackX").GetRawConstantValue();
+        float by=(float)type.GetField("StoryBackY").GetRawConstantValue();
+        float bw=(float)type.GetField("StoryBackWidth").GetRawConstantValue();
+        float bh=(float)type.GetField("StoryBackHeight").GetRawConstantValue();
+        var method=type.GetMethod("StoryReferenceRect");
+        Assert.IsNotNull(method);
+        var rect=(Rect)method.Invoke(null,new object[]{new Vector2(width,height),new Rect(bx,by,bw,bh)});
+        Assert.AreEqual(x,rect.x,.001f);
+        Assert.AreEqual(y,rect.y,.001f);
+        Assert.AreEqual(w,rect.width,.001f);
+        Assert.AreEqual(h,rect.height,.001f);
+    }
+
     [TestCase(20f,20f,.18f)]
     [TestCase(100f,20f,.18f)]
     [TestCase(132f,20f,.59f)]
