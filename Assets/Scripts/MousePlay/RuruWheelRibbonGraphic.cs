@@ -65,6 +65,11 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     Mathf.Max(.01f, fadeDistance)));
         }
 
+        public static float ReadablePathOpacity(float alpha)
+        {
+            return Mathf.Clamp01(alpha * 1.35f);
+        }
+
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
@@ -109,9 +114,9 @@ namespace LuluInBeat.MouseMode.ChartSystem
             float visible = TrailVisibility(distance, head, fade);
             float hit = flash * (1f - Mathf.Clamp01(Mathf.Abs(distance - head) /
                 Mathf.Max(1f, halfWidth * 3.4f)));
-            Color ink = Color.Lerp(color, new Color(.12f, .10f, .16f), .70f);
+            Color ink = Color.Lerp(color, new Color(.10f, .08f, .14f), .88f);
             Color edge = Color.Lerp(color, new Color(1f, .95f, .80f), .25f + hit * .48f);
-            Color fill = Color.Lerp(color, new Color(.19f, .15f, .23f), .48f);
+            Color fill = Color.Lerp(color, new Color(.19f, .15f, .23f), .30f);
             Color middle = Color.Lerp(color, Color.white, .11f + hit * .24f);
             int index = vh.currentVertCount;
             for (int band = 0; band < Bands; band++)
@@ -123,13 +128,13 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 switch (mirror)
                 {
                     case 0: distanceFromCenter=halfWidth+aa; tone=ink; opacity=0f; break;
-                    case 1: distanceFromCenter=halfWidth; tone=ink; opacity=.90f; break;
-                    case 2: distanceFromCenter=halfWidth-border; tone=edge; opacity=.82f; break;
-                    case 3: distanceFromCenter=halfWidth*.50f; tone=fill; opacity=.48f; break;
-                    default: distanceFromCenter=0f; tone=middle; opacity=.53f+hit*.22f; break;
+                    case 1: distanceFromCenter=halfWidth; tone=ink; opacity=1f; break;
+                    case 2: distanceFromCenter=halfWidth-border; tone=edge; opacity=.98f; break;
+                    case 3: distanceFromCenter=halfWidth*.50f; tone=fill; opacity=.74f; break;
+                    default: distanceFromCenter=0f; tone=middle; opacity=.78f+hit*.22f; break;
                 }
                 if (band < Bands / 2) distanceFromCenter = -distanceFromCenter;
-                tone.a = color.a * opacity * visible;
+                tone.a = ReadablePathOpacity(color.a) * opacity * visible;
                 vh.AddVert(center + normal * distanceFromCenter, tone, Vector2.zero);
             }
             if (rowCount > 0)
