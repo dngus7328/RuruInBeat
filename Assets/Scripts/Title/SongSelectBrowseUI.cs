@@ -73,6 +73,7 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if (search != null && search.textViewport != null &&
             search.textViewport.GetComponent<RectMask2D>() == null)
             search.textViewport.gameObject.AddComponent<RectMask2D>();
+        if (menu.SceneLayoutBaked) ApplyAuthoredBrowseArtwork();
         BindRankControls();
         BindControls();
         SetLanguage(initialLanguage);
@@ -128,6 +129,47 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
             23,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
         emptyCaption.raycastTarget=false;
         BuildFilterPanel();
+    }
+
+    private void ApplyAuthoredBrowseArtwork()
+    {
+        if(searchBackground!=null)
+        {
+            var sprite=SongSelectAuthoredArt.Load("04_Search");
+            if(sprite!=null)
+            {
+                searchBackground.sprite=sprite;
+                searchBackground.type=Image.Type.Simple;
+                searchBackground.color=Color.white;
+                if(search!=null)
+                {
+                    SongSelectAuthoredArt.Caption(search.textComponent,44f,18f,RuruConsoleUI.Ink);
+                    SongSelectAuthoredArt.Caption(searchPlaceholder,44f,18f,RuruConsoleUI.Ink);
+                    search.caretColor=RuruConsoleUI.Ink;
+                    search.customCaretColor=true;
+                }
+            }
+        }
+        SongSelectAuthoredArt.ButtonFace(filterToggle,"05_Dropdown",false);
+        SongSelectAuthoredArt.ButtonFace(sortButton,"05_Dropdown",false);
+        if(SongSelectAuthoredArt.Load("05_Dropdown")!=null)
+        {
+            SongSelectAuthoredArt.Caption(filterToggleCaption,8f,23f,RuruConsoleUI.Ink);
+            SongSelectAuthoredArt.Caption(sortCaption,8f,23f,RuruConsoleUI.Ink);
+        }
+        SongSelectAuthoredArt.ButtonFace(prevPage,"11_Previous",true);
+        SongSelectAuthoredArt.ButtonFace(nextPage,"12_Next",true);
+        // The original arrow sprites already contain the direction glyph.
+        if(prevPage!=null&&SongSelectAuthoredArt.Load("11_Previous")!=null)
+        {
+            var caption=prevPage.GetComponentInChildren<TMP_Text>(true);
+            if(caption!=null)caption.enabled=false;
+        }
+        if(nextPage!=null&&SongSelectAuthoredArt.Load("12_Next")!=null)
+        {
+            var caption=nextPage.GetComponentInChildren<TMP_Text>(true);
+            if(caption!=null)caption.enabled=false;
+        }
     }
 
     private void BindControls()
@@ -211,10 +253,16 @@ public sealed class SongSelectBrowseUI : MonoBehaviour
         if(filterToggle != null)
         {
             Image background=filterToggle.targetGraphic as Image;
+            var authored=owner!=null&&owner.SceneLayoutBaked?SongSelectAuthoredArt.Load("05_Dropdown"):null;
             if(background != null)
-                background.sprite=levelActive||bpmActive||rankActive ? RuruConsoleUI.MainKey : RuruConsoleUI.AltKey;
-            if(background != null) background.color=Color.white;
-            if(filterToggleCaption!=null) filterToggleCaption.color=levelActive||bpmActive||rankActive ? RuruConsoleUI.Ink : RuruConsoleUI.Paper;
+            {
+                background.sprite=authored!=null?authored:
+                    (levelActive||bpmActive||rankActive ? RuruConsoleUI.MainKey : RuruConsoleUI.AltKey);
+                background.type=authored!=null?Image.Type.Simple:Image.Type.Sliced;
+                background.color=authored!=null&&(levelActive||bpmActive||rankActive)?
+                    new Color32(246,185,226,255):Color.white;
+            }
+            if(filterToggleCaption!=null) filterToggleCaption.color=authored!=null||levelActive||bpmActive||rankActive ? RuruConsoleUI.Ink : RuruConsoleUI.Paper;
         }
 
         int selected = levelMin >= 11 ? 3 : levelMin >= 6 ? 2 :
