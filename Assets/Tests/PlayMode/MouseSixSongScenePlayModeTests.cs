@@ -1087,7 +1087,7 @@ public sealed class MouseSixSongScenePlayModeTests
         Assert.IsNotNull(detail);
         var footer=detail.Find("AuthoredFooter") as RectTransform;
         Assert.That(footer.anchorMax.y,Is.EqualTo(.33f).Within(.001f));
-        foreach(string fieldName in new[]{"selectedTitle","selectedLevel","selectedBpm","bestRecord"})
+        foreach(string fieldName in new[]{"selectedTitle","selectedLevel","selectedBpm"})
         {
             var label=Field(type,fieldName).GetValue(menu) as Component;
             Assert.IsNotNull(label,fieldName);
@@ -1099,8 +1099,26 @@ public sealed class MouseSixSongScenePlayModeTests
             Assert.That(color.grayscale,Is.LessThan(.25f),fieldName);
             Assert.That(color.a,Is.EqualTo(1f).Within(.001f),fieldName);
         }
+        var closure=detail.Find("FooterLeftClosure") as RectTransform;
+        Assert.IsNotNull(closure);
+        Assert.AreEqual(0f,closure.anchorMin.x);
+        Assert.That(closure.anchorMax.y,Is.GreaterThan(.15f));
+        Assert.Less(closure.GetSiblingIndex(),footer.GetSiblingIndex());
+        var bestLabel=Field(type,"bestRecord").GetValue(menu) as Component;
+        Assert.IsNotNull(bestLabel);
+        var bestRect=bestLabel.transform as RectTransform;
+        Assert.That(bestRect.anchorMin.y,Is.GreaterThan(.29f));
+        Assert.That(bestRect.anchorMax.y,Is.LessThan(.36f));
+        var bestColor=(Color)bestLabel.GetType().GetProperty("color").GetValue(bestLabel);
+        Assert.That(bestColor.grayscale,Is.GreaterThan(.8f));
         var pager=menu.transform.Find("TrackListPanel/BrowsePager") as RectTransform;
         Assert.That(pager.anchorMin.y,Is.GreaterThan(.20f));
+        Assert.Greater(bestRect.anchorMin.y,pager.anchorMax.y);
+        var story=menu.transform.Find("StoryLibraryButton");
+        var storyDot=story.Find("UnreadDot") as RectTransform;
+        var storyText=story.Find("ButtonText") as RectTransform;
+        Assert.That(storyDot.anchorMax.y,Is.GreaterThan(1f));
+        Assert.That(storyText.anchorMin.x,Is.GreaterThanOrEqualTo(.43f));
         AssertArt(ImageAt("TrackListPanel/BrowseBar/SearchBySongTitle"),"04_Search");
         AssertArt(ImageAt("TrackListPanel/BrowseBar/FilterToggle"),"05_Dropdown");
         AssertArt(ImageAt("TrackListPanel/BrowseBar/SortButton"),"05_Dropdown");
@@ -1206,7 +1224,7 @@ public sealed class MouseSixSongScenePlayModeTests
                 var badge=badges.GetValue(i) as Behaviour;
                 Assert.IsNotNull(badge);
                 int songIndex=(int)slotIndex.Invoke(menu,new object[]{i});
-                if(songIndex<0||songIndex>=count){Assert.IsFalse(badge.isActiveAndEnabled);continue;}
+                if(i!=2||songIndex<0||songIndex>=count){Assert.IsFalse(badge.isActiveAndEnabled);continue;}
                 Assert.IsTrue(badge.isActiveAndEnabled,status);
                 var sprite=badge.GetType().GetProperty("sprite").GetValue(badge) as Sprite;
                 Assert.IsNotNull(sprite);
