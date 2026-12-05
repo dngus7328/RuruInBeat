@@ -715,3 +715,6 @@
 - 사용자 실제 튜토리얼 이동 안내 및 스킵 확인 캡처와 설정 다시 보기 시 스토리 자동 생략 요청. 기준 main 2ec8f21f28dcbb102e9146730be035dd24581e85, 원본 T01/T02/확인·버튼 PNG, Controller/ReplayButton/StoryFlow/BootSequence/공통 대화 코드·문서 확인. 튜토리얼 국소 글자 스타일, 안내/대화 안전영역 확대 및 독립 단축키, 확인 글자 확대. 설정 전용 일회성 재실습 플래그로 도입/이동 스토리/종료 스토리/후속 route 생략하되 이동110px 및 6단계, 이수·스킵 기록/실패 재시도/최초 스토리 유지. 배치 수치 제작 판단. 회귀 코드 추가. Unity 컴파일/실행/다국어 렌더 및 실제 입력 NOT_RUN. 원복 2ec8f21f28dcbb102e9146730be035dd24581e85.
 
 - 동시 main 인계 추가 43366c6c9210d780475cd1e5a743ec98c8d9c464 보존. 실제 Unity 테스트 미실시.
+
+## 2026-12-06 / SINGLE-WIPE-RUNTIME-SAFE-CANDIDATE
+- 사용자 승인: 28 PNG 순차 재생 대신 고정 단일 판의 실제 시간 이동. 기준 main 43366c6c9210d780475cd1e5a743ec98c8d9c464, 검수 후보 PR #97 https://github.com/dngus7328/RuruInBeat/pull/97, head 15521cc10d42dd4f850fdd89d3251b879c2d4be4. 실제 Wipe_Plate.png/SVG 실물 대조 후 동일 7색면 띠를 28정점 UI 메시로 재현(텍스처 없음, 위치만 이동). SceneLoadingTransition에서 기존 다중 print와 개별 화면 UI 변형 제거, 끝점 불투명 고정, 기존 unscaledDeltaTime·실제 비동기 준비/활성화 대기·입력 차단·게임 개폐 인계·효과 OFF 페이드 유지. 로딩 시작 예외 복귀 처리 추가. 수정 파일 SceneLoadingTransition.cs, RuruTransitionMatte.cs, RuruFlowPolishEditModeTests.cs. 독립 수식 6화면비·양방향·닫기/열기 2904샘플 및 소스 불변식10 PASS; Editor 테스트 추가, Unity 컴파일/실행·실제 렌더·저사양/긴 로딩/연타/포커스 검수 NOT_RUN. 원본 PNG·씬·저장·채보·음원 불변. main 미병합 검수 후보, 동시 main 변경과 충돌 대조 후 실제 테스트 필요. 원복 기준 43366c6c9210d780475cd1e5a743ec98c8d9c464.
