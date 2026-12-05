@@ -336,6 +336,9 @@ public sealed class RuruFlowPolishEditModeTests
     [TestCase("솜","겨","솜","",true)]
     [TestCase("솜","겨","솜","겨",false)]
     [TestCase("","か","","かな",true)]
+    [TestCase("","かな","","仮名",true)]
+    [TestCase("","ni","","你",true)]
+    [TestCase("Beat ","","Beat ","박",true)]
     [TestCase("A","","AB","",true)]
     [TestCase("AB","","AB","",false)]
     public void SongSearchRefreshesOnUncommittedCompositionChanges(string before,string composingBefore,
