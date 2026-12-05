@@ -15,7 +15,7 @@ public sealed class RuruStoryLibraryUI
     private readonly List<StoryEpisode> episodes = new List<StoryEpisode>();
     private readonly Button[] rows = new Button[6];
     private readonly TMP_Text[] numbers = new TMP_Text[6], titles = new TMP_Text[6], states = new TMP_Text[6];
-    private readonly Image[] accents = new Image[6];
+    private readonly Image[] accents = new Image[6], icons = new Image[6];
     private readonly TMP_Text count, pageText, detailTitle, detailCondition, synopsis, duration, readCaption;
     private readonly Image cover;
     private readonly Button previous, next, readButton;
@@ -23,86 +23,117 @@ public sealed class RuruStoryLibraryUI
     private SaveManager.SaveData data;
     private readonly RuruMenuInputGate gate = new RuruMenuInputGate();
     private const int PageSize = 6;
-    private static readonly Color Panel = new Color32(45,37,61,255);
-    private static readonly Color Row = new Color32(58,48,76,255);
-    private static readonly Color32 Locked = new Color32(179,167,197,255);
-    private static readonly Color32 ReadableNumber = new Color32(205,195,222,255);
+    private static readonly Color32 Ink=new Color32(48,26,70,255);
+    private static readonly Color32 Paper=new Color32(253,244,242,255);
+    private static readonly Color32 Locked=new Color32(75,60,95,255);
+    private const string ArtRoot="RuruArt/UI/Story/";
 
-    // Episode progress and navigation focus are independent. Locked wins over
-    // a stale completion record; selection only changes shade and the existing accent.
-    public static Color32 EpisodeRowColor(bool unlocked,bool complete,bool selected)
-    {
-        if(!unlocked)
-            return selected?new Color32(62,55,76,255):new Color32(48,43,60,255);
-        if(complete)
-            return selected?new Color32(57,81,75,255):new Color32(48,66,63,255);
-        return selected?new Color32(87,60,80,255):new Color32(73,51,69,255);
-    }
-
+    // Locked rows remain inspectable without exposing their contents.
+    public static string EpisodeRowAsset(bool unlocked,bool complete,bool selected)
+        => "L04_Row_"+(!unlocked?"Locked":selected?"Selected":complete?"Read":"Normal");
     public static Color32 EpisodeStateColor(bool unlocked,bool complete)
-        => !unlocked?Locked:complete?(Color32)RuruConsoleUI.Mint:(Color32)RuruConsoleUI.Rose;
-
-    public static Color32 EpisodeTitleColor(bool unlocked)
-        => unlocked?(Color32)RuruConsoleUI.Paper:Locked;
-
-    public static Color32 EpisodeNumberColor(bool unlocked)
-        => unlocked?ReadableNumber:Locked;
+        => !unlocked?Locked:complete?new Color32(15,61,45,255):new Color32(89,30,63,255);
+    public static Color32 EpisodeTitleColor(bool unlocked)=>unlocked?Ink:Locked;
+    public static Color32 EpisodeNumberColor(bool unlocked)=>unlocked?Ink:Locked;
     public bool Visible => root.activeSelf;
 
     public RuruStoryLibraryUI(Transform canvas, Action<StoryEpisode> play, Action close)
     {
         this.play=play; this.close=close;
-        var layer=RuruConsoleUI.Strip(canvas,"StoryLibrarySurface",0,0,1,1,RuruConsoleUI.Ink);
-        root=layer.gameObject;
-        layer.raycastTarget=true;
+        var layer=RuruConsoleUI.Strip(canvas,"StoryLibrarySurface",0,0,1,1,Ink);
+        root=layer.gameObject;layer.raycastTarget=true;
         var stage=RuruConsoleUI.Stage(layer.transform,"LibraryStage");
-        var back=TextButton(stage,"Back","〈  돌아가기",.045f,.91f,.17f,.966f,24,Close);
-        RuruConsoleUI.Text(stage,"Heading","스토리",.19f,.898f,.48f,.974f,46,RuruConsoleUI.Paper);
-        count=RuruConsoleUI.Text(stage,"Progress","",.56f,.91f,.95f,.963f,23,RuruConsoleUI.Muted,TextAlignmentOptions.MidlineRight);
-        RuruConsoleUI.Strip(stage,"HeaderRule",.045f,.882f,.955f,.884f,RuruConsoleUI.Lilac);
-        RuruConsoleUI.Text(stage,"Section","에피소드",.05f,.81f,.40f,.866f,25,RuruConsoleUI.Lilac);
+        // Use the exact user-authored PNG layers at their native reference sizes.
+        Art(stage,"LibraryBackground","Library/L01_Background",0,0,1920,1080);
+        Art(stage,"LibraryHeader","Common/C01_Header",0,0,1920,222);
+        Art(stage,"OuterPanel","Library/L02_OuterPanel",72,116,1804,910);
+        Art(stage,"DetailPanel","Library/L03_DetailPanel",736,145,1131,854);
+        var back=ArtButton(stage,"Back","Common/C02_BackButton",16,10,172,102,Close);
+        ChildArt(back.transform,"Arrow","Common/C03_BackArrow",.27f,.24f,.73f,.76f);
+        Label(stage,"Heading","스토리",208,8,530,82,46,Paper);
+        count=Label(stage,"Progress","",1070,12,770,46,24,Ink,TextAlignmentOptions.MidlineRight);
         for(int i=0;i<PageSize;i++)
         {
-            int slot=i; float top=.793f-i*.108f;
-            var image=RuruConsoleUI.Strip(stage,"Episode_"+(i+1),.05f,top-.092f,.525f,top,Row);
+            int slot=i;float top=199+116*i;
+            var image=Art(stage,"Episode_"+(i+1),"Library/L04_Row_Normal",120,top,595,105);
             image.raycastTarget=true;
-            var b=image.gameObject.AddComponent<Button>(); rows[i]=b;
-            b.targetGraphic=image;
-            b.navigation=new Navigation{mode=Navigation.Mode.None};
-            b.transition=Selectable.Transition.None;
-            b.onClick.AddListener(()=>SelectSlot(slot));
-            accents[i]=RuruConsoleUI.Strip(image.transform,"Accent",0,0,.007f,1,RuruConsoleUI.Lilac);
-            numbers[i]=RuruConsoleUI.Text(image.transform,"Number","",.035f,.14f,.115f,.86f,24,RuruConsoleUI.Muted);
-            titles[i]=RuruConsoleUI.Text(image.transform,"Title","",.135f,.12f,.755f,.88f,29,RuruConsoleUI.Paper);
-            titles[i].fontSizeMin=20;
-            states[i]=RuruConsoleUI.Text(image.transform,"State","",.76f,.15f,.965f,.85f,21,RuruConsoleUI.Muted,TextAlignmentOptions.MidlineRight);
+            var button=image.gameObject.AddComponent<Button>();rows[i]=button;
+            button.targetGraphic=image;button.navigation=new Navigation{mode=Navigation.Mode.None};
+            button.onClick.AddListener(()=>SelectSlot(slot));
+            RuruSettingsButtonFeedback.Attach(button);
+            // Native 63x61 selection arrow is outside the row's text area.
+            accents[i]=Art(stage,"SelectionArrow_"+i,"Library/L05_SelectArrow",92,top+22,63,61);
+            accents[i].enabled=false;
+            icons[i]=ChildArt(image.transform,"StatusIcon","Library/L06_BookIcon",.08f,.20f,.21f,.80f);
+            ChildArt(image.transform,"Separator","Library/L08_RowSeparator",.25f,.23f,.282f,.77f);
+            numbers[i]=RuruConsoleUI.Text(image.transform,"Number","",.30f,.22f,.385f,.82f,24,Ink,TextAlignmentOptions.Center);
+            titles[i]=RuruConsoleUI.Text(image.transform,"Title","",.40f,.39f,.96f,.89f,30,Ink);
+            titles[i].fontSizeMin=21;titles[i].enableWordWrapping=false;
+            states[i]=RuruConsoleUI.Text(image.transform,"State","",.40f,.095f,.83f,.38f,20,Ink);
+            states[i].fontSizeMin=16;
         }
-        var divider=RuruConsoleUI.Strip(stage,"Divider",.55f,.13f,.551f,.86f,new Color32(100,86,128,255));
-        var panel=RuruConsoleUI.Strip(stage,"Detail",.575f,.137f,.95f,.859f,Panel);
-        cover=RuruConsoleUI.Strip(panel.transform,"Artwork",.045f,.51f,.955f,.965f,Color.white);
-        cover.preserveAspect=true;
-        detailTitle=RuruConsoleUI.Text(panel.transform,"EpisodeTitle","",.055f,.408f,.945f,.505f,36,RuruConsoleUI.Paper);
+        // All three authored openings align at x772,y203 (1047x432).
+        var preview=RuruConsoleUI.Strip(stage,"PreviewViewport",0,0,1,1,Ink);
+        Pixels(preview.rectTransform,772,203,1047,432);
+        preview.gameObject.AddComponent<RectMask2D>();
+        cover=RuruConsoleUI.Strip(preview.transform,"Artwork",0,0,1,1,Color.white);
+        var fit=cover.gameObject.AddComponent<AspectRatioFitter>();
+        fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;fit.aspectRatio=16f/9f;
+        Art(stage,"PreviewFrame","Library/L09_PreviewFrame",764,195,1063,448);
+        Art(stage,"DetailAccent","Library/L10_DetailAccent",764,684,78,63);
+        Label(stage,"DetailHeading","상세 정보",850,688,620,58,32,Ink);
+        Art(stage,"DetailDivider","Library/L11_DetailDivider",770,760,1054,6);
+        detailTitle=Label(stage,"EpisodeTitle","",785,775,1010,49,36,Ink);
         detailTitle.fontSizeMin=23;
-        detailCondition=RuruConsoleUI.Text(panel.transform,"Condition","",.055f,.353f,.945f,.407f,22,RuruConsoleUI.Lilac);
-        synopsis=RuruConsoleUI.Text(panel.transform,"Synopsis","",.055f,.18f,.945f,.34f,25,RuruConsoleUI.Paper,TextAlignmentOptions.TopLeft);
-        synopsis.fontSizeMin=21;synopsis.enableWordWrapping=true;synopsis.overflowMode=TextOverflowModes.Ellipsis;
-        duration=RuruConsoleUI.Text(panel.transform,"Meta","",.055f,.10f,.55f,.164f,20,RuruConsoleUI.Muted);
-        readButton=RuruConsoleUI.Key(panel.transform,"Read","감상하기",.58f,.058f,.945f,.157f,true,Read);
-        readCaption=readButton.GetComponentInChildren<TMP_Text>();
-        readCaption.fontSizeMax=26;
-        previous=TextButton(stage,"Previous","〈",.05f,.075f,.10f,.13f,30,()=>ChangePage(-1));
-        pageText=RuruConsoleUI.Text(stage,"Page","",.11f,.075f,.235f,.13f,22,RuruConsoleUI.Muted,TextAlignmentOptions.Center);
-        next=TextButton(stage,"Next","〉",.245f,.075f,.295f,.13f,30,()=>ChangePage(1));
-        RuruConsoleUI.Text(stage,"Controls","↑ ↓  선택    Enter  감상    Esc  돌아가기",.32f,.072f,.95f,.13f,20,RuruConsoleUI.Muted,TextAlignmentOptions.MidlineRight);
+        detailCondition=Label(stage,"Condition","",785,829,1010,37,23,Locked);
+        synopsis=Label(stage,"Synopsis","",785,871,535,95,25,Ink,TextAlignmentOptions.TopLeft);
+        synopsis.fontSizeMin=19;synopsis.enableWordWrapping=true;
+        synopsis.overflowMode=TextOverflowModes.Overflow;
+        duration=Label(stage,"Meta","",785,971,535,25,19,Locked);
+        readButton=ArtButton(stage,"Read","Common/C04_Action_Normal",1350,852,464,112,Read);
+        readCaption=RuruConsoleUI.Text(readButton.transform,"Caption","감상하기",.12f,.15f,.77f,.86f,33,Ink,TextAlignmentOptions.Center);
+        readCaption.fontSizeMin=22;
+        ChildArt(readButton.transform,"PlayArrow","Common/C05_PlayArrow",.80f,.25f,.91f,.76f);
+        previous=ArtButton(stage,"Previous","Library/L12_Page_Prev",218,909,105,61,()=>ChangePage(-1));
+        next=ArtButton(stage,"Next","Library/L12_Page_Next",518,909,105,61,()=>ChangePage(1));
+        ChildArt(previous.transform,"Arrow","Library/L13_PageArrowLeft",.36f,.23f,.63f,.77f);
+        ChildArt(next.transform,"Arrow","Library/L14_PageArrowRight",.36f,.23f,.63f,.77f);
+        pageText=Label(stage,"Page","",335,909,170,61,25,Ink,TextAlignmentOptions.Center);
     }
-    private static Button TextButton(Transform parent,string name,string title,float l,float b,float r,float t,float size,Action action)
+
+    private static void Pixels(RectTransform rt,float x,float y,float w,float h)
     {
-        var hit=RuruConsoleUI.Strip(parent,name,l,b,r,t,Color.clear);hit.raycastTarget=true;
-        var text=RuruConsoleUI.Text(hit.transform,"Label",title,0,0,1,1,size,RuruConsoleUI.Paper,TextAlignmentOptions.Center);
-        var button=hit.gameObject.AddComponent<Button>();button.targetGraphic=text;
+        rt.anchorMin=new Vector2(x/1920f,1-(y+h)/1080f);
+        rt.anchorMax=new Vector2((x+w)/1920f,1-y/1080f);
+        rt.offsetMin=rt.offsetMax=Vector2.zero;
+    }
+    private static Sprite LoadArt(string path)=>Resources.Load<Sprite>(ArtRoot+path);
+    private static Image Art(Transform parent,string name,string path,float x,float y,float w,float h)
+    {
+        var im=RuruConsoleUI.Strip(parent,name,0,0,1,1,Color.white);
+        Pixels(im.rectTransform,x,y,w,h);
+        im.sprite=LoadArt(path);im.type=Image.Type.Simple;im.raycastTarget=false;
+        im.enabled=im.sprite!=null;
+        if(im.sprite==null)Debug.LogError("Missing story UI sprite: "+path);
+        return im;
+    }
+    private static Image ChildArt(Transform parent,string name,string path,float l,float b,float r,float t)
+    {
+        var im=RuruConsoleUI.Strip(parent,name,l,b,r,t,Color.white);
+        im.sprite=LoadArt(path);im.type=Image.Type.Simple;im.preserveAspect=true;
+        im.raycastTarget=false;return im;
+    }
+    private static Button ArtButton(Transform parent,string name,string path,float x,float y,float w,float h,Action action)
+    {
+        var im=Art(parent,name,path,x,y,w,h);im.raycastTarget=true;
+        var button=im.gameObject.AddComponent<Button>();button.targetGraphic=im;
         button.navigation=new Navigation{mode=Navigation.Mode.None};
-        var colors=button.colors;colors.highlightedColor=RuruConsoleUI.Lilac;colors.pressedColor=RuruConsoleUI.Rose;button.colors=colors;
-        button.onClick.AddListener(()=>action());return button;
+        button.onClick.AddListener(()=>action());RuruSettingsButtonFeedback.Attach(button);return button;
+    }
+    private static TMP_Text Label(Transform parent,string name,string value,float x,float y,float w,float h,float size,Color color,TextAlignmentOptions align=TextAlignmentOptions.MidlineLeft)
+    {
+        var label=RuruConsoleUI.Text(parent,name,value,0,0,1,1,size,color,align);
+        Pixels(label.rectTransform,x,y,w,h);label.characterSpacing=0;return label;
     }
     public void Show()
     {
@@ -143,10 +174,14 @@ public sealed class RuruStoryLibraryUI
         {
             int id=page*PageSize+i;
             rows[i].gameObject.SetActive(id<episodes.Count);
-            if(id>=episodes.Count)continue;
+            accents[i].gameObject.SetActive(id<episodes.Count);
+            if(id>=episodes.Count){accents[i].enabled=false;continue;}
             var e=episodes[id];bool open=Unlocked(e),complete=Complete(e),active=id==selected;
             var image=rows[i].targetGraphic as Image;
-            image.color=EpisodeRowColor(open,complete,active);
+            image.color=Color.white;
+            image.sprite=LoadArt("Library/"+EpisodeRowAsset(open,complete,active));
+            image.overrideSprite=null;
+            icons[i].sprite=LoadArt(open?"Library/L06_BookIcon":"Library/L07_LockIcon");
             accents[i].enabled=active;
             numbers[i].text=e.prologue?"00":id.ToString("00");
             numbers[i].color=EpisodeNumberColor(open);
@@ -172,6 +207,7 @@ public sealed class RuruStoryLibraryUI
             foreach(var line in current.story.lines)
                 if(line!=null){art=RuruDialogueLayout.StoryBackground(line,current.story.background);if(art!=null)break;}
         cover.sprite=art;cover.enabled=art!=null;
+        if(art!=null)cover.GetComponent<AspectRatioFitter>().aspectRatio=art.rect.width/art.rect.height;
     }
     private void SelectSlot(int slot)
     {

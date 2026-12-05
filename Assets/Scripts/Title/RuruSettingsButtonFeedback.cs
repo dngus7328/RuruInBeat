@@ -24,6 +24,14 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
         if(basis==null)return null;
         string name=basis.name;
         if(name.StartsWith("02_Action_"))return RuruSettingsPopLayout.Asset("02_Action_"+state);
+        if(name.StartsWith("C04_Action_"))return Resources.Load<Sprite>("RuruArt/UI/Story/Common/C04_Action_"+state);
+        if(name.StartsWith("L04_Row_"))
+        {
+            if(name=="L04_Row_Locked")return basis;
+            if(state=="Disabled")state="Locked";
+            if(state=="Normal")return basis;
+            return Resources.Load<Sprite>("RuruArt/UI/Story/Library/L04_Row_"+state);
+        }
         if(name.StartsWith("D05_Utility_"))return Resources.Load<Sprite>("RuruArt/UI/Story/Dialogue/D05_Utility_"+state);
         return null;
     }

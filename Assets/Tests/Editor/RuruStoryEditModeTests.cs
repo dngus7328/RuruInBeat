@@ -29,28 +29,50 @@ public sealed class RuruStoryEditModeTests
         return (Math.Max(x,y)+.05)/(Math.Min(x,y)+.05);
     }
 
-    [TestCase(true,false,false,73,51,69)]
-    [TestCase(true,false,true,87,60,80)]
-    [TestCase(true,true,false,48,66,63)]
-    [TestCase(true,true,true,57,81,75)]
-    [TestCase(false,false,false,48,43,60)]
-    [TestCase(false,false,true,62,55,76)]
-    [TestCase(false,true,false,48,43,60)]
-    [TestCase(false,true,true,62,55,76)]
-    public void EpisodeProgressColorsPreserveStateAndTextContrast(bool unlocked,bool complete,bool selected,int r,int g,int b)
+    [TestCase(true,false,false,"Normal")]
+    [TestCase(true,false,true,"Selected")]
+    [TestCase(true,true,false,"Read")]
+    [TestCase(true,true,true,"Selected")]
+    [TestCase(false,false,false,"Locked")]
+    [TestCase(false,false,true,"Locked")]
+    [TestCase(false,true,false,"Locked")]
+    [TestCase(false,true,true,"Locked")]
+    public void EpisodeProgressSelectsAuthoredSprite(bool unlocked,bool complete,bool selected,string suffix)
     {
         Type type=GameType("RuruStoryLibraryUI");
-        var bg=(Color32)type.GetMethod("EpisodeRowColor").Invoke(null,new object[]{unlocked,complete,selected});
-        var state=(Color32)type.GetMethod("EpisodeStateColor").Invoke(null,new object[]{unlocked,complete});
-        var title=(Color32)type.GetMethod("EpisodeTitleColor").Invoke(null,new object[]{unlocked});
-        var number=(Color32)type.GetMethod("EpisodeNumberColor").Invoke(null,new object[]{unlocked});
-        Assert.AreEqual(new Color32((byte)r,(byte)g,(byte)b,255),bg);
-        var expectedState=!unlocked?new Color32(179,167,197,255):complete?new Color32(157,222,201,255):new Color32(247,166,183,255);
-        Assert.AreEqual(expectedState,state);
-        foreach(var fg in new[]{state,title,number})
-            Assert.GreaterOrEqual(Contrast(bg,fg),4.5,"Episode row text");
-        if(selected)
-            Assert.GreaterOrEqual(Contrast(bg,new Color32(192,172,229,255)),3.0,"Selection accent");
+        var asset=(string)type.GetMethod("EpisodeRowAsset").Invoke(null,new object[]{unlocked,complete,selected});
+        Assert.AreEqual("L04_Row_"+suffix,asset);
+        var sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Library/"+asset);
+        Assert.NotNull(sprite);
+        Assert.AreEqual(new Vector2(595,105),sprite.rect.size);
+    }
+
+    [Test]
+    public void StoryLibraryAuthoredPartsHaveNativeSizes()
+    {
+        var sizes=new Dictionary<string,Vector2>{
+            {"L01_Background",new Vector2(1920,1080)},
+            {"L02_OuterPanel",new Vector2(1804,910)},
+            {"L03_DetailPanel",new Vector2(1131,854)},
+            {"L04_Row_Hover",new Vector2(595,105)},
+            {"L04_Row_Pressed",new Vector2(595,105)},
+            {"L05_SelectArrow",new Vector2(63,61)},
+            {"L06_BookIcon",new Vector2(82,63)},
+            {"L07_LockIcon",new Vector2(68,68)},
+            {"L08_RowSeparator",new Vector2(19,56)},
+            {"L09_PreviewFrame",new Vector2(1063,448)},
+            {"L10_DetailAccent",new Vector2(78,63)},
+            {"L11_DetailDivider",new Vector2(1054,6)},
+            {"L12_Page_Next",new Vector2(105,61)},
+            {"L12_Page_Prev",new Vector2(105,61)},
+            {"L13_PageArrowLeft",new Vector2(28,33)},
+            {"L14_PageArrowRight",new Vector2(28,33)}};
+        foreach(var pair in sizes)
+        {
+            var sprite=Resources.Load<Sprite>("RuruArt/UI/Story/Library/"+pair.Key);
+            Assert.NotNull(sprite,pair.Key);
+            Assert.AreEqual(pair.Value,sprite.rect.size,pair.Key);
+        }
     }
 
     [Test]
