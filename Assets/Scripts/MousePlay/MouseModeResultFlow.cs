@@ -43,7 +43,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private RectTransform scoreFill;
     private TMP_Text reactionLabel;
     private Image pinoResultPortrait;
-    private Image resultBackdrop, resultJacket, resultJacketFrame;
+    private Image resultBackdrop;
     private CanvasGroup rankReveal;
     private TMP_Text failedOverlay;
     private RectTransform portraitMotion;
@@ -607,15 +607,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             songLabel.text = selection != null
                 ? MouseModeSongSelection.DisplayTitle(selection) : "SONG RESULT";
         if(songLabel!=null)RuruConsoleUI.EnsureGlyphs(songLabel.font,songLabel.text);
-        if(resultJacket!=null)
-        {
-            resultJacket.sprite=MouseModeSongSelection.DisplayJacket(selection);
-            bool hasJacket=resultJacket.sprite!=null;
-            resultJacket.enabled=hasJacket;
-            if(resultJacketFrame!=null)resultJacketFrame.enabled=hasJacket&&resultJacketFrame.sprite!=null;
-            if(songLabel!=null)
-                songLabel.rectTransform.anchorMin=new Vector2(hasJacket?.245f:.135f,songLabel.rectTransform.anchorMin.y);
-        }
         achievement=AchievementForResult(failed,totalJudgements,perfect,great,good,miss,emptyClick,hitCount,maxCombo);
         achievementColor=AchievementColor(achievement);
         ApplyBeatWave(-1f);
@@ -1033,22 +1024,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         // The wide sloped cream sheet is a separate asset. All statistics
         // use one transparent group; their text and count-up remain live.
         var stats=RuruConsoleUI.Region(stage,"ResultStatisticsCard",.3385f,.19f,.968f,.865f);
-        // Use the exact jacket selected in the carousel, with its original
-        // normal frame. Fit square art without distortion in the header row.
-        var jacket=RuruConsoleUI.Region(stats,"ResultJacket",.135f,.875f,.231f,.993f);
-        resultJacketFrame=SongSelectAuthoredArt.Layer(jacket,"JacketFrame",
-            Resources.Load<Sprite>("RuruArt/UI/SongSelect/09_Jacket_Normal"),Vector2.zero,Vector2.one);
-        if(resultJacketFrame!=null)
-        {
-            resultJacketFrame.preserveAspect=true;
-            resultJacketFrame.enabled=false;
-        }
-        var jacketArt=RuruConsoleUI.Region(jacket,"JacketArtwork",.125f,.125f,.875f,.875f);
-        resultJacket=jacketArt.gameObject.AddComponent<Image>();
-        resultJacket.preserveAspect=true;
-        resultJacket.raycastTarget=false;
-        resultJacket.enabled=false;
-        songLabel=PrintText(stats,"SongTitle","SONG RESULT",.245f,.89f,.595f,.985f,54,ink);
+        songLabel=PrintText(stats,"SongTitle","SONG RESULT",.135f,.89f,.595f,.985f,62,ink);
         var outcome=RuruConsoleUI.Region(stats,"Outcome",.63f,.89f,1,.985f);
         outcomeMotion=outcome;outcomeRest=outcome.anchoredPosition;
         outcomeReveal=outcome.gameObject.AddComponent<CanvasGroup>();

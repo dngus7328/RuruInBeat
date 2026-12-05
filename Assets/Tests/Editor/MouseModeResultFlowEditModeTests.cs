@@ -575,13 +575,8 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.IsNotNull(stats.Find("ScoreDisplay/NewRecord"));
             Assert.AreEqual(1f,outcome.GetComponent<CanvasGroup>().alpha);
             Assert.IsNotNull(title);
-            var jacket=(RectTransform)stats.Find("ResultJacket");
-            Assert.IsNotNull(jacket);
-            var jacketFrame=jacket.Find("JacketFrame").GetComponent("Image");
-            Assert.IsNotNull(jacketFrame);
-            Assert.AreEqual("Assets/Resources/RuruArt/UI/SongSelect/09_Jacket_Normal.png",AssetDatabase.GetAssetPath(jacketFrame.GetType().GetProperty("sprite").GetValue(jacketFrame) as Sprite));
-            Assert.IsNotNull(jacket.Find("JacketArtwork").GetComponent("Image"));
-            Assert.Less(jacket.anchorMax.x,title.anchorMin.x);
+            Assert.IsNull(stats.Find("ResultJacket"),"Result header must not contain the introduction jacket");
+            Assert.That(title.anchorMin.x,Is.EqualTo(.135f).Within(.0001f));
             Assert.AreEqual(title.anchorMin.y,outcome.anchorMin.y,.0001f);
             Assert.AreEqual(title.anchorMax.y,outcome.anchorMax.y,.0001f);
             Assert.Less(title.anchorMax.x,outcome.anchorMin.x,"Song title and result status need separate space");
