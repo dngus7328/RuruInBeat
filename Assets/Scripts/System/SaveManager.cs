@@ -86,6 +86,8 @@ public class SaveManager : MonoBehaviour
     public SaveData Data { get; private set; }
 
     private string savePath;
+    // Do not rotate a damaged primary into the last usable backup.
+    private bool preserveBackupOnNextSave;
 
     // =========================================================
     // Auto Create
@@ -165,16 +167,8 @@ public class SaveManager : MonoBehaviour
 
         try
         {
-            string json =
-                JsonUtility.ToJson(
-                    Data,
-                    true
-                );
-
-            File.WriteAllText(
-                savePath,
-                json
-            );
+            WriteSaveFile(savePath, Data, preserveBackupOnNextSave);
+            preserveBackupOnNextSave = false;
         }
         catch (Exception e)
         {
@@ -185,39 +179,104 @@ public class SaveManager : MonoBehaviour
         }
     }
 
+    // Write beside the destination so the final replace stays on the same volume.
+    // A failed write/replace never falls back to truncating the existing file.
+    private static void WriteSaveFile(string path, SaveData data, bool preserveBackup)
+    {
+        string temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            byte[] bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(data, true));
+            using (var stream = new FileStream(temporaryPath, FileMode.CreateNew,
+                FileAccess.Write, FileShare.None))
+            {
+                stream.Write(bytes, 0, bytes.Length);
+                stream.Flush(true);
+            }
+
+            if (File.Exists(path))
+            {
+                // After recovery, retain both the good backup and the damaged original.
+                string backupPath = preserveBackup
+                    ? path + ".corrupt-" + Guid.NewGuid().ToString("N")
+                    : path + ".bak";
+                File.Replace(temporaryPath, path, backupPath);
+            }
+            else
+            {
+                File.Move(temporaryPath, path);
+            }
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(temporaryPath))
+                    File.Delete(temporaryPath);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("SaveManager temporary file cleanup failed: " + e.Message);
+            }
+        }
+    }
+
+    private static SaveData ReadSaveFile(string path)
+    {
+        string json = File.ReadAllText(path).Trim();
+        if (!json.StartsWith("{", StringComparison.Ordinal) ||
+            !json.EndsWith("}", StringComparison.Ordinal))
+            throw new InvalidDataException("Expected a complete JSON object.");
+
+        // Keep field initializers for keys absent in older save versions.
+        var data = new SaveData();
+        JsonUtility.FromJsonOverwrite(json, data);
+        return data;
+    }
+
+    private static SaveData ReadSaveWithBackup(string path, out bool preserveBackup)
+    {
+        preserveBackup = false;
+        try
+        {
+            return ReadSaveFile(path);
+        }
+        catch (Exception primaryError)
+        {
+            preserveBackup = true;
+            try
+            {
+                SaveData recovered = ReadSaveFile(path + ".bak");
+                Debug.LogWarning("SaveManager: recovered previous save. " + primaryError.Message);
+                return recovered;
+            }
+            catch (Exception backupError)
+            {
+                Debug.LogError("SaveManager 불러오기 실패: " + primaryError.Message +
+                    " / backup: " + backupError.Message);
+                // Preserve the unreadable files on the next successful write.
+                return new SaveData();
+            }
+        }
+    }
+
     // =========================================================
     // Load
     // =========================================================
 
     public void Load()
     {
-        if (!File.Exists(savePath))
+        if (!File.Exists(savePath) && !File.Exists(savePath + ".bak"))
         {
-            Data =
-                new SaveData();
-
+            Data = new SaveData();
+            preserveBackupOnNextSave = false;
             Save();
-
             return;
         }
 
         try
         {
-            string json =
-                File.ReadAllText(
-                    savePath
-                );
-
-            Data =
-                JsonUtility.FromJson<SaveData>(
-                    json
-                );
-
-            if (Data == null)
-            {
-                Data =
-                    new SaveData();
-            }
+            Data = ReadSaveWithBackup(savePath, out preserveBackupOnNextSave);
 
             if (!json.Contains("\"comboOpacity\"")) Data.comboOpacity=.25f;
             Data.comboOpacity=float.IsNaN(Data.comboOpacity) ? .25f : Mathf.Clamp01(Data.comboOpacity);
@@ -225,6 +284,8 @@ public class SaveManager : MonoBehaviour
 
             if (Data.songBestRecords == null)
                 Data.songBestRecords = new List<SongBestRecord>();
+            if (Data.completedStoryIds == null)
+                Data.completedStoryIds = new List<string>();
 
             // =============================================
             // GAME
