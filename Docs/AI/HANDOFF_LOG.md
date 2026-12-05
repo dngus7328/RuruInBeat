@@ -215,3 +215,7 @@
 ## 2026-12-05 / STORY-STATE-COLOR-02 — 감상 상태별 행 색상 및 대비 개선
 - 사용자 승인: 직전 STORY-STATE-COLOR-01 제안에 대해 가독성 좋게 적용. 기준/원복 768d7294d4e7bee19cfeea48fff2ba4d043ce3c9. RuruStoryLibraryUI.Refresh에서 기존 Unlocked/Complete/active 값을 분리하여 미감상 #493345/#573C50, 감상 완료 #30423F/#39514B, 잠김 #302B3C/#3E374C(기본/선택) 적용. 선택 시 기존 라벤더 #C0ACE5 왼쪽 표식 유지. 기존 Rose/Mint 상태색, Paper 제목 유지; 잠김 제목/번호/상태 #B3A7C5, 열린 행 번호 #CDC3DE로 대비 강화. 선택 배경을 직전 제안보다 약간 어둡게 조정한 것은 가독성 제작 판단.
 - 기존 클릭 영역/RectTransform/폰트 크기/번역 원문/잠금·해금·저장·감상 완료·스킵·BGM·오른쪽 상세·QA 데이터 유지. 잠김 우선, 과거 완료 기록이 있어도 해금되지 않으면 잠김. 목록 재진입 시 기존 Show/Refresh로 갱신. Assets/Scripts/RuruStoryLibraryUI.cs 및 Assets/Tests/Editor/RuruStoryEditModeTests.cs, 스토리 구현 문서만 변경. 6개 색상 조합의 sRGB 정적 대비 계산 PASS: 제목/번호/상태 최저 4.98:1, 선택선 최저 4.19:1. 잠김/완료 충돌 포함 8개 EditMode 회귀 케이스 추가. Unity 컴파일·EditMode 실제 실행·PlayMode·3언어/해상도 캡처 NOT_RUN. 기존 배치 그대로이므로 Inspector 추가 연결 불필요. 다음: Unity Pull 후 실제 감상/스킵/재감상 및 3언어 화면 확인.
+
+## 2026-12-05 / STORY-STATE-COLOR-03 — UI 품질 재검토
+- 사용자 피드백: 직전 UI 개선 결과에 대한 강한 불만. 기준 main 5f22dfc6d34a885e0ac3845e9ca4f78dfbb7f60c, 현행 RuruStoryLibraryUI.cs 및 열린 PR 확인. 구체적인 최신 실화면은 추가 제공되지 않음. 기존 제안의 행 전체 로즈/민트 색면이 작품 색조의 통일성과 선택 위계를 약화할 가능성을 제작자 검토에서 확인. 정적 명암 대비 PASS는 미적 승인과 무관하며 기존 시각 결과를 승인본으로 사용하지 않는다.
+- 다음 수정 후보: 기존 먹보라 계열 안에서 미감상/완료/잠김의 명도·채도 차이를 절제하고 현재 선택을 가장 명확한 시각 계층으로 분리. 기존 상태 문자·사용자 배치·잠금·저장 보존. 전체 화면 문맥 및 6가지 상태 실제 조합 비교 후 구현. 구체 디자인은 검토안, 이번 대화에서는 코드 및 자산 미변경. Unity 실행 NOT_RUN.
