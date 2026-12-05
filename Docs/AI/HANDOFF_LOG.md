@@ -755,3 +755,6 @@
 - 설정 뒤로가기 좌상단 y10→32 (22px 하향은 제작 판단), x16 및 172×102 공통 스토리 원본·화살표·기능 유지. main 16ba82ef76b36ffcec9eca5e84e075869fec6dca.
 - 실제 첨부 1920×1080 RGBA WebP를 색/알파 픽셀 그대로 PNG 변환, 412954 bytes, SHA256 ef15e98b8fe6100e8573840c9276fef3129bb8b5365c9db39f6077f321038c7a, Git blob d136b103ce768e6595c381ae6d0b0145b956c20f. Assets/Image2/Title/Ruru_Title_Frame.png 및 Sprite meta (압축 없음, full rect, alpha transparency) 등록. TitleScene Canvas 자식 Background → TitleFrame(전체 stretch, raycast off) → Logo → 기존 MenuRoot/모달 순서. 기존 배경·로고·버튼의 RectTransform/스프라이트/모션/리스너를 그대로 보존; 씬 diff에서 신규 레이어 및 형제 참조만 역변환한 뒤 기존 씬 전체 텍스트 동일 확인. 실제 PNG SHA와 연결 확인, main 63da288e09e873a506c7d8d27909fd13cdc6f54c. 전송용 임시 Library 텍스트는 제거.
 - 실제 GitHub 원본 배경·첨부 프레임·기존 로고를 독립 PNG 합성하여 위치/색/투명 영역 검수. 기존 배경 구도 차이로 상단 머리끝과 책상 일부가 프레임에 가려지는 부분이 남음; 기존 원화 위치 변경 및 프레임 변형은 별도 승인 없이 수행하지 않음. 실제 Unity 컴파일/화면/모션/클릭/화면비 검수 NOT_RUN. 다음: 사용자 실제 타이틀 확인 후 원화 구도 조정 필요 여부 판단.
+
+## 2026-12-06 / ALPHA-PLAYER-README-DRAFT
+- 사용자 교수님 제출용 1차 데모 README 추천 요청. 기준 main 68699347b26a4b08a5b9667e9921a931f50dd889 및 AGENTS/인계/인덱스/변경표/기존 README/열린 PR 확인. 플레이어 배포용 README.txt 초안 제안: Alpha 0.1.0(제안), Windows, 마우스 조작/ESC, 튜토리얼+일반곡 6개, 스토리/기록/설정, 1차 게임성 및 2차 상품성 평가, 개발 중인 부분과 AI 활용 고지. 실제 배포판 버전/실행/권리 확인 별도. 저장소 README 및 코드/에셋 변경 없음.
