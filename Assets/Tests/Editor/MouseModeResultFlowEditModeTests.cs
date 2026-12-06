@@ -841,7 +841,6 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.IsNotNull(outcome.Find("Label"));
             Assert.IsNull(stats.Find("ScoreDisplay/NewRecord"));
             var record=(RectTransform)stats.Find("NewRecord");
-            var outcome=(RectTransform)stats.Find("Outcome");
             Assert.IsNotNull(record);
             Assert.Greater(record.anchorMin.y,outcome.anchorMax.y);
             Assert.AreEqual(outcome.anchorMin.x,record.anchorMin.x);
