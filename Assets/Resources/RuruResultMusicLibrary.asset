@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fdf163ded5534707b39a8bab61e8bd39, type: 3}
   m_Name: RuruResultMusicLibrary
   m_EditorClassIdentifier: 
-  success: {fileID: 0}
+  success: {fileID: 8300000, guid: 09113e9fd6195c24f991503641c67b95, type: 3}
   failure: {fileID: 8300000, guid: 49ff6658cc50cd748b1b986896a2f37d, type: 3}
