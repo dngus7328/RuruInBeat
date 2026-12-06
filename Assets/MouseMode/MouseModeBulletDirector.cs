@@ -119,7 +119,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public AttackKind kind;
         public string legacyId;
         public float x, y, angle, width, radius, warning, duration;
-        public float sweep, travel, sourceX;
+        public float sweep, travel, sourceX, soundAccent;
         // Rain: a real barrage serialized with the chart attack, not just a preview.
         public float drift;
         public int rows, gap;
@@ -177,6 +177,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 case "width": spec.width = number; break;
                 case "radius": spec.radius = number; break;
                 case "count": spec.count = Mathf.RoundToInt(number); break;
+                case "accent": spec.soundAccent = Mathf.Clamp01(number); break;
                 case "rings": spec.rings = Mathf.RoundToInt(number); break;
                 case "warning": spec.warning = number; break;
                 case "duration": spec.duration = number; break;
@@ -238,6 +239,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             if(spec.travel<.999f)s += "|travel="+spec.travel.ToString("0.###",c);
             if(Mathf.Abs(spec.sourceX-.5f)>.001f)s += "|source="+spec.sourceX.ToString("0.###",c);
         }
+        if (spec.soundAccent > 0f) s += "|accent=" + spec.soundAccent.ToString("0.###", c);
         return s + "|warning=" + spec.warning.ToString("0.###", c) +
             "|duration=" + spec.duration.ToString("0.###", c);
     }
@@ -264,8 +266,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
     private readonly List<SpecialAttack> specialAttacks = new List<SpecialAttack>();
     private MouseModeSongBackgroundUI attackImpactBackground;
 
-    private readonly List<(double seconds, RuruSfx.Cue cue)> attackSounds =
-        new List<(double seconds, RuruSfx.Cue cue)>();
+    private readonly List<(double seconds, RuruSfx.Cue cue, float accent)> attackSounds =
+        new List<(double seconds, RuruSfx.Cue cue, float accent)>();
     private readonly List<(AudioSource source, double until)> attackVoices =
         new List<(AudioSource source, double until)>();
     private readonly double[] lastScheduledAttackSound = new double[3];
@@ -951,13 +953,13 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         if (enemy01 != null)
             enemy01.SetCues(enemyCues);
         foreach (Shot shot in shots)
-            attackSounds.Add((Math.Max(0d, shot.launchTime), RuruSfx.Cue.Barrage));
+            attackSounds.Add((Math.Max(0d, shot.launchTime), RuruSfx.Cue.Barrage, 0f));
         foreach (AdvancedShot shot in advancedShots)
             if (!shot.burstFragment)
-                attackSounds.Add((Math.Max(0d, shot.launch), RuruSfx.Cue.Barrage));
+                attackSounds.Add((Math.Max(0d, shot.launch), RuruSfx.Cue.Barrage, shot.soundAccent));
         foreach (SpecialAttack attack in specialAttacks)
             attackSounds.Add((attack.fireStart, attack.spec.kind == AttackKind.Burst
-                ? RuruSfx.Cue.Bomb : RuruSfx.Cue.Laser));
+                ? RuruSfx.Cue.Bomb : RuruSfx.Cue.Laser, attack.spec.soundAccent));
         attackSounds.Sort((a, b) => a.seconds.CompareTo(b.seconds));
         int lasers = 0;
         int bursts = 0;
@@ -1184,6 +1186,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         public float musicalLaunchBeat;
         public bool hitPino;
         public bool burstFragment, splitFragment, remoteSource;
+        public float soundAccent;
     }
 
     public static readonly string[] AdvancedPatternIds =
@@ -1311,6 +1314,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 ? MouseModeBulletPatternLibrary.FirstRiskCrossingBeat(id)
                 : 0f;
             float attackLead = Mathf.Min(lead, Mathf.Max(0f, beat));
+            float soundAccent = Mathf.Clamp01(MouseModeBulletPatternLibrary.GetParameter(id, "accent", 0f));
             foreach (MouseModeBulletPatternLibrary.Pellet pellet
                 in MouseModeBulletPatternLibrary.GenerateForChart(id, beat, chart))
             {
@@ -1328,6 +1332,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                     musicalLaunchBeat = launchBeat,
                     start = LocalPoint(pellet.origin.x, pellet.origin.y),
                     direction = new Vector2(Mathf.Cos(r), Mathf.Sin(r)),
+                    soundAccent = soundAccent,
                     colorIndex = pellet.color
                 });
             }
@@ -2047,7 +2052,7 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
                 attackVoices.Add((source, 0d));
             }
             AudioSource channel = attackVoices[voice].source;
-            double end = RuruSfx.ScheduleChartCue(channel, attack.cue, Math.Max(time, dspNow + .008d));
+            double end = RuruSfx.ScheduleChartCue(channel, attack.cue, Math.Max(time, dspNow + .008d), attack.accent);
             attackVoices[voice] = (channel, end);
         }
     }

@@ -2,6 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <title>루루 인 비트 채보 검수</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   body { margin: 24px auto; max-width: 1100px; background: #171520; color: #eee9fb; font: 15px system-ui; padding: 0 16px }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 }
@@ -9,6 +10,10 @@
   canvas { width: 100%; background: #211e30; outline: 1px solid #72668a; display: block; }
   audio { width: 100%; margin: 12px 0 }
   output { display: block; white-space: pre-wrap }
+  #wave { cursor: crosshair; margin-top: 8px }
+  #sync { margin: 12px 0 20px }
+  #sync-details { margin-top: 8px; color: #dbd0ed }
+  @media (max-width: 640px) { body { margin-top: 8px } }
 </style>
 <header>
   <label>곡 <select id="song"></select></label>
@@ -18,8 +23,23 @@
   <label>속도 <input id="speed" type="number" min="1" max="10" value="5"></label>
   <label>화면비 <select id="aspect"><option value="16:9">16:9</option><option value="1500:720">1500:720</option><option value="1792:859">1792:859</option></select></label>
 </header>
+<audio id="audio" controls preload="metadata" aria-label="원곡 재생"></audio>
+<output id="audio-error" role="status"></output>
+<noscript>채보 검수 HTML을 내려받아 스크립트를 지원하는 브라우저에서 열어 주세요.</noscript>
+<section id="sync" hidden>
+  <label>파형 범위 <select id="wave-span"><option value="0">곡 전체</option><option value="12" selected>12초</option><option value="4">4초</option><option value="1">1초</option></select></label>
+  <label>표시 <select id="wave-filter"><option value="all">모든 판정과 공격</option><option value="notes">노트·휠</option><option value="barrage">탄막 발사</option><option value="bomb">폭탄 폭발</option><option value="laser">레이저 점등</option></select></label>
+  <button id="previous-sync" type="button">이전 확인 후보</button>
+  <button id="next-sync" type="button">다음 확인 후보</button>
+  <span id="second-controls" hidden>
+    <button id="previous-second" type="button">이전 1초</button>
+    <label><input id="second-number" type="number" min="0" value="0" step="1" size="4">초</label>
+    <button id="next-second" type="button">다음 1초</button>
+  </span>
+  <canvas id="wave" width="960" height="235" aria-label="원곡 파형과 판정·공격 시간축"></canvas>
+  <output id="sync-details"></output>
+</section>
 <canvas id="stage" width="960" height="540" aria-label="현재 시각의 채보와 공격"></canvas>
-<audio id="audio" controls preload="metadata"></audio>
 <output id="status"></output>
 <script src="charts.js"></script>
 <script>
@@ -29,6 +49,95 @@ const colors = ["#c395ff", "#67d4d2", "#f5be69"];
 let cursor = {x: .5, y: .78};
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const lerp = (a,b,f) => a+(b-a)*f;
+const waveCanvas = el("wave"), waveCtx = waveCanvas.getContext("2d");
+const waveTracks = [
+  ["notes", "노트 / 휠", "#c395ff"], ["barrage", "탄막 발사", "#67d4d2"],
+  ["bomb", "폭탄 폭발", "#f5be69"], ["laser", "레이저 점등", "#ff90ab"],
+];
+let waveBounds, selectedMarker;
+function syncMarkers(chart) {
+  return chart.unity?.events ?? chart.syncEvents ?? [];
+}
+
+function needsReview(marker) {
+  return marker.onset===null || Math.abs(marker.t-marker.onset)>.04;
+}
+
+function jumpToReview(direction) {
+  const song=charts[+el("song").value], chart=song[el("version").value];
+  const filter=el("wave-filter").value;
+  const t=selectedMarker?.t??audio.currentTime;
+  const candidates=syncMarkers(chart).filter(m=>needsReview(m)&&
+    (filter==="all"||m.type===filter)&&direction*(m.t-t)>.004);
+  const target=candidates.sort((a,b)=>direction*(a.t-b.t))[0];
+  if (!target) return;
+  selectedMarker=target;
+  audio.currentTime=clamp(target.t,0,song.pcm.duration);
+  render(audio.currentTime);
+}
+
+function seekSecond(value) {
+  const song=charts[+el("song").value];
+  if (!song.pcm || !Number.isFinite(value)) return;
+  const start=clamp(Math.floor(value),0,Math.ceil(song.pcm.duration)-1);
+  selectedMarker=null;
+  audio.currentTime=start+Math.min(.004,(song.pcm.duration-start)/2);
+  render(start);
+}
+
+function drawWave(song, chart, t) {
+  const pcm=song.pcm;
+  if (!pcm) { el("sync").hidden=true; return; }
+  el("sync").hidden=false;
+  const w=waveCanvas.width, h=waveCanvas.height, left=104, right=w-16, usable=right-left;
+  const secondsMode=el("wave-span").value==="1";
+  const requestedSpan=Math.min(pcm.duration,+el("wave-span").value || pcm.duration);
+  const start=secondsMode ? clamp(Math.floor(t),0,Math.ceil(pcm.duration)-1) :
+    clamp(t-requestedSpan/2,0,pcm.duration-requestedSpan);
+  const end=Math.min(start+requestedSpan,pcm.duration), span=end-start;
+  const input=el("second-number");
+  el("second-controls").hidden=!secondsMode;
+  input.max=Math.ceil(pcm.duration)-1;
+  if (secondsMode && document.activeElement!==input) input.value=start;
+  const x=s=>left+(s-start)/span*usable;
+  waveBounds={start,end,left,right};
+  const g=waveCtx;
+  g.clearRect(0,0,w,h);
+  g.fillStyle="#242035";g.fillRect(0,0,w,h);
+  g.font="13px system-ui";g.fillStyle="#f2e8ff";g.fillText("원곡 PCM",10,54);
+  g.strokeStyle="#8477bc";g.beginPath();
+  for(let i=0;i<usable;i++) {
+    const a=Math.floor((start+i*span/usable)*pcm.waveHz);
+    const b=Math.min(pcm.wave.length/2,Math.max(a+1,Math.ceil((start+(i+1)*span/usable)*pcm.waveHz)));
+    let low=0,high=0;
+    for(let j=a;j<b;j++) {low=Math.min(low,pcm.wave[2*j]);high=Math.max(high,pcm.wave[2*j+1]);}
+    g.moveTo(left+i+.5,63-high/127*36);g.lineTo(left+i+.5,63-low/127*36+.6);
+  }
+  g.stroke();
+  g.fillStyle="#aca0c7";
+  const onsets=pcm.onsets.filter(onset=>onset>=start&&onset<end);
+  for(const onset of onsets) g.fillRect(x(onset),103,1,8);
+  g.fillText("검출 강세",10,110);
+  const filter=el("wave-filter").value;
+  const shown=syncMarkers(chart).filter(m=>filter==="all"||m.type===filter);
+  const visible=shown.filter(m=>m.t>=start&&m.t<end);
+  for(const [i,[key,label,color]] of waveTracks.entries()) {
+    const y=129+i*22;
+    g.fillStyle=color;g.fillText(label,10,y+5);
+    g.fillStyle="#40374f";g.fillRect(left,y-9,usable,18);
+    for(const m of visible) if(m.type===key) {
+      g.fillStyle=m===selectedMarker?"#ffffff":needsReview(m)?"#ffbc77":color;
+      g.fillRect(x(m.t)-1,y-7,2,14);
+    }
+  }
+  g.fillStyle="#ffffff";g.fillRect(x(t),15,1,195);
+  g.fillStyle="#dbd0ed";
+  for(let i=0;i<=4;i++) {const at=start+span*i/4;g.fillText(at.toFixed(span<=4?2:1)+"초",Math.min(right-42,x(at)),226);}
+  const event=selectedMarker??visible.reduce((best,m)=>!best||Math.abs(m.t-t)<Math.abs(best.t-t)?m:best,null);
+  const info=event? `\n${event.label} · ${event.t.toFixed(3)}초 · ${event.onset===null?"±150ms 안에 대응 강세 후보 없음":`강세 후보와 ${((event.t-event.onset)*1000).toFixed(1)}ms 차이 (+ 늦음)`}`:"";
+  const slice=secondsMode ? `\n${start}~${Number(end.toFixed(3))}초 · 검출 강세 ${onsets.length}개 · 표시 이벤트 ${visible.length}개 · 확인 후보 ${visible.filter(needsReview).length}개` : "";
+  el("sync-details").textContent=`${chart.unity?"Unity 분석기 내보내기":"Unity 에셋 기반 독립 모델"} · 분석 간격 ${(chart.unity?.resolutionMs??pcm.resolutionMs).toFixed(1)}ms · 주황색은 확인 후보${info}${slice}\n강세 근접도는 의도한 음표의 정확성 판정과 구분합니다.`;
+}
 
 function leadFor(scene, speed) {
   const base = clamp(scene.approachTravelSeconds,.7,2.2);
@@ -106,19 +215,32 @@ function hazardFrame(chart,t,w,h,draw,geometry) {
       for (const [i,wave] of a.waves.entries()) {
         const age=currentBeat-musicalBeat(wave.t,chart.tempo);
         const size=p.lanes??13, source=clamp(p[`s${i}`]??p.source??.5,.12,.88);
-        if (draw && t<wave.t && t>=wave.t-.28 && a.waves.some((_,row)=>p[`s${row}`]!==undefined)) {
+        const side=p[`side${i}`]??0;
+        const originX=side?(side<0?.065:.935):source;
+        const originY=side?(side<0?.48:.58):.18;
+        if (draw && t<wave.t && t>=wave.t-.28 && a.waves.some((_,row)=>p[`s${row}`]!==undefined||p[`side${row}`]!==undefined)) {
           const progress=1-(wave.t-t)/.28;
-          circle(source*w,.18*h,6+4*progress,"#ffc678",null,2);
+          circle(originX*w,originY*h,6+4*progress,"#ffc678",null,2);
         }
-        if (age<0 || age>20) continue;
+        if (age<0) continue;
         const gap=clamp(p[`g${i}`]??((p.gapx??.5)+i*(p.drift??.1)),.12,.88);
         for(let j=0;j<size;j++) {
           const target=lerp(p.lo??.04,p.hi??.96,j/(size-1));
           if (Math.abs(target-gap)<(p.gapwidth??.26)*.5) continue;
-          let travel=p.flight??4;
-          if (p.form===1) travel*=Math.hypot((target-source)*2,.54)/.78;
-          if (p.form===2) travel*=(j+i)%2===0?.88:1.16;
-          pellet(lerp(source,target,age/travel)*w,(.18+.54*age/travel)*h);
+          const targetX=side?1-originX:target, targetY=side?target:.72;
+          const dx=(targetX-originX)*2, dy=originY-targetY, distance=Math.hypot(dx,dy);
+          const flight=clamp(p[`flight${i}`]??p.flight??4,2,9);
+          let travel=flight;
+          let curve=clamp(p.curve??0,-.075,.075);
+          const form=p[`f${i}`]??p.form??0;
+          if (side) curve=0;
+          else if (form===1) travel*=distance/.78;
+          else if (form===2) travel*=(j+i)%2===0?.88:1.16;
+          else if (form===3) curve=(target<gap?-1:1)*(i%2===0?1:-1)*Math.max(.025,Math.abs(curve));
+          const progress=age/travel;
+          const waveOffset=curve*Math.sin(progress*Math.PI*2);
+          pellet((lerp(originX,targetX,progress)-dy/distance*waveOffset/2)*w,
+                 (lerp(originY,targetY,progress)-dx/distance*waveOffset)*h);
         }
       }
     }
@@ -143,6 +265,8 @@ function render(t) {
   }
   ctx.fillStyle="#252237"; ctx.fillRect(0,0,w,h);
   const layer=el("layer").value, analysis=el("mode").value==="analysis";
+  el("sync").hidden=!analysis;
+  if (analysis) drawWave(song,chart,t);
   const phrase=analysis && chart.attacks.some(a=>a.focus&&a.focus[0]<=t&&t<a.focus[1]);
   const hazards=layer==="rhythm"?0:hazardFrame(chart,t,w,h,true);
   if (layer!=="hazards") {
@@ -210,11 +334,29 @@ function render(t) {
 
 for(const [index,song] of charts.entries()) el("song").add(new Option(`Lv.${song.level} ${song.title}`,index));
 function select(i) {
+  selectedMarker=null;
+  el("audio-error").textContent="";
   el("song").value=i;
   audio.src=charts[i].audio;
   render(0);
 }
 el("song").onchange=()=>select(+el("song").value);
+waveCanvas.onclick=event=>{
+  const rect=waveCanvas.getBoundingClientRect();
+  const x=(event.clientX-rect.left)/rect.width*waveCanvas.width;
+  const y=(event.clientY-rect.top)/rect.height*waveCanvas.height;
+  const {start,end,left,right}=waveBounds;
+  if(x<left||x>right) return;
+  const song=charts[+el("song").value],chart=song[el("version").value];
+  const t=lerp(start,end,(x-left)/(right-left));
+  const lane=waveTracks[Math.round((y-129)/22)]?.[0];
+  const filter=el("wave-filter").value;
+  const candidates=syncMarkers(chart).filter(m=>m.type===lane&&
+    (filter==="all"||m.type===filter)&&Math.abs(m.t-t)<=8/(right-left)*(end-start));
+  selectedMarker=candidates.sort((a,b)=>Math.abs(a.t-t)-Math.abs(b.t-t))[0]??null;
+  audio.currentTime=clamp(selectedMarker?.t??t,0,song.pcm.duration);
+  render(audio.currentTime);
+};
 canvas.onmousemove=event=>{
   const r=canvas.getBoundingClientRect();
   cursor={x:(event.clientX-r.left)/r.width,y:(event.clientY-r.top)/r.height};
@@ -225,9 +367,19 @@ function geometryAt(index,variant,t) {
   return geometry;
 }
 window.review={select,frame:render,leadFor,geometryAt};
+if (location.hash==="#sync") el("mode").value="analysis";
 select(0);
 requestAnimationFrame(function tick(){if (!audio.paused) render(audio.currentTime);requestAnimationFrame(tick);});
 for(const id of ["version","mode","layer","speed","aspect"]) el(id).onchange=()=>render(audio.currentTime);
+el("version").onchange=()=>{selectedMarker=null;render(audio.currentTime);};
+el("wave-filter").onchange=()=>{selectedMarker=null;render(audio.currentTime);};
+el("wave-span").onchange=()=>render(audio.currentTime);
+el("previous-sync").onclick=()=>jumpToReview(-1);
+el("next-sync").onclick=()=>jumpToReview(1);
+el("previous-second").onclick=()=>seekSecond(waveBounds.start-1);
+el("next-second").onclick=()=>seekSecond(waveBounds.start+1);
+el("second-number").onchange=event=>seekSecond(event.target.valueAsNumber);
 audio.onseeked=()=>render(audio.currentTime);
+audio.onerror=()=>{el("audio-error").textContent="원곡을 열 수 없습니다. 원곡이 포함된 단독 HTML을 브라우저에서 열어 주세요.";};
 </script>
 </html>

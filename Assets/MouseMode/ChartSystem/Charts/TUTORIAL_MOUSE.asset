@@ -30,13 +30,13 @@ MonoBehaviour:
     notes:
     - id: 1
       kind: 0
-      beat: 4.509444
+      beat: 4.42833333
       position: {x: 0.25, y: 0.3}
       endBeat: 5.509444
       path: []
     - id: 2
       kind: 0
-      beat: 5.505
+      beat: 5.41500000
       position: {x: 0.43, y: 0.27}
       endBeat: 6.505
       path: []
