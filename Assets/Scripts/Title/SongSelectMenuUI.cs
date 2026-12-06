@@ -1887,8 +1887,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     public static Color BestRecordGradientColor(int best,bool top)
     {
-        if(best>=1000000)return top?new Color32(227,203,255,255):new Color32(161,123,217,255);
-        if(best>=950000)return top?new Color32(255,229,160,255):new Color32(216,163,75,255);
+        if(best>=1000000)return top?new Color32(235,207,255,255):new Color32(126,72,194,255);
+        if(best>=950000)return top?new Color32(255,233,165,255):new Color32(181,116,25,255);
         return Color.white;
     }
 

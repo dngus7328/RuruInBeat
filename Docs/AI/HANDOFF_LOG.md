@@ -865,3 +865,6 @@
 
 ## 2026-12-06 / BEST-CAPTION-AND-SCORE-VISUAL-HIERARCHY
 - 사용자 첨부 13:45:00/13:45:06 두 실제 스크린샷 확인: 이전 BEST와 숫자 전체 동일 강조색 및 얇은 흰 테두리 중심 형태에 강한 불만. 기준 main bbadbc6e52576da71a6c60d5fbe261a53b034312; AGENTS/인덱스/변경표/인계/UI 및 실제 SongSelectMenuUI/관련 테스트 확인. 동일 색상 수치 조정 반복 대신 작은 BEST 라벨은 흰 단색 rich text, 숫자만 랭크색 상하 그라데이션으로 시각 위계 분리(제작 판단), TMP overrideColorTags=false. 기존 화면의 Bold 굵기 복구, 얇은 흰 keyline .045, faceDilate .035, 먹보라 대비층 .26/.025 유지. 금 #FFE5A0→#D8A34B, 라벤더 #E3CBFF→#A17BD9로 조정(제작값). 기존 배치/크기/오라/원본/기록/판정/다른 화면 불변. HSV 독립 조건 검사 PASS, EditMode 표시 및 색상 조건 갱신. Unity 실제 TMP 색상 태그/그라데이션 조합 렌더 및 화면 가독성 미검증, 미확정 품질. 다음 실제 화면 검수 후 결정.
+
+## 2026-12-06 / BEST-STRONGER-SINGLE-HUE-GRADIENT
+- 사용자 요청: 점수 숫자의 그라데이션을 더 강하게. 기준 main d8351e4d129984b1f80abd00f1ed58ceb78980bf; AGENTS/인덱스/변경표/인계/UI 및 실제 선곡 스타일과 테스트 확인. 라벤더 상하 #EBCFFF→#7E48C2, 금 #FFE9A5→#B57419로 명도 대비 확대(제작값). 기존 BEST 흰색 처리, 폰트 굵기, 흰 외곽선 및 대비층, 위치·크기·오라·원본·기록 등 모두 보존. 독립 grayscale/HSV 조건 검사 PASS, 기존 대비 대비 라벤더 1.67배/금 1.78배, EditMode 대비 회귀 조건 강화. 실제 Unity 렌더 및 실행 검수 NOT_RUN.
