@@ -27,6 +27,10 @@ public class TitleMenuController : MonoBehaviour
     private AudioSource titleMusic;
     internal AudioSource PreviewMusic => titleMusic;
     private float titleMusicFade;
+    // A title scene without an intro remains playable. The authored intro
+    // registers its gate in Awake, before either component's Start runs.
+    private bool titleIntroComplete=true;
+    internal void SetTitleIntroComplete(bool complete)=>titleIntroComplete=complete;
     private bool practiceMusicDucked;
     private float practiceMusicGain=1f;
     public const float PracticeMusicDuckGain=.08f;
@@ -143,10 +147,14 @@ public class TitleMenuController : MonoBehaviour
     public static float TitleMusicGain(float master,float music,float fade)
         =>Mathf.Clamp01(master)*Mathf.Clamp01(music)*Mathf.Clamp01(fade);
 
+    public static bool TitleMusicVisible(bool introComplete,bool loading,bool revealing)
+        =>introComplete&&(!loading||revealing);
+
     private void UpdateTitleMusic()
     {
         if(titleMusic==null)return;
-        bool visible=!SceneLoadingTransition.IsLoading||SceneLoadingTransition.IsRevealing;
+        bool visible=TitleMusicVisible(titleIntroComplete,SceneLoadingTransition.IsLoading,
+            SceneLoadingTransition.IsRevealing);
         if(visible&&!titleMusic.isPlaying)
             titleMusic.Play();
         titleMusicFade=Mathf.MoveTowards(titleMusicFade,visible?1f:0f,

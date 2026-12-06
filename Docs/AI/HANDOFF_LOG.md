@@ -875,6 +875,45 @@
 ## 2026-12-06 / BEST-CEL-SCORE-SHADER
 - 사용자 실제 선곡 캡처(13:48:29) 및 후속 수정 승인: 우상단 BEST 점수만 기존 SS 스티커의 조형에 맞는 셀 채색으로 변경. 기준 main e816e6e91124edfd309360f0d1ef7dc56f817997; AGENTS/인덱스/변경표/인계/UI·구현·QA 및 실제 선곡 코드, TMP Mobile SDF 셰이더, Unity TMP 3.0.7/Linear color space 확인. 기존 숫자 폰트·크기·RectTransform·BEST 흰색·재킷/오라·랭크/기록·다른 화면 유지. Resources 전용 TMP SDF 셰이더를 추가하고 기존 TMP Mobile SDF의 실제 외곽선/먹보라 underlay/스텐실/마스크 경로 유지. TMP OnPreRenderText에서 숫자와 쉼표만 primary mesh vertex marker 지정, 실제 숫자 quad의 공통 local bounds를 이용해 하이라이트/기본색/그림자 3단 분리(경계 .32/.77, 약한 사선 .12, 픽셀 AA만); 금 #FFF0B3/#FFCA48/#C88613, 라벤더 #F2DDFF/#B989F1/#793BCB. 흰 keyline .055, 먹보라 대비층 .20/.015; 색·경계·선폭은 제작 판단. 비SS/구형 레이아웃/셰이더 미지원 시 기존 경로, 전역 폰트 및 원본 이미지 미변경. 랭크 경계 및 Resources shader property EditMode 회귀 추가. 실제 Unity 컴파일/실화면/해상도 검수 NOT_RUN; 다음 Pull 후 금색·라벤더 SS/일반점수 전환의 실제 화면을 확인. 원복 기준 e816e6e91124edfd309360f0d1ef7dc56f817997.
 
+## 2026-12-06 / TITLE-BGM-AFTER-MENU-REVEAL
+- 사용자 실제 선곡 14:28:31 캡처에서 BEST 숫자 외형 불만 재확인, 추가 숫자 작업 보류. 최신 사용자 요청: 타이틀의 모든 버튼 등장 후 배경음악 시작. 기준 main 3f0d3a36e239262087064000ed17331dc0e7f0b0; AGENTS/제작 인덱스/변경표/인계/타이틀 UI·모션 명세 및 실제 TitleMenuController, TitleIntroAnimation, TitleButtonAnimation, SceneLoadingTransition, TitleScene 직렬화와 기존 테스트 확인. 기존 TitleMusic은 씬 가시성만으로 Start/Update에서 즉시 재생. TitleIntroAnimation.Awake에서 독립 음악 gate 닫고, 최초 순차 등장 마지막 종료 버튼 완전 표시 및 복귀 경로의 모든 그룹 최종 alpha/좌표·씬 reveal 완료 후 공통 CompleteIntro로 gate 열도록 변경. 기존 실제 BGM 클립/루프/.22초 fade/전체×음악 음량/설정 미리보기 duck/씬 전환 fade 및 메뉴 잠금·선택·로고 부유·씬 배치 보존. 별도 고정 시간 추가 없음; 인트로 없는 레거시 씬은 기존 재생 유지(제작 판단). 상태 조합 6개 및 실제 완료 통지/모달 입력 독립성 EditMode 테스트 추가. 정적 경로·변경 범위 확인; 실제 Unity 컴파일/청취/실행은 NOT_RUN. 후속 Pull 후 최초 실행 및 선곡→타이틀 복귀, 설정 및 종료 확인에서 실제 음악 시작·연속성 확인. 원복 기준 3f0d3a36e239262087064000ed17331dc0e7f0b0.
+
+## 2026-12-06 / TITLE-BUTTON-REVEAL-SFX
+- 사용자 요청: 타이틀 버튼 세 개 등장 시 자체 효과음. 기준 main f22c30be45ef295a5ca0ddfab96637a5b6eb919b; AGENTS/인덱스/변경표/인계/모션·오디오 명세 및 실제 TitleIntroAnimation, RuruSfx, AudioSettingsManager, 전환 LayerProgress/기존 테스트 확인. 타이틀 인트로에만 독립 AudioSource 및 48kHz mono 75ms 원본 합성 cue 3개 추가(감쇠 pluck+저강도 필터 노이즈, 620Hz 기준 2반음씩 상승, .65 피크, 시작/끝 페이드, 음색·음량은 제작 판단). 최초 순차 등장 시작 프레임에 각 1회; 복귀의 압축 등장에서는 각 행 alpha .20/.48/.76 milestone, 저효과 동시 등장에서는 한 번만(제작 판단), 긴 프레임의 미발음 cue 몰아재생 금지. 전체×효과음×.42, 기존 음원/공통 클릭음/BGM gate·볼륨·기존 등장 시간/레이아웃·입력·저장 유지, 포커스 상실/비활성/파괴 시 정지 및 생성 클립 해제. 이전 결과 합성음 폐기 결정 불변. 독립 JS PCM 계산에서 3600샘플, .65 피크, 시작/끝 0, 초반 유효 onset/말미 .08 미만 3종 PASS. EditMode PCM/행 순서 회귀 추가. 실제 Unity 컴파일/청취·BGM 연결 검수 NOT_RUN. 원복 f22c30be45ef295a5ca0ddfab96637a5b6eb919b.
+
+## 2026-12-06 / TITLE-TACTILE-LANDING
+- 사용자 청취 피드백(등장음 너무 밝음) 및 등장 속도 완화 요청. 기준 ba5395401ecdce060f7e2922433055cd8ef30ea1, 타이틀 수정 8d3b1703540e5bc350468d4d631701ebb607dfbc. 실제 인트로 .22→.34초/간격 .10→.16초, 로고 .45 유지, 시작~완료 명목 1.79초, 복귀 .32→.66초(저효과 .12 유지). 85ms 저역 145Hz 감쇠+짧은 접촉 노이즈, 상승음 폐기, 안착 완료 프레임 재생, 전체×효과×.46, BGM gate 유지. 이전 CI 빌드·캡처 성공, Editor checks 실패 원인 미확인. 이번 실제 Unity 컴파일/청취 NOT_RUN.
+
+## 2026-12-06 / PERFECT-RESULT-SCORE-SWEEP
+- 사용자 100만점 도달 시 랭크색으로 왼쪽→오른쪽 샤라랑 전환 요청. 결과창 SCORE 기준 제작 판단. 기존 먹보라→만점 SS 스티커 계열 보라/민트 대비 보정 색상, TMP 실제 전체 glyph X/Y 기준 vertex color sweep .42초, 좁은 밝은 경계가 통과 후 최종색 유지. 999999까지 기존색, 1000000 실제 표시 후만 시작, 효과 OFF/연출 스킵 즉시 최종색. 기존 랭크 스티커, 점수 산식·저장·판정·카운트업 시간·레이아웃 불변, 만점 조기 반올림 방지. EditMode 회귀 추가. 실제 Unity 시각/컴파일 NOT_RUN.
+
+## 2026-12-06 / GLOBAL-BUTTON-HOVER
+- 사용자 모든 버튼 호버 및 전반적인 애니메이션 요청 중 공통 버튼 시각 피드백 개선. 기준 c3419880249825e1141f30ad4bd1c69363c0f488; RuruSfx 전역 Button 탐색/부착과 RuruButtonHoverZoom 기존 mesh 전용 확대 재사용, 타이틀도 2.5% 추가 호버, 일반 기존 4% 유지, 진입 .12초/복귀 .17초, 전용 press 중복 방지, 효과 OFF 정적. 실제 최상위 EventSystem raycast 100ms 보정으로 동적 버튼/정지 커서/모달 누락 보완. 클릭 영역·씬 배치·선택·판정 보존. 일반 Button 이외의 Toggle/Slider 등 비버튼 컨트롤은 기존 경로 유지. 모든 화면 실제 애니메이션 개별 개선/검수 및 Unity 컴파일 NOT_RUN.
+
+## 2026-12-06 / PERFECT-SCORE-BRIGHT-SWEEP-AFTER-RANK
+- 사용자 실제 결과 캡처(14:55:59)에서 만점 점수색이 너무 어둡고 전환이 빠름; 후속 요청으로 랭크·피노 등장 완료 후 좌→우 색상 전환. 기준 main c51085c6661902de2ae456bc3702437d726a7e1f; AGENTS/인덱스/변경표/인계/모션·QA 명세 및 실제 결과 코드/테스트/열린 PR 확인. 실제 첨부 SS 스티커의 RGB 빈도에서 라벤더 (190,164,239), 민트 (210,249,229) 추출, 기존 숫자 face 팔레트를 동일한 밝은 두 색으로 교체. 밝은 종이 위 대비용 기존 ResultInk의 얇은 TMP SDF outline .11(만점 전환 시작 이후만 활성, 초기화/비만점 해제). 전환 .42→1.10초, 이동 경계 백색 하이라이트 강화, rankStart+max(rankDuration,portraitDuration)+.08초 뒤부터 시작; 만점 화면만 최종 reveal duration 보장. 효과 OFF는 등장 이후 즉시 최종색, 스킵은 전체 연출 즉시 최종색. 점수 카운트업·랭크/피노 등장 시간·기존 배치·저장·판정·기존 선곡 점수 유지. 밝기/선폭/시간 수치는 제작 판단. 색상·시작 순서·중간/끝·비만점 회귀 테스트 확장. GitHub 반영 및 정적 변경 확인, 실제 Unity 컴파일·시각/영상 검수 NOT_RUN. 원복 c51085c6661902de2ae456bc3702437d726a7e1f.
+
+## 2026-12-06 / PERFECT-SCORE-DEEPER-VIOLET
+- 사용자 요청으로 결과창 만점 점수 어두운 쪽 강화. 기준 main 1145f98e3d007204584ee2ad867b3e82b4f118c1. 위쪽 보라 #BEA4EF→#8B5ED3(제작 판단), 아래쪽 민트 #D2F9E5 유지. 1.10초 좌→우 전환, 랭크/피노 안착 후 시작, 먹보라 외곽선, 하이라이트, 스킵, 비만점 및 선곡/기록/배치 보존. 색상 회귀 기대값 갱신. 실제 Unity 시각·컴파일 NOT_RUN.
+
+## 2026-12-06 / BARRAGE-LAUNCH-POINT-FEEDBACK
+- 사용자 발사점 시각/위치 불만 제기. 해당 최신 첨부는 현재 파일 목록과 런타임에서 조회되지 않아 정확한 캡처 대상 특정 불가. 기준 f7d0cb3f54f9ef82a1ea5998cd5b306b5ee945f6; 실제 RuruBarrageLaunchGraphic 및 MouseModeBulletDirector와 CHART_BULLET_DESIGN 확인. 현행 공통 발사 예고는 삼각형 3개, remote가 아닌 경우 실제 원점에서 진행 방향 26px 오프셋; remote 편대는 실제 각 원점에 표시, 일부 원점 병합 반경 28px. 이는 코드상 확인이며 캡처 결함 원인 확정 아님. 발사 예고 디자인/실제 바이러스 위치/탄 시작좌표 중 대상 확인 전 런타임·채보·충돌 변경 보류. 기존 공격 이벤트별 바이러스와 실제 발사 위치 일치 규칙 유지.
+
+## 2026-12-06 / PERFECT-SCORE-STRONG-VIOLET
+- 사용자 재요청(만점 점수의 보라색 더 진하게). 기준 745a74c3e7cd5ca026c158486786c9cf3c413c7a; 최신 main/AGENTS/제작 인덱스/변경표/인계/모션 명세/실제 코드 및 테스트/열린 PR 확인. 위쪽 #8B5ED3→#602AB1(제작 판단), 아래쪽 #D2F9E5 유지. 1.10초 좌→우 sweep, 랭크·피노 안착 후 시작, 외곽선/하이라이트/스킵/다른 점수/배치 보존. 색상 회귀 기대값 갱신. Unity 실화면·컴파일 미검증.
+
+## 2026-12-06 / STRONGER-PERFECT-CONTRAST-AND-SLOWER-MENU-PRESENTATION
+- 사용자 승인: 밝고 어두운 색의 확실한 대비, 전반 UI 애니메이션 완화. 기준 69a17bf0ea4ac3247546a2a84e15fa90426ff65f. 결과 만점 위 #431786, 아래 #E5FFF3, 기존 outline/광택/좌→우 유지. 결과의 전체 presentation clock만 1.30배 시간 확장, 카운트업 실시간 1.755초/SS .572초/피노 .338초/만점 sweep 1.43초, 랭크·피노 안착 후 대기 실시간 .1495초. 저효과 clock 유지, 스킵 유지. 타이틀 등장 .34→.45초, 간격 .16→.24초, 마지막 안착 후 .10초 BGM/입력 열림(효과 켜짐), 복귀 .66→.858초+대기, 안착음 동기 유지. 공통 hover .16/.23초, press onset 유지/release .26초, 타이틀 선택·복귀·burst 1.30배, 팝업/내용 페이드 1.30배, 선곡 재킷 .36→.47초, 타이틀/선곡/스토리/결과 복귀 메뉴 wipe .71/.84 또는 .65/.78초, 일시정지 메뉴 표시·퇴장 1.30배(효과 켜짐). 실제 로딩, 게임 진입/재도전 wipe, 재개 카운트다운, 음악 DSP·노트·탄막·판정·기록·저장 및 RectTransform 배치 보존. 스토리 저작자 지정 대사 시간 및 게임플레이 애니메이션 보존. 세부 시간/색 수치는 제작 판단. 결과 clock/색/전환 회귀 기대값 갱신, 정적 변경 검사; 실제 Unity 컴파일 및 화면/영상 검수 NOT_RUN. 발사점은 이전 보류 유지.
+
+## 2026-12-06 / PERFECT-SCORE-DIRECT-RANK-COLOR
+- 사용자 실제 결과 캡처(15:12:32)에서 만점 숫자 회색/어두움 문제 및 한 번에 라벤더 SS 랭크색 전환 요청. 기준 main 39c4452f5faed24613822840b7853870505c9f40; 기존 사용자 merge 보존. 첨부 WEBP 직접 픽셀 집계에서 스티커 라벤더 #BEA4EF, 민트 #D3FAE8 확인. 기존 TMP vertex 수직 보간 폐기, 결과 점수 전용 SDF 셰이더로 두 색면 분리(하단 약 32%, 완만한 사선) 및 실제 글리프 전체 좌→우 경계에서 먹보라→랭크색 직접 전환. 짧은 백색 경계, 기존 1.43초 실제 sweep/랭크·피노 안착 이후/외곽선/스킵/레이아웃/기록/선곡 유지. 셰이더 미지원은 글리프 단위 라벤더 단색 직접 전환. 초기화에서 원래 셰이더 복귀. 셰이더/색면 회귀 테스트 추가. 실제 Unity 셰이더 컴파일·캡처·색상 검수 NOT_RUN. 색면 경계 비율은 제작 판단.
+
+## 2026-12-06 / PERFECT-SCORE-NATIVE-MASKED-RANK-FACES
+- 사용자 실제 15:16:56 결과 캡처에서 만점 점수 라벤더 단색/흐린 외곽선 확인, 재수정 승인. 기준 main 09e5d242e51e0523226a903dd5516a73e8f8202b. 직전 Windows build 및 Capture actual Unity UI screens 성공, EditMode 702/714(12 실패, 기존 PCM 등 포함), PlayMode 실패; 기존 PerfectScoreColorSweepsOnlyAtMillionAndFromLeftToRight 통과하나 실제 색면 보증하지 못함. 사용자 화면 원인은 미확정(셰이더 bounds 전달 또는 fallback 가능). 반복된 전용 셰이더 경로를 결과 점수에서 폐기하고 표준 TMP 얼굴 3개+Unity RectMask2D 좌→우 + 실제 stencil 하단 사선으로 대체. 동일 font, resolved size, rect/문자 간격, 비상호작용, 라벤더 #BEA4EF/민트 #D3FAE8 및 먹보라 .18 keyline; 하단 32% 사선, 1.43초 sweep, 얇은 백색 이동 highlight, 이전 랭크/피노 등장 순서 및 스킵 보존. 초기화/비만점 overlay 숨김, 화면 크기 변경 시 bounds 재측정. 기존 전용 shader asset은 다른 참조/파일 안정성을 위해 유지하되 결과 runtime에서 사용하지 않음. 색면/시간/경계 단위 테스트 갱신. 실제 Unity 컴파일/실화면 NOT_RUN; 새 CI 결과 및 실제 두 색면 확인 필요.
+
+## 2026-12-06 / PERFECT-SCORE-PER-DIGIT-CEL-FACES
+- 사용자 17:27:40 실화면에서 실제 라벤더/민트 출력 확인, 민트가 하단 얇은 띠에 그치고 오른쪽으로 감소·외곽선 흐림 문제 지적. 기준 452cae28976d77d420d206a7562e4ab6d04c2571; 실제 첨부 픽셀 확인. 원인: 문자열 전체 bounds(쉼표 descender 및 TMP 패딩 포함)에 단일 사선 적용 및 겹친 글자별 outline. 기존 native mask/sweep 유지, 하단 stencil을 개별 glyph bounds/글리프 metrics 기반 분리 사선 polygon(각 숫자 왼쪽 28%→오른쪽 56%, 평균 42% 명목 높이, 상승 사선)으로 변경; 쉼표 민트 유지. 실제 렌더링 문자 face의 별도 outline 제거, 원본 먹보라 glyph에 단일 outline .24/face dilate .06, underlay/glow OFF; 비만점/초기화 원래 outline 복귀. 동일 font/layout/1.43초 sweep/랭크·피노 이후/스킵/기록/선곡 유지. per-digit seam 독립성 회귀 테스트 추가. 시각 비율·외곽선 수치는 제작 판단. Unity 실제 컴파일·캡처 NOT_RUN, 이전 새 CI도 조회 시점 진행 중. 사용자 실화면 확인 전 시각 품질 통과 아님.
+
 ## 2026-12-06 / 난이도별 회피 구절 차별화
 - 사용자 피드백은 저·고레벨에서 비슷한 탄막이 반복되며 리듬 부담에 비해 회피가 쉽다는 것. 기준 main `0415536`. 차트 카탈로그 7곡과 기존 회피 구절을 비교하고 일반 6곡 각각 대표 구절 하나를 수정했다. Lv.4–5는 이동 방향을 읽을 수 있는 정속 판, Lv.8은 교대 속도, Lv.9는 휘는 교차 흐름, Lv.13은 넓은 교차, Lv.14는 방사형과 휘는 파동의 혼합을 사용한다. 튜토리얼은 교육용 공격 유지. 여섯 구절 발사 시점·폭·입력 구성·기존 레벨을 유지하고 Unity asset과 Editor JSON 일치 확인.
 - 원곡 포함 독립 재생 영상 생성. 960×540 하단 12px 격자, 25ms, 480px/s 단순 모델에서 여섯 수정 구간 모두 도달 경로 존재. 정지 가능 칸 전후 270→71 / 145→64 / 79→53 / 80→18 / 22→13 / 18→6. 모델은 사람 초견, 스케일별 전체 판 및 Unity 판정 검증을 대신하지 않는다. 정적 오류 0건·권고 10건. Unity 실기 검증 미실행. 밸런스 후보는 별도 PR에 둔다.

@@ -23,6 +23,55 @@ public sealed class MouseModeResultFlowEditModeTests
     }
 
     [Test]
+    public void PerfectScoreColorSweepsOnlyAtMillionAndFromLeftToRight()
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
+        var clock=type.GetMethod("ResultPresentationElapsed");
+        Assert.AreEqual(1.10f,(float)clock.Invoke(null,new object[]{1.43f,true}),.00001f);
+        Assert.AreEqual(1.43f,(float)clock.Invoke(null,new object[]{1.43f,false}),.00001f);
+        var progress=type.GetMethod("PerfectScoreSweepProgress");
+        var tint=type.GetMethod("PerfectScoreVertexColor");
+        Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{999999,999999,1f,true}));
+        Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{1000000,999999,1f,true}));
+        Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{1000000,1000000,-.001f,true}));
+        Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{1000000,1000000,-.001f,false}));
+        Assert.AreEqual(0f,(float)progress.Invoke(null,new object[]{1000000,1000000,0f,true}));
+        Assert.AreEqual(.5f,(float)progress.Invoke(null,new object[]{1000000,1000000,.55f,true}),.00001f);
+        Assert.AreEqual(1f,(float)progress.Invoke(null,new object[]{1000000,1000000,1.10f,true}));
+        var start=type.GetMethod("PerfectScoreSweepStart");
+        Assert.AreEqual(2.205f,(float)start.Invoke(null,new object[]{1.65f,.44f,.26f,true}),.00001f);
+        Assert.AreEqual(2.365f,(float)start.Invoke(null,new object[]{1.65f,.44f,.60f,true}),.00001f);
+        Assert.AreEqual(new Color32(190,164,239,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,1f}));
+        Assert.AreEqual(new Color32(211,250,232,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,0f}));
+        Assert.AreEqual(1f,(float)progress.Invoke(null,new object[]{1000000,1000000,0f,false}));
+        Color ink=(Color)tint.Invoke(null,new object[]{-1f,0f,.5f});
+        Color final=(Color)tint.Invoke(null,new object[]{1f,0f,.5f});
+        Assert.AreNotEqual(ink,final);
+        Assert.AreEqual(final,(Color)tint.Invoke(null,new object[]{.5f,0f,.5f}));
+        Assert.AreEqual(ink,(Color)tint.Invoke(null,new object[]{.5f,1f,.5f}));
+        Assert.AreEqual(final,(Color)tint.Invoke(null,new object[]{1f,1f,.5f}));
+        for(int i=0;i<=100;i++)
+        {
+            Color32 value=(Color32)(Color)tint.Invoke(null,new object[]{1f,.5f,i/100f});
+            Assert.IsTrue(value.Equals(new Color32(190,164,239,255))||value.Equals(new Color32(211,250,232,255)));
+        }
+        var layers=Type.GetType("RuruPerfectScoreLayers, Assembly-CSharp",true);
+        var seam=layers.GetMethod("SeamHeight");
+        Assert.AreEqual(.28f,(float)seam.Invoke(null,new object[]{0f}),.00001f);
+        Assert.AreEqual(.56f,(float)seam.Invoke(null,new object[]{1f}),.00001f);
+        var strip=layers.GetMethod("MintStrip");
+        var a=(Vector4)strip.Invoke(null,new object[]{Rect.MinMaxRect(10,20,40,120),8f,42f,false});
+        var b=(Vector4)strip.Invoke(null,new object[]{Rect.MinMaxRect(90,20,120,120),88f,122f,false});
+        Assert.AreEqual(48f,a.z,.001f);Assert.AreEqual(76f,a.w,.001f);
+        Assert.AreEqual(a.z,b.z,.001f);Assert.AreEqual(a.w,b.w,.001f);
+        Assert.AreEqual(42f,(a.z+a.w)*.5f-20f,.001f);
+        var front=layers.GetMethod("SweepFront");
+        Assert.Less((float)front.Invoke(null,new object[]{0f}),0f);
+        Assert.AreEqual(.5f,(float)front.Invoke(null,new object[]{.5f}),.00001f);
+        Assert.Greater((float)front.Invoke(null,new object[]{1f}),1f);
+    }
+
+    [Test]
     public void FailedNoticeHandsOffToOnePersistentResultCaption()
     {
         var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);

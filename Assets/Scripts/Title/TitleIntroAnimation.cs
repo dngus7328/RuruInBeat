@@ -22,9 +22,9 @@ public class TitleIntroAnimation : MonoBehaviour
     [SerializeField] private float buttonMoveDistance = 18f;
 
     [SerializeField] private float logoDuration = 0.25f;
-    [SerializeField] private float buttonDuration = 0.18f;
+    [SerializeField] private float buttonDuration = 0.45f;
 
-    [SerializeField] private float buttonInterval = 0.07f;
+    [SerializeField] private float buttonInterval = 0.24f;
 
     [Header("Title menu layout (reference canvas pixels)")]
     [SerializeField, Min(0f)] private float menuTopGapAdjustment = 0f;
@@ -37,6 +37,11 @@ public class TitleIntroAnimation : MonoBehaviour
     private const float LogoFloatPeriod=2.4f;
     private float logoFloatElapsed;
     private bool introComplete;
+    private AudioSource revealVoice;
+    private AudioClip[] revealClips;
+    private int revealPlayedMask;
+    public const int ButtonRevealSampleRate=48000;
+    public const float ButtonRevealDuration=.085f;
     private Vector2 logoTargetPosition;
     private Vector2 startTargetPosition;
     private Vector2 settingsTargetPosition;
@@ -85,6 +90,7 @@ public class TitleIntroAnimation : MonoBehaviour
     private void Awake()
     {
         EnsureTitleFrame(logoRect);
+        PrepareRevealAudio();
         logoTargetPosition = logoRect.anchoredPosition;
         startTargetPosition = startRect.anchoredPosition;
         settingsTargetPosition = settingsRect.anchoredPosition;
@@ -130,6 +136,7 @@ public class TitleIntroAnimation : MonoBehaviour
 
         if (menuController != null)
         {
+            menuController.SetTitleIntroComplete(false);
             menuController.SetInputEnabled(false);
         }
     }
@@ -164,6 +171,7 @@ public class TitleIntroAnimation : MonoBehaviour
             startTargetPosition,
             buttonDuration
         );
+        PlayButtonReveal(0);
 
         yield return new WaitForSecondsRealtime(buttonInterval);
 
@@ -173,6 +181,7 @@ public class TitleIntroAnimation : MonoBehaviour
             settingsTargetPosition,
             buttonDuration
         );
+        PlayButtonReveal(1);
 
         yield return new WaitForSecondsRealtime(buttonInterval);
 
@@ -182,13 +191,15 @@ public class TitleIntroAnimation : MonoBehaviour
             exitTargetPosition,
             buttonDuration
         );
+        PlayButtonReveal(2);
+        if(RuruMenuMotion.Effects)yield return new WaitForSecondsRealtime(.10f);
 
         if (menuController != null)
         {
             menuController.SetInputEnabled(true);
             menuController.SelectStartButton();
         }
-        introComplete=true;
+        CompleteIntro();
     }
 
     private IEnumerator ReturningIntro()
@@ -200,18 +211,19 @@ public class TitleIntroAnimation : MonoBehaviour
         for(int i=0;i<rects.Length;i++)starts[i]=rects[i].anchoredPosition;
         var save=SaveManager.Instance;
         bool effects=save==null||save.Data==null||save.Data.effectDisplay;
-        float duration=effects?.32f:.12f;
+        float duration=effects?.66f:.12f;
         float elapsed=0f;
         while(elapsed<duration)
         {
             for(int i=0;i<groups.Length;i++)
             {
-                float t=SceneLoadingTransition.LayerProgress(elapsed/duration,effects?i*.065f:0f);
+                float t=ReturnElementProgress(elapsed,i-1,effects);
                 groups[i].alpha=t;
                 rects[i].anchoredPosition=Vector2.LerpUnclamped(starts[i],ends[i],t);
             }
+            PlayReturnLandings(elapsed,effects);
             yield return null;
-            elapsed+=Time.unscaledDeltaTime;
+            elapsed+=Time.unscaledDeltaTime/(effects?1.30f:1f);
         }
         for(int i=0;i<groups.Length;i++)
         {
@@ -220,13 +232,122 @@ public class TitleIntroAnimation : MonoBehaviour
             groups[i].interactable=true;
             groups[i].blocksRaycasts=true;
         }
+        PlayReturnLandings(duration,effects);
         while(SceneLoadingTransition.IsLoading)yield return null;
+        if(effects)yield return new WaitForSecondsRealtime(.10f);
         if(menuController!=null)
         {
             menuController.SetInputEnabled(true);
             menuController.SelectStartButton();
         }
+        CompleteIntro();
+    }
+
+    public static float ReturnElementProgress(float elapsed,int row,bool effects)
+    {
+        float start=effects&&row>=0?.04f+row*.15f:0f;
+        float t=Mathf.Clamp01((elapsed-start)/(effects?.30f:.12f));
+        return 1f-Mathf.Pow(1f-t,3f);
+    }
+
+    private void PlayReturnLandings(float elapsed,bool effects)
+    {
+        if(!effects)
+        {
+            if(elapsed>=.12f)PlayButtonReveal(0);
+            return;
+        }
+        int latest=-1;
+        for(int row=0;row<3;row++)
+        {
+            if((revealPlayedMask&(1<<row))!=0||elapsed+.00001f<.34f+row*.15f)continue;
+            if(latest>=0)revealPlayedMask|=1<<latest;
+            latest=row;
+        }
+        if(latest>=0)PlayButtonReveal(latest);
+    }
+
+    // Low damped body and filtered mechanical contact, no rising melody.
+    public static float[] BuildButtonRevealSamples(int row)
+    {
+        row=Mathf.Clamp(row,0,2);
+        int count=Mathf.RoundToInt(ButtonRevealSampleRate*ButtonRevealDuration);
+        var pcm=new float[count];
+        float low=0f,contact=0f,peak=0f;
+        uint seed=0x51A34D21u+(uint)row*1237u;
+        for(int n=0;n<count;n++)
+        {
+            float t=n/(float)ButtonRevealSampleRate;
+            seed=unchecked(seed*1664525u+1013904223u);
+            float noise=((seed>>8)/16777215f)*2f-1f;
+            low+=.055f*(noise-low);
+            contact+=.19f*(noise-contact);
+            float phase=2f*Mathf.PI*(145f*t+.35f*(1f-Mathf.Exp(-t/.010f)));
+            float body=.70f*Mathf.Sin(phase)*Mathf.Exp(-t/.017f);
+            float wood=.15f*Mathf.Sin(2f*Mathf.PI*290f*t)*Mathf.Exp(-t/.010f);
+            float texture=(.95f*low+.22f*(contact-low))*Mathf.Exp(-t/.007f);
+            float edge=Mathf.Clamp01(t/.0015f)*Mathf.Clamp01((count-1-n)/(ButtonRevealSampleRate*.012f));
+            pcm[n]=(body+wood+texture)*edge;
+            peak=Mathf.Max(peak,Mathf.Abs(pcm[n]));
+        }
+        if(peak>0f)for(int n=0;n<count;n++)pcm[n]*=.68f/peak;
+        return pcm;
+    }
+
+    private void PrepareRevealAudio()
+    {
+        revealVoice=gameObject.AddComponent<AudioSource>();
+        revealVoice.playOnAwake=false;
+        revealVoice.loop=false;
+        revealVoice.spatialBlend=0f;
+        revealVoice.priority=100;
+        revealVoice.ignoreListenerPause=true;
+        revealClips=new AudioClip[3];
+        for(int row=0;row<3;row++)
+        {
+            float[] pcm=BuildButtonRevealSamples(row);
+            var clip=AudioClip.Create("TitleButtonReveal_"+row,pcm.Length,1,ButtonRevealSampleRate,false);
+            if(clip.SetData(pcm,0))revealClips[row]=clip;
+            else Destroy(clip);
+        }
+    }
+
+    private void PlayButtonReveal(int row)
+    {
+        int bit=1<<row;
+        if((revealPlayedMask&bit)!=0)return;
+        revealPlayedMask|=bit;
+        if(!Application.isFocused||revealVoice==null||revealClips==null||revealClips[row]==null)return;
+        var save=SaveManager.Instance;
+        float master=save!=null&&save.Data!=null?save.Data.masterVolume:1f;
+        float sfx=save!=null&&save.Data!=null?save.Data.sfxVolume:1f;
+        float gain=RuruSfx.MixGain(master,sfx,.46f);
+        if(gain>0f)revealVoice.PlayOneShot(revealClips[row],gain);
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if(!focused&&revealVoice!=null)revealVoice.Stop();
+    }
+
+    private void OnDisable()
+    {
+        if(revealVoice!=null)revealVoice.Stop();
+    }
+
+    private void OnDestroy()
+    {
+        if(revealVoice!=null)revealVoice.Stop();
+        if(revealClips!=null)
+            foreach(var clip in revealClips)if(clip!=null)Destroy(clip);
+    }
+
+    private void CompleteIntro()
+    {
+        // Both entry routes reach this only after every menu group has
+        // alpha 1 and its authored target position; return also waits for reveal.
         introComplete=true;
+        if(menuController!=null)menuController.SetTitleIntroComplete(true);
     }
 
     public static float LogoFloatOffset(float elapsed)
