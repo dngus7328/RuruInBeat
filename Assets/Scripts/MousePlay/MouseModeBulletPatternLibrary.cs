@@ -972,25 +972,34 @@ public static class MouseModeBulletPatternLibrary
             // Per-volley openings allow a musical response to turn the dodge
             // route back across the field without altering release times.
             float gap=Mathf.Clamp(GetParameter(encoded,"g"+row,initialGap+row*drift),.12f,.88f);
+            // A side volley uses the gap on the vertical axis.
+            float side = GetParameter(encoded, "side"+row, 0f);
+            bool fromSide = side != 0f;
+            float originX = fromSide ? (side < 0f ? .065f : .935f) : source;
+            float originY = fromSide ? (side < 0f ? .48f : .58f) : ChoreographySourceY;
             for(int i=0;i<lanes;i++)
             {
                 float target=Mathf.Lerp(lo,hi,i/(float)(lanes-1));
                 if(Mathf.Abs(target-gap)<opening*.5f)continue;
-                float dx=(target-source)*2f,dy=-.54f;
+                float targetX = fromSide ? 1f - originX : target;
+                float targetY = fromSide ? target : .72f;
+                float dx = (targetX - originX) * 2f;
+                float dy = fromSide ? originY - targetY : -.54f;
                 // The authored release beat and target gap are shared, but
                 // each form has a different silhouette and arrival rhythm.
                 // form=0 preserves the original equal-arrival trajectory.
                 float distance=Mathf.Sqrt(dx*dx+dy*dy);
                 float travel=volleyFlight;
                 float curve=Mathf.Clamp(GetParameter(encoded,"curve",0f),-.075f,.075f);
-                if(form==1) // radial: same speed, spreading circular wavefront
+                if(fromSide) curve=0f;
+                else if(form==1) // radial: same speed, spreading circular wavefront
                     travel=volleyFlight*distance/.78f;
                 else if(form==2) // echo: alternating fast and slow lanes
                     travel=volleyFlight*((i+row)%2==0?.88f:1.16f);
                 else if(form==3) // two opposed flowing ribbons
                     curve=(target<gap?-1f:1f)*((row%2==0)?1f:-1f)*
                         Mathf.Max(.025f,Mathf.Abs(curve));
-                Add(result,at,source,ChoreographySourceY,Mathf.Atan2(dy,dx)*Mathf.Rad2Deg,
+                Add(result,at,originX,originY,Mathf.Atan2(dy,dx)*Mathf.Rad2Deg,
                     distance/travel,row%2,Mathf.Max(volleyFlight,travel)*3f,
                     wave:curve, freq:1f/travel);
             }

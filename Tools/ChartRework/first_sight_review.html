@@ -106,27 +106,32 @@ function hazardFrame(chart,t,w,h,draw,geometry) {
       for (const [i,wave] of a.waves.entries()) {
         const age=currentBeat-musicalBeat(wave.t,chart.tempo);
         const size=p.lanes??13, source=clamp(p[`s${i}`]??p.source??.5,.12,.88);
-        if (draw && t<wave.t && t>=wave.t-.28 && a.waves.some((_,row)=>p[`s${row}`]!==undefined)) {
+        const side=p[`side${i}`]??0;
+        const originX=side?(side<0?.065:.935):source;
+        const originY=side?(side<0?.48:.58):.18;
+        if (draw && t<wave.t && t>=wave.t-.28 && a.waves.some((_,row)=>p[`s${row}`]!==undefined||p[`side${row}`]!==undefined)) {
           const progress=1-(wave.t-t)/.28;
-          circle(source*w,.18*h,6+4*progress,"#ffc678",null,2);
+          circle(originX*w,originY*h,6+4*progress,"#ffc678",null,2);
         }
         if (age<0) continue;
         const gap=clamp(p[`g${i}`]??((p.gapx??.5)+i*(p.drift??.1)),.12,.88);
         for(let j=0;j<size;j++) {
           const target=lerp(p.lo??.04,p.hi??.96,j/(size-1));
           if (Math.abs(target-gap)<(p.gapwidth??.26)*.5) continue;
-          const dx=(target-source)*2, dy=-.54, distance=Math.hypot(dx,dy);
+          const targetX=side?1-originX:target, targetY=side?target:.72;
+          const dx=(targetX-originX)*2, dy=originY-targetY, distance=Math.hypot(dx,dy);
           const flight=clamp(p[`flight${i}`]??p.flight??4,2,9);
           let travel=flight;
           let curve=clamp(p.curve??0,-.075,.075);
           const form=p[`f${i}`]??p.form??0;
-          if (form===1) travel*=distance/.78;
-          if (form===2) travel*=(j+i)%2===0?.88:1.16;
-          if (form===3) curve=(target<gap?-1:1)*(i%2===0?1:-1)*Math.max(.025,Math.abs(curve));
+          if (side) curve=0;
+          else if (form===1) travel*=distance/.78;
+          else if (form===2) travel*=(j+i)%2===0?.88:1.16;
+          else if (form===3) curve=(target<gap?-1:1)*(i%2===0?1:-1)*Math.max(.025,Math.abs(curve));
           const progress=age/travel;
           const waveOffset=curve*Math.sin(progress*Math.PI*2);
-          pellet((lerp(source,target,progress)-dy/distance*waveOffset/2)*w,
-                 (.18+.54*progress-dx/distance*waveOffset)*h);
+          pellet((lerp(originX,targetX,progress)-dy/distance*waveOffset/2)*w,
+                 (lerp(originY,targetY,progress)-dx/distance*waveOffset)*h);
         }
       }
     }
