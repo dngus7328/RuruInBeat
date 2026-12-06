@@ -452,12 +452,6 @@ MonoBehaviour:
       position: {x: 0.55, y: 0.7}
       endBeat: 68.0886827
       path: []
-    - id: 299
-      kind: 0
-      beat: 71.07896
-      position: {x: 0.32, y: 0.35}
-      endBeat: 72.07896
-      path: []
     - id: 300
       kind: 1
       beat: 72.086707
@@ -1416,7 +1410,7 @@ MonoBehaviour:
     - beat: 63.0865524
       patternId: music_fan|source=0.5|lanes=19|flight=2.1864333|pulses=1|gapx=0.34|gapwidth=0.42|drift=0|form=1
     - beat: 67.9417607
-      patternId: music_fan|source=0.24|lanes=41|flight=2.047297|pulses=4|gapx=0.73|gapwidth=0.25|drift=-0.025|p1=0.996484|p2=1.749147|p3=2.6449221|lo=0.02|hi=0.98|focusfrom=-0.0848083|form=2|curve=0|focusuntil=2.6581717|g0=0.73|g1=0.59|g2=0.43|g3=0.28|s2=0.72|s3=0.72
+      patternId: music_fan|source=0.24|lanes=41|flight=2.047297|pulses=5|gapx=0.73|gapwidth=0.25|drift=-0.025|p1=0.996484|p2=1.749147|p3=2.6449221|lo=0.02|hi=0.98|focusfrom=-0.0848083|form=2|curve=0|focusuntil=2.6581717|g0=0.73|g1=0.59|g2=0.43|g3=0.28|s2=0.72|s3=0.72|p4=3.14713767|s4=.24|g4=.57|f4=0|flight4=2.3
     - beat: 74.5885175
       patternId: music_fan|source=0.35|lanes=17|flight=2|pulses=2|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.1024922
     - beat: 81.5957044
