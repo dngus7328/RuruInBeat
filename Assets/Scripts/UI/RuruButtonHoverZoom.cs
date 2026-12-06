@@ -13,7 +13,13 @@ public sealed class RuruButtonHoverZoom : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler, ISubmitHandler
 {
     public const float HoverScale=1.04f;
-    public const float TweenSeconds=.19f;
+    public const float TweenSeconds=.12f;
+    public const float ExitTweenSeconds=.17f;
+    public const float TitleHoverScale=1.025f;
+    private static RuruButtonHoverZoom pointerOwner;
+    private static readonly List<RaycastResult> pointerHits=new List<RaycastResult>();
+    private static PointerEventData pointerData;
+    private static EventSystem pointerSystem;
     private Button button;
     private RectTransform root;
     private bool hovered,pressed;
@@ -31,14 +37,50 @@ public sealed class RuruButtonHoverZoom : MonoBehaviour,
         if(legacy!=null&&legacy.enabled)legacy.YieldToMeshFeedback();
     }
 
-    private bool HasAuthoredHover()
+    private bool HasAuthoredPress()
     {
         // These existing animators already own hover/selection enlargement.
         var legacy=GetComponent<UIHoverScale>();
         var title=GetComponent<TitleButtonAnimation>();
         return (legacy!=null&&legacy.isActiveAndEnabled)||
-               (title!=null&&title.isActiveAndEnabled);
+               (title!=null&&title.isActiveAndEnabled)||
+               (GetComponent<SettingsCategoryButtonAnimation>() is SettingsCategoryButtonAnimation category&&category.isActiveAndEnabled);
     }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetPointerOwner()
+    {pointerOwner=null;pointerData=null;pointerSystem=null;pointerHits.Clear();}
+
+    private static void SetPointerOwner(RuruButtonHoverZoom next)
+    {
+        if(pointerOwner!=next)
+        {
+            if(pointerOwner!=null)pointerOwner.hovered=pointerOwner.pressed=false;
+            pointerOwner=next;
+        }
+        if(next!=null&&!next.hovered){next.hovered=true;next.BindGraphics();}
+    }
+
+    // Recover when a newly created button appears under a stationary cursor.
+    // Respect the top actual raycast target (including modal shields).
+    public static void SyncPointerHover()
+    {
+        var system=EventSystem.current;
+        if(!Application.isFocused||system==null)
+        {SetPointerOwner(null);return;}
+        if(pointerSystem!=system||pointerData==null)
+        {pointerSystem=system;pointerData=new PointerEventData(system);}
+        pointerData.Reset();
+        pointerData.position=Input.mousePosition;
+        pointerHits.Clear();
+        system.RaycastAll(pointerData,pointerHits);
+        Button hit=null;
+        if(pointerHits.Count>0&&pointerHits[0].gameObject!=null)
+            hit=pointerHits[0].gameObject.GetComponentInParent<Button>();
+        pointerHits.Clear();
+        var next=hit!=null&&hit.IsInteractable()?hit.GetComponent<RuruButtonHoverZoom>():null;
+        SetPointerOwner(next!=null&&next.isActiveAndEnabled?next:null);
+    }
+
     private void BindGraphics()
     {
         if(button==null)return;
@@ -64,32 +106,32 @@ public sealed class RuruButtonHoverZoom : MonoBehaviour,
     }
     public void OnPointerEnter(PointerEventData e)
     {
-        if(button==null||HasAuthoredHover())return;
-        hovered=true;BindGraphics();
+        if(button==null||!button.IsInteractable())return;
+        SetPointerOwner(this);
     }
-    public void OnPointerExit(PointerEventData e){hovered=pressed=false;}
+    public void OnPointerExit(PointerEventData e){hovered=pressed=false;if(pointerOwner==this)pointerOwner=null;}
     public void OnPointerDown(PointerEventData e)
     {
-        if(e.button!=PointerEventData.InputButton.Left||button==null||!button.IsInteractable()||HasAuthoredHover())return;
+        if(e.button!=PointerEventData.InputButton.Left||button==null||!button.IsInteractable()||HasAuthoredPress())return;
         BindGraphics();pressed=true;pressAmount=Mathf.Max(pressAmount,.45f);RefreshGeometry();
     }
     public void OnPointerUp(PointerEventData e){if(e.button==PointerEventData.InputButton.Left)pressed=false;}
     public void OnSubmit(BaseEventData e)
     {
-        if(button==null||!button.IsInteractable()||HasAuthoredHover())return;
+        if(button==null||!button.IsInteractable()||HasAuthoredPress())return;
         BindGraphics();pulse=.16f;pressAmount=Mathf.Max(pressAmount,.45f);RefreshGeometry();
     }
     private void OnApplicationFocus(bool focused){if(!focused){hovered=pressed=false;pulse=0f;}}
     private void LateUpdate()
     {
         if(button==null)return;
-        bool enabledNow=button.IsInteractable()&&Application.isFocused&&!HasAuthoredHover();
+        bool enabledNow=button.IsInteractable()&&Application.isFocused&&RuruMenuMotion.Effects;
         if(!enabledNow){pressed=false;pulse=0f;}
         if(pressed&&!Input.GetMouseButton(0))pressed=false;
         float dt=Time.unscaledDeltaTime;
         float target=hovered&&enabledNow?1f:0f;
-        float next=Mathf.MoveTowards(amount,target,dt/TweenSeconds);
-        bool down=enabledNow&&(pressed||pulse>0f);
+        float next=Mathf.MoveTowards(amount,target,dt/(target>amount?TweenSeconds:ExitTweenSeconds));
+        bool down=enabledNow&&!HasAuthoredPress()&&(pressed||pulse>0f);
         float nextPress=Mathf.MoveTowards(pressAmount,down?1f:0f,dt/(down?.075f:.20f));
         pulse=Mathf.Max(0f,pulse-dt);
         if(Mathf.Approximately(amount,next)&&Mathf.Approximately(pressAmount,nextPress))return;
@@ -106,7 +148,8 @@ public sealed class RuruButtonHoverZoom : MonoBehaviour,
     internal Vector3 Magnify(RectTransform graphic,Vector3 position)
     {
         if(root==null||(amount<=0f&&pressAmount<=0f))return position;
-        float scale=Mathf.Lerp(1f,HoverScale,RuruMenuFade.Ease(amount))*(1f-.055f*RuruMenuFade.Ease(pressAmount));
+        float hoverScale=GetComponent<TitleButtonAnimation>()!=null?TitleHoverScale:HoverScale;
+        float scale=Mathf.Lerp(1f,hoverScale,RuruMenuFade.Ease(amount))*(1f-.055f*RuruMenuFade.Ease(pressAmount));
         // Convert to the button's own coordinate system so the caption,
         // icon and frame grow together even with different anchors/pivots.
         var local=root.InverseTransformPoint(graphic.TransformPoint(position));
@@ -129,6 +172,7 @@ public sealed class RuruButtonHoverZoom : MonoBehaviour,
     }
     private void OnDisable()
     {
+        if(pointerOwner==this)pointerOwner=null;
         hovered=pressed=false;amount=pressAmount=pulse=0f;
         RefreshGeometry();
     }
