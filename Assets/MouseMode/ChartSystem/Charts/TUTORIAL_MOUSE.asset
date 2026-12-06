@@ -361,5 +361,5 @@ MonoBehaviour:
       patternId: mix_arc|choreo=1|shape=4|waves=3|lanes=9|cadence=2|flight=4.5|source=0.5|flip=1|wavesync=0,0,0
     - beat: 119.996111
       patternId: mix_arc|choreo=1|shape=3|waves=2|lanes=7|cadence=2|flight=4.5|source=0.38|wavesync=0,0
-    - beat: 135.996111
-      patternId: mix_arc|choreo=1|shape=0|waves=3|lanes=7|cadence=2|flight=4.5|source=0.62|wavesync=0,0,0
+    - beat: 136.42055556
+      patternId: music_fan|source=0.37|lanes=13|flight=2.32|pulses=3|gapx=0.64|gapwidth=0.48|drift=0|lo=0.025|hi=0.975|p1=1.32444444|g1=0.54|p2=2.81777778|g2=0.45
