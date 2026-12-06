@@ -198,6 +198,33 @@ public sealed class TitleButtonSpriteEditModeTests
     }
 
     [Test]
+    public void TitleButtonRevealPcmIsShortCleanAndDistinct()
+    {
+        Type type=Type.GetType("TitleIntroAnimation, Assembly-CSharp");
+        Assert.NotNull(type);
+        var build=type.GetMethod("BuildButtonRevealSamples");
+        Assert.NotNull(build);
+        float[][] samples=new float[3][];
+        for(int row=0;row<3;row++)
+        {
+            var pcm=(float[])build.Invoke(null,new object[]{row});
+            samples[row]=pcm;
+            Assert.AreEqual(3600,pcm.Length);
+            Assert.AreEqual(0f,pcm[0],.000001f);
+            Assert.AreEqual(0f,pcm[pcm.Length-1],.000001f);
+            Assert.IsTrue(pcm.All(v=>!float.IsNaN(v)&&!float.IsInfinity(v)));
+            Assert.AreEqual(.65f,pcm.Max(v=>Mathf.Abs(v)),.0001f);
+            Assert.Greater(pcm.Take(480).Max(v=>Mathf.Abs(v)),.1f);
+            Assert.Less(pcm.Skip(3120).Max(v=>Mathf.Abs(v)),.08f);
+        }
+        Assert.IsFalse(samples[0].SequenceEqual(samples[1]));
+        Assert.IsFalse(samples[1].SequenceEqual(samples[2]));
+        var alpha=type.GetMethod("ReturnRevealAlpha");
+        Assert.Less((float)alpha.Invoke(null,new object[]{0}),(float)alpha.Invoke(null,new object[]{1}));
+        Assert.Less((float)alpha.Invoke(null,new object[]{1}),(float)alpha.Invoke(null,new object[]{2}));
+    }
+
+    [Test]
     public void ProvidedSfxGainUsesExactlyMasterAndEffects()
     {
         Type type=Type.GetType("RuruSfx, Assembly-CSharp");

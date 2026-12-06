@@ -37,6 +37,11 @@ public class TitleIntroAnimation : MonoBehaviour
     private const float LogoFloatPeriod=2.4f;
     private float logoFloatElapsed;
     private bool introComplete;
+    private AudioSource revealVoice;
+    private AudioClip[] revealClips;
+    private int revealPlayedMask;
+    public const int ButtonRevealSampleRate=48000;
+    public const float ButtonRevealDuration=.075f;
     private Vector2 logoTargetPosition;
     private Vector2 startTargetPosition;
     private Vector2 settingsTargetPosition;
@@ -85,6 +90,7 @@ public class TitleIntroAnimation : MonoBehaviour
     private void Awake()
     {
         EnsureTitleFrame(logoRect);
+        PrepareRevealAudio();
         logoTargetPosition = logoRect.anchoredPosition;
         startTargetPosition = startRect.anchoredPosition;
         settingsTargetPosition = settingsRect.anchoredPosition;
@@ -159,6 +165,7 @@ public class TitleIntroAnimation : MonoBehaviour
             logoDuration
         );
 
+        PlayButtonReveal(0);
         yield return AnimateElement(
             startGroup,
             startRect,
@@ -168,6 +175,7 @@ public class TitleIntroAnimation : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(buttonInterval);
 
+        PlayButtonReveal(1);
         yield return AnimateElement(
             settingsGroup,
             settingsRect,
@@ -177,6 +185,7 @@ public class TitleIntroAnimation : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(buttonInterval);
 
+        PlayButtonReveal(2);
         yield return AnimateElement(
             exitGroup,
             exitRect,
@@ -211,6 +220,14 @@ public class TitleIntroAnimation : MonoBehaviour
                 groups[i].alpha=t;
                 rects[i].anchoredPosition=Vector2.LerpUnclamped(starts[i],ends[i],t);
             }
+            // Returning menus share a compressed reveal. Separate the audible
+            // accents as the individual rows reach their visible milestones.
+            if(effects)
+            {
+                for(int row=0;row<3;row++)
+                    if(groups[row+1].alpha>=ReturnRevealAlpha(row))PlayButtonReveal(row);
+            }
+            else if(groups[1].alpha>=.35f)PlayButtonReveal(0);
             yield return null;
             elapsed+=Time.unscaledDeltaTime;
         }
@@ -221,6 +238,8 @@ public class TitleIntroAnimation : MonoBehaviour
             groups[i].interactable=true;
             groups[i].blocksRaycasts=true;
         }
+        // A long frame can finish the animation before an intermediate cue.
+        // Do not pile missed sounds onto the same frame.
         while(SceneLoadingTransition.IsLoading)yield return null;
         if(menuController!=null)
         {
@@ -228,6 +247,89 @@ public class TitleIntroAnimation : MonoBehaviour
             menuController.SelectStartButton();
         }
         CompleteIntro();
+    }
+
+    public static float ReturnRevealAlpha(int row)
+        =>row<=0?.20f:row==1?.48f:.76f;
+
+    // Original short UI accent: damped rounded pluck and a quiet air transient.
+    // No external sample, licensing dependency or impact on the music clock.
+    public static float[] BuildButtonRevealSamples(int row)
+    {
+        row=Mathf.Clamp(row,0,2);
+        int count=Mathf.RoundToInt(ButtonRevealSampleRate*ButtonRevealDuration);
+        var pcm=new float[count];
+        float pitch=620f*Mathf.Pow(2f,row*2f/12f);
+        float air=0f;
+        uint seed=0x51A34D21u+(uint)row*1237u;
+        float peak=0f;
+        for(int i=0;i<count;i++)
+        {
+            float t=i/(float)ButtonRevealSampleRate;
+            seed=unchecked(seed*1664525u+1013904223u);
+            float noise=((seed>>8)/16777215f)*2f-1f;
+            air+=.12f*(noise-air);
+            // A small downward glide and a soft upper partial avoid a sharp beep.
+            float phase=2f*Mathf.PI*pitch*(t+.0018f*(1f-Mathf.Exp(-t/.009f)));
+            float attack=Mathf.Clamp01(t/.003f);
+            float release=Mathf.Clamp01((count-1-i)/(ButtonRevealSampleRate*.009f));
+            float envelope=attack*release*Mathf.Exp(-t/.022f);
+            float tone=.72f*Mathf.Sin(phase)+.12f*Mathf.Sin(phase*2.01f);
+            float sample=(tone+.20f*air*Mathf.Exp(-t/.009f))*envelope;
+            pcm[i]=sample;
+            peak=Mathf.Max(peak,Mathf.Abs(sample));
+        }
+        if(peak>0f)
+            for(int i=0;i<count;i++)pcm[i]*=.65f/peak;
+        return pcm;
+    }
+
+    private void PrepareRevealAudio()
+    {
+        revealVoice=gameObject.AddComponent<AudioSource>();
+        revealVoice.playOnAwake=false;
+        revealVoice.loop=false;
+        revealVoice.spatialBlend=0f;
+        revealVoice.priority=100;
+        revealVoice.ignoreListenerPause=true;
+        revealClips=new AudioClip[3];
+        for(int row=0;row<3;row++)
+        {
+            float[] pcm=BuildButtonRevealSamples(row);
+            var clip=AudioClip.Create("TitleButtonReveal_"+row,pcm.Length,1,ButtonRevealSampleRate,false);
+            if(clip.SetData(pcm,0))revealClips[row]=clip;
+            else Destroy(clip);
+        }
+    }
+
+    private void PlayButtonReveal(int row)
+    {
+        int bit=1<<row;
+        if((revealPlayedMask&bit)!=0)return;
+        revealPlayedMask|=bit;
+        if(!Application.isFocused||revealVoice==null||revealClips==null||revealClips[row]==null)return;
+        var save=SaveManager.Instance;
+        float master=save!=null&&save.Data!=null?save.Data.masterVolume:1f;
+        float sfx=save!=null&&save.Data!=null?save.Data.sfxVolume:1f;
+        float gain=RuruSfx.MixGain(master,sfx,.42f);
+        if(gain>0f)revealVoice.PlayOneShot(revealClips[row],gain);
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if(!focused&&revealVoice!=null)revealVoice.Stop();
+    }
+
+    private void OnDisable()
+    {
+        if(revealVoice!=null)revealVoice.Stop();
+    }
+
+    private void OnDestroy()
+    {
+        if(revealVoice!=null)revealVoice.Stop();
+        if(revealClips!=null)
+            foreach(var clip in revealClips)if(clip!=null)Destroy(clip);
     }
 
     private void CompleteIntro()
