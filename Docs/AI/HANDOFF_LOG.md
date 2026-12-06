@@ -1101,3 +1101,9 @@
 - 후속 사용자 실제 캡처: 개발 PC에서 로컬 `루루인비트.exe` 실행 성공, 같은 폴더에 UnityPlayer.dll/루루인비트_Data/MonoBleedingEdge/UnityCrashHandler64 확인. CI 영문 exe명과 다르므로 동일 CI artifact 사용으로 단정하지 않음. 수신자 동일 ZIP 전체 해제 및 실행 로그 우선, Windows 보호 기록/오류 화면과 64비트 OS, 필요시 공식 VC++ x64 런타임 및 Direct3D11 창모드 진단. Unity 2022.3 공식 명령 인자와 Microsoft 공식 VC++ 배포 문서 확인. 수신 PC 로그 미확보, 실제 원인 미확정, 코드 변경 없음. 기준 bea4ccf01597bef7befbf38de374ab1aa6c79067.
 
 - 후속 사용자 확인: 수신 PC는 macOS이며 Windows EXE의 썸네일/실행 반응 없음. Windows 전용 PE 실행 파일은 macOS 네이티브 실행 불가로 플랫폼 불일치 확인; 앞선 Windows 런타임 진단은 해당 수신자에 적용하지 않음. 현재 CI는 StandaloneWindows64 전용. macOS 지원 시 Unity 2022.3 Mac Build Support, Target Platform macOS, Intel 64-bit + Apple silicon, .app 패키지/실행 권한·서명/공증·실기기 검수 필요. 기존 Windows 빌드/지원 정책 변경은 별도 승인 사항. 참고 https://docs.unity3d.com/cn/2022.3/Manual/macos-building.html 및 https://support.apple.com/en-us/102445. 기준 d92e65b0ef971504ea975b47a08db420df1c642b, 코드 변경 없음.
+
+
+## 2026-12-07 / 외부 플레이어 1명 피드백 — 검토 후보
+- 사용자 전달 원문 요지: ① 시야 좁게 ② 노트 사이 선 연결로 직관성 확보 ③ 한 번 틀려도 연쇄 실수 방지 ④ 휠 삭제 고려 ⑤ 타이틀 루루 쓰다듬기 ⑥ 가독성 문제 및 해당 플레이어는 탄막 게임에 자신 있어 탄막만 하고 싶다고 응답. 표본 1명이며 사용자의 이전 노트 혼잡/탄막 쉬움 보고와 비교할 가치 있음. 삭제·모드 추가 등 확정 지시 아님.
+- 검토안(OPEN): 실제 회피 영역 유지, 리듬 노트 중앙 중심 모티프 및 다음 입력 순서 연결선(탄막 위험 표시/휠 경로와 분리), MISS 이후 만료/후속 노트 소비/헛클릭 중복 부담 재현 및 회복 개선. 동일 곡 구절에서 휠/좌우 홀드 또는 클릭/음악적 탄막 대체 A/B 검토, 기존 휠 규칙 유지 until 승인. 타이틀 쓰다듬기는 원화·배치 유지, 선택적 표정/대기 모션 후보. 탄막 선호는 취향과 인지 결함을 분리, 별도 탄막 전용 모드 확정 금지. 리듬/회피 집중 구절 및 초견/재시도 비교 우선. 노트·탄막 시간/저장/레벨 임의 변경 금지.
+- 기준 main `928fc6a5ded201b40fb72d366057c3e3f9ec3fd0`, 관련 열린 PR #65/#70 및 기존 후보 미병합 확인. AGENTS, 제작 인덱스, 변경표, AI_HANDOFF, HANDOFF_LOG, MUSICAL_BOSS_PATTERN_DESIGN, ERGONOMICS_RESPONSIVE_UI 및 CHART_BULLET_DESIGN 관련 내용 확인. 기획 검토 및 인계만; 코드/에셋/확정 명세 변경 없음. 실제 외부 플레이 환경·곡·설정·실패 로그 미확인, Unity/PCM/실제 플레이 QA NOT_RUN. 다음 작업: 승인 후 동일 구절에서 표시/판정 회복을 분리 검증하고 리듬·탄막 숙련도별 추가 피드백 수집.
