@@ -663,6 +663,52 @@ public sealed class MouseModeResultFlowEditModeTests
         finally { UnityEngine.Object.DestroyImmediate(host); }
     }
 
+    [TestCase(768261,"B",true)]
+    [TestCase(1000000,"SS",true)]
+    [TestCase(768261,"B",false)]
+    [TestCase(1000000,"SS",false)]
+    public void NewRecordIsLastAndSkipRestoresFinalState(int score,string rank,bool motion)
+    {
+        var host=new GameObject("NewRecordSequenceQA",typeof(RectTransform),typeof(Canvas));
+        host.SetActive(false);
+        try
+        {
+            var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var flow=host.AddComponent(type);
+            type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            type.GetField("finalScore",flags).SetValue(flow,score);
+            type.GetField("finalRank",flags).SetValue(flow,rank);
+            type.GetField("fullMotion",flags).SetValue(flow,motion);
+            var record=(Component)type.GetField("newRecordLabel",flags).GetValue(flow);
+            var text=record.GetType().GetProperty("text");
+            var color=record.GetType().GetProperty("color");
+            var apply=type.GetMethod("ApplyNewRecord",flags);
+            float TimeOf(string method)=>(float)type.GetMethod(method,flags).Invoke(flow,null);
+            float Alpha()=>((Color)color.GetValue(record)).a;
+            float main=TimeOf("MainRevealDuration");
+            Assert.AreEqual(main,TimeOf("RevealDuration"),.00001f);
+            text.SetValue(record,"NEW RECORD!");
+            float start=TimeOf("NewRecordStart"),end=TimeOf("RevealDuration");
+            Assert.GreaterOrEqual(start,main);
+            Assert.Greater(end,start);
+            apply.Invoke(flow,new object[]{main});
+            Assert.AreEqual(0f,Alpha(),.00001f);
+            apply.Invoke(flow,new object[]{start});
+            Assert.AreEqual(0f,Alpha(),.00001f);
+            apply.Invoke(flow,new object[]{(start+end)*.5f});
+            Assert.That(Alpha(),Is.InRange(.49f,.51f));
+            type.GetMethod("CompleteReveal",flags).Invoke(flow,null);
+            Assert.AreEqual(1f,Alpha(),.00001f);
+            Assert.AreEqual(Vector3.one,record.transform.localScale);
+            text.SetValue(record,string.Empty);
+            apply.Invoke(flow,new object[]{end+1f});
+            Assert.AreEqual(0f,Alpha(),.00001f);
+            Assert.AreEqual(main,TimeOf("RevealDuration"),.00001f);
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
+    }
+
     [Test]
     public void ResultConsoleSeparatesLiveStatisticsAndActions()
     {
@@ -753,7 +799,13 @@ public sealed class MouseModeResultFlowEditModeTests
             var title=(RectTransform)stats.Find("SongTitle");
             Assert.IsNotNull(outcome);
             Assert.IsNotNull(outcome.Find("Label"));
-            Assert.IsNotNull(stats.Find("ScoreDisplay/NewRecord"));
+            Assert.IsNull(stats.Find("ScoreDisplay/NewRecord"));
+            var record=(RectTransform)stats.Find("NewRecord");
+            var outcome=(RectTransform)stats.Find("Outcome");
+            Assert.IsNotNull(record);
+            Assert.Greater(record.anchorMin.y,outcome.anchorMax.y);
+            Assert.AreEqual(outcome.anchorMin.x,record.anchorMin.x);
+            Assert.AreEqual(outcome.anchorMax.x,record.anchorMax.x);
             Assert.AreEqual(1f,outcome.GetComponent<CanvasGroup>().alpha);
             Assert.IsNotNull(title);
             Assert.IsNull(stats.Find("ResultJacket"),"Result header must not contain the introduction jacket");
