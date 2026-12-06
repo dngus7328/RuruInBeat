@@ -96,6 +96,62 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(expected,method.Invoke(null,new object[]{time}));
     }
 
+    [TestCase(0d,-1d,true,false)]
+    [TestCase(20d,20d,true,false)]
+    [TestCase(20.79d,20d,true,false)]
+    [TestCase(20.81d,20d,true,true)]
+    [TestCase(23d,20d,false,false)]
+    [TestCase(23d,20d,true,true)]
+    public void SettingsPracticeWaitsForStableStartupAndLoadedAudio(double now,double since,bool loaded,bool expected)
+    {
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("PracticeStartupReady");
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{now,since,loaded}));
+    }
+
+    [Test]
+    public void SettingsPracticeRequiresExplicitStartAndDoesNotRearmOnRepeatedClick()
+    {
+        var type=RuntimeType("RuruSettingsPlayPreview");
+        var host=new GameObject("PracticeStartGateQA",typeof(RectTransform));
+        host.SetActive(false);
+        try
+        {
+            var preview=host.AddComponent(type);
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            var request=type.GetMethod("RequestPracticeStart",flags);
+            var stop=type.GetMethod("StopPractice",flags);
+            var requested=type.GetField("startRequested",flags);
+            var since=type.GetField("readySince",flags);
+            Assert.IsFalse((bool)requested.GetValue(preview));
+            Assert.IsFalse((bool)type.GetMethod("Restart",flags).Invoke(preview,null));
+            Assert.IsTrue((bool)request.Invoke(preview,new object[]{20d}));
+            Assert.IsTrue((bool)requested.GetValue(preview));
+            Assert.IsFalse((bool)request.Invoke(preview,new object[]{20.5d}));
+            Assert.AreEqual(20d,since.GetValue(preview));
+            stop.Invoke(preview,null);
+            Assert.IsFalse((bool)requested.GetValue(preview));
+            Assert.AreEqual(-1d,since.GetValue(preview));
+            Assert.IsTrue((bool)request.Invoke(preview,new object[]{30d}));
+            Assert.AreEqual(30d,since.GetValue(preview));
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
+    }
+
+    [Test]
+    public void SettingsPracticeFourthCountIsSampleIdenticalAndNotTruncated()
+    {
+        var type=RuntimeType("RuruSettingsPlayPreview");
+        int rate=(int)type.GetField("PracticeSampleRate").GetRawConstantValue();
+        float tone=(float)type.GetField("CountInToneDuration").GetRawConstantValue();
+        var pcm=(float[])type.GetMethod("BuildReferenceSamples").Invoke(null,null);
+        int length=Mathf.RoundToInt(tone*rate);
+        for(int beat=1;beat<4;beat++)
+            for(int n=0;n<length;n++)
+                Assert.AreEqual(pcm[n],pcm[beat*rate/2+n]);
+        Assert.AreEqual(0f,pcm[3*rate/2+length-1]);
+        for(int n=3*rate/2+length;n<pcm.Length;n++)Assert.AreEqual(0f,pcm[n]);
+    }
+
     [TestCase(0f,1f,0f)]
     [TestCase(1f,0f,0f)]
     [TestCase(.5f,.5f,.1375f)]

@@ -23,7 +23,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     private RuruSettingsPopLayout owner;
     private RectTransform field;
     private NoteSoundManager sound;
-    private TMP_Text combo;
+    private TMP_Text combo,startPrompt;
     // One independent, non-interactive verdict per resolved note. These are
     // siblings of the notes so removing a note does not remove its feedback.
     private readonly TMP_Text[] verdicts=new TMP_Text[4],timings=new TMP_Text[4];
@@ -34,13 +34,13 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     private readonly float[] verdictStarted=new float[4];
     private Sprite disc,ring,square,approach;
     private Texture2D discTex,ringTex,squareTex,approachTex;
-    private double start, completedAt=-1d;
+    private double start, completedAt=-1d, readySince=-1d;
     private AudioSource beatVoice;
     private AudioClip beatClip;
     private bool warnedBeatAudio;
     private bool ownsMusicDuck;
     private int streak,comboRound,activeRound;
-    private bool running;
+    private bool running,startRequested;
     // Same production travel baseline and ring scale; the note is scaled down
     // to fit the existing 467x542 practice area, not a full gameplay field.
     private const float Diameter=78f,Lead=1.75f,RingScale=3.3f;
@@ -51,7 +51,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     public const float CountInAudioEnd=(CountInBeats-1)*BeatInterval+CountInToneDuration;
     public const float InitialLeadIn=CountInBeats*BeatInterval;
     public const float PracticePeriod=(CountInBeats+NotesPerRound+RestBeats)*BeatInterval;
-    private const float ScheduleLead=.20f;
+    public const float PracticeStartupDelay=.80f;
+    private const float ScheduleLead=.25f;
     private const float BeatGain=.55f;
     private const float FinishHold=.16f,FinishFade=.36f;
     // The actual Mouse/Tutorial scene settings, not the script defaults.
@@ -91,6 +92,12 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         voice.transform.SetParent(transform,false);
         sound=voice.AddComponent<NoteSoundManager>();
         PrepareBeatAudio();
+        startPrompt=RuruConsoleUI.Text(field,"PracticeStartPrompt","클릭하여 연습 시작",.08f,.40f,.92f,.60f,32f,Color.white,TextAlignmentOptions.Center);
+        startPrompt.raycastTarget=false;
+        startPrompt.enableAutoSizing=true;
+        startPrompt.fontSizeMin=20f;
+        startPrompt.fontSizeMax=32f;
+        RuruLocale.Bind(startPrompt,"클릭하여 연습 시작");
     }
     private void CreateVerdictVisuals()
     {
@@ -194,7 +201,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         voice.loop=loop;
         voice.spatialBlend=0f;
         voice.pitch=1f;
-        voice.priority=16;
+        // Keep the reference voice audible even when UI and hit sounds overlap.
+        voice.priority=0;
         voice.dopplerLevel=0f;
         voice.volume=0f;
         return voice;
@@ -205,7 +213,11 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         beatVoice=CreateBeatVoice("PracticeBeatReference",true);
         var pcm=BuildReferenceSamples();
         beatClip=AudioClip.Create("Practice_120BPM_4Count4Tap2Rest",pcm.Length,1,PracticeSampleRate,false);
-        if(beatClip!=null&&beatClip.SetData(pcm,0))beatVoice.clip=beatClip;
+        if(beatClip!=null&&beatClip.SetData(pcm,0))
+        {
+            beatVoice.clip=beatClip;
+            if(beatClip.loadState==AudioDataLoadState.Unloaded)beatClip.LoadAudioData();
+        }
     }
 
     private void UpdateBeatVolume()
@@ -224,21 +236,40 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
             owner.PreviewMusicOwner.SetPracticeMusicDuck(active);
     }
 
+    public static bool PracticeStartupReady(double now,double since,bool audioReady)
+        =>audioReady&&since>=0d&&now>=since+PracticeStartupDelay;
+
+    private bool RequestPracticeStart(double now)
+    {
+        if(running||startRequested)return false;
+        startRequested=true;
+        readySince=now;
+        if(startPrompt!=null)startPrompt.gameObject.SetActive(false);
+        SetMusicDuck(true);
+        return true;
+    }
+
     private bool Restart()
     {
+        if(running)return true;
+        if(!startRequested)return false;
         if(beatVoice==null||beatVoice.clip==null)
         {
             if(!warnedBeatAudio){warnedBeatAudio=true;Debug.LogError("[SettingsPreview] Beat reference unavailable.");}
             return false;
         }
+        if(beatVoice.clip.loadState!=AudioDataLoadState.Loaded)return false;
         UpdateBeatVolume();
         SetMusicDuck(true);
         // Schedule once. The same fixed DSP origin determines the first
         // note and every following ten-beat phrase, regardless of input.
         start=AudioSettingsClock()+ScheduleLead;
-        beatVoice.Stop();
-        beatVoice.PlayScheduled(start);
+        // This source was stopped when the previous session ended.
+        // Do not issue redundant Stop calls when scheduling a new session.
+        beatVoice.timeSamples=0;
         ResetCycle();
+        beatVoice.PlayScheduled(start);
+        running=true;
         return true;
     }
 
@@ -261,15 +292,19 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
 
     private void StopPractice()
     {
+        readySince=-1d;
+        startRequested=false;
+        if(startPrompt!=null)startPrompt.gameObject.SetActive(true);
         if(running)foreach(var source in GetComponentsInChildren<AudioSource>(true))source.Stop();
-        else
-        {
-            if(beatVoice!=null)beatVoice.Stop();
-        }
         running=false;
         SetMusicDuck(false);
         ClearVerdicts();
         if(combo!=null)combo.text="";
+        for(int i=0;i<4;i++)
+        {
+            if(bodies[i]!=null&&rings[i]!=null)SetVisible(i,false);
+            if(bursts[i]!=null)bursts[i].enabled=false;
+        }
     }
 
     private void OnDisable()=>StopPractice();
@@ -280,14 +315,26 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     {
         if(owner==null||combo==null)return;
         if(!owner.IsOpen||!Application.isFocused||AudioListener.pause||SceneLoadingTransition.IsLoading)
-        {StopPractice();for(int i=0;i<4;i++){SetVisible(i,false);bursts[i].enabled=false;}return;}
-        if(!running){if(!Restart())return;running=true;}
+        {StopPractice();return;}
+        var data=SaveManager.Instance!=null?SaveManager.Instance.Data:null;
+        float brightness=data!=null?Mathf.Clamp01(data.brightness/100f):1f;
+        var bg=transform.parent.GetComponent<Image>();if(bg!=null)bg.color=new Color(brightness,brightness,brightness,1);
+        if(!startRequested)return;
+        if(!running)
+        {
+            // Only an explicit click inside the field requests a session.
+            // Keep the original warm-up and single DSP scheduling lead.
+            double now=AudioSettingsClock();
+            bool audioReady=beatVoice!=null&&beatVoice.clip!=null&&
+                beatVoice.clip.loadState==AudioDataLoadState.Loaded;
+            if(!PracticeStartupReady(now,readySince,audioReady))return;
+            if(!Restart())return;
+        }
         UpdateBeatVolume();
         double elapsed=AudioSettingsClock()-start;
         // During the scheduling lead-in, no note or judgement is active.
         if(elapsed<0d)return;
         SynchronizePhrase(elapsed);
-        var data=SaveManager.Instance!=null?SaveManager.Instance.Data:null;
         float lead=MouseModeChartPlayer.ApproachTravelForSpeed(Lead,data!=null?data.noteSpeed:5f);
         float offset=(float)MouseModeChartPlayer.JudgeOffsetMillisecondsToSeconds(data!=null?data.judgeOffset:0);
         RefreshNoteClock(elapsed,offset,lead);
@@ -323,8 +370,6 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
                 Color impact=impactColors[i];impact.a=1f-fade;bursts[i].color=impact;
             }
         }
-        float brightness=data!=null?Mathf.Clamp01(data.brightness/100f):1f;
-        var bg=transform.parent.GetComponent<Image>();if(bg!=null)bg.color=new Color(brightness,brightness,brightness,1);
         float finishAlpha=completedAt<0d?1f:CompletionOpacity((float)(AudioSettingsClock()-completedAt));
         UpdateVerdicts();
         combo.color=new Color(1,1,1,(data!=null?data.comboOpacity:.25f)*finishAlpha);
@@ -494,9 +539,14 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     }
     public void OnPointerDown(PointerEventData e)
     {
-        if(!running||owner==null||!owner.IsOpen||!Application.isFocused||AudioListener.pause||SceneLoadingTransition.IsLoading)return;
+        if(owner==null||!owner.IsOpen||!Application.isFocused||AudioListener.pause||SceneLoadingTransition.IsLoading)return;
         if(e.button!=PointerEventData.InputButton.Left&&e.button!=PointerEventData.InputButton.Right)return;
         if(!RectTransformUtility.RectangleContainsScreenPoint(field,e.position,e.pressEventCamera))return;
+        if(!running)
+        {
+            RequestPracticeStart(AudioSettingsClock());
+            return; // Start click and repeated warm-up clicks never judge notes.
+        }
         var data=SaveManager.Instance!=null?SaveManager.Instance.Data:null;
         double raw=PracticeTime();
         if(raw<0d)return;
