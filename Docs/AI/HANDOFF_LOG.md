@@ -1029,3 +1029,6 @@
 
 ## 2026-12-06 / RESULT-TEST-CS0128
 - 사용자 Unity 컴파일 오류 보고: MouseModeResultFlowEditModeTests.cs(844,17) CS0128. 기준 main aa0538f64b611feec38b7a3b300883693eedcf6b. 같은 메서드에서 Outcome을 두 번 선언한 두 번째 `var outcome` 한 줄만 제거하고 기존 변수와 모든 assertion을 보존했다. 수정 커밋 87795b724f5839c7b3636041a31e5080f27e75c5. GitHub 수정 파일 재조회 및 중복 제거 확인 PASS. 런타임/씬/오디오/채보 변경 없음. Unity 컴파일/EditMode 실행 NOT_RUN; 다음 작업은 Pull origin 후 컴파일 및 결과창 음악 실제 재생 확인.
+
+## 2026-12-06 / RESULT-MUSIC-MISSING-CLIP
+- 사용자 실기 경고 `[ResultMusic] Missing 곡_성공` 보고. 기준 main 702539d8ce4023193e5cfa365fbd6e51bf258a57. RuruResultMusic.StartMusic 및 RuruResultMusicLibrary, Editor Binder 재조회. 실제 결과 진입 호출 확인, 라이브러리 success 참조 및 Resources 직접 로드가 모두 null인 경로. Editor delayCall은 Play 전환 중 건너뛸 수 있으며 정확한 파일명/중복/로컬 import 상태 미확인. Play 종료 후 Tools/Ruru In Beat/Bind Result Music, Assets/Resources/RuruResultMusicLibrary.asset 참조 확인 안내. 사용자 로컬 음원 실물 및 재생 NOT_RUN. 게임 코드 변경 없음.
