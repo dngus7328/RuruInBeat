@@ -34,7 +34,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     private readonly float[] verdictStarted=new float[4];
     private Sprite disc,ring,square,approach;
     private Texture2D discTex,ringTex,squareTex,approachTex;
-    private double start, completedAt=-1d;
+    private double start, completedAt=-1d, readySince=-1d;
     private AudioSource beatVoice;
     private AudioClip beatClip;
     private bool warnedBeatAudio;
@@ -51,7 +51,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     public const float CountInAudioEnd=(CountInBeats-1)*BeatInterval+CountInToneDuration;
     public const float InitialLeadIn=CountInBeats*BeatInterval;
     public const float PracticePeriod=(CountInBeats+NotesPerRound+RestBeats)*BeatInterval;
-    private const float ScheduleLead=.20f;
+    public const float PracticeStartupDelay=.80f;
+    private const float ScheduleLead=.25f;
     private const float BeatGain=.55f;
     private const float FinishHold=.16f,FinishFade=.36f;
     // The actual Mouse/Tutorial scene settings, not the script defaults.
@@ -194,7 +195,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         voice.loop=loop;
         voice.spatialBlend=0f;
         voice.pitch=1f;
-        voice.priority=16;
+        // Keep the reference voice audible even when UI and hit sounds overlap.
+        voice.priority=0;
         voice.dopplerLevel=0f;
         voice.volume=0f;
         return voice;
@@ -205,7 +207,11 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         beatVoice=CreateBeatVoice("PracticeBeatReference",true);
         var pcm=BuildReferenceSamples();
         beatClip=AudioClip.Create("Practice_120BPM_4Count4Tap2Rest",pcm.Length,1,PracticeSampleRate,false);
-        if(beatClip!=null&&beatClip.SetData(pcm,0))beatVoice.clip=beatClip;
+        if(beatClip!=null&&beatClip.SetData(pcm,0))
+        {
+            beatVoice.clip=beatClip;
+            if(beatClip.loadState==AudioDataLoadState.Unloaded)beatClip.LoadAudioData();
+        }
     }
 
     private void UpdateBeatVolume()
@@ -224,21 +230,29 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
             owner.PreviewMusicOwner.SetPracticeMusicDuck(active);
     }
 
+    public static bool PracticeStartupReady(double now,double since,bool audioReady)
+        =>audioReady&&since>=0d&&now>=since+PracticeStartupDelay;
+
     private bool Restart()
     {
+        if(running)return true;
         if(beatVoice==null||beatVoice.clip==null)
         {
             if(!warnedBeatAudio){warnedBeatAudio=true;Debug.LogError("[SettingsPreview] Beat reference unavailable.");}
             return false;
         }
+        if(beatVoice.clip.loadState!=AudioDataLoadState.Loaded)return false;
         UpdateBeatVolume();
         SetMusicDuck(true);
         // Schedule once. The same fixed DSP origin determines the first
         // note and every following ten-beat phrase, regardless of input.
         start=AudioSettingsClock()+ScheduleLead;
-        beatVoice.Stop();
-        beatVoice.PlayScheduled(start);
+        // This source was stopped when the previous session ended.
+        // Do not issue redundant Stop calls when scheduling a new session.
+        beatVoice.timeSamples=0;
         ResetCycle();
+        beatVoice.PlayScheduled(start);
+        running=true;
         return true;
     }
 
@@ -261,11 +275,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
 
     private void StopPractice()
     {
+        readySince=-1d;
         if(running)foreach(var source in GetComponentsInChildren<AudioSource>(true))source.Stop();
-        else
-        {
-            if(beatVoice!=null)beatVoice.Stop();
-        }
         running=false;
         SetMusicDuck(false);
         ClearVerdicts();
@@ -281,7 +292,19 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         if(owner==null||combo==null)return;
         if(!owner.IsOpen||!Application.isFocused||AudioListener.pause||SceneLoadingTransition.IsLoading)
         {StopPractice();for(int i=0;i<4;i++){SetVisible(i,false);bursts[i].enabled=false;}return;}
-        if(!running){if(!Restart())return;running=true;}
+        if(!running)
+        {
+            // Give the panel, BGM duck, and audio engine time to settle
+            // before the first four-count. This delay happens once per
+            // opening, not on every phrase or mouse click.
+            double now=AudioSettingsClock();
+            if(readySince<0d)readySince=now;
+            SetMusicDuck(true);
+            bool audioReady=beatVoice!=null&&beatVoice.clip!=null&&
+                beatVoice.clip.loadState==AudioDataLoadState.Loaded;
+            if(!PracticeStartupReady(now,readySince,audioReady))return;
+            if(!Restart())return;
+        }
         UpdateBeatVolume();
         double elapsed=AudioSettingsClock()-start;
         // During the scheduling lead-in, no note or judgement is active.

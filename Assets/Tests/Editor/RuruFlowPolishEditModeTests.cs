@@ -96,6 +96,33 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(expected,method.Invoke(null,new object[]{time}));
     }
 
+    [TestCase(0d,-1d,true,false)]
+    [TestCase(20d,20d,true,false)]
+    [TestCase(20.79d,20d,true,false)]
+    [TestCase(20.81d,20d,true,true)]
+    [TestCase(23d,20d,false,false)]
+    [TestCase(23d,20d,true,true)]
+    public void SettingsPracticeWaitsForStableStartupAndLoadedAudio(double now,double since,bool loaded,bool expected)
+    {
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("PracticeStartupReady");
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{now,since,loaded}));
+    }
+
+    [Test]
+    public void SettingsPracticeFourthCountIsSampleIdenticalAndNotTruncated()
+    {
+        var type=RuntimeType("RuruSettingsPlayPreview");
+        int rate=(int)type.GetField("PracticeSampleRate").GetRawConstantValue();
+        float tone=(float)type.GetField("CountInToneDuration").GetRawConstantValue();
+        var pcm=(float[])type.GetMethod("BuildReferenceSamples").Invoke(null,null);
+        int length=Mathf.RoundToInt(tone*rate);
+        for(int beat=1;beat<4;beat++)
+            for(int n=0;n<length;n++)
+                Assert.AreEqual(pcm[n],pcm[beat*rate/2+n]);
+        Assert.AreEqual(0f,pcm[3*rate/2+length-1]);
+        for(int n=3*rate/2+length;n<pcm.Length;n++)Assert.AreEqual(0f,pcm[n]);
+    }
+
     [TestCase(0f,1f,0f)]
     [TestCase(1f,0f,0f)]
     [TestCase(.5f,.5f,.1375f)]
