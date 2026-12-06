@@ -477,7 +477,7 @@ public sealed class MouseRhythmPauseUI : MonoBehaviour
         float target = panelWantsToShow ? 1f : 0f;
         float duration = panelWantsToShow ? pauseEnterSeconds : pauseExitSeconds;
         animationProgress = Mathf.MoveTowards(animationProgress, target,
-            Time.unscaledDeltaTime / Mathf.Max(0.01f, duration));
+            Time.unscaledDeltaTime / Mathf.Max(0.01f, duration*(RuruMenuMotion.Effects?1.30f:1f)));
         ApplyPanelAnimation();
         if (!panelWantsToShow && animationProgress <= 0f && pausePanel.activeSelf)
             pausePanel.SetActive(false);

@@ -13,8 +13,8 @@ public sealed class RuruButtonHoverZoom : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler, ISubmitHandler
 {
     public const float HoverScale=1.04f;
-    public const float TweenSeconds=.12f;
-    public const float ExitTweenSeconds=.17f;
+    public const float TweenSeconds=.16f;
+    public const float ExitTweenSeconds=.23f;
     public const float TitleHoverScale=1.025f;
     private static RuruButtonHoverZoom pointerOwner;
     private static readonly List<RaycastResult> pointerHits=new List<RaycastResult>();
@@ -132,7 +132,7 @@ public sealed class RuruButtonHoverZoom : MonoBehaviour,
         float target=hovered&&enabledNow?1f:0f;
         float next=Mathf.MoveTowards(amount,target,dt/(target>amount?TweenSeconds:ExitTweenSeconds));
         bool down=enabledNow&&!HasAuthoredPress()&&(pressed||pulse>0f);
-        float nextPress=Mathf.MoveTowards(pressAmount,down?1f:0f,dt/(down?.075f:.20f));
+        float nextPress=Mathf.MoveTowards(pressAmount,down?1f:0f,dt/(down?.075f:.26f));
         pulse=Mathf.Max(0f,pulse-dt);
         if(Mathf.Approximately(amount,next)&&Mathf.Approximately(pressAmount,nextPress))return;
         amount=next;pressAmount=nextPress;RefreshGeometry();

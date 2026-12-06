@@ -110,7 +110,7 @@ public sealed class RuruMenuFade : MonoBehaviour
     private void LateUpdate()
     {
         if(!running||group==null)return;
-        elapsed+=Time.unscaledDeltaTime;
+        elapsed+=Time.unscaledDeltaTime/1.30f;
         float t=RuruMenuMotion.Effects?Mathf.Clamp01(elapsed/Mathf.Max(.001f,duration)):1f;
         group.alpha=Mathf.Lerp(from,target,Ease(t));
         if(movingRect!=null)

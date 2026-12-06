@@ -189,10 +189,10 @@ public class TitleButtonAnimation : MonoBehaviour,
             if (submitRemaining <= 0f) SetPressed(false);
         }
         selectionMotion = Mathf.MoveTowards(selectionMotion, selected ? 1f : 0f,
-            dt / Mathf.Max(0.01f, selectionDuration * 1.65f));
+            dt / Mathf.Max(0.01f, selectionDuration * 1.65f * 1.30f));
         pressMotion = Mathf.MoveTowards(pressMotion, pressed ? 1f : 0f,
-            dt / Mathf.Max(0.01f, pressed ? pressDuration * 1.2f : releaseDuration * 1.1f));
-        if (!pressed) releaseElapsed = Mathf.Min(releaseDuration, releaseElapsed + dt / 1.65f);
+            dt / Mathf.Max(0.01f, pressed ? pressDuration * 1.2f : releaseDuration * 1.1f * 1.30f));
+        if (!pressed) releaseElapsed = Mathf.Min(releaseDuration, releaseElapsed + dt / (1.65f * 1.30f));
 
         if (face != null && (oldSelection != selectionMotion ||
             oldPress != pressMotion || oldRelease != releaseElapsed))
@@ -212,7 +212,7 @@ public class TitleButtonAnimation : MonoBehaviour,
         else hasPreviousGeometry = false;
 
         if (selected && selectionBurst != null && visible)
-            burstElapsed = Mathf.Min(burstElapsed + dt / 1.4f, burstDuration);
+            burstElapsed = Mathf.Min(burstElapsed + dt / (1.4f * 1.30f), burstDuration);
 
         UpdateDecorations(visible);
     }

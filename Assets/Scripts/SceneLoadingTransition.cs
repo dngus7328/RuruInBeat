@@ -207,11 +207,11 @@ public sealed class SceneLoadingTransition : MonoBehaviour
             // Intentional navigation rhythm: spend the time on visible
             // motion, not an artificial loading hold. Retries stay shorter
             // because gameplay already has its own power-on/countdown.
-            case RuruTransitionMatte.Record: return opening?.65f:.55f;
-            case RuruTransitionMatte.Story: return opening?.60f:.50f;
+            case RuruTransitionMatte.Record: return opening?.84f:.71f;
+            case RuruTransitionMatte.Story: return opening?.78f:.65f;
             case RuruTransitionMatte.Retry: return opening?.36f:.36f;
             case RuruTransitionMatte.EnterPlay: return opening?.48f:.48f;
-            default: return opening?.60f:.50f;
+            default: return opening?.78f:.65f;
         }
     }
 

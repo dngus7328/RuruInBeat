@@ -1618,7 +1618,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void TickCarousel(float dt)
     {
         if(!CarouselActive||!carouselInitialized)return;
-        carouselMotion=RuruMenuMotion.Effects?Mathf.Min(1,carouselMotion+dt/.36f):1;
+        carouselMotion=RuruMenuMotion.Effects?Mathf.Min(1,carouselMotion+dt/.47f):1;
         float blend=1-Mathf.Pow(1-carouselMotion,3);
         for(int i=0;i<CarouselSlots;i++)if(trackButtons[i]!=null)SetCarouselPose(i,LerpRect(carouselFrom[i],carouselTo[i],blend));
     }

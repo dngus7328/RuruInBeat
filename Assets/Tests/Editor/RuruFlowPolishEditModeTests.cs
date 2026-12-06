@@ -644,9 +644,9 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(expected,(float)method.Invoke(null,new object[]{panel,pino}),.0001f);
     }
 
-    [TestCase("TitleScene","SongSelectScene",.55f,.65f)]
-    [TestCase("SongSelectScene","StoryScene",.50f,.60f)]
-    [TestCase("Mouse","SongSelectScene",.50f,.60f)]
+    [TestCase("TitleScene","SongSelectScene",.71f,.84f)]
+    [TestCase("SongSelectScene","StoryScene",.65f,.78f)]
+    [TestCase("Mouse","SongSelectScene",.65f,.78f)]
     [TestCase("SongSelectScene","Mouse",.48f,.48f)]
     [TestCase("Mouse","Mouse",.36f,.36f)]
     [TestCase("TitleScene","Tutorial",.48f,.48f)]

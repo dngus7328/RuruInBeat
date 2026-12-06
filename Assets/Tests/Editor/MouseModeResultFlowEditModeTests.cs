@@ -26,6 +26,9 @@ public sealed class MouseModeResultFlowEditModeTests
     public void PerfectScoreColorSweepsOnlyAtMillionAndFromLeftToRight()
     {
         var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
+        var clock=type.GetMethod("ResultPresentationElapsed");
+        Assert.AreEqual(1.10f,(float)clock.Invoke(null,new object[]{1.43f,true}),.00001f);
+        Assert.AreEqual(1.43f,(float)clock.Invoke(null,new object[]{1.43f,false}),.00001f);
         var progress=type.GetMethod("PerfectScoreSweepProgress");
         var tint=type.GetMethod("PerfectScoreVertexColor");
         Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{999999,999999,1f,true}));
@@ -36,10 +39,10 @@ public sealed class MouseModeResultFlowEditModeTests
         Assert.AreEqual(.5f,(float)progress.Invoke(null,new object[]{1000000,1000000,.55f,true}),.00001f);
         Assert.AreEqual(1f,(float)progress.Invoke(null,new object[]{1000000,1000000,1.10f,true}));
         var start=type.GetMethod("PerfectScoreSweepStart");
-        Assert.AreEqual(2.17f,(float)start.Invoke(null,new object[]{1.65f,.44f,.26f,true}),.00001f);
-        Assert.AreEqual(2.33f,(float)start.Invoke(null,new object[]{1.65f,.44f,.60f,true}),.00001f);
-        Assert.AreEqual(new Color32(139,94,211,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,1f}));
-        Assert.AreEqual(new Color32(210,249,229,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,0f}));
+        Assert.AreEqual(2.205f,(float)start.Invoke(null,new object[]{1.65f,.44f,.26f,true}),.00001f);
+        Assert.AreEqual(2.365f,(float)start.Invoke(null,new object[]{1.65f,.44f,.60f,true}),.00001f);
+        Assert.AreEqual(new Color32(67,23,134,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,1f}));
+        Assert.AreEqual(new Color32(229,255,243,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,0f}));
         Assert.AreEqual(1f,(float)progress.Invoke(null,new object[]{1000000,1000000,0f,false}));
         Color ink=(Color)tint.Invoke(null,new object[]{-1f,0f,.5f});
         Color final=(Color)tint.Invoke(null,new object[]{1f,0f,.5f});
