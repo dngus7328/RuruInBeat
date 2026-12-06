@@ -39,6 +39,7 @@ public sealed class RuruSfx : MonoBehaviour
     private MonoBehaviour errorOwner;
     private AudioSource[] voices;
     private AudioClip[] playable;
+    private AudioClip[] accentClips;
     private float[] last;
     private int lastBombFrame=-1;
     private float nextButtonDiscovery;
@@ -69,6 +70,7 @@ public sealed class RuruSfx : MonoBehaviour
     {
         voices=new AudioSource[Specs.Length];playable=new AudioClip[Specs.Length];
         last=new float[Specs.Length];
+        accentClips=new AudioClip[Specs.Length];
         for(int i=0;i<Specs.Length;i++)
         {
             last[i]=-1000f;
@@ -76,6 +78,15 @@ public sealed class RuruSfx : MonoBehaviour
             if(raw==null)continue;
             playable[i]=Trim(raw,Specs[i],(Cue)i);
             if(playable[i]==null)continue;
+            float accentLength = (Cue)i switch
+            {
+                Cue.Barrage => .095f,
+                Cue.Bomb => .16f,
+                Cue.Laser => .22f,
+                _ => 0f
+            };
+            if (accentLength > 0f)
+                accentClips[i] = Trim(raw, Specs[i], (Cue)i, accentLength);
             var voice=gameObject.AddComponent<AudioSource>();
             voice.playOnAwake=false;voice.loop=false;voice.spatialBlend=0f;
             voice.ignoreListenerPause=!Specs[i].combat;
@@ -135,7 +146,7 @@ public sealed class RuruSfx : MonoBehaviour
                 return Mathf.Max(0,b*window-Mathf.RoundToInt(rate*.001f));
         return 0;
     }
-    private static AudioClip Trim(AudioClip raw,Spec spec,Cue cue)
+    private static AudioClip Trim(AudioClip raw,Spec spec,Cue cue,float maxSeconds = 0f)
     {
         if(raw.samples<=0||raw.channels<=0)return null;
         if(raw.loadState==AudioDataLoadState.Unloaded)raw.LoadAudioData();
@@ -155,8 +166,11 @@ public sealed class RuruSfx : MonoBehaviour
                 frames-=attack;
             }
         }
+        if (maxSeconds > 0f)
+            frames = Mathf.Min(frames, Mathf.Max(1, Mathf.RoundToInt(maxSeconds * raw.frequency)));
         float peak=0f;
-        foreach(float v in pcm)peak=Mathf.Max(peak,Mathf.Abs(v));
+        for (int i = 0; i < frames * channels; i++)
+            peak = Mathf.Max(peak, Mathf.Abs(pcm[i]));
         float gain=NormalizationGain(cue,peak);
         int fadeIn=Mathf.Max(1,Mathf.RoundToInt(raw.frequency*.002f));
         int fadeOut=Mathf.Max(1,Mathf.RoundToInt(raw.frequency*Mathf.Min(.025f,frames/(float)raw.frequency*.2f)));
@@ -170,6 +184,7 @@ public sealed class RuruSfx : MonoBehaviour
             }
         }
         var clip=AudioClip.Create(raw.name+"_GameCue",frames,channels,raw.frequency,false);
+        if (pcm.Length != frames * channels) Array.Resize(ref pcm, frames * channels);
         if(!clip.SetData(pcm,0)){Destroy(clip);return null;}
         return clip;
     }
@@ -201,12 +216,15 @@ public sealed class RuruSfx : MonoBehaviour
 
     // Combat cues use their own voices so a new volley cannot cut off a
     // detonation or a laser that is already playing.
-    public static double ScheduleChartCue(AudioSource voice,Cue cue,double dspTime)
+    public static double ScheduleChartCue(AudioSource voice,Cue cue,double dspTime,float accent = 0f)
     {
         if(instance==null)Install();
         if(instance==null||instance.playable==null)return dspTime;
-        var clip=instance.playable[(int)cue];
-        float gain=CurrentGain(Specs[(int)cue].gain);
+        int index = (int)cue;
+        AudioClip accentedClip = instance.accentClips[index];
+        bool useAccent = accent > 0f && accentedClip != null;
+        var clip = useAccent ? accentedClip : instance.playable[index];
+        float gain = CurrentGain(Specs[index].gain * (useAccent ? Mathf.Clamp01(accent) : 1f));
         if(clip==null||gain<=0f)return dspTime;
         voice.clip=clip;
         voice.priority=VoicePriority(cue);
