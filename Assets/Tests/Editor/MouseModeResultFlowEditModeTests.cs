@@ -429,6 +429,43 @@ public sealed class MouseModeResultFlowEditModeTests
         else Assert.Less(initial,1f);
     }
 
+    [TestCase("SS",1f)]
+    [TestCase("S",.72f)]
+    [TestCase("A",.40f)]
+    [TestCase("B",0f)]
+    [TestCase("C",0f)]
+    [TestCase("F",0f)]
+    public void RankLandingContactAndReboundRemainLocalAndSettle(string rank,float weight)
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
+        var scale=type.GetMethod("RankRevealScale");
+        var offset=type.GetMethod("RankLandingOffset");
+        var pulse=type.GetMethod("RankLandingPulse");
+        float S(float p)=>(float)scale.Invoke(null,new object[]{rank,p});
+        Vector2 O(float p)=>(Vector2)offset.Invoke(null,new object[]{rank,p});
+        float P(float p)=>(float)pulse.Invoke(null,new object[]{rank,p});
+        Assert.AreEqual(0f,P(.419f));
+        Assert.AreEqual(weight,P(.42f),.00001f);
+        Assert.AreEqual(0f,P(1f));
+        Assert.AreEqual(1f,S(1f),.00001f);
+        Assert.AreEqual(Vector2.zero,O(1f));
+        Assert.AreEqual(Vector2.zero,O(.42f));
+        if(weight>0f)
+        {
+            Assert.Greater(O(.20f).y,0f);
+            Assert.Less(S(.42f),1f);
+            Assert.Greater(S(.42f+.58f*.38f),1f);
+            Assert.Less(O(.60f).y,0f);
+            Assert.Less(P(.75f),weight);
+        }
+        else
+        {
+            Assert.AreEqual(Vector2.zero,O(.20f));
+            Assert.AreEqual(Vector2.zero,O(.60f));
+            Assert.AreEqual(0f,P(.75f));
+        }
+    }
+
     [TestCase(false,100,100,0,0,0,0,0,100,"ALL PERFECT!")]
     [TestCase(false,100,100,0,0,0,0,1,100,"PERFECT COMBO!")]
     [TestCase(false,100,80,10,10,0,0,2,100,"FULL COMBO!")]
