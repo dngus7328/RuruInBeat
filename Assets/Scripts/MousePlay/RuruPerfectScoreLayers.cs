@@ -37,7 +37,12 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
 
     private RectTransform MaskRect(string label,Transform parent,bool stencil)
     {
-        var go=new GameObject(label,typeof(RectTransform));
+        // A custom MaskableGraphic must have its CanvasRenderer before
+        // Graphic/Mask OnEnable registers with the surrounding canvas.
+        // Configure while inactive so no callback sees a half-built mask.
+        var go=stencil?new GameObject(label,typeof(RectTransform),typeof(CanvasRenderer)):
+            new GameObject(label,typeof(RectTransform));
+        go.SetActive(false);
         var rt=(RectTransform)go.transform;
         rt.SetParent(parent,false);
         rt.anchorMin=rt.anchorMax=Vector2.zero;
@@ -52,6 +57,7 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
             mask.showMaskGraphic=false;
         }
         else go.AddComponent<RectMask2D>();
+        go.SetActive(true);
         return rt;
     }
 

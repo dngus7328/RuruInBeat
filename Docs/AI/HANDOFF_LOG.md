@@ -914,6 +914,12 @@
 ## 2026-12-06 / PERFECT-SCORE-PER-DIGIT-CEL-FACES
 - 사용자 17:27:40 실화면에서 실제 라벤더/민트 출력 확인, 민트가 하단 얇은 띠에 그치고 오른쪽으로 감소·외곽선 흐림 문제 지적. 기준 452cae28976d77d420d206a7562e4ab6d04c2571; 실제 첨부 픽셀 확인. 원인: 문자열 전체 bounds(쉼표 descender 및 TMP 패딩 포함)에 단일 사선 적용 및 겹친 글자별 outline. 기존 native mask/sweep 유지, 하단 stencil을 개별 glyph bounds/글리프 metrics 기반 분리 사선 polygon(각 숫자 왼쪽 28%→오른쪽 56%, 평균 42% 명목 높이, 상승 사선)으로 변경; 쉼표 민트 유지. 실제 렌더링 문자 face의 별도 outline 제거, 원본 먹보라 glyph에 단일 outline .24/face dilate .06, underlay/glow OFF; 비만점/초기화 원래 outline 복귀. 동일 font/layout/1.43초 sweep/랭크·피노 이후/스킵/기록/선곡 유지. per-digit seam 독립성 회귀 테스트 추가. 시각 비율·외곽선 수치는 제작 판단. Unity 실제 컴파일·캡처 NOT_RUN, 이전 새 CI도 조회 시점 진행 중. 사용자 실화면 확인 전 시각 품질 통과 아님.
 
+## 2026-12-06 / PERFECT-SCORE-MINT-CANVASRENDERER-HOTFIX
+- 사용자 실제 Unity 로그: MintRankSeam에 CanvasRenderer 누락으로 Mask.OnEnable, Mask.OnDisable, RectMask2D clipping 및 SetPhase 반복 예외. 기준 main f64194812f734bca77c7c65e339b2e54a7e8c571. 기존 커스텀 MaskableGraphic에 필수 컴포넌트 선언이 없고 MaskRect가 활성 상태에서 graphic/Mask를 순차 부착한 것이 직접 원인. RuruPerfectScoreMintMask에 RequireComponent(RectTransform, CanvasRenderer) 및 중복 방지 선언, MaskRect의 stencil 생성 시 CanvasRenderer 명시 부착 및 비활성 상태에서 설정 완료 후 활성화. 결과/선곡 배치·색면 비율·외곽선·1.43초 sweep·점수·판정·저장·기존 데이터 유지. 실제 factory를 활성 Canvas/RectMask2D에서 호출하고 Canvas.ForceUpdateCanvases, 비활성/재활성 3회, 독립 component 생성 시 Renderer 존재를 검증하는 EditMode 회귀 추가. 정적 수정 확인; Unity 실행 및 새 회귀 결과는 NOT_RUN. 원복 f64194812f734bca77c7c65e339b2e54a7e8c571.
+
+## 2026-12-06 / RESULT-PRESENTATION-TEMPO-FINE-TUNE
+- 사용자 17:35:01 실제 결과 화면에서 개별 라벤더/민트 색면 개선 긍정 평가, 결과창 애니메이션만 조금 늦추기 승인. 기준 461a0f671d25b7d33345144dea03ca18f81975d1; 기존 색면/마스크/외곽선/배치 유지. ResultPresentationStretch 1.30→1.50(기존 대비 시간 +15.38%, 제작 판단), 실제 카운트업 1.755→2.025초, SS rank .572→.66초, 피노 .338→.39초, 만점 sweep 1.43→1.65초, 기존 순서·통계·결과 달성 모션·스킵 보존. 효과 OFF의 clock 및 BGM, 게임 진입/플레이/채보/탄막/판정/저장/다른 메뉴 속도 유지. 시간 변환 회귀 기대값 갱신, 실제 Unity 새 커밋 실행/영상 검수 NOT_RUN. 원복 461a0f671d25b7d33345144dea03ca18f81975d1.
+
 ## 2026-12-06 / 난이도별 회피 구절 차별화
 - 사용자 피드백은 저·고레벨에서 비슷한 탄막이 반복되며 리듬 부담에 비해 회피가 쉽다는 것. 기준 main `0415536`. 차트 카탈로그 7곡과 기존 회피 구절을 비교하고 일반 6곡 각각 대표 구절 하나를 수정했다. Lv.4–5는 이동 방향을 읽을 수 있는 정속 판, Lv.8은 교대 속도, Lv.9는 휘는 교차 흐름, Lv.13은 넓은 교차, Lv.14는 방사형과 휘는 파동의 혼합을 사용한다. 튜토리얼은 교육용 공격 유지. 여섯 구절 발사 시점·폭·입력 구성·기존 레벨을 유지하고 Unity asset과 Editor JSON 일치 확인.
 - 원곡 포함 독립 재생 영상 생성. 960×540 하단 12px 격자, 25ms, 480px/s 단순 모델에서 여섯 수정 구간 모두 도달 경로 존재. 정지 가능 칸 전후 270→71 / 145→64 / 79→53 / 80→18 / 22→13 / 18→6. 모델은 사람 초견, 스케일별 전체 판 및 Unity 판정 검증을 대신하지 않는다. 정적 오류 0건·권고 10건. Unity 실기 검증 미실행. 밸런스 후보는 별도 PR에 둔다.

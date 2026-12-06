@@ -27,8 +27,8 @@ public sealed class MouseModeResultFlowEditModeTests
     {
         var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
         var clock=type.GetMethod("ResultPresentationElapsed");
-        Assert.AreEqual(1.10f,(float)clock.Invoke(null,new object[]{1.43f,true}),.00001f);
-        Assert.AreEqual(1.43f,(float)clock.Invoke(null,new object[]{1.43f,false}),.00001f);
+        Assert.AreEqual(1.10f,(float)clock.Invoke(null,new object[]{1.65f,true}),.00001f);
+        Assert.AreEqual(1.65f,(float)clock.Invoke(null,new object[]{1.65f,false}),.00001f);
         var progress=type.GetMethod("PerfectScoreSweepProgress");
         var tint=type.GetMethod("PerfectScoreVertexColor");
         Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{999999,999999,1f,true}));
@@ -69,6 +69,45 @@ public sealed class MouseModeResultFlowEditModeTests
         Assert.Less((float)front.Invoke(null,new object[]{0f}),0f);
         Assert.AreEqual(.5f,(float)front.Invoke(null,new object[]{.5f}),.00001f);
         Assert.Greater((float)front.Invoke(null,new object[]{1f}),1f);
+    }
+
+    [Test]
+    public void PerfectScoreMintStencilHasRendererThroughoutRealMaskLifecycle()
+    {
+        // Execute the same factory as the result animation, with an active
+        // Canvas and a RectMask2D parent, rather than only testing color math.
+        var host=new GameObject("PerfectScoreMaskLifecycleQA",typeof(RectTransform),typeof(Canvas));
+        try
+        {
+            var layers=Type.GetType("RuruPerfectScoreLayers, Assembly-CSharp",true);
+            var graphic=Type.GetType("RuruPerfectScoreMintMask, Assembly-CSharp",true);
+            var component=host.AddComponent(layers);
+            var factory=layers.GetMethod("MaskRect",BindingFlags.Instance|BindingFlags.NonPublic);
+            Assert.IsNotNull(factory);
+            var parent=(RectTransform)factory.Invoke(component,new object[]{"Paint",host.transform,false});
+            parent.sizeDelta=new Vector2(800,160);
+            var seam=(RectTransform)factory.Invoke(component,new object[]{"MintRankSeam",parent,true});
+            seam.sizeDelta=parent.sizeDelta;
+            Assert.IsNotNull(seam.GetComponent(graphic));
+            Assert.IsNotNull(seam.GetComponent("Mask"));
+            Assert.IsNotNull(seam.GetComponent<CanvasRenderer>());
+            Canvas.ForceUpdateCanvases();
+            for(int i=0;i<3;i++)
+            {
+                parent.gameObject.SetActive(false);
+                parent.gameObject.SetActive(true);
+                Canvas.ForceUpdateCanvases();
+                Assert.IsNotNull(seam.GetComponent<CanvasRenderer>());
+            }
+            parent.gameObject.SetActive(false);
+            // Also verify the component contract for other construction paths.
+            var standalone=new GameObject("StandaloneMint",typeof(RectTransform));
+            standalone.transform.SetParent(host.transform,false);
+            standalone.SetActive(false);
+            standalone.AddComponent(graphic);
+            Assert.IsNotNull(standalone.GetComponent<CanvasRenderer>());
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
     }
 
     [Test]

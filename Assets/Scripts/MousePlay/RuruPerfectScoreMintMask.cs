@@ -4,6 +4,8 @@ using UnityEngine.UI;
 
 // Native Unity stencil writer for separate lower color faces.
 // Coordinates are in score-local space, converted to the mask rect origin.
+[RequireComponent(typeof(RectTransform), typeof(CanvasRenderer))]
+[DisallowMultipleComponent]
 public sealed class RuruPerfectScoreMintMask : MaskableGraphic
 {
     private readonly List<Vector4> strips=new List<Vector4>();
