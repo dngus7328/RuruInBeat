@@ -346,7 +346,10 @@ public sealed class MouseModeResultFlowEditModeTests
 
     [TestCase(772927,0f,0)]
     [TestCase(772927,1.35f,772927)]
-    [TestCase(1000000,1.35f,1000000)]
+    [TestCase(1000000,1.35f,999999)]
+    [TestCase(1000000,1.52f,999999)]
+    [TestCase(1000000,1.54f,1000000)]
+    [TestCase(999999,1.35f,999999)]
     [TestCase(0,.1f,0)]
     public void DisplayScoreCountsToCapturedFinalValue(int score,float elapsed,int expected)
     {
@@ -354,13 +357,59 @@ public sealed class MouseModeResultFlowEditModeTests
         var m=type.GetMethod("ScoreAtRevealTime");
         Assert.AreEqual(expected,(int)m.Invoke(null,new object[]{score,elapsed}));
         int last=0;
-        for(int i=0;i<=135;i++)
+        for(int i=0;i<=180;i++)
         {
             int value=(int)m.Invoke(null,new object[]{score,i*.01f});
             Assert.GreaterOrEqual(value,last);
             Assert.LessOrEqual(value,score);
             last=value;
         }
+    }
+
+    [Test]
+    public void PerfectMillionHoldsThenLandsBeforeRankAndSkipsCleanly()
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
+        var scale=type.GetMethod("PerfectScoreLandingScale");
+        float Scale(int score,float elapsed,bool effects)
+            =>(float)scale.Invoke(null,new object[]{score,elapsed,effects});
+        Assert.AreEqual(1f,Scale(1000000,1f,true));
+        Assert.Less(Scale(1000000,1.50f,true),1f);
+        Assert.Greater(Scale(1000000,1.54f,true),1.04f);
+        Assert.AreEqual(1f,Scale(1000000,1.76f,true));
+        Assert.AreEqual(1f,Scale(999999,1.54f,true));
+        Assert.AreEqual(1f,Scale(1000000,1.54f,false));
+        var host=new GameObject("PerfectLandingSequenceQA",typeof(RectTransform),typeof(Canvas));
+        host.SetActive(false);
+        try
+        {
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var flow=host.AddComponent(type);
+            type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            type.GetField("finalScore",flags).SetValue(flow,1000000);
+            type.GetField("finalRank",flags).SetValue(flow,"SS");
+            type.GetField("fullMotion",flags).SetValue(flow,true);
+            var apply=type.GetMethod("ApplyReveal",flags);
+            var score=(Component)type.GetField("scoreLabel",flags).GetValue(flow);
+            var rank=(CanvasGroup)type.GetField("rankReveal",flags).GetValue(flow);
+            var text=score.GetType().GetProperty("text");
+            float start=(float)type.GetMethod("RankStart",flags).Invoke(flow,null);
+            Assert.AreEqual(2.05f,start,.0001f);
+            apply.Invoke(flow,new object[]{1.70f});
+            Assert.AreEqual("999,999",text.GetValue(score));
+            Assert.AreEqual(0f,rank.alpha);
+            apply.Invoke(flow,new object[]{1.74f});
+            Assert.AreEqual("1,000,000",text.GetValue(score));
+            Assert.Greater(score.transform.localScale.x,1.04f);
+            Assert.AreEqual(0f,rank.alpha);
+            apply.Invoke(flow,new object[]{start});
+            Assert.AreEqual(Vector3.one,score.transform.localScale);
+            type.GetMethod("CompleteReveal",flags).Invoke(flow,null);
+            Assert.AreEqual("1,000,000",text.GetValue(score));
+            Assert.AreEqual(Vector3.one,score.transform.localScale);
+            Assert.AreEqual(1f,rank.alpha);
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
     }
 
     [TestCase("SS",.44f)]

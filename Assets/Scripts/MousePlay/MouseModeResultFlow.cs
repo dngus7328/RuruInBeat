@@ -68,6 +68,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private bool actionsReady;
     private int unlockAfterFrame;
     private const float ScoreRevealSeconds = 1.35f;
+    public const float PerfectScoreHoldSeconds=.18f;
+    public const float PerfectScoreLandingSeconds=.22f;
     private const float ScoreIntroSeconds = .20f;
     private const float RankBreathSeconds = .10f;
     private const float PortraitSlideSeconds = .26f;
@@ -187,7 +189,9 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         RuruDialogueTools.NavigateButtons(resultKeyboardButtons,ref resultKeyboardIndex);
     }
 
-    private float ScoreDuration(int score)=>fullMotion?(score>0?ScoreIntroSeconds+ScoreRevealSeconds:ScoreIntroSeconds):.12f;
+    private float ScoreDuration(int score)=>fullMotion?
+        (score>0?ScoreIntroSeconds+ScoreRevealSeconds+
+            (score==1000000?PerfectScoreHoldSeconds+PerfectScoreLandingSeconds:0f):ScoreIntroSeconds):.12f;
     private float RankStart()=>ScoreDuration(finalScore)+(fullMotion?RankBreathSeconds:0f);
     private float JudgmentStart()=>RankStart()+RankDuration();
     private float DetailStart()=>JudgmentStart()+(fullMotion?.56f:0f);
@@ -195,10 +199,27 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     public static int ScoreAtRevealTime(int score,float elapsed)
     {
         int target=Mathf.Clamp(score,0,1000000);
+        if(target==1000000&&elapsed>=ScoreRevealSeconds)
+            return elapsed<ScoreRevealSeconds+PerfectScoreHoldSeconds?999999:1000000;
         if(target==0||elapsed>=ScoreRevealSeconds)return target;
         float t=Mathf.Clamp01(elapsed/ScoreRevealSeconds);
         // Cubic ease-out, integer display only.
         return Mathf.Clamp(Mathf.RoundToInt(target*(1f-Mathf.Pow(1f-t,3f))),0,target==1000000?999999:target);
+    }
+
+    // Presentation only: the six-digit near-perfect score takes a brief
+    // breath, then the seven-digit score lands before the rank appears.
+    public static float PerfectScoreLandingScale(int score,float countElapsed,bool effects)
+    {
+        if(!effects||score!=1000000||countElapsed<ScoreRevealSeconds)return 1f;
+        float t=countElapsed-ScoreRevealSeconds;
+        if(t<PerfectScoreHoldSeconds)
+            return Mathf.Lerp(1f,.975f,Ease(t/PerfectScoreHoldSeconds));
+        float p=Mathf.Clamp01((t-PerfectScoreHoldSeconds)/PerfectScoreLandingSeconds);
+        if(p>=1f)return 1f;
+        const float impact=.48f;
+        return p<impact?Mathf.Lerp(1.075f,.99f,1f-Mathf.Pow(1f-p/impact,3f)):
+            Mathf.Lerp(.99f,1f,Ease((p-impact)/(1f-impact)));
     }
 
     public static float RankRevealDuration(string rank)
@@ -476,6 +497,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(scoreLabel!=null)
         {
             scoreLabel.text=FormatScoreDisplay(shown);
+            float landing=PerfectScoreLandingScale(finalScore,elapsed-ScoreIntroSeconds,fullMotion);
+            scoreLabel.rectTransform.localScale=new Vector3(landing,landing,1f);
             float phase=PerfectScoreSweepProgress(finalScore,shown,elapsed-PerfectScoreStart(),fullMotion);
             if(!Mathf.Approximately(phase,perfectScoreSweep))
             {
@@ -707,7 +730,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         perfectScoreSweep=-1f;
         if(perfectScoreLayers!=null)perfectScoreLayers.SetPhase(-1f);
-        if(scoreLabel!=null){scoreLabel.color=ResultInk;scoreLabel.text=FormatScoreDisplay(0);scoreLabel.ForceMeshUpdate();}
+        if(scoreLabel!=null){scoreLabel.rectTransform.localScale=Vector3.one;scoreLabel.color=ResultInk;scoreLabel.text=FormatScoreDisplay(0);scoreLabel.ForceMeshUpdate();}
         if(rankLabel!=null)
         {
             rankLabel.text=finalRank;
