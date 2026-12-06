@@ -17,7 +17,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
     private int selected,chapter,rank,kind;
     [SerializeField] private int songRankPreview=1;
     [SerializeField] private int storyClears=6;
-    private static readonly string[] SongRankPreviews={"실제 기록","혼합 (SS~C + 미기록)","전곡 미기록","전곡 SS","전곡 S","전곡 A","전곡 B","전곡 C"};
+    private static readonly string[] SongRankPreviews={"실제 기록","혼합 (라벤더 SS / 금색 SS / A~C / 미기록)","전곡 미기록","전곡 라벤더 SS","전곡 S","전곡 A","전곡 B","전곡 C","전곡 금색 SS"};
     private float seconds;
     private bool invincible=true,autoJudge,newRecord;
     private Vector2 scroll;
@@ -489,7 +489,7 @@ public sealed class RuruDeveloperQAWindow : EditorWindow
                 if(GUILayout.Button("곡 선택 (선택한 기록 상태)",GUILayout.Height(30)))Launch("songs");
                 if(GUILayout.Button("전곡 SS 즉시 확인",GUILayout.Height(30))){songRankPreview=3;Launch("songs");}
             }
-            EditorGUILayout.HelpBox("곡 선택 버튼은 위 기록 상태를 그대로 사용합니다. 전곡 SS 즉시 확인은 모든 곡에 보라 SS를 표시합니다. 샘플은 실제 기록에 반영되지 않습니다.",MessageType.None);
+            EditorGUILayout.HelpBox("곡 선택 버튼은 위 기록 상태를 그대로 사용합니다. 전곡 SS 즉시 확인은 라벤더 SS를 표시합니다. 금색 SS는 기록 상태에서 별도 선택합니다. 샘플은 실제 기록에 반영되지 않습니다.",MessageType.None);
             Pair("튜토리얼 시작 대화","tutorial","튜토리얼 종료 대화","closing");
             chapter=EditorGUILayout.Popup("실습 단계",chapter,Chapters);
             if(GUILayout.Button(chapter==0?"이동 실습 (피노 원형 대사창)":"선택 실습부터 시작",GUILayout.Height(28)))Launch("practice");

@@ -97,10 +97,11 @@ public sealed class RuruEditorQARunner : MonoBehaviour
                 return true;
             case 2: return true;
             case 3: score=1000000;return true;
-            case 4: score=950000;return true;
+            case 4: score=925000;return true;
             case 5: score=850000;return true;
             case 6: score=750000;return true;
             case 7: score=650000;return true;
+            case 8: score=975000;return true;
             default: return false;
         }
     }

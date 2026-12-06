@@ -4,6 +4,14 @@ Shader "Ruru/UI/RankSticker"
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
+        _AuraMode ("Alpha outline mode", Float) = 0
+        _AuraTint ("Halo tint", Color) = (1,1,1,1)
+        _AuraEnergy ("Halo energy", Range(0,1)) = 0
+        _AuraPhase ("Halo phase", Float) = 0
+        _AuraMotion ("Halo motion", Range(0,1)) = 0
+        _StampEnergy ("Stamp sheen", Range(0,1)) = 0
+        _StampSweep ("Stamp sweep", Float) = -1
+        _SpriteUV ("Sprite UV bounds", Vector) = (0,0,1,1)
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
         _StencilOp ("Stencil Operation", Float) = 0
@@ -35,7 +43,7 @@ Shader "Ruru/UI/RankSticker"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma target 2.0
+            #pragma target 3.0
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
             #pragma multi_compile_local _ UNITY_UI_ALPHACLIP
             #include "UnityCG.cginc"
@@ -60,6 +68,16 @@ Shader "Ruru/UI/RankSticker"
             fixed4 _TextureSampleAdd;
             fixed4 _Color;
             float4 _ClipRect;
+            float _AuraMode, _AuraEnergy, _AuraPhase, _AuraMotion, _StampEnergy, _StampSweep;
+            float4 _AuraTint, _SpriteUV;
+
+            float SampleAlpha(float2 uv)
+            {
+                float2 span=max(_SpriteUV.zw-_SpriteUV.xy,float2(.0001,.0001));
+                float2 p=(uv-_SpriteUV.xy)/span;
+                float inside=step(0,p.x)*step(p.x,1)*step(0,p.y)*step(p.y,1);
+                return tex2D(_MainTex,clamp(uv,_SpriteUV.xy,_SpriteUV.zw)).a*inside;
+            }
 
             v2f vert(appdata v)
             {
@@ -79,6 +97,38 @@ Shader "Ruru/UI/RankSticker"
                 fixed4 c;
                 c.rgb = lerp(fixed3(1,1,1), tex.rgb, i.color.r) * _Color.rgb;
                 c.a = tex.a * i.color.a * _Color.a;
+                float2 span=max(_SpriteUV.zw-_SpriteUV.xy,float2(.0001,.0001));
+                float2 p=(i.uv-_SpriteUV.xy)/span;
+                if(_AuraMode>.5)
+                {
+                    // Expanded sprite canvas; the original alpha supplies the
+                    // shape of the quiet outer light. No flat rectangle.
+                    float2 q=_SpriteUV.xy+((p-.5)*1.12+.5)*span;
+                    float center=SampleAlpha(q);
+                    float2 d=span*.016;
+                    float nearA=(SampleAlpha(q+float2(d.x,0))+SampleAlpha(q-float2(d.x,0))+
+                                 SampleAlpha(q+float2(0,d.y))+SampleAlpha(q-float2(0,d.y)))*.25;
+                    d=span*.036;
+                    float farA=(SampleAlpha(q+float2(d.x,0))+SampleAlpha(q-float2(d.x,0))+
+                                SampleAlpha(q+float2(0,d.y))+SampleAlpha(q-float2(0,d.y))+
+                                SampleAlpha(q+d*.707)+SampleAlpha(q-d*.707)+
+                                SampleAlpha(q+float2(d.x,-d.y)*.707)+SampleAlpha(q+float2(-d.x,d.y)*.707))*.125;
+                    float edge=max(0,nearA-center);
+                    float halo=max(0,farA-center);
+                    float shimmer=.82+.18*sin((p.x-p.y)*6.283+_AuraPhase);
+                    float weight=lerp(1,shimmer,_AuraMotion);
+                    c.rgb=_AuraTint.rgb;
+                    c.a=saturate(edge*1.15+halo*.8)*_AuraEnergy*weight*i.color.a*_Color.a;
+                }
+                else if(_StampEnergy>0)
+                {
+                    // One directional highlight, restricted to the original
+                    // bright ink, preserving the dark printed outline.
+                    float sweep=1-smoothstep(.018,.17,abs(p.x+.36*p.y-_StampSweep));
+                    float lightness=dot(tex.rgb,float3(.299,.587,.114));
+                    float inkGuard=smoothstep(.18,.72,lightness);
+                    c.rgb=lerp(c.rgb,float3(1,.98,1),sweep*_StampEnergy*inkGuard*.52);
+                }
                 #ifdef UNITY_UI_CLIP_RECT
                 c.a *= UnityGet2DClipping(i.local.xy, _ClipRect);
                 #endif

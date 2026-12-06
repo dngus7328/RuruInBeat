@@ -57,6 +57,7 @@ public class SettingsCategoryController : MonoBehaviour
     private int focusIndex;
     private Slider comboOpacitySlider;
     private TMP_Text comboOpacityNumber;
+    private Button fastLateOn, fastLateOff;
     private bool popMode;
     private RuruSettingsPopLayout popLayout;
 
@@ -119,7 +120,7 @@ public class SettingsCategoryController : MonoBehaviour
             if(category.page.name=="ControlPage") BuildMouseControlGuide(category.page.transform);
             else
             {
-                if (category.page.name=="GamePage") { BuildComboOpacity(category.page.transform); BuildLanguageSelector(category.page.transform); }
+                if (category.page.name=="GamePage") { BuildComboOpacity(category.page.transform); BuildLanguageSelector(category.page.transform); BuildFastLateDisplay(category.page.transform); }
                 StyleSliders(category.page.transform);
                 foreach (var label in category.page.GetComponentsInChildren<TMP_Text>(true))
                     if (label.text.Trim() == RuruLocale.Translate("레인 타격 표시") || label.text.Trim() == "레인 타격 표시")
@@ -137,6 +138,7 @@ public class SettingsCategoryController : MonoBehaviour
             popLayout=RuruSettingsPopLayout.Apply(categories,title,this);
             popMode=popLayout!=null;
         }
+        RefreshFastLateDisplay();
         RuruLocale.BindRoot(transform);
         foreach(var category in categories)
             if(category.page!=null)
@@ -287,6 +289,56 @@ public class SettingsCategoryController : MonoBehaviour
         }
     }
     private void OnDestroy(){RuruLocale.LanguageChanged-=RefreshLanguageSelector;}
+
+    private void BuildFastLateDisplay(Transform page)
+    {
+        if(fastLateOn!=null)return;
+        var row=RuruConsoleUI.Region(page,"FastLateRow",0f,0f,1f,1f);
+        var label=RuruConsoleUI.Text(row,"Label","FAST/LATE 표시",.052f,.01f,.32f,.075f,30f,RuruConsoleUI.Ink);
+        label.fontSizeMin=24f;
+        label.overflowMode=TextOverflowModes.Overflow;
+        fastLateOn=RuruConsoleUI.Key(row,"OnButton","ON",.34f,.01f,.60f,.075f,false,()=>SetFastLateDisplay(true));
+        fastLateOff=RuruConsoleUI.Key(row,"OffButton","OFF",.63f,.01f,.89f,.075f,false,()=>SetFastLateDisplay(false));
+        RefreshFastLateDisplay();
+    }
+
+    private void SetFastLateDisplay(bool value)
+    {
+        var save=SaveManager.Instance;
+        if(save!=null&&save.Data!=null)
+        {
+            save.Data.fastLateDisplay=value;
+            save.SaveNow();
+        }
+        RefreshFastLateDisplay();
+    }
+
+    public void RefreshFastLateDisplay()
+    {
+        if(fastLateOn==null||fastLateOff==null)return;
+        bool value=SaveManager.FastLateDisplayEnabled;
+        var buttons=new[]{fastLateOn,fastLateOff};
+        for(int i=0;i<buttons.Length;i++)
+        {
+            bool selected=(i==0)==value;
+            var button=buttons[i];
+            var image=button.targetGraphic as Image;
+            if(image!=null)
+            {
+                image.sprite=popMode?RuruSettingsPopLayout.Asset(selected?"02_Action_Selected":"02_Action_Normal"):
+                    (selected?RuruConsoleUI.MainKey:RuruConsoleUI.AltKey);
+                image.overrideSprite=null;
+                image.color=Color.white;
+            }
+            RuruSettingsButtonFeedback.SetPersistentSelection(button,selected);
+            var caption=button.GetComponentInChildren<TMP_Text>(true);
+            if(caption!=null)
+            {
+                caption.color=popMode||selected?RuruConsoleUI.Ink:RuruConsoleUI.Paper;
+                caption.fontStyle=selected?FontStyles.Bold|FontStyles.Underline:FontStyles.Bold;
+            }
+        }
+    }
 
     private void BuildComboOpacity(Transform page)
     {

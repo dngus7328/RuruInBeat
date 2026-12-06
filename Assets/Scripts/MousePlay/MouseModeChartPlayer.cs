@@ -3103,6 +3103,10 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         // Distinct from the audio timeline: this is each individual note's
         // actual signed timing error. Negative means an early input.
+        public static bool ShouldShowTimingDeviation(string grade, double milliseconds, bool enabled)
+            => enabled && grade != "MISS" && !double.IsNaN(milliseconds) &&
+                !double.IsInfinity(milliseconds) && Math.Abs(milliseconds) >= 15d;
+
         public static string TimingDeviationLabel(double milliseconds)
         {
             if (double.IsNaN(milliseconds) ||
@@ -3210,9 +3214,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             // practice without burying high-density patterns under labels.
             // The 15ms threshold avoids clutter for nearly perfect clicks.
             Text timingText = null;
-            if (result != "MISS" &&
-                !double.IsNaN(note.inputErrorMilliseconds) &&
-                Math.Abs(note.inputErrorMilliseconds) >= 15d)
+            if (ShouldShowTimingDeviation(result, note.inputErrorMilliseconds, SaveManager.FastLateDisplayEnabled))
             {
                 timingText = CreateText("InputTimingError", 14, rt);
                 RectTransform deviationRect = timingText.rectTransform;

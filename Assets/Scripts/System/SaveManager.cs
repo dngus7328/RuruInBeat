@@ -37,6 +37,7 @@ public class SaveManager : MonoBehaviour
         public float noteSpeed = 5f;
         public float brightness = 100f;
         public bool effectDisplay = true;
+        public bool fastLateDisplay = true;
         public float comboOpacity = .25f;
         // 0 Korean, 1 English, 2 Japanese. Old JSON defaults to Korean.
         public int interfaceLanguage = 0;
@@ -84,6 +85,7 @@ public class SaveManager : MonoBehaviour
     }
 
     public SaveData Data { get; private set; }
+    public static bool FastLateDisplayEnabled => Instance == null || Instance.Data == null || Instance.Data.fastLateDisplay;
 
     private string savePath;
 
@@ -219,6 +221,7 @@ public class SaveManager : MonoBehaviour
                     new SaveData();
             }
 
+            if (!json.Contains("\"fastLateDisplay\"")) Data.fastLateDisplay=true;
             if (!json.Contains("\"comboOpacity\"")) Data.comboOpacity=.25f;
             Data.comboOpacity=float.IsNaN(Data.comboOpacity) ? .25f : Mathf.Clamp01(Data.comboOpacity);
             if (Data.interfaceLanguage < 0 || Data.interfaceLanguage > 2) Data.interfaceLanguage = 0;

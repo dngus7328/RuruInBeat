@@ -156,6 +156,7 @@ public class ResetAllSettingsButton : MonoBehaviour
         data.noteSpeed = 5f;
         data.brightness = 100f;
         data.effectDisplay = true;
+        data.fastLateDisplay = true;
         data.comboOpacity = .25f;
         RuruLocale.SetLanguage(SongSelectLanguage.Korean, false);
 
@@ -203,7 +204,10 @@ public class ResetAllSettingsButton : MonoBehaviour
         // The category controller is a separate root in TitleScene.
         foreach(var root in gameObject.scene.GetRootGameObjects())
             foreach(var category in root.GetComponentsInChildren<SettingsCategoryController>(true))
+            {
                 category.RefreshComboOpacity();
+                category.RefreshFastLateDisplay();
+            }
         foreach(var effect in settingsRoot.GetComponentsInChildren<EffectToggleUI>(true))
             if(effect.enabled)effect.SetValue(true);
 

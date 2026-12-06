@@ -38,6 +38,10 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private bool fullMotion;
     private TMP_Text scoreLabel;
     private TMP_Text rankLabel;
+    private Image rankArt, rankHalo;
+    private Material rankArtMaterial, rankHaloMaterial;
+    private CanvasGroup[] judgmentGroups;
+    private TMP_Text[] detailCaptions;
     private TMP_Text[] judgmentValues;
     private TMP_Text[] detailValues;
     private RectTransform scoreFill;
@@ -55,7 +59,9 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private bool revealComplete;
     private bool actionsReady;
     private int unlockAfterFrame;
-    private const float ScoreRevealSeconds = .60f;
+    private const float ScoreRevealSeconds = 1.35f;
+    private const float ScoreIntroSeconds = .20f;
+    private const float RankBreathSeconds = .10f;
     private const float PortraitSlideSeconds = .26f;
     private bool finished;
     private Button[] resultKeyboardButtons;
@@ -123,6 +129,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private void OnDestroy()
     {
+        ReleaseRankMaterial(rankArtMaterial);
+        ReleaseRankMaterial(rankHaloMaterial);
         if (chartPlayer != null)
             chartPlayer.SongCompleted -= OnSongCompleted;
         if (bulletDirector != null)
@@ -170,7 +178,10 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         RuruDialogueTools.NavigateButtons(resultKeyboardButtons,ref resultKeyboardIndex);
     }
 
-    private static float ScoreDuration(int score)=>score>0?ScoreRevealSeconds:0f;
+    private float ScoreDuration(int score)=>fullMotion?(score>0?ScoreIntroSeconds+ScoreRevealSeconds:ScoreIntroSeconds):.12f;
+    private float RankStart()=>ScoreDuration(finalScore)+(fullMotion?RankBreathSeconds:0f);
+    private float JudgmentStart()=>RankStart()+RankDuration();
+    private float DetailStart()=>JudgmentStart()+(fullMotion?.56f:0f);
 
     public static int ScoreAtRevealTime(int score,float elapsed)
     {
@@ -204,11 +215,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         float t=Mathf.Clamp01(progress);
         if(rank=="F")return Mathf.Lerp(.94f,1f,Ease(t));
-        if(rank=="C")return Mathf.Lerp(.91f,1f,Ease(t));
-        float from=rank=="SS"?.78f:rank=="S"?.84f:.90f;
-        float peak=rank=="SS"?1.16f:rank=="S"?1.11f:rank=="A"?1.065f:1.025f;
-        return t<.48f?Mathf.Lerp(from,peak,1f-Mathf.Pow(1f-t/.48f,3f)):
-            Mathf.Lerp(peak,1f,Ease((t-.48f)/.52f));
+        if(rank=="C"||rank=="B")return Mathf.Lerp(.97f,1f,Ease(t));
+        float from=rank=="SS"?1.22f:rank=="S"?1.16f:1.10f;
+        const float impact=.32f;
+        float rest=rank=="SS"?.97f:.985f;
+        return t<impact?Mathf.Lerp(from,rest,1f-Mathf.Pow(1f-t/impact,3f)):
+            Mathf.Lerp(rest,1f,Ease((t-impact)/(1f-impact)));
     }
 
     public static string AchievementForResult(bool failed,int total,int perfect,int great,int good,
@@ -401,9 +413,9 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private float RankDuration()=>fullMotion?RankRevealDuration(finalRank):.18f;
     private float OutcomeDuration()=>fullMotion?AchievementDuration(achievement):.12f;
-    private float OutcomeStart()=>ScoreDuration(finalScore)+RankDuration()*.65f;
+    private float OutcomeStart()=>RankStart()+RankDuration()*.65f;
     private float RevealDuration()=>Mathf.Max(PortraitSlideSeconds,
-        Mathf.Max(ScoreDuration(finalScore)+RankDuration(),OutcomeStart()+OutcomeDuration()));
+        Mathf.Max(DetailStart()+(fullMotion?.24f:.12f),OutcomeStart()+OutcomeDuration()));
 
     public static Vector2 AchievementOffset(string outcome,float progress)
     {
@@ -442,10 +454,11 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private void ApplyReveal(float elapsed)
     {
-        int shown=ScoreAtRevealTime(finalScore,elapsed);
+        int shown=fullMotion?ScoreAtRevealTime(finalScore,elapsed-ScoreIntroSeconds):
+            (elapsed>=.12f?finalScore:Mathf.RoundToInt(finalScore*Ease(elapsed/.12f)));
         if(scoreLabel!=null)scoreLabel.text=FormatScoreDisplay(shown);
         if(scoreFill!=null)scoreFill.anchorMax=new Vector2(shown/1000000f,1f);
-        float rankTime=elapsed-ScoreDuration(finalScore);
+        float rankTime=elapsed-RankStart();
         float p=Mathf.Clamp01(rankTime/RankDuration());
         float beatTime=elapsed-OutcomeStart();
         float q=Mathf.Clamp01(beatTime/OutcomeDuration());
@@ -453,8 +466,9 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         ApplyBeatWave(beatTime);
         if(rankReveal!=null)
         {
-            rankReveal.alpha=rankTime<0f?0f:Ease(p*3f);
-            rankReveal.transform.localScale=Vector3.one*(fullMotion?RankRevealScale(finalRank,p)*(1f+.045f*beat):1f);
+            rankReveal.alpha=rankTime<0f?0f:Ease(p*6f);
+            rankReveal.transform.localScale=Vector3.one;
+            ApplyRankStamp(rankTime,p);
         }
         bool failedOutcome=achievement=="FAILED";
         if(outcomeReveal!=null)outcomeReveal.alpha=OutcomeCaptionAlpha(failedOutcome,fullMotion,q);
@@ -463,7 +477,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             outcomeMotion.anchoredPosition=outcomeRest+(fullMotion?AchievementOffset(achievement,q):Vector2.zero);
             outcomeMotion.localScale=Vector3.one*(1f+.035f*beat);
         }
-        if(newRecordLabel!=null)newRecordLabel.color=WithAlpha(RecordInk,Ease((q-.25f)/.75f));
+        float details=Ease((elapsed-DetailStart())/(fullMotion?.18f:.08f));
+        if(newRecordLabel!=null)newRecordLabel.color=WithAlpha(RecordInk,details);
+        if(judgmentGroups!=null)for(int i=0;i<judgmentGroups.Length;i++)
+            judgmentGroups[i].alpha=Ease((elapsed-JudgmentStart()-(fullMotion?i*.10f:0f))/(fullMotion?.14f:.08f));
+        if(detailCaptions!=null)foreach(var caption in detailCaptions)if(caption!=null)caption.color=WithAlpha(caption.color,details);
+        if(detailValues!=null)foreach(var value in detailValues)if(value!=null)value.color=WithAlpha(value.color,details);
         bool combo=achievement=="FULL COMBO!"||achievement=="PERFECT COMBO!"||achievement=="ALL PERFECT!";
         if(outcomeAccent!=null)
         {
@@ -480,7 +499,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,fullMotion?Mathf.Max(beat*.88f,strength*Mathf.Max(0f,Mathf.Sin(p*Mathf.PI))):0f);
         }
         if(scoreFill!=null)
-            scoreFill.GetComponent<Image>().color=Color.Lerp(PrintedScoreColor(finalRank),achievementColor,beat*.35f);
+            scoreFill.GetComponent<Image>().color=Color.Lerp(PrintedScoreColor("A"),Color.Lerp(ResultScoreColor(),achievementColor,beat*.20f),Ease(p*3f));
         if(failedOverlay!=null)
             failedOverlay.color=WithAlpha(failedOverlay.color,FailedHeadingAlpha(failedOutcome,fullMotion,p,q));
         if(portraitMotion!=null)
@@ -658,12 +677,16 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             rankLabel.enableVertexGradient=false;
             rankLabel.color=PrintedRankColor(finalRank);
         }
+        ConfigureRankStamp(failed);
         if(rankReveal!=null){rankReveal.alpha=0f;rankReveal.transform.localScale=Vector3.one;}
         if(failedOverlay!=null)failedOverlay.color=WithAlpha(RankColor("F"),0f);
         revealStart=-1f;
         revealComplete=false;
         actionsReady=false;
         SetResultActionsEnabled(false);
+        if(judgmentGroups!=null)foreach(var group in judgmentGroups)group.alpha=0f;
+        if(detailCaptions!=null)foreach(var caption in detailCaptions)caption.color=WithAlpha(caption.color,0f);
+        if(detailValues!=null)foreach(var value in detailValues)value.color=WithAlpha(value.color,0f);
         if (judgmentValues != null)
         {
             int[] values=DisplayedJudgments(perfect,great,good,miss,emptyClick,hitCount);
@@ -678,7 +701,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(scoreFill!=null)
         {
             scoreFill.anchorMax=new Vector2(0f,1f);
-            scoreFill.GetComponent<Image>().color=PrintedScoreColor(finalRank);
+            scoreFill.GetComponent<Image>().color=PrintedScoreColor("A");
         }
 
     }
@@ -849,7 +872,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     public static string RankForScore(int score)
     {
         score = Mathf.Clamp(score, 0, 1000000);
-        if (score == 1000000) return "SS";
+        if (score >= 950000) return "SS";
         if (score >= 900000) return "S";
         if (score >= 800000) return "A";
         if (score >= 700000) return "B";
@@ -875,6 +898,73 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             case "B":return new Color32(51,105,171,255);
             case "C":return new Color32(36,126,101,255);
             default:return new Color32(187,49,79,255);
+        }
+    }
+
+    public static Color ScoreTierColor(int score)
+        => score>=1000000?(Color)new Color32(192,172,229,255):
+            score>=950000?(Color)new Color32(243,209,140,255):Color.clear;
+
+    private Color ResultScoreColor()
+        => finalRank=="SS"&&finalScore>=1000000?(Color)new Color32(159,120,217,255):PrintedScoreColor(finalRank);
+
+    private static void ReleaseRankMaterial(Material material)
+    {
+        if(material==null)return;
+        if(Application.isPlaying)Destroy(material);else DestroyImmediate(material);
+    }
+
+    private void ConfigureRankStamp(bool failed)
+    {
+        if(rankArt==null||rankHalo==null)return;
+        var theme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
+        var sprite=!failed&&theme!=null?theme.GetSongSelectRank(finalScore):null;
+        rankArt.sprite=sprite;rankArt.enabled=sprite!=null;
+        rankHalo.sprite=sprite;rankHalo.enabled=false;
+        if(rankLabel!=null)rankLabel.enabled=sprite==null;
+        if(!failed&&sprite==null)Debug.LogError("Missing original result rank sticker: "+finalRank);
+        var baseMaterial=Resources.Load<Material>("RuruArt/UI/RankSticker");
+        var shader=baseMaterial!=null?baseMaterial.shader:Shader.Find("Ruru/UI/RankSticker");
+        if(shader==null||sprite==null)return;
+        if(rankArtMaterial==null)rankArtMaterial=new Material(shader);
+        if(rankHaloMaterial==null)rankHaloMaterial=new Material(shader);
+        rankArt.material=rankArtMaterial;
+        rankHalo.material=rankHaloMaterial;
+        var uv=UnityEngine.Sprites.DataUtility.GetOuterUV(sprite);
+        rankArtMaterial.SetVector("_SpriteUV",uv);
+        rankArtMaterial.SetFloat("_StampEnergy",0);
+        rankHaloMaterial.SetVector("_SpriteUV",uv);
+        rankHaloMaterial.SetFloat("_AuraMode",1);
+        rankHaloMaterial.SetFloat("_AuraEnergy",0);
+        rankHaloMaterial.SetColor("_AuraTint",finalRank=="SS"?ScoreTierColor(finalScore):RankColor(finalRank));
+    }
+
+    private void ApplyRankStamp(float time,float progress)
+    {
+        if(rankArt==null||rankHalo==null)return;
+        float scale=fullMotion?RankRevealScale(finalRank,progress):1f;
+        float approach=fullMotion&&(finalRank=="SS"||finalRank=="S"||finalRank=="A")?Mathf.Clamp01(1-progress/.32f):0f;
+        rankArt.rectTransform.localScale=Vector3.one*scale;
+        rankArt.rectTransform.anchoredPosition=Vector2.up*(14f*approach*approach);
+        if(rankLabel!=null&&rankLabel.enabled)rankLabel.rectTransform.localScale=Vector3.one*scale;
+        // One impact, then a short alpha-shaped light and one sheen pass.
+        float after=progress-.32f;
+        float u=Mathf.Clamp01(after/.68f);
+        float strength=fullMotion&&time>=0&&after>=0&&progress<1?
+            (finalRank=="SS"?1f:finalRank=="S"?.65f:finalRank=="A"?.28f:0f):0f;
+        float pulse=strength*Mathf.Pow(1f-u,2.2f);
+        float sheen=strength*Mathf.Sin(u*Mathf.PI);
+        if(rankArtMaterial!=null)
+        {
+            rankArtMaterial.SetFloat("_StampEnergy",sheen);
+            rankArtMaterial.SetFloat("_StampSweep",Mathf.Lerp(-.10f,1.48f,u));
+        }
+        rankHalo.enabled=rankArt.enabled&&rankHaloMaterial!=null&&pulse>.001f;
+        if(rankHaloMaterial!=null)
+        {
+            rankHaloMaterial.SetFloat("_AuraEnergy",pulse*.85f);
+            if(finalRank=="SS"&&finalScore>=1000000)
+                rankHaloMaterial.SetColor("_AuraTint",Color.Lerp(ScoreTierColor(finalScore),new Color32(168,235,213,255),Mathf.Clamp01(after/.68f)));
         }
     }
 
@@ -1051,6 +1141,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         rankLabel=PrintText(rank,"RankValue","-",.02f,.025f,.98f,.76f,148,PrintedRankColor("A"),center,true);
         rankLabel.characterSpacing=-2f;
         rankLabel.fontSizeMin=64f;
+        // The original PNGs have generous transparent top padding. Extend
+        // only the new image's canvas, not the existing rank or score slots.
+        rankHalo=RuruConsoleUI.Region(rank,"RankSilhouetteHalo",-.0376f,-.101f,1.0376f,1.131f).gameObject.AddComponent<Image>();
+        rankHalo.preserveAspect=true;rankHalo.raycastTarget=false;rankHalo.enabled=false;
+        rankArt=RuruConsoleUI.Region(rank,"RankOriginalSticker",.02f,-.035f,.98f,1.065f).gameObject.AddComponent<Image>();
+        rankArt.preserveAspect=true;rankArt.raycastTarget=false;rankArt.enabled=false;
         var track=ResultArt(score,"ScoreTrack","09_ScoreTrack",0,.018f,.985f,.148f,Color.white);
         var fillArea=RuruConsoleUI.Region(track.transform,"FillArea",.006f,.18f,.994f,.82f);
         scoreFill=RuruConsoleUI.Strip(fillArea,"ScoreFill",0,0,0,1,PrintedScoreColor("A")).rectTransform;
@@ -1064,10 +1160,13 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         Color[] accents={new Color32(231,191,44,255),new Color32(57,194,149,255),
             new Color32(76,165,216,255),new Color32(238,92,148,255),new Color32(240,156,84,255)};
         judgmentValues=new TMP_Text[judgments.Length];
+        judgmentGroups=new CanvasGroup[judgments.Length];
         for(int i=0;i<judgments.Length;i++)
         {
             float left=.047f+i*.193f;
             var cell=RuruConsoleUI.Region(stats,"Judgment_"+judgments[i],left,.253f,left+.181f,.45f);
+            judgmentGroups[i]=cell.gameObject.AddComponent<CanvasGroup>();
+            judgmentGroups[i].alpha=0f;judgmentGroups[i].blocksRaycasts=false;judgmentGroups[i].interactable=false;
             PrintText(cell,"Caption",judgments[i],.03f,.68f,.97f,.96f,31,ink,center);
             ResultArt(cell,"JudgmentAccent","08_JudgmentAccent",.02f,.59f,.98f,.643f,accents[i]);
             judgmentValues[i]=PrintText(cell,"Value","0",.03f,.03f,.97f,.56f,63,ink,center);
@@ -1075,11 +1174,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         string[] details={"MAX COMBO","정확도","최고 기록"};
         detailValues=new TMP_Text[details.Length];
+        detailCaptions=new TMP_Text[details.Length];
         RuruConsoleUI.Strip(stats,"DetailRule",0,.228f,1,.232f,ResultRule);
         for(int i=0;i<details.Length;i++)
         {
             float left=.065f+i*.31f;
-            PrintText(stats,"DetailCaption"+i,details[i],left,.129f,left+.285f,.206f,30,ink);
+            detailCaptions[i]=PrintText(stats,"DetailCaption"+i,details[i],left,.129f,left+.285f,.206f,30,ink);
             detailValues[i]=PrintText(stats,"DetailValue"+i,"-",left,.018f,left+.285f,.127f,57,ink);
         }
         var retry=ResultAction(stage,"ResultRetry","다시 도전",.548f,.752f,true,ReloadSong);

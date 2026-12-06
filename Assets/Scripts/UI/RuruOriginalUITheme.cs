@@ -35,6 +35,7 @@ public sealed class RuruOriginalUITheme : ScriptableObject
 
     [Header("Song select best-rank badges (original Image2 sprites)")]
     public Sprite songRankSS;
+    public Sprite songRankGoldSS;
     public Sprite songRankS;
     public Sprite songRankA;
     public Sprite songRankB;
@@ -43,11 +44,11 @@ public sealed class RuruOriginalUITheme : ScriptableObject
     public Sprite GetSongSelectRank(int bestScore)
     {
         // Only cleared scores have a badge. Use the result's authoritative
-        // thresholds; AP is the purple art for SS, not another rank.
+        // thresholds; gold SS starts at 950k, lavender SS is reserved for 1M.
         if(bestScore<600000) return null;
         switch(MouseModeResultFlow.RankForScore(bestScore))
         {
-            case "SS": return songRankSS;
+            case "SS": return bestScore >= 1000000 ? songRankSS : songRankGoldSS;
             case "S": return songRankS;
             case "A": return songRankA;
             case "B": return songRankB;

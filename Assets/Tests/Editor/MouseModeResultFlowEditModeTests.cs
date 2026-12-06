@@ -100,7 +100,9 @@ public sealed class MouseModeResultFlowEditModeTests
     }
 
     [TestCase(1000000, "SS")]
-    [TestCase(999999, "S")]
+    [TestCase(999999, "SS")]
+    [TestCase(950000, "SS")]
+    [TestCase(949999, "S")]
     [TestCase(900000, "S")]
     [TestCase(899999, "A")]
     [TestCase(800000, "A")]
@@ -155,7 +157,9 @@ public sealed class MouseModeResultFlowEditModeTests
     }
 
     [TestCase(1000000, "AP")]
-    [TestCase(999999, "S")]
+    [TestCase(999999, "SS")]
+    [TestCase(950000, "SS")]
+    [TestCase(949999, "S")]
     [TestCase(900000, "S")]
     [TestCase(899999, "A")]
     [TestCase(800000, "A")]
@@ -190,7 +194,8 @@ public sealed class MouseModeResultFlowEditModeTests
     [TestCase(1,6,true,1000000)]
     [TestCase(2,0,true,0)]
     [TestCase(3,4,true,1000000)]
-    [TestCase(4,4,true,950000)]
+    [TestCase(4,4,true,925000)]
+    [TestCase(8,4,true,975000)]
     [TestCase(5,4,true,850000)]
     [TestCase(6,4,true,750000)]
     [TestCase(7,4,true,650000)]
@@ -252,8 +257,8 @@ public sealed class MouseModeResultFlowEditModeTests
     }
 
     [TestCase(772927,0f,0)]
-    [TestCase(772927,.6f,772927)]
-    [TestCase(1000000,1f,1000000)]
+    [TestCase(772927,1.35f,772927)]
+    [TestCase(1000000,1.35f,1000000)]
     [TestCase(0,.1f,0)]
     public void DisplayScoreCountsToCapturedFinalValue(int score,float elapsed,int expected)
     {
@@ -261,7 +266,7 @@ public sealed class MouseModeResultFlowEditModeTests
         var m=type.GetMethod("ScoreAtRevealTime");
         Assert.AreEqual(expected,(int)m.Invoke(null,new object[]{score,elapsed}));
         int last=0;
-        for(int i=0;i<=60;i++)
+        for(int i=0;i<=135;i++)
         {
             int value=(int)m.Invoke(null,new object[]{score,i*.01f});
             Assert.GreaterOrEqual(value,last);
@@ -282,7 +287,9 @@ public sealed class MouseModeResultFlowEditModeTests
         Assert.AreEqual(duration,(float)type.GetMethod("RankRevealDuration").Invoke(null,new object[]{rank}),.001f);
         var scale=type.GetMethod("RankRevealScale");
         Assert.AreEqual(1f,(float)scale.Invoke(null,new object[]{rank,1f}),.001f);
-        Assert.Less((float)scale.Invoke(null,new object[]{rank,0f}),1f);
+        float initial=(float)scale.Invoke(null,new object[]{rank,0f});
+        if(rank=="SS"||rank=="S"||rank=="A")Assert.Greater(initial,1f);
+        else Assert.Less(initial,1f);
     }
 
     [TestCase(false,100,100,0,0,0,0,0,100,"ALL PERFECT!")]
@@ -678,6 +685,105 @@ public sealed class MouseModeResultFlowEditModeTests
         Assert.IsNotNull(director);
         int score=(int)director.GetMethod("CalculateBattleScore").Invoke(null,new object[]{baseScore,values[3]});
         Assert.AreEqual(mode==1?940000:mode==2?990000:1000000,score);
-        Assert.AreEqual(mode==3?"SS":"S",type.GetMethod("RankForScore").Invoke(null,new object[]{score}));
+        Assert.AreEqual(mode==1?"S":"SS",type.GetMethod("RankForScore").Invoke(null,new object[]{score}));
+    }
+
+    [TestCase(949999,false)]
+    [TestCase(950000,true)]
+    [TestCase(999999,true)]
+    [TestCase(1000000,true)]
+    public void RewardAuraThreshold(int score,bool visible)
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+        Color color=(Color)type.GetMethod("ScoreTierColor").Invoke(null,new object[]{score});
+        Assert.AreEqual(visible,color.a>0f);
+        if(score==1000000)Assert.Greater(color.b,color.r);
+        else if(visible)Assert.Greater(color.r,color.b);
+    }
+
+    [TestCase("GREAT",-15d,true,true)]
+    [TestCase("GREAT",15d,true,true)]
+    [TestCase("PERFECT",14.9d,true,false)]
+    [TestCase("MISS",100d,true,false)]
+    [TestCase("GREAT",45d,false,false)]
+    [TestCase("GOOD",-45d,false,false)]
+    public void FastLateVisibilityDoesNotChangeJudgement(string grade,double error,bool enabled,bool expected)
+    {
+        var type=Type.GetType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        Assert.AreEqual(expected,type.GetMethod("ShouldShowTimingDeviation").Invoke(null,new object[]{grade,error,enabled}));
+    }
+
+    [TestCase(949999)]
+    [TestCase(950000)]
+    [TestCase(1000000)]
+    public void ResultUsesSameOriginalSpriteAsSongSelect(int score)
+    {
+        var host=new GameObject("RankArtQA",typeof(RectTransform),typeof(Canvas));
+        host.SetActive(false);
+        try
+        {
+            var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var flow=host.AddComponent(type);
+            type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            type.GetField("finalScore",flags).SetValue(flow,score);
+            type.GetField("finalRank",flags).SetValue(flow,type.GetMethod("RankForScore").Invoke(null,new object[]{score}));
+            type.GetMethod("ConfigureRankStamp",flags).Invoke(flow,new object[]{false});
+            var themeType=Type.GetType("RuruOriginalUITheme, Assembly-CSharp");
+            var theme=Resources.Load("RuruOriginalUITheme",themeType);
+            var expected=themeType.GetMethod("GetSongSelectRank").Invoke(theme,new object[]{score});
+            var image=type.GetField("rankArt",flags).GetValue(flow);
+            Assert.AreSame(expected,image.GetType().GetProperty("sprite").GetValue(image));
+            Assert.IsTrue((bool)image.GetType().GetProperty("enabled").GetValue(image));
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ResultStagesCompleteInOrderAndSkipSettlesAll(bool motion)
+    {
+        var host=new GameObject("ResultRevealSequenceQA",typeof(RectTransform),typeof(Canvas));
+        host.SetActive(false);
+        try
+        {
+            var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var flow=host.AddComponent(type);
+            type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            type.GetField("fullMotion",flags).SetValue(flow,motion);
+            type.GetField("finalScore",flags).SetValue(flow,973280);
+            type.GetField("finalRank",flags).SetValue(flow,"SS");
+            type.GetMethod("ConfigureRankStamp",flags).Invoke(flow,new object[]{false});
+            var apply=type.GetMethod("ApplyReveal",flags);
+            var rank=(CanvasGroup)type.GetField("rankReveal",flags).GetValue(flow);
+            var groups=(CanvasGroup[])type.GetField("judgmentGroups",flags).GetValue(flow);
+            float rankStart=(float)type.GetMethod("RankStart",flags).Invoke(flow,null);
+            float judgments=(float)type.GetMethod("JudgmentStart",flags).Invoke(flow,null);
+            float details=(float)type.GetMethod("DetailStart",flags).Invoke(flow,null);
+            float duration=(float)type.GetMethod("RevealDuration",flags).Invoke(flow,null);
+            Assert.Less(rankStart,judgments);
+            Assert.LessOrEqual(judgments,details);
+            Assert.Less(details,duration);
+            apply.Invoke(flow,new object[]{rankStart-.001f});
+            Assert.AreEqual(0f,rank.alpha);
+            foreach(var g in groups)Assert.AreEqual(0f,g.alpha);
+            if(motion)
+            {
+                Assert.Greater(duration,2.5f);
+                Assert.Less(duration,3.1f);
+                apply.Invoke(flow,new object[]{judgments+.08f});
+                Assert.Greater(groups[0].alpha,0f);
+                Assert.AreEqual(0f,groups[1].alpha);
+            }
+            else Assert.Less(duration,.65f);
+            type.GetMethod("CompleteReveal",flags).Invoke(flow,null);
+            Assert.AreEqual(1f,rank.alpha);
+            foreach(var g in groups)Assert.AreEqual(1f,g.alpha);
+            var halo=type.GetField("rankHalo",flags).GetValue(flow);
+            Assert.IsFalse((bool)halo.GetType().GetProperty("enabled").GetValue(halo));
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
     }
 }
