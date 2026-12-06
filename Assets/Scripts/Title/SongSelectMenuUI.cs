@@ -118,7 +118,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     [SerializeField] private Image[] rowRankBadges;
     [SerializeField] private Image bestRankBadge;
     private RuruOriginalUITheme rankTheme;
-    private sealed class RankAuraState { public Image image; public Material material; public int score; }
+    private sealed class RankAuraState { public Image image,reflection; public Material material,reflectionMaterial; public int score; public bool selected; }
     private readonly Dictionary<Image,RankAuraState> recordAuras=new Dictionary<Image,RankAuraState>();
     [SerializeField] private RectTransform previewMeter;
     [SerializeField] private Color deckNormalColor = new Color32(38,31,49,85);
@@ -1243,7 +1243,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         recordAuras.TryGetValue(frame,out var aura);
         if(best<950000||frame.sprite==null)
         {
-            if(aura!=null){aura.score=0;aura.image.enabled=false;}
+            if(aura!=null){aura.score=0;aura.image.enabled=false;if(aura.reflection!=null)aura.reflection.enabled=false;}
             return;
         }
         if(aura==null)
@@ -1252,21 +1252,40 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             var shader=baseMaterial!=null?baseMaterial.shader:Shader.Find("Ruru/UI/RankSticker");
             if(shader==null)return;
             var image=SongSelectAuthoredArt.Layer(frame.transform,"RankRecordAura",frame.sprite,
-                new Vector2(-.06f,-.06f),new Vector2(1.06f,1.06f));
+                new Vector2(-.16f,-.16f),new Vector2(1.16f,1.16f));
             image.transform.SetAsFirstSibling();
             image.raycastTarget=false;
             image.preserveAspect=false;
             var material=new Material(shader);
-            material.SetFloat("_AuraMode",1);
+            material.SetFloat("_AuraMode",2);
             image.material=material;
             aura=new RankAuraState{image=image,material=material};
+            if(frame.name=="AuthoredJacketFrame")
+            {
+                aura.reflection=SongSelectAuthoredArt.Layer(frame.transform,"RankFrameReflection",frame.sprite,Vector2.zero,Vector2.one);
+                aura.reflection.transform.SetSiblingIndex(1);
+                aura.reflectionMaterial=new Material(shader);
+                aura.reflectionMaterial.SetFloat("_AuraMode",3);
+                aura.reflection.material=aura.reflectionMaterial;
+            }
             recordAuras.Add(frame,aura);
         }
         aura.score=best;
         aura.image.sprite=frame.sprite;
         aura.image.enabled=true;
         aura.image.color=Color.white;
-        aura.material.SetVector("_SpriteUV",UnityEngine.Sprites.DataUtility.GetOuterUV(frame.sprite));
+        var uv=UnityEngine.Sprites.DataUtility.GetOuterUV(frame.sprite);
+        aura.selected=frame.sprite.name=="08_Jacket_Selected";
+        float shape=aura.selected?2f:frame.sprite.name=="09_Jacket_Normal"?1f:0f;
+        aura.material.SetVector("_SpriteUV",uv);
+        aura.material.SetFloat("_AuraShape",shape);
+        if(aura.reflection!=null)
+        {
+            aura.reflection.sprite=frame.sprite;
+            aura.reflection.enabled=true;
+            aura.reflection.color=Color.white;
+            aura.reflectionMaterial.SetVector("_SpriteUV",uv);
+        }
         ApplyRecordAura(aura);
     }
 
@@ -1275,13 +1294,24 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(aura==null||aura.score<950000||aura.image==null||!aura.image.gameObject.activeInHierarchy)return;
         bool motion=RuruMenuMotion.Effects;
         float time=motion?Time.unscaledTime:0f;
-        var color=MouseModeResultFlow.ScoreTierColor(aura.score);
-        if(aura.score>=1000000&&motion)
-            color=Color.Lerp(color,new Color32(169,232,213,255),.22f+.20f*Mathf.Sin(time*1.65f));
+        bool lavender=aura.score>=1000000;
+        Color color=lavender?new Color32(197,152,255,255):new Color32(255,199,82,255);
+        if(lavender&&motion)
+            color=Color.Lerp(color,new Color32(166,232,214,255),.09f+.07f*Mathf.Sin(time*1.4f));
+        float phase=time*1.65f;
+        float energy=aura.selected?1f:.67f;
         aura.material.SetColor("_AuraTint",color);
-        aura.material.SetFloat("_AuraEnergy",motion?.94f:.76f);
+        aura.material.SetFloat("_AuraTier",lavender?1f:0f);
+        aura.material.SetFloat("_AuraEnergy",energy);
         aura.material.SetFloat("_AuraMotion",motion?1f:0f);
-        aura.material.SetFloat("_AuraPhase",time*2f);
+        aura.material.SetFloat("_AuraPhase",phase);
+        if(aura.reflectionMaterial!=null)
+        {
+            aura.reflectionMaterial.SetColor("_AuraTint",color);
+            aura.reflectionMaterial.SetFloat("_AuraEnergy",aura.selected?.27f:.17f);
+            aura.reflectionMaterial.SetFloat("_AuraMotion",motion?1f:0f);
+            aura.reflectionMaterial.SetFloat("_AuraPhase",phase);
+        }
     }
 
     private void OnDestroy()
@@ -1290,6 +1320,10 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         {
             if(aura.material==null)continue;
             if(Application.isPlaying)Destroy(aura.material);else DestroyImmediate(aura.material);
+            if(aura.reflectionMaterial!=null)
+            {
+                if(Application.isPlaying)Destroy(aura.reflectionMaterial);else DestroyImmediate(aura.reflectionMaterial);
+            }
         }
         recordAuras.Clear();
     }

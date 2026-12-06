@@ -31,29 +31,51 @@ public sealed class RuruFlowPolishEditModeTests
         var type=RuntimeType("RuruSettingsPlayPreview");
         int rate=(int)type.GetField("PracticeSampleRate").GetRawConstantValue();
         float period=(float)type.GetField("PracticePeriod").GetRawConstantValue();
-        var pcm=(float[])type.GetMethod("BuildReferenceSamples").Invoke(null,null);
+        float countIn=(float)type.GetField("CountInDuration").GetRawConstantValue();
+        var loop=(float[])type.GetMethod("BuildReferenceSamples").Invoke(null,null);
+        var intro=(float[])type.GetMethod("BuildCountInSamples").Invoke(null,null);
         Assert.AreEqual(48000,rate);
-        Assert.AreEqual(5f,period);
-        Assert.AreEqual(rate*5,pcm.Length);
-        var beatTime=type.GetMethod("ReferenceBeatTime");
-        var noteTime=type.GetMethod("PracticeNoteTime");
-        for(int beat=0;beat<8;beat++)
+        Assert.AreEqual(2f,period);
+        Assert.AreEqual(2.5f,countIn);
+        Assert.AreEqual(rate*2,loop.Length);
+        Assert.AreEqual(rate*5/2,intro.Length);
+        var noteTime=type.GetMethod("PracticeNoteTimeForRound");
+        for(int beat=0;beat<4;beat++)
         {
-            float seconds=(float)beatTime.Invoke(null,new object[]{beat});
-            Assert.AreEqual((beat+1)*.5f,seconds);
-            if(beat>=4)Assert.AreEqual(seconds,(float)noteTime.Invoke(null,new object[]{beat-4}));
-            int onset=Mathf.RoundToInt(seconds*rate);
-            Assert.AreEqual(0f,pcm[onset-1]);
-            Assert.AreEqual(0f,pcm[onset]);
-            float peak=0f;
-            for(int k=1;k<rate/100;k++)peak=Mathf.Max(peak,Mathf.Abs(pcm[onset+k]));
-            Assert.Greater(peak,.1f);
-            Assert.Less(peak,1f);
-            for(int k=rate*12/100;k<rate/2;k++)Assert.AreEqual(0f,pcm[onset+k]);
+            VerifyBeat(loop,beat*rate/2,rate);
+            VerifyBeat(intro,(beat+1)*rate/2,rate);
+            for(int round=0;round<10000;round+=137)
+            {
+                double seconds=(double)noteTime.Invoke(null,new object[]{beat,round});
+                Assert.AreEqual(countIn+round*2d+beat*.5d,seconds,.0000001d);
+            }
         }
-        Assert.AreEqual(0f,pcm[pcm.Length-1]);
-        // Target and count-in timbres must not be the same waveform.
-        Assert.AreNotEqual(pcm[rate/2+40],pcm[rate*5/2+40]);
+        for(int i=0;i<rate/2;i++)Assert.AreEqual(0f,intro[i]);
+        Assert.AreNotEqual(intro[rate/2+40],loop[40]);
+        Assert.AreEqual(0f,loop[loop.Length-1]);
+        Assert.AreEqual(0f,intro[intro.Length-1]);
+    }
+
+    private static void VerifyBeat(float[] pcm,int onset,int rate)
+    {
+        if(onset>0)Assert.AreEqual(0f,pcm[onset-1]);
+        Assert.AreEqual(0f,pcm[onset]);
+        float peak=0f;
+        for(int k=1;k<rate/100;k++)peak=Mathf.Max(peak,Mathf.Abs(pcm[onset+k]));
+        Assert.Greater(peak,.1f);
+        Assert.Less(peak,1f);
+        for(int k=rate*12/100;k<rate/2;k++)Assert.AreEqual(0f,pcm[onset+k]);
+    }
+
+    [TestCase(0,0,2.62,0f,1)]
+    [TestCase(3,0,4.14,0f,1)]
+    [TestCase(0,0,8.50,0f,3)]
+    [TestCase(0,0,8.80,0f,4)]
+    [TestCase(0,4,10.80,-.15f,5)]
+    public void SettingsPracticeAdvancesOnFixedFourBeatGrid(int index,int round,double elapsed,float offset,int expected)
+    {
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("NextPracticeRound");
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{index,round,elapsed,offset,.13f}));
     }
 
     [TestCase(0f,1f,0f)]
