@@ -716,8 +716,11 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.AreSame(success,select.Invoke(library,new object[]{false}));
             Assert.AreSame(failure,select.Invoke(library,new object[]{true}));
             var mix=musicType.GetMethod("MixGain");
-            Assert.AreEqual(.25f,(float)mix.Invoke(null,new object[]{.5f,.5f}),.00001f);
+            Assert.AreEqual(.5f,(float)mix.Invoke(null,new object[]{1f,1f}),.00001f);
+            Assert.AreEqual(.125f,(float)mix.Invoke(null,new object[]{.5f,.5f}),.00001f);
             Assert.AreEqual(0f,(float)mix.Invoke(null,new object[]{1f,0f}));
+            Assert.AreEqual(0f,(float)mix.Invoke(null,new object[]{0f,1f}));
+            Assert.AreEqual(.5f,(float)mix.Invoke(null,new object[]{2f,2f}),.00001f);
             var music=host.AddComponent(musicType);
             var voice=host.GetComponent<AudioSource>();
             Assert.IsNotNull(voice);

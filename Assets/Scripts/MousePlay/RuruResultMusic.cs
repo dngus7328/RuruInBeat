@@ -9,8 +9,10 @@ public sealed class RuruResultMusic : MonoBehaviour
     private bool prepared, started;
     private bool failedResult;
 
+    // Results are background music, not the foreground performance track.
+    public const float ResultMusicGain=.5f;
     public static float MixGain(float master,float music)
-        =>Mathf.Clamp01(master)*Mathf.Clamp01(music);
+        =>ResultMusicGain*Mathf.Clamp01(master)*Mathf.Clamp01(music);
 
     private void EnsureVoice()
     {
@@ -55,7 +57,7 @@ public sealed class RuruResultMusic : MonoBehaviour
     {
         if(voice==null)return;
         var save=SaveManager.Instance;
-        voice.volume=save!=null&&save.Data!=null?MixGain(save.Data.masterVolume,save.Data.musicVolume):1f;
+        voice.volume=save!=null&&save.Data!=null?MixGain(save.Data.masterVolume,save.Data.musicVolume):ResultMusicGain;
     }
 
     private void Update()
