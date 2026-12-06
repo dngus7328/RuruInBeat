@@ -354,6 +354,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
         public int GreatCount { get; private set; }
         public int GoodCount { get; private set; }
         public int MissCount { get; private set; }
+        public int FastCount { get; private set; }
+        public int LateCount { get; private set; }
         public int MaxCombo { get; private set; }
         public bool IsChartPlaying { get { return running; } }
         public float SongElapsedSeconds
@@ -395,7 +397,6 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         private AudioSource songAudio;
         private bool tutorialTailFading;
-        private float tutorialTailBaseVolume;
 
         public static float TutorialTailGain(double seconds, double duration)
             => Mathf.Clamp01((float)((duration-seconds)/1.0d));
@@ -405,12 +406,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
             if(gameObject.scene.name!="Tutorial" || songAudio==null || chartAsset.song==null)return;
             float gain=TutorialTailGain(seconds,chartAsset.song.length);
             if(gain>=1f&&!tutorialTailFading)return;
-            if(!tutorialTailFading){tutorialTailBaseVolume=songAudio.volume;tutorialTailFading=true;}
-            var save=SaveManager.Instance;
-            float normal=save!=null&&save.Data!=null
-                ? Mathf.Clamp01(save.Data.masterVolume)*Mathf.Clamp01(save.Data.musicVolume)
-                : tutorialTailBaseVolume;
-            songAudio.volume=normal*gain;
+            tutorialTailFading=true;
+            songAudio.volume=RuruMusicMix.CurrentGain(songAudio.clip)*gain;
         }
         private Text countdownText;
         private string lastCountdownCue;
@@ -482,6 +479,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 noteSoundManager = NoteSoundManager.EnsureForScene(gameObject.scene);
             songAudio.playOnAwake = false;
             songAudio.loop = false;
+            songAudio.spatialBlend = 0f;
 
             runtimeFont = uiFont != null
                 ? uiFont
@@ -916,6 +914,8 @@ namespace LuluInBeat.MouseMode.ChartSystem
             GreatCount = 0;
             GoodCount = 0;
             MissCount = 0;
+            FastCount = 0;
+            LateCount = 0;
             MaxCombo = 0;
 
             foreach (MouseModeChartNote item in chart.notes)
@@ -1001,6 +1001,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             startDsp = AudioSettings.dspTime + 3.0d + readySeconds + SongStartDelayAfterGo;
 
             songAudio.clip = chartAsset.song;
+            songAudio.volume = RuruMusicMix.CurrentGain(songAudio.clip);
 
             if (chartAsset.song != null)
             {
@@ -1034,10 +1035,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 songAudio.Stop();
                 if(tutorialTailFading)
                 {
-                    var save=SaveManager.Instance;
-                    songAudio.volume=save!=null&&save.Data!=null
-                        ? Mathf.Clamp01(save.Data.masterVolume)*Mathf.Clamp01(save.Data.musicVolume)
-                        : tutorialTailBaseVolume;
+                    songAudio.volume=RuruMusicMix.CurrentGain(songAudio.clip);
                     tutorialTailFading=false;
                 }
             }
@@ -1927,6 +1925,11 @@ namespace LuluInBeat.MouseMode.ChartSystem
             // 휠 노트는 시작(StartWheel)과 끝(FinishNote)을 구분합니다.
             PlayNoteJudgementSound(note, result);
 
+            // Count the same finite >=15ms timing deviations shown in play.
+            // Display preference only hides live feedback; it never changes statistics.
+            int timingDirection=TimingDirection(result,note.inputErrorMilliseconds);
+            if(timingDirection<0)FastCount++;
+            else if(timingDirection>0)LateCount++;
             earnedScore += score;
             judgedCount++;
             switch (result)
@@ -3103,9 +3106,15 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
         // Distinct from the audio timeline: this is each individual note's
         // actual signed timing error. Negative means an early input.
+        public static int TimingDirection(string grade,double milliseconds)
+        {
+            if((grade!="PERFECT"&&grade!="GREAT"&&grade!="GOOD")||double.IsNaN(milliseconds)||
+                double.IsInfinity(milliseconds)||Math.Abs(milliseconds)<15d)return 0;
+            return milliseconds<0d?-1:1;
+        }
+
         public static bool ShouldShowTimingDeviation(string grade, double milliseconds, bool enabled)
-            => enabled && grade != "MISS" && !double.IsNaN(milliseconds) &&
-                !double.IsInfinity(milliseconds) && Math.Abs(milliseconds) >= 15d;
+            => enabled && TimingDirection(grade,milliseconds)!=0;
 
         public static string TimingDeviationLabel(double milliseconds)
         {

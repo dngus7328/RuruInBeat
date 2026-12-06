@@ -53,6 +53,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private TMP_Text[] detailCaptions;
     private TMP_Text[] judgmentValues;
     private TMP_Text[] detailValues;
+    private TMP_Text fastLabel,lateLabel;
     private RectTransform scoreFill;
     private TMP_Text reactionLabel;
     private Image pinoResultPortrait, reactionStrip;
@@ -599,6 +600,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         float details=Ease((elapsed-DetailStart())/(fullMotion?.18f:.08f));
         ApplyNewRecord(elapsed);
+        if(fastLabel!=null)fastLabel.color=WithAlpha(fastLabel.color,details);
+        if(lateLabel!=null)lateLabel.color=WithAlpha(lateLabel.color,details);
         if(judgmentGroups!=null)for(int i=0;i<judgmentGroups.Length;i++)
             judgmentGroups[i].alpha=Ease((elapsed-JudgmentStart()-(fullMotion?i*.10f:0f))/(fullMotion?.14f:.08f));
         if(detailCaptions!=null)foreach(var caption in detailCaptions)if(caption!=null)caption.color=WithAlpha(caption.color,details);
@@ -638,6 +641,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(portraitReveal!=null)portraitReveal.alpha=alpha;
         if(reactionStrip!=null)reactionStrip.color=WithAlpha(reactionStrip.color,alpha);
         if(reactionLabel!=null)reactionLabel.color=WithAlpha(reactionLabel.color,alpha);
+    }
+
+    private void SetTimingSummary(int fast,int late)
+    {
+        if(fastLabel!=null){fastLabel.text="FAST "+Mathf.Max(0,fast).ToString("N0");fastLabel.color=WithAlpha(fastLabel.color,0f);}
+        if(lateLabel!=null){lateLabel.text="LATE "+Mathf.Max(0,late).ToString("N0");lateLabel.color=WithAlpha(lateLabel.color,0f);}
     }
 
     private static Color WithAlpha(Color c,float alpha){c.a=alpha;return c;}
@@ -728,7 +737,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         int bestScore = save != null ? save.GetBestScore(songId) : score;
 
         PresentResult(selection,score,failed,newBest,bestScore,hitCount,
-            perfect,great,good,miss,chartPlayer.MaxCombo,chartPlayer.EmptyClickCount,chartPlayer.AccuracyPercent,chartPlayer.TotalJudgementCount);
+            perfect,great,good,miss,chartPlayer.MaxCombo,chartPlayer.EmptyClickCount,chartPlayer.AccuracyPercent,chartPlayer.TotalJudgementCount,
+            chartPlayer.FastCount,chartPlayer.LateCount);
 
         RuruSfx.StopCombat();
         chartPlayer.StopChart();
@@ -747,7 +757,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     }
 
     private void PresentResult(MouseModeChartAsset selection,int score,bool failed,bool newBest,int bestScore,
-        int hitCount,int perfect,int great,int good,int miss,int maxCombo,int emptyClick,float accuracy,int totalJudgements)
+        int hitCount,int perfect,int great,int good,int miss,int maxCombo,int emptyClick,float accuracy,int totalJudgements,
+        int fast,int late)
     {
         if (songLabel != null)
             songLabel.text = selection != null
@@ -818,6 +829,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(judgmentGroups!=null)foreach(var group in judgmentGroups)group.alpha=0f;
         if(detailCaptions!=null)foreach(var caption in detailCaptions)caption.color=WithAlpha(caption.color,0f);
         if(detailValues!=null)foreach(var value in detailValues)value.color=WithAlpha(value.color,0f);
+        SetTimingSummary(fast,late);
         if (judgmentValues != null)
         {
             int[] values=DisplayedJudgments(perfect,great,good,miss,emptyClick,hitCount);
@@ -884,7 +896,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         int score=MouseModeBulletDirector.CalculateBattleScore(Mathf.RoundToInt(1000000f*earned/count),hitCount);
         failed=failed||score<600000;
         PresentResult(selection,score,failed,newBest&&!failed,newBest&&!failed?score:Mathf.Max(score,900000),
-            hitCount,perfect,great,good,miss,maxCombo,0,accuracy,count);
+            hitCount,perfect,great,good,miss,maxCombo,0,accuracy,count,0,0);
         chartPlayer.StopChart();
         chartPlayer.enabled=false;
         if(bulletDirector!=null)bulletDirector.enabled=false;
@@ -1285,6 +1297,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         var score=RuruConsoleUI.Region(stats,"ScoreDisplay",.09f,.49f,1,.845f);
         var scoreCaption=PrintText(score,"ScoreCaption","SCORE",.035f,.79f,.32f,.99f,34,ink);
         scoreCaption.characterSpacing=1.4f;
+        // Empty caption space; no movement of the score, rank or statistics.
+        fastLabel=PrintText(score,"FastCount","FAST 0",.325f,.79f,.507f,.99f,27,new Color32(40,92,145,255),center);
+        lateLabel=PrintText(score,"LateCount","LATE 0",.514f,.79f,.704f,.99f,27,new Color32(164,49,80,255),center);
+        fastLabel.fontSizeMin=lateLabel.fontSizeMin=18f;
+        fastLabel.raycastTarget=lateLabel.raycastTarget=false;
+        SetTimingSummary(0,0);
         scoreLabel=PrintText(score,"ScoreValue","0",.035f,.19f,.70f,.79f,108,ink);
         scoreLabel.fontSizeMin=56;
         scoreLabel.characterSpacing=-1.5f;

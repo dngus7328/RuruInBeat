@@ -128,8 +128,7 @@ public class AudioSettingsManager : MonoBehaviour
             return;
 
         musicSource.volume =
-            GetMasterVolume() *
-            GetMusicVolume();
+            RuruMusicMix.Gain(musicSource.clip,GetMasterVolume(),GetMusicVolume());
     }
 
     public void ApplySFX()

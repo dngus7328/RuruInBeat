@@ -145,7 +145,7 @@ public class TitleMenuController : MonoBehaviour
     }
 
     public static float TitleMusicGain(float master,float music,float fade)
-        =>Mathf.Clamp01(master)*Mathf.Clamp01(music)*Mathf.Clamp01(fade);
+        =>RuruMusicMix.UserGain(master,music)*Mathf.Clamp01(fade);
 
     public static bool TitleMusicVisible(bool introComplete,bool loading,bool revealing)
         =>introComplete&&(!loading||revealing);
@@ -164,7 +164,7 @@ public class TitleMenuController : MonoBehaviour
         float music=save!=null&&save.Data!=null?save.Data.musicVolume:1f;
         practiceMusicGain=Mathf.MoveTowards(practiceMusicGain,practiceMusicDucked?PracticeMusicDuckGain:1f,
             Time.unscaledDeltaTime/.15f);
-        titleMusic.volume=TitleMusicGain(master,music,titleMusicFade)*practiceMusicGain;
+        titleMusic.volume=TitleMusicGain(master,music,titleMusicFade)*RuruMusicMix.ClipGain(titleMusic.clip)*practiceMusicGain;
     }
 
     private void OnDisable()

@@ -1041,3 +1041,7 @@
 
 ## 2026-12-06 / RESULT-MUSIC-GAIN
 - 사용자 실제 청취 피드백: 결과 BGM이 일반 플레이 곡보다 크게 들림. 기준 main 8473e6f8d62929cd7d559412fde06f7db8d9276b. 기존 결과 전체×음악 게인에 결과 전용 .5 계수(-6.02dB)를 추가하고 SaveManager 부재 fallback에도 동일 적용. 수치는 제작 판단이며 원본 두 음원의 LUFS/실제 체감은 미측정. 성공/실패 공통 적용, 일반곡/효과음/저장/게이지 재생 시작/루프/전환 정지 보존. runtime fbb97f631f7a0ac70837192e1fc30d83e8d3e607, 회귀 4731246e806c58da53a409262fa04c620cbaa31b. 최대/중간/음소거/클램프 assertion 갱신, GitHub 재조회 PASS, Unity 컴파일/EditMode/청취 NOT_RUN.
+
+## 2026-12-06 / MUSIC-LEVEL-AND-RESULT-TIMING
+- 사용자 요청: 씬마다 다른 음악 체감 음량을 통일하고 결과 FAST/LATE 표시 누락 수정. 기준 main 1850be7e8da82b6f21f0ccae9f38f3f17a9cff0e. 실제 Assets에 곡_성공/곡_실패/스토리씬BGM/메인BGM 및 일반·튜토리얼 곡 음원 확인. 기존 선곡 .28, 결과 .5, 타이틀/스토리/플레이 1의 계수 차이 제거. 공통 RuruMusicMix에서 전체×음악×클립 보정값, Editor RuruMusicLevelBaker에서 원본 임시 PCM 복사로 mono/stereo K-weighted 400ms/100ms 절대/상대 gate 통합 레벨, -18 LUFS 이하 및 최소 음량·sample peak -2dB 여유에 맞춘 감쇄-only 공통 목표 생성. 초기 로드/Play 진입/빌드 전 자동 생성, dependency hash 캐시, 원본 파일/GUID/import·DSP 변경 없음. 미측정 clip은 1 fallback 및 editor 경고, 효과/타격음·설정 실습 duck·전환/튜토리얼 tail fade 유지. 기준값/게이트/감쇄-only 제작 판단, 실제 생성된 레벨·Unity 컴파일/청취 NOT_RUN. 선곡 구절 자체의 음량은 전체 곡 측정과 다를 수 있음.
+- FAST/LATE는 기존 실제 오차 15ms 이상 유한 PERFECT/GREAT/GOOD만 RegisterJudgement에서 부호별 1회 집계, MISS/헛클릭/피격/자동 휠 sustain(오차 NaN) 제외, 인게임 표시 설정과 독립, 재시작 초기화. 결과의 SCORE 캡션 옆 기존 빈 영역 두 라벨, 기록 등장과 동기화, 생략 시 최종 상태, 기존 RectTransform 및 기록·저장·판정 공식 유지. QA 강제 결과는 실입력이 없어 0. 방향 경계/표시 및 음량 공통 계산 회귀 추가. 실제 Unity 컴파일/Editor PCM 생성/실제 화면·청취 NOT_RUN. 원복 1850be7e8da82b6f21f0ccae9f38f3f17a9cff0e.

@@ -9,10 +9,9 @@ public sealed class RuruResultMusic : MonoBehaviour
     private bool prepared, started;
     private bool failedResult;
 
-    // Results are background music, not the foreground performance track.
-    public const float ResultMusicGain=.5f;
+    // All music shares the same settings and measured clip compensation.
     public static float MixGain(float master,float music)
-        =>ResultMusicGain*Mathf.Clamp01(master)*Mathf.Clamp01(music);
+        =>RuruMusicMix.UserGain(master,music);
 
     private void EnsureVoice()
     {
@@ -56,8 +55,7 @@ public sealed class RuruResultMusic : MonoBehaviour
     private void RefreshVolume()
     {
         if(voice==null)return;
-        var save=SaveManager.Instance;
-        voice.volume=save!=null&&save.Data!=null?MixGain(save.Data.masterVolume,save.Data.musicVolume):ResultMusicGain;
+        voice.volume=RuruMusicMix.CurrentGain(voice.clip);
     }
 
     private void Update()

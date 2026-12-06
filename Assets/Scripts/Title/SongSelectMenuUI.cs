@@ -74,7 +74,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     // Only the actually selected song row displays this sprite.
     // Other rows keep their original flat background and click behavior.
     [SerializeField] private Sprite selectedRowArtwork;
-    [SerializeField, Range(0f, 1f)] private float previewVolume = .28f;
+    // Preview and gameplay share the same per-clip music gain.
     [SerializeField, Range(5f, 25f)] private float previewSegmentSeconds = 15f;
     [Header("PC music library / no layout movement")]
     [SerializeField] private bool enableMatteSelectionOutline = true;
@@ -399,6 +399,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         {
             previewSource.playOnAwake = false;
             previewSource.loop = false;
+            previewSource.spatialBlend = 0f;
             previewSource.volume = 0f;
             previewShownVolume = 0f;
         }
@@ -2227,7 +2228,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         }
 
         float dt = Time.unscaledDeltaTime;
-        float fadeRate = Mathf.Max(.01f, previewVolume) / PreviewFadeOut;
+        float gainRate = Mathf.Max(.01f, RuruMusicMix.ClipGain(previewSource.clip));
+        float fadeRate = gainRate / PreviewFadeOut;
         if (previewPending)
         {
             previewShownVolume = Mathf.MoveTowards(previewShownVolume, 0f, dt * fadeRate);
@@ -2243,13 +2245,10 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             return;
         }
 
-        float target = previewVolume;
-        SaveManager save = SaveManager.Instance;
-        if (save != null && save.Data != null)
-            target *= Mathf.Clamp01(save.Data.masterVolume) * Mathf.Clamp01(save.Data.musicVolume);
+        float target = RuruMusicMix.CurrentGain(previewSource.clip);
         target *= Mathf.Clamp01((previewEnd - previewSource.time) / PreviewFadeOut);
         previewShownVolume = Mathf.MoveTowards(previewShownVolume, target,
-            dt * Mathf.Max(.01f, previewVolume) /
+            dt * gainRate /
             Mathf.Max(.04f, target < previewShownVolume ? PreviewFadeOut : previewFadeIn));
         previewSource.volume = previewShownVolume;
 

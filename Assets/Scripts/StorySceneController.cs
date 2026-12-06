@@ -221,7 +221,7 @@ public sealed class StorySceneController : MonoBehaviour
         =>ResolveStoryMusic(authored,fromLibrary?null:fallback);
 
     public static float StoryMusicGain(float master,float music,float fade)
-        =>Mathf.Clamp01(master)*Mathf.Clamp01(music)*Mathf.Clamp01(fade);
+        =>RuruMusicMix.UserGain(master,music)*Mathf.Clamp01(fade);
 
     private void PrepareStoryAudio()
     {
@@ -255,7 +255,7 @@ public sealed class StorySceneController : MonoBehaviour
         float master=save!=null&&save.Data!=null?save.Data.masterVolume:1f;
         float music=save!=null&&save.Data!=null?save.Data.musicVolume:1f;
         float effects=save!=null&&save.Data!=null?save.Data.sfxVolume:1f;
-        if(musicSource!=null)musicSource.volume=StoryMusicGain(master,music,musicFade);
+        if(musicSource!=null)musicSource.volume=StoryMusicGain(master,music,musicFade)*RuruMusicMix.ClipGain(musicSource.clip);
         if(soundSource!=null)soundSource.volume=Mathf.Clamp01(master*effects);
     }
 

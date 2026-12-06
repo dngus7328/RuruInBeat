@@ -716,11 +716,11 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.AreSame(success,select.Invoke(library,new object[]{false}));
             Assert.AreSame(failure,select.Invoke(library,new object[]{true}));
             var mix=musicType.GetMethod("MixGain");
-            Assert.AreEqual(.5f,(float)mix.Invoke(null,new object[]{1f,1f}),.00001f);
-            Assert.AreEqual(.125f,(float)mix.Invoke(null,new object[]{.5f,.5f}),.00001f);
+            Assert.AreEqual(1f,(float)mix.Invoke(null,new object[]{1f,1f}),.00001f);
+            Assert.AreEqual(.25f,(float)mix.Invoke(null,new object[]{.5f,.5f}),.00001f);
             Assert.AreEqual(0f,(float)mix.Invoke(null,new object[]{1f,0f}));
             Assert.AreEqual(0f,(float)mix.Invoke(null,new object[]{0f,1f}));
-            Assert.AreEqual(.5f,(float)mix.Invoke(null,new object[]{2f,2f}),.00001f);
+            Assert.AreEqual(1f,(float)mix.Invoke(null,new object[]{2f,2f}),.00001f);
             var music=host.AddComponent(musicType);
             var voice=host.GetComponent<AudioSource>();
             Assert.IsNotNull(voice);
@@ -1015,6 +1015,56 @@ public sealed class MouseModeResultFlowEditModeTests
         var type=Type.GetType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer, Assembly-CSharp");
         Assert.IsNotNull(type);
         Assert.AreEqual(expected,type.GetMethod("ShouldShowTimingDeviation").Invoke(null,new object[]{grade,error,enabled}));
+    }
+
+    [TestCase("PERFECT",-15d,-1)]
+    [TestCase("GREAT",15d,1)]
+    [TestCase("GOOD",-14.99d,0)]
+    [TestCase("MISS",-100d,0)]
+    [TestCase("PERFECT",double.NaN,0)]
+    [TestCase("GOOD",double.PositiveInfinity,0)]
+    public void ResultTimingDirectionCountsOnlyActualDeviations(string grade,double error,int expected)
+    {
+        var type=Type.GetType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer, Assembly-CSharp");
+        Assert.AreEqual(expected,type.GetMethod("TimingDirection").Invoke(null,new object[]{grade,error}));
+    }
+
+    [Test]
+    public void ResultTimingSummaryUsesActualCountsAndExistingScoreCaptionSpace()
+    {
+        var host=new GameObject("TimingSummaryQA",typeof(RectTransform),typeof(Canvas));
+        host.SetActive(false);
+        try
+        {
+            var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var flow=host.AddComponent(type);
+            type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            type.GetMethod("SetTimingSummary",flags).Invoke(flow,new object[]{12,34});
+            var fast=(Component)type.GetField("fastLabel",flags).GetValue(flow);
+            var late=(Component)type.GetField("lateLabel",flags).GetValue(flow);
+            Assert.AreEqual("FAST 12",fast.GetType().GetProperty("text").GetValue(fast));
+            Assert.AreEqual("LATE 34",late.GetType().GetProperty("text").GetValue(late));
+            var fr=(RectTransform)fast.transform;var lr=(RectTransform)late.transform;
+            Assert.LessOrEqual(((RectTransform)fr.parent.Find("ScoreCaption")).anchorMax.x,fr.anchorMin.x);
+            Assert.Less(fr.anchorMax.x,lr.anchorMin.x);
+            Assert.Less(lr.anchorMax.x,((RectTransform)fr.parent.Find("RankBadge")).anchorMin.x);
+            Assert.LessOrEqual(((RectTransform)fr.parent.Find("ScoreValue")).anchorMax.y,fr.anchorMin.y);
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
+    }
+
+    [Test]
+    public void SharedMusicGainClampsSettingsAndCompensation()
+    {
+        var type=Type.GetType("RuruMusicMix, Assembly-CSharp");
+        var method=type.GetMethod("CombinedGain");
+        Assert.AreEqual(.125f,(float)method.Invoke(null,new object[]{.5f,.5f,.5f}),.00001f);
+        Assert.AreEqual(0f,(float)method.Invoke(null,new object[]{1f,0f,.7f}));
+        Assert.AreEqual(1f,(float)method.Invoke(null,new object[]{2f,2f,2f}));
+        var normalization=type.GetMethod("Compensation");
+        Assert.AreEqual(.501187f,(float)normalization.Invoke(null,new object[]{-12d,-18d}),.00001f);
+        Assert.AreEqual(1f,(float)normalization.Invoke(null,new object[]{-25d,-18d}));
     }
 
     [TestCase(949999)]

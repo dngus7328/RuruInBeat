@@ -57,6 +57,7 @@ public class SongManager : MonoBehaviour
 
         audioSource.clip = songClip;
         audioSource.playOnAwake = false;
+        audioSource.volume = RuruMusicMix.CurrentGain(songClip);
 
         audioSource.PlayScheduled(
             songStartDspTime
