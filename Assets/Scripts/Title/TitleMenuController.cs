@@ -27,6 +27,10 @@ public class TitleMenuController : MonoBehaviour
     private AudioSource titleMusic;
     internal AudioSource PreviewMusic => titleMusic;
     private float titleMusicFade;
+    private bool practiceMusicDucked;
+    private float practiceMusicGain=1f;
+    public const float PracticeMusicDuckGain=.08f;
+    internal void SetPracticeMusicDuck(bool active)=>practiceMusicDucked=active;
     private Button[] menuButtons;
 
     private int currentIndex = 0;
@@ -150,13 +154,16 @@ public class TitleMenuController : MonoBehaviour
         var save=SaveManager.Instance;
         float master=save!=null&&save.Data!=null?save.Data.masterVolume:1f;
         float music=save!=null&&save.Data!=null?save.Data.musicVolume:1f;
-        titleMusic.volume=TitleMusicGain(master,music,titleMusicFade);
+        practiceMusicGain=Mathf.MoveTowards(practiceMusicGain,practiceMusicDucked?PracticeMusicDuckGain:1f,
+            Time.unscaledDeltaTime/.15f);
+        titleMusic.volume=TitleMusicGain(master,music,titleMusicFade)*practiceMusicGain;
     }
 
     private void OnDisable()
     {
         if(titleMusic!=null)titleMusic.Stop();
         titleMusicFade=0f;
+        practiceMusicDucked=false;practiceMusicGain=1f;
     }
 
     private void Update()
