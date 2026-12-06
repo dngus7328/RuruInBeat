@@ -1030,7 +1030,7 @@ public sealed class MouseModeResultFlowEditModeTests
     }
 
     [Test]
-    public void ResultTimingSummaryUsesActualCountsAndExistingScoreCaptionSpace()
+    public void ResultTimingSummaryUsesActualCountsAndSevenJudgmentCells()
     {
         var host=new GameObject("TimingSummaryQA",typeof(RectTransform),typeof(Canvas));
         host.SetActive(false);
@@ -1043,13 +1043,37 @@ public sealed class MouseModeResultFlowEditModeTests
             type.GetMethod("SetTimingSummary",flags).Invoke(flow,new object[]{12,34});
             var fast=(Component)type.GetField("fastLabel",flags).GetValue(flow);
             var late=(Component)type.GetField("lateLabel",flags).GetValue(flow);
-            Assert.AreEqual("FAST 12",fast.GetType().GetProperty("text").GetValue(fast));
-            Assert.AreEqual("LATE 34",late.GetType().GetProperty("text").GetValue(late));
-            var fr=(RectTransform)fast.transform;var lr=(RectTransform)late.transform;
-            Assert.LessOrEqual(((RectTransform)fr.parent.Find("ScoreCaption")).anchorMax.x,fr.anchorMin.x);
-            Assert.Less(fr.anchorMax.x,lr.anchorMin.x);
-            Assert.Less(lr.anchorMax.x,((RectTransform)fr.parent.Find("RankBadge")).anchorMin.x);
-            Assert.LessOrEqual(((RectTransform)fr.parent.Find("ScoreValue")).anchorMax.y,fr.anchorMin.y);
+            Assert.AreEqual("12",fast.GetType().GetProperty("text").GetValue(fast));
+            Assert.AreEqual("34",late.GetType().GetProperty("text").GetValue(late));
+            var stats=fast.transform.parent.parent;
+            Assert.AreEqual("Judgment_FAST",fast.transform.parent.name);
+            Assert.AreEqual("Judgment_LATE",late.transform.parent.name);
+            var names=new[]{"PERFECT","GREAT","GOOD","MISS","HIT","FAST","LATE"};
+            var groups=(CanvasGroup[])type.GetField("judgmentGroups",flags).GetValue(flow);
+            Assert.AreEqual(7,groups.Length);
+            float previous=0f;
+            float expectedWidth=-1f;
+            foreach(var name in names)
+            {
+                var cell=(RectTransform)stats.Find("Judgment_"+name);
+                Assert.IsNotNull(cell);
+                Assert.Greater(cell.anchorMin.x,previous);
+                Assert.LessOrEqual(cell.anchorMax.x,1.00001f);
+                Assert.AreEqual(.253f,cell.anchorMin.y,.00001f);
+                Assert.AreEqual(.45f,cell.anchorMax.y,.00001f);
+                float width=cell.anchorMax.x-cell.anchorMin.x;
+                if(expectedWidth<0f)expectedWidth=width;
+                else Assert.AreEqual(expectedWidth,width,.00001f);
+                previous=cell.anchorMax.x;
+                var caption=cell.Find("Caption").GetComponent("TextMeshProUGUI");
+                var value=cell.Find("Value").GetComponent("TextMeshProUGUI");
+                Assert.AreEqual(name,caption.GetType().GetProperty("text").GetValue(caption));
+                Assert.AreEqual(63f,(float)value.GetType().GetProperty("fontSizeMax").GetValue(value),.00001f);
+                Assert.IsNotNull(cell.Find("JudgmentAccent"));
+            }
+            Assert.IsNull(stats.Find("ScoreDisplay/FastCount"));
+            Assert.IsNull(stats.Find("ScoreDisplay/LateCount"));
+            Assert.AreEqual(5,((Array)type.GetField("judgmentValues",flags).GetValue(flow)).Length);
         }
         finally{UnityEngine.Object.DestroyImmediate(host);}
     }
