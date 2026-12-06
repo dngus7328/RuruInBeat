@@ -241,16 +241,50 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         return t*t*(3f-2f*t);
     }
 
+    public const float RankLandingProgress=.42f;
+
+    public static float RankLandingWeight(string rank)
+        =>rank=="SS"?1f:rank=="S"?.72f:rank=="A"?.40f:0f;
+
     public static float RankRevealScale(string rank,float progress)
     {
         float t=Mathf.Clamp01(progress);
         if(rank=="F")return Mathf.Lerp(.94f,1f,Ease(t));
-        if(rank=="C"||rank=="B")return Mathf.Lerp(.97f,1f,Ease(t));
-        float from=rank=="SS"?1.22f:rank=="S"?1.16f:1.10f;
-        const float impact=.32f;
-        float rest=rank=="SS"?.97f:.985f;
-        return t<impact?Mathf.Lerp(from,rest,1f-Mathf.Pow(1f-t/impact,3f)):
-            Mathf.Lerp(rest,1f,Ease((t-impact)/(1f-impact)));
+        float weight=RankLandingWeight(rank);
+        if(weight<=0f)return Mathf.Lerp(.97f,1f,Ease(t));
+        float from=1f+.28f*weight;
+        float compressed=1f-.065f*weight;
+        float rebound=1f+.025f*weight;
+        // Accelerate into the contact frame, then one small damped rebound.
+        if(t<RankLandingProgress)
+        {
+            float q=t/RankLandingProgress;
+            return Mathf.Lerp(from,compressed,q*q);
+        }
+        float u=(t-RankLandingProgress)/(1f-RankLandingProgress);
+        return u<.38f?Mathf.Lerp(compressed,rebound,Ease(u/.38f)):
+            Mathf.Lerp(rebound,1f,Ease((u-.38f)/.62f));
+    }
+
+    public static Vector2 RankLandingOffset(string rank,float progress)
+    {
+        float weight=RankLandingWeight(rank);
+        float t=Mathf.Clamp01(progress);
+        if(t<RankLandingProgress)
+        {
+            float q=t/RankLandingProgress;
+            return Vector2.up*(18f*weight*(1f-q*q));
+        }
+        float u=(t-RankLandingProgress)/(1f-RankLandingProgress);
+        // Short recoil, never a repeated shake of the whole result screen.
+        return Vector2.down*(4f*weight*Mathf.Sin(Mathf.PI*u)*(1f-u));
+    }
+
+    public static float RankLandingPulse(string rank,float progress)
+    {
+        if(progress<RankLandingProgress||progress>=1f)return 0f;
+        float u=(progress-RankLandingProgress)/(1f-RankLandingProgress);
+        return RankLandingWeight(rank)*Mathf.Pow(1f-u,2.2f);
     }
 
     public static string AchievementForResult(bool failed,int total,int perfect,int great,int good,
@@ -1017,17 +1051,19 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         if(rankArt==null||rankHalo==null)return;
         float scale=fullMotion?RankRevealScale(finalRank,progress):1f;
-        float approach=fullMotion&&(finalRank=="SS"||finalRank=="S"||finalRank=="A")?Mathf.Clamp01(1-progress/.32f):0f;
+        Vector2 offset=fullMotion?RankLandingOffset(finalRank,progress):Vector2.zero;
         rankArt.rectTransform.localScale=Vector3.one*scale;
-        rankArt.rectTransform.anchoredPosition=Vector2.up*(14f*approach*approach);
+        rankArt.rectTransform.anchoredPosition=offset;
         if(rankLabel!=null&&rankLabel.enabled)rankLabel.rectTransform.localScale=Vector3.one*scale;
-        // One impact, then a short alpha-shaped light and one sheen pass.
-        float after=progress-.32f;
-        float u=Mathf.Clamp01(after/.68f);
-        float strength=fullMotion&&time>=0&&after>=0&&progress<1?
-            (finalRank=="SS"?1f:finalRank=="S"?.65f:finalRank=="A"?.28f:0f):0f;
-        float pulse=strength*Mathf.Pow(1f-u,2.2f);
+        // The halo follows the sticker and expands from the exact contact
+        // frame. Only this local effect moves; all authored regions stay fixed.
+        float after=progress-RankLandingProgress;
+        float u=Mathf.Clamp01(after/(1f-RankLandingProgress));
+        float strength=fullMotion&&time>=0&&after>=0&&progress<1?RankLandingWeight(finalRank):0f;
+        float pulse=fullMotion&&time>=0?RankLandingPulse(finalRank,progress):0f;
         float sheen=strength*Mathf.Sin(u*Mathf.PI);
+        rankHalo.rectTransform.anchoredPosition=offset;
+        rankHalo.rectTransform.localScale=Vector3.one*(scale*(1f+.09f*strength*Ease(u)));
         if(rankArtMaterial!=null)
         {
             rankArtMaterial.SetFloat("_StampEnergy",sheen);
@@ -1038,7 +1074,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         {
             rankHaloMaterial.SetFloat("_AuraEnergy",pulse*.85f);
             if(finalRank=="SS"&&finalScore>=1000000)
-                rankHaloMaterial.SetColor("_AuraTint",Color.Lerp(ScoreTierColor(finalScore),new Color32(168,235,213,255),Mathf.Clamp01(after/.68f)));
+                rankHaloMaterial.SetColor("_AuraTint",Color.Lerp(ScoreTierColor(finalScore),new Color32(168,235,213,255),u));
         }
     }
 
