@@ -1947,7 +1947,14 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         }
     }
 
-    public static bool UsesSharedPerfectScoreStyle(int best)=>best==1000000;
+    public static bool UsesSharedPerfectScoreStyle(int best)=>best>=950000;
+
+    public static Color BestRecordNativeFaceColor(int best,bool upper)
+    {
+        if(best>=1000000)
+            return upper?new Color32(190,164,239,255):new Color32(211,250,232,255);
+        return upper?new Color32(255,240,179,255):new Color32(255,202,72,255);
+    }
 
     private static void ApplyBestRecordStyle(TMP_Text label,int best,bool carousel)
     {
@@ -1970,12 +1977,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             var nativeMaterial=label.fontMaterial;
             if(nativeMaterial!=null&&label.font!=null&&label.font.material!=null)
                 nativeMaterial.shader=label.font.material.shader;
-            if(native==null)
-            {
-                native=label.gameObject.AddComponent<RuruPerfectScoreLayers>();
-                native.InitializeDigits(label,ink,new Color32(190,164,239,255),
-                    new Color32(211,250,232,255));
-            }
+            if(native==null)native=label.gameObject.AddComponent<RuruPerfectScoreLayers>();
+            // Refresh both faces on every rank change, including switching
+            // directly between a gold record and a million-point record.
+            native.InitializeDigits(label,ink,BestRecordNativeFaceColor(best,true),
+                BestRecordNativeFaceColor(best,false));
             native.SetPhase(1f);
             return;
         }

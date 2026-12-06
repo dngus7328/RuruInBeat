@@ -28,6 +28,10 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
     {
         source=label;sourceRect=label.rectTransform;
         ink=border;lavenderColor=upper;mintColor=lower;
+        // The song selector reuses its label while browsing. Updating the
+        // palette must recolor already-created faces, not just future copies.
+        if(lavender!=null)lavender.color=upper;
+        if(mint!=null)mint.color=lower;
     }
 
     // The song-selection record retains its original white BEST prefix and

@@ -56,12 +56,14 @@ public sealed class RuruFlowPolishEditModeTests
     }
 
     [Test]
-    public void PerfectBestUsesSharedNativeDigitStencilAndExcludesPrefix()
+    public void GoldAndPerfectBestUseSharedNativeDigitStencilAndExcludePrefix()
     {
         var song=RuntimeType("SongSelectMenuUI");
         var style=song.GetMethod("UsesSharedPerfectScoreStyle");
         Assert.IsTrue((bool)style.Invoke(null,new object[]{1000000}));
-        Assert.IsFalse((bool)style.Invoke(null,new object[]{999999}));
+        Assert.IsTrue((bool)style.Invoke(null,new object[]{999999}));
+        Assert.IsTrue((bool)style.Invoke(null,new object[]{950000}));
+        Assert.IsFalse((bool)style.Invoke(null,new object[]{949999}));
         Assert.IsFalse((bool)style.Invoke(null,new object[]{0}));
         var layers=RuntimeType("RuruPerfectScoreLayers");
         var glyph=layers.GetMethod("IsRewardGlyph");
@@ -72,6 +74,55 @@ public sealed class RuruFlowPolishEditModeTests
         }
         foreach(char c in "1,000,000")
             Assert.IsTrue((bool)glyph.Invoke(null,new object[]{c,true}));
+    }
+
+    [TestCase(950000,true,255,240,179)]
+    [TestCase(975000,false,255,202,72)]
+    [TestCase(999999,true,255,240,179)]
+    [TestCase(1000000,true,190,164,239)]
+    [TestCase(1000000,false,211,250,232)]
+    public void NativeRecordFaceColorsPreserveGoldAndPerfectRankBoundary(int score,bool upper,int r,int g,int b)
+    {
+        var method=RuntimeType("SongSelectMenuUI").GetMethod("BestRecordNativeFaceColor");
+        Color32 actual=(Color32)(Color)method.Invoke(null,new object[]{score,upper});
+        Assert.AreEqual(new Color32((byte)r,(byte)g,(byte)b,255),actual);
+    }
+
+    [Test]
+    public void ExistingNativeScoreFacesChangePaletteWithoutReplacingChildren()
+    {
+        var tmp=Type.GetType("TMPro.TextMeshProUGUI, Unity.TextMeshPro",true);
+        var layers=RuntimeType("RuruPerfectScoreLayers");
+        var parent=new GameObject("RecordPaletteQA",typeof(RectTransform));
+        parent.SetActive(false);
+        try
+        {
+            var source=parent.AddComponent(tmp);
+            var renderer=parent.AddComponent(layers);
+            var upperObject=new GameObject("Upper",typeof(RectTransform));
+            upperObject.transform.SetParent(parent.transform,false);
+            var upperText=upperObject.AddComponent(tmp);
+            var lowerObject=new GameObject("Lower",typeof(RectTransform));
+            lowerObject.transform.SetParent(parent.transform,false);
+            var lowerText=lowerObject.AddComponent(tmp);
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            layers.GetField("lavender",flags).SetValue(renderer,upperText);
+            layers.GetField("mint",flags).SetValue(renderer,lowerText);
+            var init=layers.GetMethod("InitializeDigits");
+            var palette=RuntimeType("SongSelectMenuUI").GetMethod("BestRecordNativeFaceColor");
+            var color=tmp.GetProperty("color");
+            foreach(int score in new[]{975000,1000000,950000,1000000})
+            {
+                Color upper=(Color)palette.Invoke(null,new object[]{score,true});
+                Color lower=(Color)palette.Invoke(null,new object[]{score,false});
+                init.Invoke(renderer,new object[]{source,(Color)new Color32(36,25,50,255),upper,lower});
+                Assert.AreEqual(upper,(Color)color.GetValue(upperText));
+                Assert.AreEqual(lower,(Color)color.GetValue(lowerText));
+                Assert.AreSame(upperText,layers.GetField("lavender",flags).GetValue(renderer));
+                Assert.AreSame(lowerText,layers.GetField("mint",flags).GetValue(renderer));
+            }
+        }
+        finally{UnityEngine.Object.DestroyImmediate(parent);}
     }
 
     [TestCase(949999,0,255,255,255)]
