@@ -195,6 +195,44 @@ public sealed class MouseBulletMotifVarietyTests
     }
 
     [Test]
+    public void PinoColliderOffsetFollowsRuntimePivotWithoutChangingAuthoredCenter()
+    {
+        var type=Type.GetType("PinoMouseCursorUI, Assembly-CSharp");
+        Assert.IsNotNull(type);
+        var rebase=type.GetMethod("RebaseHitboxOffset");
+        Assert.IsNotNull(rebase);
+        Vector2 Rebase(Vector2 offset,Vector2 oldCenter,Vector2 newCenter)=>
+            (Vector2)rebase.Invoke(null,new object[]{offset,oldCenter,newCenter});
+        var authored=new Vector2(-30f,-42.39f);
+        var corrected=Rebase(authored,new Vector2(-30f,-40f),Vector2.zero);
+        Assert.AreEqual(0f,corrected.x,.0001f);
+        Assert.AreEqual(-2.39f,corrected.y,.0001f);
+        Assert.AreEqual(corrected,Rebase(corrected,Vector2.zero,Vector2.zero));
+        Assert.AreEqual(new Vector2(4f,-3f),
+            Rebase(new Vector2(-26f,-43f),new Vector2(-30f,-40f),Vector2.zero));
+    }
+
+    [Test]
+    public void LiveFullWidthLaserUsesOnlyPinoRadiusBeyondVisibleBeam()
+    {
+        var director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");
+        Assert.IsNotNull(director);
+        var contact=director.GetMethod("SweptFullWidthLaserContact");
+        Assert.IsNotNull(contact);
+        Rect viewport=new Rect(-900f,-500f,1800f,1000f);
+        Vector2 origin=new Vector2(0f,300f);
+        bool Hits(float x,float y)
+        {
+            Vector2 p=new Vector2(x,y);
+            return (bool)contact.Invoke(null,new object[]{viewport,origin,0f,0f,p,p,7f,400f});
+        }
+        Assert.IsTrue(Hits(206f,-300f));
+        Assert.IsFalse(Hits(208f,-300f));
+        Assert.IsFalse(Hits(120f,295f));
+        Assert.IsTrue(Hits(0f,295f));
+    }
+
+    [Test]
     public void SweepingLaserTracksBothDirectionAndMovingCollision()
     {
         var director=Type.GetType("MouseModeBulletDirector, Assembly-CSharp");

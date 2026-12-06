@@ -2648,11 +2648,13 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
         return SweptLaserContactInternal(viewport,origin,fromAngle,toAngle,fromPino,toPino,radius,0f);
     }
 
-    private static bool SweptLaserContact(Rect viewport,Vector2 origin,
-        float fromAngle,float toAngle,Vector2 fromPino,Vector2 toPino,float radius,float fullWidth)
+    // The polygon already includes the beam width. Expand it only by the
+    // player's own radius; avoid the previous add/subtract half-width convention.
+    public static bool SweptFullWidthLaserContact(Rect viewport,Vector2 origin,
+        float fromAngle,float toAngle,Vector2 fromPino,Vector2 toPino,float playerRadius,float fullWidth)
     {
         return SweptLaserContactInternal(viewport,origin,fromAngle,toAngle,fromPino,toPino,
-            Mathf.Max(0f,radius-fullWidth*.5f),fullWidth);
+            Mathf.Max(0f,playerRadius),fullWidth);
     }
 
     // Test the exact tapered polygon against a player segment expanded
@@ -2826,8 +2828,8 @@ public sealed class MouseModeBulletDirector : MonoBehaviour
             // remains authoritative for collision.
             Vector2 fromPino=a.wasFiring&&hasPreviousPinoLocal?previousPinoLocalFrame:pinoLocal;
             if(pino!=null&&now>=invulnerableUntil&&
-                SweptLaserContact(projectileViewport,start,a.wasFiring?a.lastLaserAngle:angle,
-                    angle,fromPino,pinoLocal,width*.50f+PinoRadiusInBulletLayer(),width))
+                SweptFullWidthLaserContact(projectileViewport,start,a.wasFiring?a.lastLaserAngle:angle,
+                    angle,fromPino,pinoLocal,PinoRadiusInBulletLayer(),width))
                 RegisterHit(now);
             a.lastLaserAngle=angle;
             a.lastLaserTime=now;
