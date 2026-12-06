@@ -34,10 +34,12 @@ public sealed class RuruFlowPolishEditModeTests
         float lead=(float)type.GetField("InitialLeadIn").GetRawConstantValue();
         var loop=(float[])type.GetMethod("BuildReferenceSamples").Invoke(null,null);
         Assert.AreEqual(48000,rate);
-        Assert.AreEqual(3f,period);
+        Assert.AreEqual(5f,period);
+        Assert.AreEqual(2f,lead);
+        Assert.AreEqual(4,type.GetField("CountInBeats").GetRawConstantValue());
         Assert.AreEqual(4,type.GetField("NotesPerRound").GetRawConstantValue());
         Assert.AreEqual(2,type.GetField("RestBeats").GetRawConstantValue());
-        Assert.AreEqual(rate*3,loop.Length);
+        Assert.AreEqual(rate*5,loop.Length);
         var noteTime=type.GetMethod("PracticeNoteTimeForRound");
         for(int beat=0;beat<4;beat++)
         {
@@ -52,19 +54,20 @@ public sealed class RuruFlowPolishEditModeTests
             for(int round=0;round<10000;round+=137)
             {
                 double seconds=(double)noteTime.Invoke(null,new object[]{beat,round});
-                Assert.AreEqual(lead+round*3d+beat*.5d,seconds,.0000001d);
+                Assert.AreEqual(lead+round*5d+beat*.5d,seconds,.0000001d);
             }
         }
-        // The two unused beat positions must contain actual silence.
+        // The four input beats and two rest beats must be silent in the
+        // metronome PCM. Gameplay judgement sounds are separate.
         for(int i=rate*2;i<loop.Length;i++)Assert.AreEqual(0f,loop[i]);
     }
 
-    [TestCase(0,0,2.62,0f,1)]
-    [TestCase(3,0,4.14,0f,1)]
-    [TestCase(0,0,8.50,0f,2)]
-    [TestCase(0,0,8.80,0f,3)]
-    [TestCase(0,4,14.80,-.15f,5)]
-    public void SettingsPracticeAdvancesOnFixedFourTapTwoRestGrid(int index,int round,double elapsed,float offset,int expected)
+    [TestCase(0,0,2.12,0f,1)]
+    [TestCase(3,0,3.64,0f,1)]
+    [TestCase(0,0,12.00,0f,2)]
+    [TestCase(0,0,12.30,0f,3)]
+    [TestCase(0,4,22.30,-.15f,5)]
+    public void SettingsPracticeAdvancesOnFixedCountTapRestGrid(int index,int round,double elapsed,float offset,int expected)
     {
         var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("NextPracticeRound");
         Assert.AreEqual(expected,method.Invoke(null,new object[]{index,round,elapsed,offset,.13f}));

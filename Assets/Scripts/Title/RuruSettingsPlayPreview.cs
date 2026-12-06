@@ -45,8 +45,10 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     // to fit the existing 467x542 practice area, not a full gameplay field.
     private const float Diameter=78f,Lead=1.75f,RingScale=3.3f;
     public const int PracticeBpm=120, PracticeSampleRate=48000;
-    public const float BeatInterval=.5f,PracticePeriod=3f,InitialLeadIn=2.5f;
-    public const int NotesPerRound=4,RestBeats=2;
+    public const float BeatInterval=.5f;
+    public const int CountInBeats=4,NotesPerRound=4,RestBeats=2;
+    public const float InitialLeadIn=CountInBeats*BeatInterval;
+    public const float PracticePeriod=(CountInBeats+NotesPerRound+RestBeats)*BeatInterval;
     private const float ScheduleLead=.20f;
     private const float BeatGain=.55f;
     private const float FinishHold=.16f,FinishFade=.36f;
@@ -128,8 +130,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         if(bodies[i]==null)return;
         bodies[i].gameObject.SetActive(visible);rings[i].enabled=visible;
     }
-    // Four clicks, L/R/L/R, then two silent beat positions.
-    // The first visual lead-in is silent and does not repeat.
+    // Each phrase starts with four audible metronome beats. The four
+    // L/R/L/R note targets follow, then two silent rest positions.
     public static float PracticeNoteTime(int index)
         =>InitialLeadIn+ReferenceBeatTime(index);
 
@@ -149,12 +151,13 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     public static float ReferenceGain(float master,float effects)
         =>Mathf.Clamp01(master)*Mathf.Clamp01(effects)*BeatGain;
 
-    // One PCM loop is the entire audible schedule: 4 evenly spaced
-    // reference taps, 2 silent beats, then repeat. Never add a count-in.
+    // Only the count-in is audible in this PCM loop. The four input
+    // beats and two rest beats contain no reference sounds; actual hit
+    // sounds still come from the existing judgement audio.
     public static float[] BuildReferenceSamples()
     {
         var pcm=new float[Mathf.RoundToInt(PracticePeriod*PracticeSampleRate)];
-        for(int beat=0;beat<NotesPerRound;beat++)
+        for(int beat=0;beat<CountInBeats;beat++)
         {
             int onset=Mathf.RoundToInt(ReferenceBeatTime(beat)*PracticeSampleRate);
             int count=Mathf.RoundToInt(.075f*PracticeSampleRate);
@@ -192,7 +195,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     {
         beatVoice=CreateBeatVoice("PracticeBeatReference",true);
         var pcm=BuildReferenceSamples();
-        beatClip=AudioClip.Create("Practice_120BPM_4Tap2Rest",pcm.Length,1,PracticeSampleRate,false);
+        beatClip=AudioClip.Create("Practice_120BPM_4Count4Tap2Rest",pcm.Length,1,PracticeSampleRate,false);
         if(beatClip!=null&&beatClip.SetData(pcm,0))beatVoice.clip=beatClip;
     }
 
@@ -222,10 +225,10 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         UpdateBeatVolume();
         SetMusicDuck(true);
         // Schedule once. The same fixed DSP origin determines the first
-        // note and every following six-beat phrase, regardless of input.
+        // note and every following ten-beat phrase, regardless of input.
         start=AudioSettingsClock()+ScheduleLead;
         beatVoice.Stop();
-        beatVoice.PlayScheduled(start+InitialLeadIn);
+        beatVoice.PlayScheduled(start);
         ResetCycle();
         return true;
     }
@@ -333,9 +336,9 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
                 target=PracticeNoteTimeForRound(i,next);
             }
             relativeBeats[i]=(float)(target-elapsed);
-            // Do not introduce the next phrase before the previous
-            // phrase's last target. Keep the ring on its true timing scale.
-            double release=noteRounds[i]==0?0d:PracticeNoteTimeForRound(NotesPerRound-1,noteRounds[i]-1)+.28d;
+            // Never show a new phrase during the preceding two-beat rest.
+            // Its approach rings may begin during its own count-in.
+            double release=noteRounds[i]*PracticePeriod;
             available[i]=!resolved[i]&&elapsed>=release&&relativeBeats[i]<=lead;
         }
     }
