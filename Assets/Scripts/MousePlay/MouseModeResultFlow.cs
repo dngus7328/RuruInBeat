@@ -600,10 +600,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         }
         float details=Ease((elapsed-DetailStart())/(fullMotion?.18f:.08f));
         ApplyNewRecord(elapsed);
-        if(fastLabel!=null)fastLabel.color=WithAlpha(fastLabel.color,details);
-        if(lateLabel!=null)lateLabel.color=WithAlpha(lateLabel.color,details);
         if(judgmentGroups!=null)for(int i=0;i<judgmentGroups.Length;i++)
-            judgmentGroups[i].alpha=Ease((elapsed-JudgmentStart()-(fullMotion?i*.10f:0f))/(fullMotion?.14f:.08f));
+            judgmentGroups[i].alpha=Ease((elapsed-JudgmentStart()-(fullMotion?Mathf.Min(i,5)*.10f:0f))/(fullMotion?.14f:.08f));
         if(detailCaptions!=null)foreach(var caption in detailCaptions)if(caption!=null)caption.color=WithAlpha(caption.color,details);
         if(detailValues!=null)foreach(var value in detailValues)if(value!=null)value.color=WithAlpha(value.color,details);
         bool combo=achievement=="FULL COMBO!"||achievement=="PERFECT COMBO!"||achievement=="ALL PERFECT!";
@@ -645,8 +643,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private void SetTimingSummary(int fast,int late)
     {
-        if(fastLabel!=null){fastLabel.text="FAST "+Mathf.Max(0,fast).ToString("N0");fastLabel.color=WithAlpha(fastLabel.color,0f);}
-        if(lateLabel!=null){lateLabel.text="LATE "+Mathf.Max(0,late).ToString("N0");lateLabel.color=WithAlpha(lateLabel.color,0f);}
+        if(fastLabel!=null)fastLabel.text=Mathf.Max(0,fast).ToString("N0");
+        if(lateLabel!=null)lateLabel.text=Mathf.Max(0,late).ToString("N0");
     }
 
     private static Color WithAlpha(Color c,float alpha){c.a=alpha;return c;}
@@ -1297,12 +1295,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         var score=RuruConsoleUI.Region(stats,"ScoreDisplay",.09f,.49f,1,.845f);
         var scoreCaption=PrintText(score,"ScoreCaption","SCORE",.035f,.79f,.32f,.99f,34,ink);
         scoreCaption.characterSpacing=1.4f;
-        // Empty caption space; no movement of the score, rank or statistics.
-        fastLabel=PrintText(score,"FastCount","FAST 0",.325f,.79f,.507f,.99f,27,new Color32(40,92,145,255),center);
-        lateLabel=PrintText(score,"LateCount","LATE 0",.514f,.79f,.704f,.99f,27,new Color32(164,49,80,255),center);
-        fastLabel.fontSizeMin=lateLabel.fontSizeMin=18f;
-        fastLabel.raycastTarget=lateLabel.raycastTarget=false;
-        SetTimingSummary(0,0);
         scoreLabel=PrintText(score,"ScoreValue","0",.035f,.19f,.70f,.79f,108,ink);
         scoreLabel.fontSizeMin=56;
         scoreLabel.characterSpacing=-1.5f;
@@ -1330,22 +1322,33 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         // Transient failure heading occupies the gap above the song title.
         failedOverlay=PrintText(stage,"FailedHeading","FAILED",.43f,.875f,.66f,.925f,46,WithAlpha(PrintedRankColor("F"),0f),center,true);
         RuruConsoleUI.Strip(stats,"JudgmentRule",.048f,.467f,1,.471f,ResultRule);
-        string[] judgments={"PERFECT","GREAT","GOOD","MISS","HIT"};
+        // Timing counts deserve the same typographic hierarchy as the five
+        // judgement totals. Only redistribute the existing judgement band.
+        string[] judgments={"PERFECT","GREAT","GOOD","MISS","HIT","FAST","LATE"};
         Color[] accents={new Color32(231,191,44,255),new Color32(57,194,149,255),
-            new Color32(76,165,216,255),new Color32(238,92,148,255),new Color32(240,156,84,255)};
-        judgmentValues=new TMP_Text[judgments.Length];
+            new Color32(76,165,216,255),new Color32(238,92,148,255),new Color32(240,156,84,255),
+            new Color32(65,137,195,255),new Color32(198,75,123,255)};
+        judgmentValues=new TMP_Text[5];
         judgmentGroups=new CanvasGroup[judgments.Length];
+        const float bandLeft=.047f,bandRight=1f,gap=.009f,pairGap=.018f;
+        float width=(bandRight-bandLeft-5f*gap-pairGap)/judgments.Length;
         for(int i=0;i<judgments.Length;i++)
         {
-            float left=.047f+i*.193f;
-            var cell=RuruConsoleUI.Region(stats,"Judgment_"+judgments[i],left,.253f,left+.181f,.45f);
+            float left=bandLeft+i*(width+gap)+(i>=5?pairGap-gap:0f);
+            var cell=RuruConsoleUI.Region(stats,"Judgment_"+judgments[i],left,.253f,left+width,.45f);
             judgmentGroups[i]=cell.gameObject.AddComponent<CanvasGroup>();
             judgmentGroups[i].alpha=0f;judgmentGroups[i].blocksRaycasts=false;judgmentGroups[i].interactable=false;
-            PrintText(cell,"Caption",judgments[i],.03f,.68f,.97f,.96f,31,ink,center);
+            Color textInk=i==5?new Color32(40,92,145,255):i==6?new Color32(164,49,80,255):ink;
+            var caption=PrintText(cell,"Caption",judgments[i],.02f,.68f,.98f,.96f,31,textInk,center);
+            caption.fontSizeMin=22f;
             ResultArt(cell,"JudgmentAccent","08_JudgmentAccent",.02f,.59f,.98f,.643f,accents[i]);
-            judgmentValues[i]=PrintText(cell,"Value","0",.03f,.03f,.97f,.56f,63,ink,center);
-            judgmentValues[i].characterSpacing=-.5f;
+            var value=PrintText(cell,"Value","0",.02f,.03f,.98f,.56f,63,textInk,center);
+            value.characterSpacing=-.5f;
+            if(i<judgmentValues.Length)judgmentValues[i]=value;
+            else if(i==5)fastLabel=value;
+            else lateLabel=value;
         }
+        SetTimingSummary(0,0);
         string[] details={"MAX COMBO","정확도","최고 기록"};
         detailValues=new TMP_Text[details.Length];
         detailCaptions=new TMP_Text[details.Length];
