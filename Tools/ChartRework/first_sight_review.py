@@ -132,7 +132,7 @@ def editor_markers(report, audio_hash, chart_hash):
             report["analysis"]["sampleRate"]}
 
 
-def export(output, baseline, unity_report=None, portable=False, single_html=False):
+def export(output, baseline, unity_report=None, portable=False, single_html=False, all_in_one=False):
     output.mkdir(parents=True, exist_ok=True)
     reports = {}
     if unity_report is not None:
@@ -184,20 +184,25 @@ def export(output, baseline, unity_report=None, portable=False, single_html=Fals
     songs.sort(key=lambda song: (song["level"], song["title"]))
     here = Path(__file__).resolve().parent
     html = (here / "first_sight_review.html").read_text()
-    if portable or single_html:
+    if portable or single_html or all_in_one:
         for value in ("analysis", "after"):
             html = html.replace(f'<option value="{value}">', f'<option value="{value}" selected>')
-    if single_html:
-        for song in songs:
-            audio = originals[song["id"]]
-            mime = mimetypes.guess_type(audio.name)[0] or "application/octet-stream"
-            encoded = base64.b64encode(audio.read_bytes()).decode("ascii")
-            inline = json.dumps([{**song, "audio": f"data:{mime};base64,{encoded}"}],
-                                ensure_ascii=False).replace("<", "\\u003c")
-            standalone = html.replace('<script src="charts.js"></script>',
-                                      f"<script>const charts = {inline};</script>")
-            (output / f"{song['id']}.html").write_text(standalone, encoding="utf-8")
-        print(f"Exported {len(songs)} self-contained HTML files to {output}")
+    if single_html or all_in_one:
+        groups = [(f"{song['id']}.html", [song]) for song in songs] if single_html else [("index.html", songs)]
+        prefix, suffix = html.split('<script src="charts.js"></script>', 1)
+        for name, group in groups:
+            with (output / name).open("w", encoding="utf-8") as standalone:
+                standalone.write(prefix + "<script>const charts = [\n")
+                for idx, song in enumerate(group):
+                    audio = originals[song["id"]]
+                    mime = mimetypes.guess_type(audio.name)[0] or "application/octet-stream"
+                    encoded = base64.b64encode(audio.read_bytes()).decode("ascii")
+                    if idx:
+                        standalone.write(",\n")
+                    entry = {**song, "audio": f"data:{mime};base64,{encoded}"}
+                    standalone.write(json.dumps(entry, ensure_ascii=False).replace("<", "\\u003c"))
+                standalone.write("\n];</script>" + suffix)
+        print(f"Exported {len(songs)} tracks in {len(groups)} self-contained HTML file(s) to {output}")
         return
     (output / "index.html").write_text(html)
     (output / "charts.js").write_text("const charts = " + json.dumps(songs, ensure_ascii=False) + ";\n")
@@ -212,5 +217,7 @@ if __name__ == "__main__":
     delivery = parser.add_mutually_exclusive_group()
     delivery.add_argument("--portable", action="store_true", help="Copy original audio files alongside the HTML")
     delivery.add_argument("--single-html", action="store_true", help="Embed the chart and original audio in one HTML per song")
+    delivery.add_argument("--all-in-one", action="store_true", help="Embed all charts and original audio in a single HTML")
     args = parser.parse_args()
-    export(args.output.resolve(), args.baseline, args.unity_report, args.portable, args.single_html)
+    export(args.output.resolve(), args.baseline, args.unity_report, args.portable,
+           args.single_html, args.all_in_one)
