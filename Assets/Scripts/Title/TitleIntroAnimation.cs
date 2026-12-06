@@ -130,6 +130,7 @@ public class TitleIntroAnimation : MonoBehaviour
 
         if (menuController != null)
         {
+            menuController.SetTitleIntroComplete(false);
             menuController.SetInputEnabled(false);
         }
     }
@@ -188,7 +189,7 @@ public class TitleIntroAnimation : MonoBehaviour
             menuController.SetInputEnabled(true);
             menuController.SelectStartButton();
         }
-        introComplete=true;
+        CompleteIntro();
     }
 
     private IEnumerator ReturningIntro()
@@ -226,7 +227,15 @@ public class TitleIntroAnimation : MonoBehaviour
             menuController.SetInputEnabled(true);
             menuController.SelectStartButton();
         }
+        CompleteIntro();
+    }
+
+    private void CompleteIntro()
+    {
+        // Both entry routes reach this only after every menu group has
+        // alpha 1 and its authored target position; return also waits for reveal.
         introComplete=true;
+        if(menuController!=null)menuController.SetTitleIntroComplete(true);
     }
 
     public static float LogoFloatOffset(float elapsed)
