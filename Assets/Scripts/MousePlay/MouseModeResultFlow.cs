@@ -21,6 +21,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private MouseBootSequenceUI bootSequence;
     private MouseRhythmPauseUI pauseUi;
     private GameObject resultPanel;
+    private RuruResultMusic resultMusic;
     private TMP_Text songLabel;
     private TMP_Text resultLabel, newRecordLabel;
     private CanvasGroup outcomeReveal, portraitReveal;
@@ -139,6 +140,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private void OnDestroy()
     {
+        if(resultMusic!=null)resultMusic.StopMusic();
         if(perfectScoreLayers!=null)perfectScoreLayers.Release();
         ReleaseRankMaterial(rankArtMaterial);
         ReleaseRankMaterial(rankHaloMaterial);
@@ -154,7 +156,11 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         if(!finished || resultPanel==null || !resultPanel.activeInHierarchy ||
             SceneLoadingTransition.IsLoading)return;
-        if(revealStart<0f)revealStart=Time.unscaledTime;
+        if(revealStart<0f)
+        {
+            revealStart=Time.unscaledTime;
+            if(resultMusic!=null)resultMusic.StartMusic();
+        }
         float elapsed=ResultPresentationElapsed(Time.unscaledTime-revealStart,fullMotion);
         if(!revealComplete)
         {
@@ -739,6 +745,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             songLabel.text = selection != null
                 ? MouseModeSongSelection.DisplayTitle(selection) : "SONG RESULT";
         if(songLabel!=null)RuruConsoleUI.EnsureGlyphs(songLabel.font,songLabel.text);
+        if(resultMusic!=null)resultMusic.Prepare(failed);
         achievement=AchievementForResult(failed,totalJudgements,perfect,great,good,miss,emptyClick,hitCount,maxCombo);
         achievementColor=AchievementColor(achievement);
         ApplyBeatWave(-1f);
@@ -1206,6 +1213,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         resultPanel = new GameObject("ResultPanel_Runtime",typeof(RectTransform),typeof(Image));
         resultPanel.layer=gameObject.layer;
+        resultMusic=resultPanel.AddComponent<RuruResultMusic>();
         RectTransform screen=resultPanel.GetComponent<RectTransform>();
         screen.SetParent(transform,false);
         screen.anchorMin=Vector2.zero; screen.anchorMax=Vector2.one;
@@ -1333,8 +1341,11 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         if (!actionsReady || SceneLoadingTransition.IsLoading)
             return;
-        if(SceneLoadingTransition.Load("Mouse")&&resultKeyboardButtons!=null)
-            RuruMenuMotion.Accept(resultKeyboardButtons[0]);
+        if(SceneLoadingTransition.Load("Mouse"))
+        {
+            if(resultMusic!=null)resultMusic.StopMusic();
+            if(resultKeyboardButtons!=null)RuruMenuMotion.Accept(resultKeyboardButtons[0]);
+        }
     }
 
     private void ReturnToSongs()
@@ -1346,6 +1357,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             : SceneLoadingTransition.Load("SongSelectScene");
         if (loaded)
         {
+            if(resultMusic!=null)resultMusic.StopMusic();
             if(resultKeyboardButtons!=null)RuruMenuMotion.Accept(resultKeyboardButtons[1]);
             MouseModeSongSelection.Choose(null);
         }
