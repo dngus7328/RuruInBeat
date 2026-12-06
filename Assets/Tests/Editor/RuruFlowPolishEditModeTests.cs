@@ -73,6 +73,29 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(expected,method.Invoke(null,new object[]{index,round,elapsed,offset,.13f}));
     }
 
+    [TestCase(-.001d,false)]
+    [TestCase(0d,false)]
+    [TestCase(.5d,false)]
+    [TestCase(1d,false)]
+    [TestCase(1.5d,false)]
+    [TestCase(1.574d,false)]
+    [TestCase(1.576d,true)]
+    [TestCase(2d,true)]
+    [TestCase(3.5d,true)]
+    [TestCase(3.999d,true)]
+    [TestCase(4d,false)]
+    [TestCase(4.5d,false)]
+    [TestCase(5d,false)]
+    [TestCase(6.574d,false)]
+    [TestCase(6.576d,true)]
+    [TestCase(50006.574d,false)]
+    [TestCase(50006.576d,true)]
+    public void SettingsPracticeBlocksNotesAndInputDuringCountInAndRest(double time,bool expected)
+    {
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("IsPracticeInputPhase");
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{time}));
+    }
+
     [TestCase(0f,1f,0f)]
     [TestCase(1f,0f,0f)]
     [TestCase(.5f,.5f,.1375f)]

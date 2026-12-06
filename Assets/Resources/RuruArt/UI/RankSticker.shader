@@ -82,52 +82,66 @@ Shader "Ruru/UI/RankSticker"
                 return tex2D(_MainTex,clamp(uv,_SpriteUV.xy,_SpriteUV.zw)).a*inside;
             }
 
-            // Distance to the convex outer envelope of each authored
-            // jacket frame. Continuous distances, not offset alpha copies.
-            void AuraEdge(float2 p,float2 a,float2 b,inout float d,inout float side)
+            // Signed distance to the traced exterior of the original frame.
+            // Source pixel coordinates (top-left origin) keep the aura aligned
+            // with the cut corners and the protruding pink lower-right frame.
+            void AuraEdge(float2 p,float2 a,float2 b,inout float d,inout float winding)
             {
                 float2 v=b-a;
                 float2 w=p-a;
                 float l=max(dot(v,v),.000001);
                 d=min(d,length(w-v*saturate(dot(w,v)/l)));
-                side=min(side,(v.x*w.y-v.y*w.x)*rsqrt(l));
+                float cross=v.x*w.y-v.y*w.x;
+                if(a.y<=p.y&&b.y>p.y&&cross>0)winding+=1;
+                if(a.y>p.y&&b.y<=p.y&&cross<0)winding-=1;
             }
 
-            float JacketDistance(float2 p)
+            float JacketDistance(float2 uv)
             {
-                float d=10;
-                float side=10;
+                float d=10000;
+                float winding=0;
+                float2 p=float2(uv.x,1-uv.y);
+                float size=1;
                 if(_AuraShape>1.5)
                 {
-                    // Selected 542px frame, including the lower pink wing.
-                    AuraEdge(p,float2(.069,.011),float2(.894,.004),d,side);
-                    AuraEdge(p,float2(.894,.004),float2(.963,.104),d,side);
-                    AuraEdge(p,float2(.963,.104),float2(.998,.918),d,side);
-                    AuraEdge(p,float2(.998,.918),float2(.965,.965),d,side);
-                    AuraEdge(p,float2(.965,.965),float2(.153,.965),d,side);
-                    AuraEdge(p,float2(.153,.965),float2(.074,.888),d,side);
-                    AuraEdge(p,float2(.074,.888),float2(.054,.078),d,side);
-                    AuraEdge(p,float2(.054,.078),float2(.069,.011),d,side);
+                    size=542;
+                    p*=size;
+                    AuraEdge(p,float2(29,499),float2(41,474),d,winding);
+                    AuraEdge(p,float2(41,474),float2(41,60),d,winding);
+                    AuraEdge(p,float2(41,60),float2(83,19),d,winding);
+                    AuraEdge(p,float2(83,19),float2(522,19),d,winding);
+                    AuraEdge(p,float2(522,19),float2(512,44),d,winding);
+                    AuraEdge(p,float2(512,44),float2(541,44),d,winding);
+                    AuraEdge(p,float2(541,44),float2(521,101),d,winding);
+                    AuraEdge(p,float2(521,101),float2(521,485),d,winding);
+                    AuraEdge(p,float2(521,485),float2(485,542),d,winding);
+                    AuraEdge(p,float2(485,542),float2(156,542),d,winding);
+                    AuraEdge(p,float2(156,542),float2(171,535),d,winding);
+                    AuraEdge(p,float2(171,535),float2(38,535),d,winding);
+                    AuraEdge(p,float2(38,535),float2(49,499),d,winding);
+                    AuraEdge(p,float2(49,499),float2(29,499),d,winding);
                 }
                 else if(_AuraShape>.5)
                 {
-                    // Normal 408px frame.
-                    AuraEdge(p,float2(.073,.064),float2(.891,.064),d,side);
-                    AuraEdge(p,float2(.891,.064),float2(.935,.116),d,side);
-                    AuraEdge(p,float2(.935,.116),float2(.935,.912),d,side);
-                    AuraEdge(p,float2(.935,.912),float2(.911,.929),d,side);
-                    AuraEdge(p,float2(.911,.929),float2(.123,.929),d,side);
-                    AuraEdge(p,float2(.123,.929),float2(.069,.878),d,side);
-                    AuraEdge(p,float2(.069,.878),float2(.073,.064),d,side);
+                    size=408;
+                    p*=size;
+                    AuraEdge(p,float2(28,49),float2(49,29),d,winding);
+                    AuraEdge(p,float2(49,29),float2(370,29),d,winding);
+                    AuraEdge(p,float2(370,29),float2(379,36),d,winding);
+                    AuraEdge(p,float2(379,36),float2(380,364),d,winding);
+                    AuraEdge(p,float2(380,364),float2(362,381),d,winding);
+                    AuraEdge(p,float2(362,381),float2(37,381),d,winding);
+                    AuraEdge(p,float2(37,381),float2(28,376),d,winding);
+                    AuraEdge(p,float2(28,376),float2(28,49),d,winding);
                 }
                 else
                 {
-                    AuraEdge(p,float2(0,0),float2(1,0),d,side);
-                    AuraEdge(p,float2(1,0),float2(1,1),d,side);
-                    AuraEdge(p,float2(1,1),float2(0,1),d,side);
-                    AuraEdge(p,float2(0,1),float2(0,0),d,side);
+                    AuraEdge(p,float2(0,0),float2(1,0),d,winding);
+                    AuraEdge(p,float2(1,0),float2(1,1),d,winding);
+                    AuraEdge(p,float2(1,1),float2(0,1),d,winding);
+                    AuraEdge(p,float2(0,1),float2(0,0),d,winding);
                 }
-                return side<0?d:-d;
+                return (abs(winding)>.5?-d:d)/size;
             }
 
             v2f vert(appdata v)
@@ -163,8 +177,8 @@ Shader "Ruru/UI/RankSticker"
                 }
                 else if(_AuraMode>1.5)
                 {
-                    // Weak continuous rim, with spatially concentrated
-                    // moving highlights. Avoid a uniform backlit rectangle.
+                    // Every side has a persistent, visible coloured halo.
+                    // Local moving highlights add energy without erasing any side.
                     float2 local=(p-.5)*1.32+.5;
                     float2 q=_SpriteUV.xy+local*span;
                     float signedD=JacketDistance(local);
@@ -174,17 +188,19 @@ Shader "Ruru/UI/RankSticker"
                     float primary=pow(saturate(.5+.5*cos(angle-phase)),9);
                     float secondary=pow(saturate(.5+.5*cos(angle-phase+2.55)),15);
                     float hot=saturate(primary+.54*secondary);
-                    float rim=exp(-pow(d/.009,2));
-                    float soft=exp(-pow(d/.020,2));
-                    float localLight=exp(-pow(d/.047,2));
+                    float rim=exp(-pow(d/.010,2));
+                    float soft=exp(-pow(d/.031,2));
+                    float air=exp(-pow(d/.052,2));
                     float lavender=_AuraTier;
                     float3 core=lerp(float3(1,.96,.78),float3(.91,.84,1),lavender);
                     float3 outer=lerp(_AuraTint.rgb,float3(.67,.93,.84),lavender*secondary*.28);
-                    c.rgb=lerp(outer,core,saturate(.22+.62*hot)*exp(-d/.030));
-                    float envelope=smoothstep(-.012,.003,signedD);
-                    float fade=1-smoothstep(.055,.090,d);
-                    c.a=saturate(.12*rim+.10*soft+hot*(.33*rim+.29*soft+.21*localLight))*
-                        envelope*fade*(1-SampleAlpha(q))*_AuraEnergy*i.color.a*_Color.a;
+                    c.rgb=lerp(outer,core,(.30+.35*hot)*exp(-d/.022));
+                    float envelope=smoothstep(-.009,-.001,signedD);
+                    float fade=1-smoothstep(.057,.090,d);
+                    float baseLight=.30*rim+.43*soft+.15*air;
+                    float accent=hot*(.10*rim+.10*soft+.04*air)*_AuraMotion;
+                    c.a=saturate(baseLight+accent)*envelope*fade*
+                        (1-SampleAlpha(q))*_AuraEnergy*i.color.a*_Color.a;
                 }
                 else if(_AuraMode>.5)
                 {
