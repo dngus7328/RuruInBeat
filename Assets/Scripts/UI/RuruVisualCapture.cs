@@ -154,8 +154,30 @@ public sealed class RuruVisualCapture : MonoBehaviour
         if(result!=null && finish!=null)
         {
             finish.Invoke(result,new object[]{false});
-            yield return new WaitForSecondsRealtime(2f);
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var completed=typeof(MouseModeResultFlow).GetField("revealComplete",flags);
+            var present=typeof(MouseModeResultFlow).GetMethod("PresentResult",flags);
+            if(completed==null||present==null)
+            {Debug.LogError("QA: result presenter unavailable");Application.Quit(6);yield break;}
+            float revealDeadline=Time.realtimeSinceStartup+8f;
+            while(!(bool)completed.GetValue(result)&&Time.realtimeSinceStartup<revealDeadline)yield return null;
+            if(!(bool)completed.GetValue(result))
+            {Debug.LogError("QA: result reveal did not finish");Application.Quit(6);yield break;}
             yield return Shot("07-result");
+            // Explicit command-line capture only. PresentResult updates the
+            // actual UI without calling Finish or writing a synthetic record.
+            foreach(int score in new[]{970000,1000000})
+            {
+                int perfect=score==1000000?100:85;
+                int great=100-perfect;
+                present.Invoke(result,new object[]{player.ActiveChartAsset,score,false,true,score,
+                    0,perfect,great,0,0,100,0,score/10000f,100});
+                revealDeadline=Time.realtimeSinceStartup+8f;
+                while(!(bool)completed.GetValue(result)&&Time.realtimeSinceStartup<revealDeadline)yield return null;
+                if(!(bool)completed.GetValue(result))
+                {Debug.LogError("QA: SS result reveal did not finish");Application.Quit(6);yield break;}
+                yield return Shot(score==1000000?"07b-result-lavender-ss":"07a-result-gold-ss");
+            }
         }
         Application.Quit(0);
     }
