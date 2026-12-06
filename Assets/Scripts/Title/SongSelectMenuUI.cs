@@ -1873,7 +1873,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         int best=DisplayBestScore(chart);
         bestRecord.gameObject.SetActive(best>=600000);
         bestRecord.text=CarouselActive?FormatCarouselBestRecord(best):
-            (best>=600000?"BEST  "+MouseModeResultFlow.FormatScoreDisplay(best):"");
+            (best>=600000?(best>=950000?"<color=#FFFFFF>BEST</color>  ":"BEST  ")+MouseModeResultFlow.FormatScoreDisplay(best):"");
         ApplyBestRecordStyle(bestRecord,best,CarouselActive);
     }
 
@@ -1881,13 +1881,14 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if(best<600000)return "";
         string digits=MouseModeResultFlow.FormatScoreDisplay(best);
-        return "<size=65%>BEST</size>  "+digits;
+        // The small label remains solid white, independently of the digit gradient.
+        return (best>=950000?"<size=65%><color=#FFFFFF>BEST</color></size>  ":"<size=65%>BEST</size>  ")+digits;
     }
 
     public static Color BestRecordGradientColor(int best,bool top)
     {
-        if(best>=1000000)return top?new Color32(184,144,241,255):new Color32(128,78,194,255);
-        if(best>=950000)return top?new Color32(246,202,99,255):new Color32(193,135,39,255);
+        if(best>=1000000)return top?new Color32(227,203,255,255):new Color32(161,123,217,255);
+        if(best>=950000)return top?new Color32(255,229,160,255):new Color32(216,163,75,255);
         return Color.white;
     }
 
@@ -1896,9 +1897,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         bool ss=best>=950000;
         label.color=ss?Color.white:RuruConsoleUI.Paper;
         label.enableVertexGradient=ss;
-        // The authored font is already bold. Avoid adding synthetic bold
-        // on top of the white outline of SS score glyphs.
-        label.fontStyle=ss?FontStyles.Normal:FontStyles.Bold;
+        // Use the existing screen's stronger, filled-in score weight.
+        // TMP's explicit white color tag suppresses the gradient on BEST.
+        label.richText=true;
+        label.overrideColorTags=false;
+        label.fontStyle=FontStyles.Bold;
         label.characterSpacing=0f;
         if(ss)
         {
@@ -1908,25 +1911,24 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         // Use TMP's actual white glyph outline, never a blurred underlay
         // as an imitation stroke. Reset the material when selecting a lower rank.
         label.outlineColor=ss?Color.white:new Color32(36,29,52,255);
-        label.outlineWidth=.10f;
+        label.outlineWidth=ss?.045f:.10f;
         if(ss)
         {
-            // Match the printed sticker: saturated fill, white stroke, and
-            // a crisp dark backing line for pale or patterned jacket art.
-            // This is an edge, not a coloured glow, and remains with FX off.
+            // Preserve a substantial filled glyph. A narrow white keyline
+            // and dark backing edge separate the score from patterned art.
             var mat=label.fontMaterial;
             if(mat!=null)
             {
                 if(mat.HasProperty("_FaceColor"))mat.SetColor("_FaceColor",Color.white);
                 if(mat.HasProperty("_OutlineSoftness"))mat.SetFloat("_OutlineSoftness",0f);
-                if(mat.HasProperty("_FaceDilate"))mat.SetFloat("_FaceDilate",.025f);
+                if(mat.HasProperty("_FaceDilate"))mat.SetFloat("_FaceDilate",.035f);
                 if(mat.HasProperty("_UnderlayColor"))
                 {
                     mat.SetColor("_UnderlayColor",new Color32(36,29,52,255));
                     mat.SetFloat("_UnderlayOffsetX",0f);
                     mat.SetFloat("_UnderlayOffsetY",0f);
-                    mat.SetFloat("_UnderlayDilate",.23f);
-                    mat.SetFloat("_UnderlaySoftness",.015f);
+                    mat.SetFloat("_UnderlayDilate",.26f);
+                    mat.SetFloat("_UnderlaySoftness",.025f);
                     mat.DisableKeyword("UNDERLAY_INNER");
                     mat.EnableKeyword("UNDERLAY_ON");
                 }

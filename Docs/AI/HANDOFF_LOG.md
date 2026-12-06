@@ -862,3 +862,6 @@
 
 ## 2026-12-06 / BEST-PRINTED-RANK-COLOR-REFINEMENT
 - 사용자 실제 Cotton Pulse 선곡 화면(13:40:47) 피드백: BEST 숫자 색상 불만. 기준 main 79df11cf0626e310f06966af3dc035a26f2e47b3, AGENTS/인덱스/변경표/인계/UI 및 실제 SongSelectMenuUI, TMP Mobile SDF 셰이더의 face/outline/underlay 합성 확인. 첨부 화면상 이전 옅은 라벤더가 배경의 회색/도트와 섞이고 흰 외곽선 대비가 약함. BEST 및 숫자 동일 단일 색계열 상하 그라데이션 유지, 라벤더 #B890F1→#804EC2, 금 #F6CA63→#C18727로 채도·명도차 강화. 흰 외곽선 .10, 색 번짐 없는 먹보라 얇은 외곽 대비층(.23 dilate/.015 softness, offset 0), faceDilate .025, 원본 Bold 글꼴과 기본 자간 복원. 색/외곽 값은 제작 판단. 하위 랭크 이동 시 faceDilate 복구 및 기존 underlay 복구. 재킷/오라/랭크 스티커/배치/점수·저장/기타 화면 불변. 독립 HSV 수치 검사 및 EditMode 색상 조건 추가. 실제 Unity 컴파일/렌더/밝고 어두운 배경 가독 검수 NOT_RUN.
+
+## 2026-12-06 / BEST-CAPTION-AND-SCORE-VISUAL-HIERARCHY
+- 사용자 첨부 13:45:00/13:45:06 두 실제 스크린샷 확인: 이전 BEST와 숫자 전체 동일 강조색 및 얇은 흰 테두리 중심 형태에 강한 불만. 기준 main bbadbc6e52576da71a6c60d5fbe261a53b034312; AGENTS/인덱스/변경표/인계/UI 및 실제 SongSelectMenuUI/관련 테스트 확인. 동일 색상 수치 조정 반복 대신 작은 BEST 라벨은 흰 단색 rich text, 숫자만 랭크색 상하 그라데이션으로 시각 위계 분리(제작 판단), TMP overrideColorTags=false. 기존 화면의 Bold 굵기 복구, 얇은 흰 keyline .045, faceDilate .035, 먹보라 대비층 .26/.025 유지. 금 #FFE5A0→#D8A34B, 라벤더 #E3CBFF→#A17BD9로 조정(제작값). 기존 배치/크기/오라/원본/기록/판정/다른 화면 불변. HSV 독립 조건 검사 PASS, EditMode 표시 및 색상 조건 갱신. Unity 실제 TMP 색상 태그/그라데이션 조합 렌더 및 화면 가독성 미검증, 미확정 품질. 다음 실제 화면 검수 후 결정.
