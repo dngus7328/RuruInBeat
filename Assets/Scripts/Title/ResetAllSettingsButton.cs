@@ -158,7 +158,7 @@ public class ResetAllSettingsButton : MonoBehaviour
         data.effectDisplay = true;
         data.fastLateDisplay = true;
         data.comboOpacity = .25f;
-        RuruLocale.SetLanguage(SongSelectLanguage.Korean, false);
+        RuruLocale.SetLanguage((SongSelectLanguage)SaveManager.DownloadDefaultLanguage, false);
 
         // =========================
         // AUDIO

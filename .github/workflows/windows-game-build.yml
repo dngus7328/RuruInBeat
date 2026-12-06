@@ -43,10 +43,44 @@ jobs:
           targetPlatform: StandaloneWindows64
           buildName: RuruInBeat
 
-      - name: Publish executable and required Data folder
+      - name: Stage language-specific downloads from the same build
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          source = Path("build/StandaloneWindows64")
+          executables = list(source.rglob("RuruInBeat.exe"))
+          if len(executables) != 1:
+              raise SystemExit("Expected exactly one RuruInBeat.exe in the Windows build")
+          relative = executables[0].parent.relative_to(source)
+          for locale in ("ko", "en", "ja"):
+              target = Path("language-packages") / locale
+              shutil.copytree(source, target)
+              marker = target / relative / "RuruInBeat.language"
+              marker.write_text(locale + "\n", encoding="utf-8")
+          PY
+
+      - name: Publish Korean download
         uses: actions/upload-artifact@v4
         with:
-          name: RuruInBeat-Windows64
-          path: build/StandaloneWindows64
+          name: RuruInBeat-Windows64-KO
+          path: language-packages/ko
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish English download
+        uses: actions/upload-artifact@v4
+        with:
+          name: RuruInBeat-Windows64-EN
+          path: language-packages/en
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish Japanese download
+        uses: actions/upload-artifact@v4
+        with:
+          name: RuruInBeat-Windows64-JA
+          path: language-packages/ja
           if-no-files-found: error
           retention-days: 14

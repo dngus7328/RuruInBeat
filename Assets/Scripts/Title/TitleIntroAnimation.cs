@@ -153,8 +153,9 @@ public class TitleIntroAnimation : MonoBehaviour
             yield return null;
         if(returning)
         {
-            // On a scene return the real logo/menu arrive with the reveal,
-            // rather than appearing one at a time after it is already open.
+            // A moving matte can completely hide the title row animation.
+            // Start its clock only once the actual screen is fully revealed.
+            while(SceneLoadingTransition.IsLoading)yield return null;
             yield return ReturningIntro();
             yield break;
         }
@@ -207,14 +208,18 @@ public class TitleIntroAnimation : MonoBehaviour
         var groups=new[]{logoGroup,startGroup,settingsGroup,exitGroup};
         var rects=new[]{logoRect,startRect,settingsRect,exitRect};
         var ends=new[]{logoTargetPosition,startTargetPosition,settingsTargetPosition,exitTargetPosition};
-        var starts=new Vector2[rects.Length];
-        for(int i=0;i<rects.Length;i++)starts[i]=rects[i].anchoredPosition;
+        var starts=new[]{ends[0]+Vector2.down*logoMoveDistance,
+            ends[1]+Vector2.right*buttonMoveDistance,
+            ends[2]+Vector2.right*buttonMoveDistance,
+            ends[3]+Vector2.right*buttonMoveDistance};
+        for(int i=0;i<rects.Length;i++)PrepareElement(groups[i],rects[i],starts[i]);
         var save=SaveManager.Instance;
         bool effects=save==null||save.Data==null||save.Data.effectDisplay;
-        float duration=effects?.66f:.12f;
+        float duration=effects?.66f:0f;
         float elapsed=0f;
         while(elapsed<duration)
         {
+            if(!Application.isFocused){yield return null;continue;}
             for(int i=0;i<groups.Length;i++)
             {
                 float t=ReturnElementProgress(elapsed,i-1,effects);
@@ -225,7 +230,7 @@ public class TitleIntroAnimation : MonoBehaviour
             }
             PlayReturnLandings(elapsed,effects);
             yield return null;
-            elapsed+=Time.unscaledDeltaTime/(effects?1.30f:1f);
+            if(Application.isFocused)elapsed+=Time.unscaledDeltaTime/1.30f;
         }
         for(int i=0;i<groups.Length;i++)
         {
@@ -254,11 +259,7 @@ public class TitleIntroAnimation : MonoBehaviour
 
     private void PlayReturnLandings(float elapsed,bool effects)
     {
-        if(!effects)
-        {
-            if(elapsed>=.12f)PlayButtonReveal(0);
-            return;
-        }
+        if(!effects||SceneLoadingTransition.IsLoading||!Application.isFocused)return;
         int latest=-1;
         for(int row=0;row<3;row++)
         {
@@ -319,7 +320,8 @@ public class TitleIntroAnimation : MonoBehaviour
         int bit=1<<row;
         if((revealPlayedMask&bit)!=0)return;
         revealPlayedMask|=bit;
-        if(!Application.isFocused||revealVoice==null||revealClips==null||revealClips[row]==null)return;
+        if(!RuruMenuMotion.Effects||SceneLoadingTransition.IsLoading||
+            !Application.isFocused||revealVoice==null||revealClips==null||revealClips[row]==null)return;
         var save=SaveManager.Instance;
         float master=save!=null&&save.Data!=null?save.Data.masterVolume:1f;
         float sfx=save!=null&&save.Data!=null?save.Data.sfxVolume:1f;

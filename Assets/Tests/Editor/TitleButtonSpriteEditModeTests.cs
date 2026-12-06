@@ -229,6 +229,20 @@ public sealed class TitleButtonSpriteEditModeTests
     }
 
     [Test]
+    public void TitleReturnWaitsForRevealAndUsesVisibleLandingProgress()
+    {
+        var type=Type.GetType("TitleIntroAnimation, Assembly-CSharp",true);
+        var progress=type.GetMethod("ReturnElementProgress");
+        for(int row=0;row<3;row++)
+        {
+            float begin=.04f+row*.15f;
+            Assert.AreEqual(0f,(float)progress.Invoke(null,new object[]{begin,row,true}),.00001f);
+            Assert.Less((float)progress.Invoke(null,new object[]{begin+.15f,row,true}),1f);
+            Assert.AreEqual(1f,(float)progress.Invoke(null,new object[]{begin+.301f,row,true}),.00001f);
+        }
+    }
+
+    [Test]
     public void ProvidedSfxGainUsesExactlyMasterAndEffects()
     {
         Type type=Type.GetType("RuruSfx, Assembly-CSharp");

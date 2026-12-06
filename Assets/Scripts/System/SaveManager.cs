@@ -89,6 +89,48 @@ public class SaveManager : MonoBehaviour
 
     private string savePath;
 
+    // The same executable is distributed in all three language packages.
+    // The package marker is read only for the initial/default language.
+    public const string DownloadLanguageFile="RuruInBeat.language";
+    public static int ParseDownloadLanguage(string value)
+    {
+        switch((value??string.Empty).Trim().ToLowerInvariant())
+        {
+            case "en":return 1;
+            case "ja":return 2;
+            case "ko":
+            default:return 0;
+        }
+    }
+
+    public static int ReadDownloadLanguage(string dataDirectory)
+    {
+        try
+        {
+            if(string.IsNullOrWhiteSpace(dataDirectory))return 0;
+            string parent=Path.GetDirectoryName(Path.GetFullPath(dataDirectory));
+            if(string.IsNullOrEmpty(parent))return 0;
+            string marker=Path.Combine(parent,DownloadLanguageFile);
+            return File.Exists(marker)?ParseDownloadLanguage(File.ReadAllText(marker)):0;
+        }
+        catch(Exception){return 0;}
+    }
+
+    public static int DownloadDefaultLanguage
+    {
+        get
+        {
+#if UNITY_EDITOR
+            return 0;
+#else
+            return ReadDownloadLanguage(Application.dataPath);
+#endif
+        }
+    }
+
+    public static SaveData CreateFirstSave(int language)
+        =>new SaveData{interfaceLanguage=language>=0&&language<=2?language:0};
+
     // =========================================================
     // Auto Create
     // =========================================================
@@ -195,8 +237,7 @@ public class SaveManager : MonoBehaviour
     {
         if (!File.Exists(savePath))
         {
-            Data =
-                new SaveData();
+            Data=CreateFirstSave(DownloadDefaultLanguage);
 
             Save();
 

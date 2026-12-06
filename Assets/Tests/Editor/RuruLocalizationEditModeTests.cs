@@ -119,6 +119,45 @@ public sealed class RuruLocalizationEditModeTests
         finally { UnityEngine.Object.DestroyImmediate(parent); }
     }
 
+    [TestCase("ko",0)]
+    [TestCase("en",1)]
+    [TestCase("ja",2)]
+    [TestCase(" JA\n",2)]
+    [TestCase("unknown",0)]
+    [TestCase("",0)]
+    [TestCase(null,0)]
+    public void PackageLanguageSelectsOnlyFirstSave(string marker,int expected)
+    {
+        var manager=Type.GetType("SaveManager, Assembly-CSharp",true);
+        var parse=manager.GetMethod("ParseDownloadLanguage");
+        Assert.AreEqual(expected,parse.Invoke(null,new object[]{marker}));
+        var initial=manager.GetMethod("CreateFirstSave").Invoke(null,new object[]{expected});
+        var field=initial.GetType().GetField("interfaceLanguage");
+        Assert.AreEqual(expected,field.GetValue(initial));
+        field.SetValue(initial,(expected+1)%3);
+        var round=JsonUtility.FromJson(JsonUtility.ToJson(initial),initial.GetType());
+        Assert.AreEqual((expected+1)%3,field.GetValue(round));
+    }
+
+    [Test]
+    public void PackageMarkerIsReadBesideTheExecutableDataDirectory()
+    {
+        var manager=Type.GetType("SaveManager, Assembly-CSharp",true);
+        var read=manager.GetMethod("ReadDownloadLanguage");
+        string root=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"RuruLanguage-"+Guid.NewGuid().ToString("N"));
+        string data=System.IO.Path.Combine(root,"RuruInBeat_Data");
+        System.IO.Directory.CreateDirectory(data);
+        try
+        {
+            Assert.AreEqual(0,read.Invoke(null,new object[]{data}));
+            System.IO.File.WriteAllText(System.IO.Path.Combine(root,"RuruInBeat.language"),"en");
+            Assert.AreEqual(1,read.Invoke(null,new object[]{data}));
+            System.IO.File.WriteAllText(System.IO.Path.Combine(root,"RuruInBeat.language"),"ja");
+            Assert.AreEqual(2,read.Invoke(null,new object[]{data}));
+        }
+        finally{System.IO.Directory.Delete(root,true);}
+    }
+
     [Test]
     public void LegacySaveDefaultsToKoreanAndPreservesStoryProgress()
     {
