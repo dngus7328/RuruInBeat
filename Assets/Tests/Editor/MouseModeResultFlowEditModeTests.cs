@@ -55,15 +55,14 @@ public sealed class MouseModeResultFlowEditModeTests
             Color32 value=(Color32)(Color)tint.Invoke(null,new object[]{1f,.5f,i/100f});
             Assert.IsTrue(value.Equals(new Color32(190,164,239,255))||value.Equals(new Color32(211,250,232,255)));
         }
-        var shader=Resources.Load<Shader>("RuruPerfectResultScore");
-        Assert.IsNotNull(shader);
-        var material=new Material(shader);
-        try
-        {
-            foreach(string property in new[]{"_RuruSweep","_RuruScoreBounds","_RuruLavender","_RuruMint","_RuruInk","_MainTex","_OutlineWidth"})
-                Assert.IsTrue(material.HasProperty(property),property);
-        }
-        finally{UnityEngine.Object.DestroyImmediate(material);}
+        var layers=Type.GetType("RuruPerfectScoreLayers, Assembly-CSharp",true);
+        var seam=layers.GetMethod("SeamHeight");
+        Assert.AreEqual(.38f,(float)seam.Invoke(null,new object[]{0f}),.00001f);
+        Assert.AreEqual(.26f,(float)seam.Invoke(null,new object[]{1f}),.00001f);
+        var front=layers.GetMethod("SweepFront");
+        Assert.Less((float)front.Invoke(null,new object[]{0f}),0f);
+        Assert.AreEqual(.5f,(float)front.Invoke(null,new object[]{.5f}),.00001f);
+        Assert.Greater((float)front.Invoke(null,new object[]{1f}),1f);
     }
 
     [Test]

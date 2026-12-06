@@ -907,3 +907,6 @@
 
 ## 2026-12-06 / PERFECT-SCORE-DIRECT-RANK-COLOR
 - 사용자 실제 결과 캡처(15:12:32)에서 만점 숫자 회색/어두움 문제 및 한 번에 라벤더 SS 랭크색 전환 요청. 기준 main 39c4452f5faed24613822840b7853870505c9f40; 기존 사용자 merge 보존. 첨부 WEBP 직접 픽셀 집계에서 스티커 라벤더 #BEA4EF, 민트 #D3FAE8 확인. 기존 TMP vertex 수직 보간 폐기, 결과 점수 전용 SDF 셰이더로 두 색면 분리(하단 약 32%, 완만한 사선) 및 실제 글리프 전체 좌→우 경계에서 먹보라→랭크색 직접 전환. 짧은 백색 경계, 기존 1.43초 실제 sweep/랭크·피노 안착 이후/외곽선/스킵/레이아웃/기록/선곡 유지. 셰이더 미지원은 글리프 단위 라벤더 단색 직접 전환. 초기화에서 원래 셰이더 복귀. 셰이더/색면 회귀 테스트 추가. 실제 Unity 셰이더 컴파일·캡처·색상 검수 NOT_RUN. 색면 경계 비율은 제작 판단.
+
+## 2026-12-06 / PERFECT-SCORE-NATIVE-MASKED-RANK-FACES
+- 사용자 실제 15:16:56 결과 캡처에서 만점 점수 라벤더 단색/흐린 외곽선 확인, 재수정 승인. 기준 main 09e5d242e51e0523226a903dd5516a73e8f8202b. 직전 Windows build 및 Capture actual Unity UI screens 성공, EditMode 702/714(12 실패, 기존 PCM 등 포함), PlayMode 실패; 기존 PerfectScoreColorSweepsOnlyAtMillionAndFromLeftToRight 통과하나 실제 색면 보증하지 못함. 사용자 화면 원인은 미확정(셰이더 bounds 전달 또는 fallback 가능). 반복된 전용 셰이더 경로를 결과 점수에서 폐기하고 표준 TMP 얼굴 3개+Unity RectMask2D 좌→우 + 실제 stencil 하단 사선으로 대체. 동일 font, resolved size, rect/문자 간격, 비상호작용, 라벤더 #BEA4EF/민트 #D3FAE8 및 먹보라 .18 keyline; 하단 32% 사선, 1.43초 sweep, 얇은 백색 이동 highlight, 이전 랭크/피노 등장 순서 및 스킵 보존. 초기화/비만점 overlay 숨김, 화면 크기 변경 시 bounds 재측정. 기존 전용 shader asset은 다른 참조/파일 안정성을 위해 유지하되 결과 runtime에서 사용하지 않음. 색면/시간/경계 단위 테스트 갱신. 실제 Unity 컴파일/실화면 NOT_RUN; 새 CI 결과 및 실제 두 색면 확인 필요.
