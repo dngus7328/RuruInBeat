@@ -827,3 +827,6 @@
 
 ## 2026-12-06 / RANK-REWARD-RESULT-MAIN-MERGE
 - 사용자 명시 승인: 안착 효과음은 추후 추가, PR #100 즉시 병합. 병합 직전 main 0cd58c1ff08aac4c90aff402ed304324e8b84929의 추가 변경(폰트 및 인계 문서)과 PR head 1cf6995b05db97e65fa2e863d6187be940ab5bab 대조, 충돌 없음. GitHub merge 성공 244487c92c32ec03fa982ffd1a62f48c04da7d53, PR merged=true, 확인 main 244487c92c32ec03fa982ffd1a62f48c04da7d53. 앞선 구현 범위 유지, 전용 안착 효과음 보류. Unity CI 상태: Capture actual Unity UI screens=in_progress/미확정, Unity Editor checks=in_progress/미확정. 실화면 및 청취·직접 플레이 품질 합격은 아직 확정하지 않음. 다음: Pull origin 후 기존 개발자 QA에서 금색/라벤더 SS·결과 순차 등장·효과 OFF·FAST/LATE 저장 및 실제 화면을 검수, 필요 결함 교정. 효과음은 별도 후속 작업.
+
+## 2026-12-06 / PINO-SYNCHRONIZED-RANK-REVEAL
+- 사용자 요청: 결과 피노는 랭크와 함께 등장. 기준 main c3de4cdba60e45dc42c42c63020a272ce3e40a7d, AGENTS/인덱스/변경표/인계/모션·UI 명세 및 실제 MouseModeResultFlow, 결과 테스트 확인. 랭크 공개 전 피노·대사·대사판 모두 알파 0, 동일 RankStart/공유 alpha로 같은 프레임부터 공개; 기존 260ms 왼쪽 슬라이드의 기준 시각만 랭크로 옮김. 기존 원화·레이아웃·랭크 이펙트·점수/저장·판정 공개·반응 모션·효과 OFF·스킵 동작 유지, 효과음은 후속. 대사와 대사판 동시 공개는 표정/문구로 랭크 선노출 방지를 위한 제작 판단. 7개 동기화/생략 EditMode 사례 추가. 직전 PR #100 실제 UI 캡처 CI 성공; Editor 636/650, PlayMode 7/14 통과로 전체 실패. 관련된 구 999999 SS 필터 기대치 2개와 949999/950000 경계 테스트 갱신(실제 필터 로직 변경 없음), 나머지 채보·탄막·음원 분석·PlayMode 실패는 별도 확인 필요. 이번 코드의 Unity 재실행/실화면 확인은 미완료.

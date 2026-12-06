@@ -46,7 +46,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private TMP_Text[] detailValues;
     private RectTransform scoreFill;
     private TMP_Text reactionLabel;
-    private Image pinoResultPortrait;
+    private Image pinoResultPortrait, reactionStrip;
     private Image resultBackdrop;
     private CanvasGroup rankReveal;
     private TMP_Text failedOverlay;
@@ -460,13 +460,15 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(scoreFill!=null)scoreFill.anchorMax=new Vector2(shown/1000000f,1f);
         float rankTime=elapsed-RankStart();
         float p=Mathf.Clamp01(rankTime/RankDuration());
+        // Rank, Pino and her reaction share the same reveal clock.
+        float rankAlpha=rankTime<0f?0f:Ease(p*6f);
         float beatTime=elapsed-OutcomeStart();
         float q=Mathf.Clamp01(beatTime/OutcomeDuration());
         float beat=fullMotion?ResultBeatPulse(achievement,beatTime):0f;
         ApplyBeatWave(beatTime);
         if(rankReveal!=null)
         {
-            rankReveal.alpha=rankTime<0f?0f:Ease(p*6f);
+            rankReveal.alpha=rankAlpha;
             rankReveal.transform.localScale=Vector3.one;
             ApplyRankStamp(rankTime,p);
         }
@@ -504,13 +506,20 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             failedOverlay.color=WithAlpha(failedOverlay.color,FailedHeadingAlpha(failedOutcome,fullMotion,p,q));
         if(portraitMotion!=null)
         {
-            float t=Mathf.Clamp01(elapsed/PortraitSlideSeconds);
+            float t=Mathf.Clamp01(rankTime/PortraitSlideSeconds);
             Vector2 response=PortraitReactionOffset(finalRank,p);
             response+=(achievement=="FAILED"?Vector2.down:Vector2.up)*(14f*beat);
             portraitMotion.anchoredPosition=portraitRest+(fullMotion?
                 Vector2.left*(110f*Mathf.Pow(1f-t,3f))+response:Vector2.zero);
-            if(portraitReveal!=null)portraitReveal.alpha=Ease(fullMotion?t*1.5f:elapsed/.12f);
         }
+        ApplyPinoRevealAlpha(rankAlpha);
+    }
+
+    private void ApplyPinoRevealAlpha(float alpha)
+    {
+        if(portraitReveal!=null)portraitReveal.alpha=alpha;
+        if(reactionStrip!=null)reactionStrip.color=WithAlpha(reactionStrip.color,alpha);
+        if(reactionLabel!=null)reactionLabel.color=WithAlpha(reactionLabel.color,alpha);
     }
 
     private static Color WithAlpha(Color c,float alpha){c.a=alpha;return c;}
@@ -544,7 +553,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         ApplyReveal(RevealDuration()+.001f);
         if(rankReveal!=null){rankReveal.alpha=1f;rankReveal.transform.localScale=Vector3.one;}
         if(portraitMotion!=null)portraitMotion.anchoredPosition=portraitRest;
-        if(portraitReveal!=null)portraitReveal.alpha=1f;
+        ApplyPinoRevealAlpha(1f);
         if(outcomeReveal!=null)outcomeReveal.alpha=1f;
         if(outcomeMotion!=null){outcomeMotion.anchoredPosition=outcomeRest;outcomeMotion.localScale=Vector3.one;}
         ApplyBeatWave(-1f);
@@ -640,7 +649,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         var settings=SaveManager.Instance;
         fullMotion=settings==null||settings.Data==null||settings.Data.effectDisplay;
         if(outcomeReveal!=null)outcomeReveal.alpha=0f;
-        if(portraitReveal!=null)portraitReveal.alpha=0f;
+        ApplyPinoRevealAlpha(0f);
         if(outcomeAccent!=null)outcomeAccent.color=WithAlpha(achievementColor,0f);
         if(scoreSweep!=null)scoreSweep.color=WithAlpha(RuruConsoleUI.Paper,0f);
         finalScore=score;
@@ -1104,12 +1113,13 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         pinoResultPortrait=portrait.gameObject.AddComponent<Image>();
         pinoResultPortrait.preserveAspect=true;pinoResultPortrait.raycastTarget=false;
         pinoResultPortrait.gameObject.SetActive(false);
-        ResultArt(visual,"ReactionStrip","04_Reaction",.018f,.006f,.966f,.133f,Color.white);
+        reactionStrip=ResultArt(visual,"ReactionStrip","04_Reaction",.018f,.006f,.966f,.133f,Color.white);
         reactionLabel=PrintText(visual,"PinoReaction","",.12f,.030f,.874f,.119f,30,ink,center);
         reactionLabel.enableWordWrapping=true;
         reactionLabel.fontSizeMin=23f;
         reactionLabel.lineSpacing=2f;
         reactionLabel.overflowMode=TextOverflowModes.Overflow;
+        ApplyPinoRevealAlpha(0f);
 
         // The wide sloped cream sheet is a separate asset. All statistics
         // use one transparent group; their text and count-up remain live.

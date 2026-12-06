@@ -352,15 +352,21 @@ public sealed class RuruStoryEditModeTests
     }
 
     [TestCase(1,1000000,true)]
-    [TestCase(1,999999,false)]
+    [TestCase(1,999999,true)]
+    [TestCase(1,950000,true)]
+    [TestCase(1,949999,false)]
     [TestCase(2,900000,true)]
+    [TestCase(2,949999,true)]
+    [TestCase(2,950000,false)]
     [TestCase(3,800000,true)]
     [TestCase(4,700000,true)]
     [TestCase(5,600000,true)]
     [TestCase(6,599999,true)]
     [TestCase(6,600000,false)]
     [TestCase(7,0,true)]
-    [TestCase(7,999999,true)]
+    [TestCase(7,999999,false)]
+    [TestCase(7,950000,false)]
+    [TestCase(7,949999,true)]
     [TestCase(7,1000000,false)]
     [TestCase(0,0,true)]
     public void SongSelectRankFilterUsesSharedRankThresholds(int filter,int score,bool expected)

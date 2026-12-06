@@ -786,4 +786,52 @@ public sealed class MouseModeResultFlowEditModeTests
         }
         finally{UnityEngine.Object.DestroyImmediate(host);}
     }
+
+    [TestCase(973280,"SS",true)]
+    [TestCase(1000000,"SS",true)]
+    [TestCase(850000,"A",true)]
+    [TestCase(650000,"C",true)]
+    [TestCase(0,"F",true)]
+    [TestCase(973280,"SS",false)]
+    [TestCase(0,"F",false)]
+    public void PinoAndDialogueShareRankRevealClock(int score,string rankName,bool motion)
+    {
+        var host=new GameObject("PinoRankSyncQA",typeof(RectTransform),typeof(Canvas));
+        host.SetActive(false);
+        try
+        {
+            var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var flow=host.AddComponent(type);
+            type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            type.GetField("fullMotion",flags).SetValue(flow,motion);
+            type.GetField("finalScore",flags).SetValue(flow,score);
+            type.GetField("finalRank",flags).SetValue(flow,rankName);
+            var apply=type.GetMethod("ApplyReveal",flags);
+            var rank=(CanvasGroup)type.GetField("rankReveal",flags).GetValue(flow);
+            var portrait=(CanvasGroup)type.GetField("portraitReveal",flags).GetValue(flow);
+            var strip=type.GetField("reactionStrip",flags).GetValue(flow);
+            var dialogue=type.GetField("reactionLabel",flags).GetValue(flow);
+            var stripColor=strip.GetType().GetProperty("color");
+            var dialogueColor=dialogue.GetType().GetProperty("color");
+            float start=(float)type.GetMethod("RankStart",flags).Invoke(flow,null);
+            float duration=(float)type.GetMethod("RevealDuration",flags).Invoke(flow,null);
+            foreach(float time in new[]{0f,start-.001f,start,start+.015f,start+.08f,duration+.001f})
+            {
+                apply.Invoke(flow,new object[]{time});
+                Assert.AreEqual(rank.alpha,portrait.alpha,.00001f);
+                Assert.AreEqual(rank.alpha,((Color)stripColor.GetValue(strip)).a,.00001f);
+                Assert.AreEqual(rank.alpha,((Color)dialogueColor.GetValue(dialogue)).a,.00001f);
+                if(time<=start)Assert.AreEqual(0f,portrait.alpha);
+                else Assert.Greater(portrait.alpha,0f);
+            }
+            apply.Invoke(flow,new object[]{0f});
+            type.GetMethod("CompleteReveal",flags).Invoke(flow,null);
+            Assert.AreEqual(1f,rank.alpha);
+            Assert.AreEqual(1f,portrait.alpha);
+            Assert.AreEqual(1f,((Color)stripColor.GetValue(strip)).a);
+            Assert.AreEqual(1f,((Color)dialogueColor.GetValue(dialogue)).a);
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
+    }
 }
