@@ -23,6 +23,24 @@ public sealed class MouseModeResultFlowEditModeTests
     }
 
     [Test]
+    public void PerfectScoreColorSweepsOnlyAtMillionAndFromLeftToRight()
+    {
+        var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
+        var progress=type.GetMethod("PerfectScoreSweepProgress");
+        var tint=type.GetMethod("PerfectScoreVertexColor");
+        Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{999999,999999,1f,true}));
+        Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{1000000,999999,1f,true}));
+        Assert.AreEqual(0f,(float)progress.Invoke(null,new object[]{1000000,1000000,0f,true}));
+        Assert.AreEqual(1f,(float)progress.Invoke(null,new object[]{1000000,1000000,0f,false}));
+        Color ink=(Color)tint.Invoke(null,new object[]{-1f,0f,.5f});
+        Color final=(Color)tint.Invoke(null,new object[]{1f,0f,.5f});
+        Assert.AreNotEqual(ink,final);
+        Assert.AreEqual(final,(Color)tint.Invoke(null,new object[]{.5f,0f,.5f}));
+        Assert.AreEqual(ink,(Color)tint.Invoke(null,new object[]{.5f,1f,.5f}));
+        Assert.AreEqual(final,(Color)tint.Invoke(null,new object[]{1f,1f,.5f}));
+    }
+
+    [Test]
     public void FailedNoticeHandsOffToOnePersistentResultCaption()
     {
         var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);

@@ -37,6 +37,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private Color achievementColor=Color.white;
     private bool fullMotion;
     private TMP_Text scoreLabel;
+    private float perfectScoreSweep=-1f;
+    public const float PerfectScoreSweepSeconds=.42f;
     private TMP_Text rankLabel;
     private Image rankArt, rankHalo;
     private Material rankArtMaterial, rankHaloMaterial;
@@ -129,6 +131,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private void OnDestroy()
     {
+        if(scoreLabel!=null)scoreLabel.OnPreRenderText-=TintPerfectScoreMesh;
         ReleaseRankMaterial(rankArtMaterial);
         ReleaseRankMaterial(rankHaloMaterial);
         if (chartPlayer != null)
@@ -189,7 +192,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(target==0||elapsed>=ScoreRevealSeconds)return target;
         float t=Mathf.Clamp01(elapsed/ScoreRevealSeconds);
         // Cubic ease-out, integer display only.
-        return Mathf.Clamp(Mathf.RoundToInt(target*(1f-Mathf.Pow(1f-t,3f))),0,target);
+        return Mathf.Clamp(Mathf.RoundToInt(target*(1f-Mathf.Pow(1f-t,3f))),0,target==1000000?999999:target);
     }
 
     public static float RankRevealDuration(string rank)
@@ -456,7 +459,16 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         int shown=fullMotion?ScoreAtRevealTime(finalScore,elapsed-ScoreIntroSeconds):
             (elapsed>=.12f?finalScore:Mathf.RoundToInt(finalScore*Ease(elapsed/.12f)));
-        if(scoreLabel!=null)scoreLabel.text=FormatScoreDisplay(shown);
+        if(scoreLabel!=null)
+        {
+            scoreLabel.text=FormatScoreDisplay(shown);
+            float phase=PerfectScoreSweepProgress(finalScore,shown,elapsed-ScoreDuration(finalScore),fullMotion);
+            if(!Mathf.Approximately(phase,perfectScoreSweep))
+            {
+                perfectScoreSweep=phase;
+                scoreLabel.ForceMeshUpdate();
+            }
+        }
         if(scoreFill!=null)scoreFill.anchorMax=new Vector2(shown/1000000f,1f);
         float rankTime=elapsed-RankStart();
         float p=Mathf.Clamp01(rankTime/RankDuration());
@@ -679,7 +691,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             ApplyResultPortraitPlacement(finalRank);
             pinoResultPortrait.gameObject.SetActive(portrait!=null);
         }
-        if(scoreLabel!=null)scoreLabel.text=FormatScoreDisplay(0);
+        perfectScoreSweep=-1f;
+        if(scoreLabel!=null){scoreLabel.color=ResultInk;scoreLabel.text=FormatScoreDisplay(0);scoreLabel.ForceMeshUpdate();}
         if(rankLabel!=null)
         {
             rankLabel.text=finalRank;
@@ -914,6 +927,51 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         => score>=1000000?(Color)new Color32(192,172,229,255):
             score>=950000?(Color)new Color32(243,209,140,255):Color.clear;
 
+    public static float PerfectScoreSweepProgress(int final,int shown,float elapsedAfterScore,bool effects)
+        =>final!=1000000||shown!=1000000?-1f:
+            effects?Mathf.Clamp01(elapsedAfterScore/PerfectScoreSweepSeconds):1f;
+
+    public static Color PerfectScoreVertexColor(float phase,float x,float y)
+    {
+        // Perfect SS sticker palette, with enough contrast on the cream result sheet.
+        Color final=Color.Lerp(new Color32(45,124,108,255),new Color32(111,66,174,255),Mathf.Clamp01(y));
+        if(phase<0f)return ResultInk;
+        if(phase>=1f)return final;
+        float front=Mathf.Lerp(-.12f,1.12f,Mathf.Clamp01(phase));
+        float distance=front-Mathf.Clamp01(x);
+        float mix=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(-.035f,.035f,distance));
+        float shine=Mathf.Clamp01(1f-Mathf.Abs(distance)/.10f)*.65f;
+        return Color.Lerp(Color.Lerp(ResultInk,final,mix),new Color32(217,187,249,255),shine);
+    }
+
+    private void TintPerfectScoreMesh(TMP_TextInfo info)
+    {
+        if(info==null||perfectScoreSweep<0f||info.characterCount==0)return;
+        float left=float.PositiveInfinity,right=float.NegativeInfinity;
+        float bottom=float.PositiveInfinity,top=float.NegativeInfinity;
+        for(int i=0;i<info.characterCount;i++)
+        {
+            var c=info.characterInfo[i];if(!c.isVisible)continue;
+            left=Mathf.Min(left,c.bottomLeft.x);right=Mathf.Max(right,c.topRight.x);
+            bottom=Mathf.Min(bottom,c.bottomLeft.y);top=Mathf.Max(top,c.topRight.y);
+        }
+        if(!(right>left)||!(top>bottom))return;
+        for(int i=0;i<info.characterCount;i++)
+        {
+            var c=info.characterInfo[i];if(!c.isVisible)continue;
+            var mesh=info.meshInfo[c.materialReferenceIndex];
+            for(int k=0;k<4;k++)
+            {
+                int index=c.vertexIndex+k;
+                if(index>=mesh.vertices.Length||index>=mesh.colors32.Length)continue;
+                Vector3 v=mesh.vertices[index];
+                Color32 color=PerfectScoreVertexColor(perfectScoreSweep,Mathf.InverseLerp(left,right,v.x),Mathf.InverseLerp(bottom,top,v.y));
+                color.a=mesh.colors32[index].a;
+                mesh.colors32[index]=color;
+            }
+        }
+    }
+
     private Color ResultScoreColor()
         => finalRank=="SS"&&finalScore>=1000000?(Color)new Color32(159,120,217,255):PrintedScoreColor(finalRank);
 
@@ -1143,6 +1201,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         scoreLabel=PrintText(score,"ScoreValue","0",.035f,.19f,.70f,.79f,108,ink);
         scoreLabel.fontSizeMin=56;
         scoreLabel.characterSpacing=-1.5f;
+        scoreLabel.OnPreRenderText+=TintPerfectScoreMesh;
         var rank=RuruConsoleUI.Region(score,"RankBadge",.73f,.17f,.99f,.99f);
         rankReveal=rank.gameObject.AddComponent<CanvasGroup>();
         rankReveal.alpha=0f;rankReveal.blocksRaycasts=false;rankReveal.interactable=false;
