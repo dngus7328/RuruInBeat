@@ -1048,3 +1048,6 @@
 
 ## 2026-12-06 / RESULT-TIMING-VISUAL-HIERARCHY
 - 사용자 실화면 1159×655 캡처에서 SCORE 옆 FAST/LATE 27 TMP 한 줄은 존재감이 약함. 기준 main 44a22272f55263faccd9fc4a4c2948210806f599. 기존 판정 기록 행 내부만 5→7열 동일폭으로 재배치하여 PERFECT/GREAT/GOOD/MISS/HIT/FAST/LATE 독립 캡션31·값63·기존 색상 강조선 적용. FAST 먹청색/파랑, LATE 먹분홍/핑크, HIT 다음 소폭 그룹 여백. 점수/랭크/게이지/피노/반응/곡명/세부기록/버튼 배치 불변. 기존 5개 판정 등장 타이밍 유지, FAST/LATE 동일 시점 .50초 후 시작으로 기존 연출 총시간 내 안착. 15ms 실제 집계, 저장·판정·음량·스킵 유지. 7열 좌표, 색, 글자 크기는 제작 판단. 각 열 폭·비겹침·캡션·숫자 크기·실제 수치 및 기존 스킵 검사 보강. GitHub 정적 코드 검수, Unity 컴파일/실제 TMP 렌더·화면 검수 NOT_RUN. 원복 44a22272f55263faccd9fc4a4c2948210806f599.
+
+## 2026-12-06 / RESULT-TIMING-SETTING-VISIBILITY
+- 사용자 보고: FAST/LATE 설정 OFF인데 결과창에 표시됨. 기준 main 3984eb1ef71bf33cbb581f3835821ba2381817c4. SettingsCategoryController.SetFastLateDisplay 및 SaveManager.FastLateDisplayEnabled는 기존 설정값 저장/읽기, MouseModeChartPlayer는 인게임 표시에서 참조하나 결과창은 참조하지 않았음을 확인. MouseModeResultFlow.BuildFallbackPanel 및 PresentResult에서 동일 설정을 읽고 FAST/LATE 두 전체 셀을 비활성화, OFF 시 기존 PERFECT/GREAT/GOOD/MISS/HIT 5열 원래 좌표(.047+i*.193, 폭 .181) 복원, ON 시 직전 7열 복원. 내부 실제 오차 집계/판정/점수/저장/연출·타 영역 불변. ON/OFF 전환/5열 좌표 및 집계 보존 EditMode 회귀 추가, GitHub 정적 검수, Unity 컴파일/실행 NOT_RUN. 원복 3984eb1ef71bf33cbb581f3835821ba2381817c4.
