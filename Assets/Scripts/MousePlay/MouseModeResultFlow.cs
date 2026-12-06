@@ -956,9 +956,9 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     public static Color PerfectScoreVertexColor(float phase,float x,float y)
     {
-        // Match the light lavender and mint sampled from the actual perfect SS sticker.
+        // Deepen the violet end for the requested stronger contrast; retain the light mint.
         // The independent ink keyline provides contrast on the cream sheet.
-        Color final=Color.Lerp(new Color32(210,249,229,255),new Color32(190,164,239,255),Mathf.Clamp01(y));
+        Color final=Color.Lerp(new Color32(210,249,229,255),new Color32(139,94,211,255),Mathf.Clamp01(y));
         if(phase<0f)return ResultInk;
         if(phase>=1f)return final;
         float front=Mathf.Lerp(-.12f,1.12f,Mathf.Clamp01(phase));
