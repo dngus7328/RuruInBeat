@@ -254,6 +254,7 @@ public sealed class RuruSettingsPopLayout : MonoBehaviour
                     ToggleRow(page.Find("EffectRow"),602);
                     layout.SliderRow(page.Find("ComboOpacityRow"),706);
                     LanguageRow(page.Find("InterfaceLanguageRow"),810);
+                    ToggleRow(page.Find("FastLateRow"),914);
                     BuildPreview(page,layout);
                     break;
                 case "DisplayPage":
