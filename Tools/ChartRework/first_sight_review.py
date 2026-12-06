@@ -5,8 +5,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 
+import numpy as np
 import yaml
 
 from bootbeat_tempo import beat_to_seconds
@@ -87,8 +89,56 @@ def timeline(asset):
                       for change in [{"beat": 0, "bpm": chart["bpm"]}, *(chart["tempoChanges"] or [])]]}
 
 
-def export(output, baseline):
+def analyze_pcm(audio):
+    rate, hop, frame = 24000, 96, 512
+    pcm = np.frombuffer(subprocess.check_output([
+        "ffmpeg", "-nostdin", "-v", "error", "-i", str(audio), "-vn",
+        "-ac", "1", "-ar", str(rate), "-f", "f32le", "pipe:1"
+    ]), dtype="<f4")
+    if pcm.size < frame:
+        raise ValueError(f"Audio too short for analysis: {audio}")
+    bucket = rate // 100
+    padded = np.pad(pcm, (0, -len(pcm) % bucket)).reshape(-1, bucket)
+    wave = np.rint(np.clip(np.stack([padded.min(1), padded.max(1)], axis=1), -1, 1) * 127)
+    windows = np.lib.stride_tricks.sliding_window_view(pcm, frame)[::hop]
+    spectrum = np.log1p(np.abs(np.fft.rfft(windows * np.hanning(frame))))
+    flux = np.maximum(np.diff(spectrum, axis=0, prepend=spectrum[:1]), 0)
+    strength = .65 * flux[:, 1:6].mean(1) + flux[:, 6:65].mean(1)
+    threshold = max(.045, float(np.percentile(strength, 75)))
+    onsets = [round((i * hop + frame / 2) / rate, 5)
+              for i in range(4, len(strength) - 4)
+              if strength[i] >= threshold and i == i - 4 + int(np.argmax(strength[i-4:i+5]))]
+    return {"duration": len(pcm) / rate, "waveHz": rate / bucket,
+            "wave": wave.astype(int).ravel().tolist(), "onsets": onsets,
+            "resolutionMs": hop / rate * 1000}
+
+
+def editor_markers(report, audio_hash, chart_hash):
+    if report["sourceFileSha256"] != audio_hash or report["chartAssetSha256"] != chart_hash:
+        raise ValueError(f"Unity report does not match the audio/chart: {report['songId']}")
+    events = []
+    for item in report["originalEvents"]:
+        events.append({"t": item["seconds"], "type": "notes",
+                       "label": f"#{item['id']} {item['kind']} {item['endpoint']}",
+                       "onset": item["onsetSeconds"] if item["matched"] else None})
+    for item in report["releaseEvidence"]:
+        kind = item["patternId"].split("|", 1)[0]
+        lane = {"laser": "laser", "burst": "bomb"}.get(kind, "barrage")
+        events.append({"t": item["seconds"], "type": lane, "label": item["status"],
+                       "onset": item["onsetSeconds"] if item["matched"] else None})
+    return {"events": events, "resolutionMs": 1000 * report["analysis"]["hopSamples"] /
+            report["analysis"]["sampleRate"]}
+
+
+def export(output, baseline, unity_report=None, portable=False):
     output.mkdir(parents=True, exist_ok=True)
+    reports = {}
+    if unity_report is not None:
+        for path in unity_report.rglob("*.inspection.json"):
+            report = json.loads(path.read_text(encoding="utf-8-sig"))
+            reports[(report["songId"], report["chartAssetSha256"])] = report
+        if not reports:
+            raise ValueError(f"No Unity inspection reports under {unity_report}")
     audio_by_guid = {guid(p): p.with_suffix("") for p in (ROOT / "Assets/Song").glob("*.meta")
                      if p.with_suffix("").suffix.lower() in {".mp3", ".wav", ".ogg"}}
     catalog = (ROOT / "Assets/Resources/SongSelectChartCatalog.asset").read_text()
@@ -106,15 +156,34 @@ def export(output, baseline):
         original = read_asset(git_text(baseline, path))
         audio = audio_by_guid[current["song"]["guid"]]
         chart = current["data"]
+        audio_hash = hashlib.sha256(audio.read_bytes()).hexdigest()
+        chart_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+        before, after = timeline(original), timeline(current)
+        report = reports.get((chart["songId"], chart_hash))
+        if report:
+            after["unity"] = editor_markers(report, audio_hash, chart_hash)
+        elif unity_report is not None and any(key[0] == chart["songId"] for key in reports):
+            raise ValueError(f"Stale Unity inspection report for {chart['songId']}")
+        audio_link = os.path.relpath(audio, output)
+        if portable:
+            audio_link = f"audio/{chart['songId']}{audio.suffix.lower()}"
+            target = output / audio_link
+            target.parent.mkdir(exist_ok=True)
+            shutil.copyfile(audio, target)
         songs.append({
             "id": chart["songId"], "level": chart["level"], "title": current["displayTitle"],
-            "audio": os.path.relpath(audio, output), "audioSha256": hashlib.sha256(audio.read_bytes()).hexdigest(),
+            "audio": audio_link, "audioSha256": audio_hash,
+            "pcm": analyze_pcm(audio),
             "scene": read_scene("Tutorial" if path == tutorial else "Mouse"),
-            "before": timeline(original), "after": timeline(current),
+            "before": before, "after": after,
         })
     songs.sort(key=lambda song: (song["level"], song["title"]))
     here = Path(__file__).resolve().parent
-    (output / "index.html").write_text((here / "first_sight_review.html").read_text())
+    html = (here / "first_sight_review.html").read_text()
+    if portable:
+        for value in ("analysis", "after"):
+            html = html.replace(f'<option value="{value}">', f'<option value="{value}" selected>')
+    (output / "index.html").write_text(html)
     (output / "charts.js").write_text("const charts = " + json.dumps(songs, ensure_ascii=False) + ";\n")
     print(f"Exported {len(songs)} tracks against {baseline} to {output}")
 
@@ -123,5 +192,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--baseline", default="origin/main")
+    parser.add_argument("--unity-report", type=Path, help="Folder of matching Unity *.inspection.json reports")
+    parser.add_argument("--portable", action="store_true", help="Copy original audio files alongside the HTML")
     args = parser.parse_args()
-    export(args.output.resolve(), args.baseline)
+    export(args.output.resolve(), args.baseline, args.unity_report, args.portable)
