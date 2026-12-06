@@ -116,7 +116,7 @@ function hazardFrame(chart,t,w,h,draw,geometry) {
           const target=lerp(p.lo??.04,p.hi??.96,j/(size-1));
           if (Math.abs(target-gap)<(p.gapwidth??.26)*.5) continue;
           const dx=(target-source)*2, dy=-.54, distance=Math.hypot(dx,dy);
-          const flight=p.flight??4;
+          const flight=clamp(p[`flight${i}`]??p.flight??4,2,9);
           let travel=flight;
           let curve=clamp(p.curve??0,-.075,.075);
           const form=p[`f${i}`]??p.form??0;

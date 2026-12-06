@@ -967,6 +967,7 @@ public static class MouseModeBulletPatternLibrary
             float at=row==0?0f:Mathf.Clamp(GetParameter(encoded,"p"+row,previous+1f),previous+.125f,32f);
             previous=at;
             int form = Mathf.Clamp(Mathf.RoundToInt(GetParameter(encoded, "f"+row, defaultForm)), 0, 3);
+            float volleyFlight = Mathf.Clamp(GetParameter(encoded,"flight"+row,flight),2f,9f);
             float source=Mathf.Clamp(GetParameter(encoded,"s"+row,defaultSource),.12f,.88f);
             // Per-volley openings allow a musical response to turn the dodge
             // route back across the field without altering release times.
@@ -980,17 +981,17 @@ public static class MouseModeBulletPatternLibrary
                 // each form has a different silhouette and arrival rhythm.
                 // form=0 preserves the original equal-arrival trajectory.
                 float distance=Mathf.Sqrt(dx*dx+dy*dy);
-                float travel=flight;
+                float travel=volleyFlight;
                 float curve=Mathf.Clamp(GetParameter(encoded,"curve",0f),-.075f,.075f);
                 if(form==1) // radial: same speed, spreading circular wavefront
-                    travel=flight*distance/.78f;
+                    travel=volleyFlight*distance/.78f;
                 else if(form==2) // echo: alternating fast and slow lanes
-                    travel=flight*((i+row)%2==0?.88f:1.16f);
+                    travel=volleyFlight*((i+row)%2==0?.88f:1.16f);
                 else if(form==3) // two opposed flowing ribbons
                     curve=(target<gap?-1f:1f)*((row%2==0)?1f:-1f)*
                         Mathf.Max(.025f,Mathf.Abs(curve));
                 Add(result,at,source,ChoreographySourceY,Mathf.Atan2(dy,dx)*Mathf.Rad2Deg,
-                    distance/travel,row%2,Mathf.Max(flight,travel)*3f,
+                    distance/travel,row%2,Mathf.Max(volleyFlight,travel)*3f,
                     wave:curve, freq:1f/travel);
             }
         }
