@@ -20,6 +20,7 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
     private string lastText;
     private float left,right,bottom,top,padding;
     private bool hasBounds;
+    private bool digitsOnly;
     private RuruPerfectScoreMintMask mintMaskGraphic;
     private readonly List<Vector4> mintStrips=new List<Vector4>();
 
@@ -27,6 +28,30 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
     {
         source=label;sourceRect=label.rectTransform;
         ink=border;lavenderColor=upper;mintColor=lower;
+    }
+
+    // The song-selection record retains its original white BEST prefix and
+    // typography. Only the actual score glyphs use the result renderer.
+    public void InitializeDigits(TMP_Text label,Color border,Color upper,Color lower)
+    {
+        Initialize(label,border,upper,lower);
+        digitsOnly=true;
+    }
+
+    public static bool IsRewardGlyph(char value,bool numericOnly)
+        =>!numericOnly||char.IsDigit(value)||value==',';
+
+    private static void HideNonNumericFaces(TMP_TextInfo info)
+    {
+        for(int i=0;i<info.characterCount;i++)
+        {
+            var c=info.characterInfo[i];
+            if(!c.isVisible||IsRewardGlyph(c.character,true))continue;
+            var colors=info.meshInfo[c.materialReferenceIndex].colors32;
+            int v=c.vertexIndex;
+            if(colors==null||v<0||v+3>=colors.Length)continue;
+            for(int j=0;j<4;j++)colors[v+j].a=0;
+        }
     }
 
     public static float SeamHeight(float normalizedX)
@@ -90,6 +115,7 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
         text.enableWordWrapping=source.enableWordWrapping;
         text.enableKerning=source.enableKerning;
         text.extraPadding=source.extraPadding;
+        if(digitsOnly)text.OnPreRenderText+=HideNonNumericFaces;
         text.UpdateMeshPadding();
         return text;
     }
@@ -135,7 +161,7 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
         if(material.HasProperty("_FaceColor"))material.SetColor("_FaceColor",Color.white);
         if(material.HasProperty("_OutlineColor"))material.SetColor("_OutlineColor",ink);
         if(material.HasProperty("_OutlineSoftness"))material.SetFloat("_OutlineSoftness",0f);
-        if(material.HasProperty("_OutlineWidth"))material.SetFloat("_OutlineWidth",reward?.24f:0f);
+        if(material.HasProperty("_OutlineWidth"))material.SetFloat("_OutlineWidth",reward?(digitsOnly?.18f:.24f):0f);
         if(material.HasProperty("_FaceDilate"))material.SetFloat("_FaceDilate",reward?.06f:0f);
         if(reward)material.EnableKeyword("OUTLINE_ON");else material.DisableKeyword("OUTLINE_ON");
         material.DisableKeyword("UNDERLAY_ON");
@@ -160,7 +186,7 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
         for(int i=0;i<info.characterCount;i++)
         {
             var c=info.characterInfo[i];
-            if(!c.isVisible)continue;
+            if(!c.isVisible||!IsRewardGlyph(c.character,digitsOnly))continue;
             float x0=c.bottomLeft.x,x1=c.topRight.x,y0=c.bottomLeft.y,y1=c.topRight.y;
             // The TMP quad includes SDF atlas padding. Recover the visible
             // glyph's metrics so descenders and padding cannot lower the seam.
@@ -208,7 +234,7 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
         for(int i=0;i<info.characterCount;i++)
         {
             var c=info.characterInfo[i];
-            if(!c.isVisible)continue;
+            if(!c.isVisible||!IsRewardGlyph(c.character,digitsOnly))continue;
             left=Mathf.Min(left,c.bottomLeft.x);right=Mathf.Max(right,c.topRight.x);
             bottom=Mathf.Min(bottom,c.bottomLeft.y);top=Mathf.Max(top,c.topRight.y);
         }

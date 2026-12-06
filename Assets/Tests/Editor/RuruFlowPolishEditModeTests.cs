@@ -32,7 +32,7 @@ public sealed class RuruFlowPolishEditModeTests
 
     [TestCase(975000,"975,000")]
     [TestCase(1000000,"1,000,000")]
-    public void BestRecordKeepsWhiteCaptionSeparateFromSingleHueDigitGradient(int score,string digits)
+    public void BestRecordKeepsWhiteCaptionSeparateFromDigitStyle(int score,string digits)
     {
         var type=RuntimeType("SongSelectMenuUI");
         var format=(string)type.GetMethod("FormatCarouselBestRecord").Invoke(null,new object[]{score});
@@ -53,6 +53,25 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.Less(Mathf.Abs(topH-bottomH),.035f);
         if(score==1000000){Assert.Greater(top.b,top.r);Assert.Greater(bottom.b,bottom.r);}
         else{Assert.Greater(top.r,top.g);Assert.Greater(bottom.r,bottom.g);Assert.Greater(bottom.g,bottom.b);}
+    }
+
+    [Test]
+    public void PerfectBestUsesSharedNativeDigitStencilAndExcludesPrefix()
+    {
+        var song=RuntimeType("SongSelectMenuUI");
+        var style=song.GetMethod("UsesSharedPerfectScoreStyle");
+        Assert.IsTrue((bool)style.Invoke(null,new object[]{1000000}));
+        Assert.IsFalse((bool)style.Invoke(null,new object[]{999999}));
+        Assert.IsFalse((bool)style.Invoke(null,new object[]{0}));
+        var layers=RuntimeType("RuruPerfectScoreLayers");
+        var glyph=layers.GetMethod("IsRewardGlyph");
+        foreach(char c in "BEST ")
+        {
+            Assert.IsFalse((bool)glyph.Invoke(null,new object[]{c,true}));
+            Assert.IsTrue((bool)glyph.Invoke(null,new object[]{c,false}));
+        }
+        foreach(char c in "1,000,000")
+            Assert.IsTrue((bool)glyph.Invoke(null,new object[]{c,true}));
     }
 
     [TestCase(949999,0,255,255,255)]

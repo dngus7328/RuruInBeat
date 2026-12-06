@@ -1947,6 +1947,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         }
     }
 
+    public static bool UsesSharedPerfectScoreStyle(int best)=>best==1000000;
+
     private static void ApplyBestRecordStyle(TMP_Text label,int best,bool carousel)
     {
         bool ss=best>=950000;
@@ -1957,6 +1959,27 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         label.fontStyle=FontStyles.Bold;
         label.characterSpacing=0f;
 
+        var native=label.GetComponent<RuruPerfectScoreLayers>();
+        if(UsesSharedPerfectScoreStyle(best))
+        {
+            // The same native per-glyph stencil as the result screen,
+            // without the animated result sweep or a different custom shader.
+            var ink=new Color32(36,25,50,255);
+            label.enableVertexGradient=false;
+            label.color=ink; // BEST keeps its explicit white rich-text color.
+            var nativeMaterial=label.fontMaterial;
+            if(nativeMaterial!=null&&label.font!=null&&label.font.material!=null)
+                nativeMaterial.shader=label.font.material.shader;
+            if(native==null)
+            {
+                native=label.gameObject.AddComponent<RuruPerfectScoreLayers>();
+                native.InitializeDigits(label,ink,new Color32(190,164,239,255),
+                    new Color32(211,250,232,255));
+            }
+            native.SetPhase(1f);
+            return;
+        }
+        if(native!=null)native.SetPhase(-1f);
         var mat=label.fontMaterial;
         Shader celShader=ss&&carousel?Resources.Load<Shader>("RuruBestScoreCel"):null;
         bool cel=celShader!=null&&celShader.isSupported&&mat!=null&&mat.shader!=null&&
