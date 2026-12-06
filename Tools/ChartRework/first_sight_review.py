@@ -1,7 +1,9 @@
 """Export a read-only chart review from current Unity assets and a Git baseline."""
 import argparse
+import base64
 import hashlib
 import json
+import mimetypes
 import os
 from pathlib import Path
 import re
@@ -130,7 +132,7 @@ def editor_markers(report, audio_hash, chart_hash):
             report["analysis"]["sampleRate"]}
 
 
-def export(output, baseline, unity_report=None, portable=False):
+def export(output, baseline, unity_report=None, portable=False, single_html=False):
     output.mkdir(parents=True, exist_ok=True)
     reports = {}
     if unity_report is not None:
@@ -149,6 +151,7 @@ def export(output, baseline, unity_report=None, portable=False):
         paths.append(tutorial)
 
     songs = []
+    originals = {}
     for path in paths:
         current = read_asset(path.read_text(encoding="utf-8-sig"))
         if path != tutorial and current["data"]["difficulty"] != "MOUSE":
@@ -156,6 +159,7 @@ def export(output, baseline, unity_report=None, portable=False):
         original = read_asset(git_text(baseline, path))
         audio = audio_by_guid[current["song"]["guid"]]
         chart = current["data"]
+        originals[chart["songId"]] = audio
         audio_hash = hashlib.sha256(audio.read_bytes()).hexdigest()
         chart_hash = hashlib.sha256(path.read_bytes()).hexdigest()
         before, after = timeline(original), timeline(current)
@@ -180,9 +184,21 @@ def export(output, baseline, unity_report=None, portable=False):
     songs.sort(key=lambda song: (song["level"], song["title"]))
     here = Path(__file__).resolve().parent
     html = (here / "first_sight_review.html").read_text()
-    if portable:
+    if portable or single_html:
         for value in ("analysis", "after"):
             html = html.replace(f'<option value="{value}">', f'<option value="{value}" selected>')
+    if single_html:
+        for song in songs:
+            audio = originals[song["id"]]
+            mime = mimetypes.guess_type(audio.name)[0] or "application/octet-stream"
+            encoded = base64.b64encode(audio.read_bytes()).decode("ascii")
+            inline = json.dumps([{**song, "audio": f"data:{mime};base64,{encoded}"}],
+                                ensure_ascii=False).replace("<", "\\u003c")
+            standalone = html.replace('<script src="charts.js"></script>',
+                                      f"<script>const charts = {inline};</script>")
+            (output / f"{song['id']}.html").write_text(standalone, encoding="utf-8")
+        print(f"Exported {len(songs)} self-contained HTML files to {output}")
+        return
     (output / "index.html").write_text(html)
     (output / "charts.js").write_text("const charts = " + json.dumps(songs, ensure_ascii=False) + ";\n")
     print(f"Exported {len(songs)} tracks against {baseline} to {output}")
@@ -193,6 +209,8 @@ if __name__ == "__main__":
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--baseline", default="origin/main")
     parser.add_argument("--unity-report", type=Path, help="Folder of matching Unity *.inspection.json reports")
-    parser.add_argument("--portable", action="store_true", help="Copy original audio files alongside the HTML")
+    delivery = parser.add_mutually_exclusive_group()
+    delivery.add_argument("--portable", action="store_true", help="Copy original audio files alongside the HTML")
+    delivery.add_argument("--single-html", action="store_true", help="Embed the chart and original audio in one HTML per song")
     args = parser.parse_args()
-    export(args.output.resolve(), args.baseline, args.unity_report, args.portable)
+    export(args.output.resolve(), args.baseline, args.unity_report, args.portable, args.single_html)

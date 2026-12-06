@@ -2,6 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <title>루루 인 비트 채보 검수</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   body { margin: 24px auto; max-width: 1100px; background: #171520; color: #eee9fb; font: 15px system-ui; padding: 0 16px }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 }
@@ -22,6 +23,9 @@
   <label>속도 <input id="speed" type="number" min="1" max="10" value="5"></label>
   <label>화면비 <select id="aspect"><option value="16:9">16:9</option><option value="1500:720">1500:720</option><option value="1792:859">1792:859</option></select></label>
 </header>
+<audio id="audio" controls preload="metadata" aria-label="원곡 재생"></audio>
+<output id="audio-error" role="status"></output>
+<noscript>채보 검수 HTML을 내려받아 스크립트를 지원하는 브라우저에서 열어 주세요.</noscript>
 <section id="sync" hidden>
   <label>파형 범위 <select id="wave-span"><option value="0">곡 전체</option><option value="12" selected>12초</option><option value="4">4초</option><option value="1">1초</option></select></label>
   <label>표시 <select id="wave-filter"><option value="all">모든 판정과 공격</option><option value="notes">노트·휠</option><option value="barrage">탄막 발사</option><option value="bomb">폭탄 폭발</option><option value="laser">레이저 점등</option></select></label>
@@ -31,7 +35,6 @@
   <output id="sync-details"></output>
 </section>
 <canvas id="stage" width="960" height="540" aria-label="현재 시각의 채보와 공격"></canvas>
-<audio id="audio" controls preload="metadata"></audio>
 <output id="status"></output>
 <script src="charts.js"></script>
 <script>
@@ -332,6 +335,7 @@ function render(t) {
 for(const [index,song] of charts.entries()) el("song").add(new Option(`Lv.${song.level} ${song.title}`,index));
 function select(i) {
   selectedMarker=null;
+  el("audio-error").textContent="";
   el("song").value=i;
   audio.src=charts[i].audio;
   render(0);
@@ -373,5 +377,6 @@ el("wave-span").onchange=()=>render(audio.currentTime);
 el("previous-sync").onclick=()=>jumpToReview(-1);
 el("next-sync").onclick=()=>jumpToReview(1);
 audio.onseeked=()=>render(audio.currentTime);
+audio.onerror=()=>{el("audio-error").textContent="원곡을 열 수 없습니다. 원곡이 포함된 단독 HTML을 브라우저에서 열어 주세요.";};
 </script>
 </html>
