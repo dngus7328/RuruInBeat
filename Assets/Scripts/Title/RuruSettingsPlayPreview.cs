@@ -361,7 +361,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         verdictGrades[index]=grade;
         verdictStarted[index]=Time.unscaledTime;
         MouseRhythmPresentationUI.SetJudgementText(verdict,grade);
-        bool showTiming=grade!="MISS"&&!double.IsNaN(inputErrorMilliseconds)&&!double.IsInfinity(inputErrorMilliseconds)&&Math.Abs(inputErrorMilliseconds)>=15d;
+        bool showTiming=MouseModeChartPlayer.ShouldShowTimingDeviation(grade,inputErrorMilliseconds,SaveManager.FastLateDisplayEnabled);
         timing.text=showTiming?MouseModeChartPlayer.TimingDeviationLabel(inputErrorMilliseconds):"";
         if(showTiming)RuruConsoleUI.EnsureGlyphs(timing.font,timing.text);
         float width=Mathf.Max(210f,verdict.GetPreferredValues(grade).x+8f);
@@ -403,6 +403,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
                 verdictRoots[i].gameObject.SetActive(false);
                 continue;
             }
+            if(timings[i]!=null)timings[i].gameObject.SetActive(SaveManager.FastLateDisplayEnabled&&!string.IsNullOrEmpty(timings[i].text));
             ApplyVerdictFrame(i,Mathf.Max(0f,elapsed));
         }
     }

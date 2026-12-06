@@ -17,6 +17,7 @@ esc를 누르면 돌아갑니다.	Press esc to go back.	escを押すと戻りま
 노트 속도	Note speed	ノーツ速度
 판정 타이밍 조정	Timing offset	判定調整
 판정 효과 표시	Judgment effects	判定エフェクト
+FAST/LATE 표시	FAST/LATE display	FAST/LATE表示
 레인 타격 표시	Judgment effects	判定エフェクト
 화면 밝기	Brightness	画面の明るさ
 콤보 불투명도	Combo opacity	コンボ表示の濃さ

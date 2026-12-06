@@ -118,6 +118,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     [SerializeField] private Image[] rowRankBadges;
     [SerializeField] private Image bestRankBadge;
     private RuruOriginalUITheme rankTheme;
+    private sealed class RankAuraState { public Image image; public Material material; public int score; }
+    private readonly Dictionary<Image,RankAuraState> recordAuras=new Dictionary<Image,RankAuraState>();
     [SerializeField] private RectTransform previewMeter;
     [SerializeField] private Color deckNormalColor = new Color32(38,31,49,85);
     [SerializeField] private Color deckSelectedColor = new Color32(252,234,226,255);
@@ -1235,6 +1237,63 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         return SaveManager.Instance!=null?SaveManager.Instance.GetBestScore(chart.data.songId):0;
     }
 
+    private void UpdateRecordAura(Image frame,int best)
+    {
+        if(frame==null)return;
+        recordAuras.TryGetValue(frame,out var aura);
+        if(best<950000||frame.sprite==null)
+        {
+            if(aura!=null){aura.score=0;aura.image.enabled=false;}
+            return;
+        }
+        if(aura==null)
+        {
+            var baseMaterial=Resources.Load<Material>("RuruArt/UI/RankSticker");
+            var shader=baseMaterial!=null?baseMaterial.shader:Shader.Find("Ruru/UI/RankSticker");
+            if(shader==null)return;
+            var image=SongSelectAuthoredArt.Layer(frame.transform,"RankRecordAura",frame.sprite,
+                new Vector2(-.06f,-.06f),new Vector2(1.06f,1.06f));
+            image.transform.SetAsFirstSibling();
+            image.raycastTarget=false;
+            image.preserveAspect=false;
+            var material=new Material(shader);
+            material.SetFloat("_AuraMode",1);
+            image.material=material;
+            aura=new RankAuraState{image=image,material=material};
+            recordAuras.Add(frame,aura);
+        }
+        aura.score=best;
+        aura.image.sprite=frame.sprite;
+        aura.image.enabled=true;
+        aura.image.color=Color.white;
+        aura.material.SetVector("_SpriteUV",UnityEngine.Sprites.DataUtility.GetOuterUV(frame.sprite));
+        ApplyRecordAura(aura);
+    }
+
+    private static void ApplyRecordAura(RankAuraState aura)
+    {
+        if(aura==null||aura.score<950000||aura.image==null||!aura.image.gameObject.activeInHierarchy)return;
+        bool motion=RuruMenuMotion.Effects;
+        float time=motion?Time.unscaledTime:0f;
+        var color=MouseModeResultFlow.ScoreTierColor(aura.score);
+        if(aura.score>=1000000&&motion)
+            color=Color.Lerp(color,new Color32(169,232,213,255),.22f+.20f*Mathf.Sin(time*1.65f));
+        aura.material.SetColor("_AuraTint",color);
+        aura.material.SetFloat("_AuraEnergy",motion?.94f:.76f);
+        aura.material.SetFloat("_AuraMotion",motion?1f:0f);
+        aura.material.SetFloat("_AuraPhase",time*2f);
+    }
+
+    private void OnDestroy()
+    {
+        foreach(var aura in recordAuras.Values)
+        {
+            if(aura.material==null)continue;
+            if(Application.isPlaying)Destroy(aura.material);else DestroyImmediate(aura.material);
+        }
+        recordAuras.Clear();
+    }
+
     private void SetRankBadge(Image badge, MouseModeChartAsset chart)
     {
         if(badge==null)return;
@@ -1500,6 +1559,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                 if(cartridgeCovers!=null&&slot<cartridgeCovers.Length)cartridgeCovers[slot].sprite=cover;
                 float light=slot==2?1f:Mathf.Abs(slot-2)==1?.82f:.63f;
                 authoredRowArt[slot].color=new Color(light,light,light,1);authoredRowFrames[slot].color=new Color(light,light,light,1);
+                UpdateRecordAura(authoredRowFrames[slot],entry!=null?DisplayBestScore(entry.charts[0]):0);
             }
             if(authoredRowMarkers[slot]!=null)authoredRowMarkers[slot].enabled=valid;
         }
@@ -1592,7 +1652,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                         authoredRowArt[slot].enabled=cover!=null;
                         authoredRowFrames[slot].sprite=current&&authoredSelectedFrame!=null?
                             authoredSelectedFrame:authoredNormalFrame;
+                        UpdateRecordAura(authoredRowFrames[slot],valid?DisplayBestScore(entry.charts[0]):0);
                     }
+                    else UpdateRecordAura(cartridgeCovers[slot],valid?DisplayBestScore(entry.charts[0]):0);
                 }
             }
             else if (slot < trackRowBackgrounds.Length &&
@@ -1763,15 +1825,19 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             // The centered jacket already displays the selected song rank.
             if(bestRankBadge!=null){bestRankBadge.enabled=false;bestRankBadge.gameObject.SetActive(false);}
         }
-        else SetRankBadge(bestRankBadge,chart);
+        else
+        {
+            SetRankBadge(bestRankBadge,chart);
+            UpdateRecordAura(jacketImage,DisplayBestScore(chart));
+        }
         if(bestRecord==null)return;
         int best=DisplayBestScore(chart);
         bestRecord.gameObject.SetActive(best>=600000);
         bestRecord.text=CarouselActive?FormatCarouselBestRecord(best):
             (best>=600000?"BEST  "+MouseModeResultFlow.FormatScoreDisplay(best):"");
         if(CarouselActive)
-            SetSoftTextLight(bestRecord,best==1000000?
-                new Color32(243,209,140,125):new Color32(192,172,229,85),
+            SetSoftTextLight(bestRecord,best>=1000000?
+                new Color32(192,172,229,125):best>=950000?new Color32(243,209,140,125):new Color32(192,172,229,85),
                 best>=600000&&RuruMenuMotion.Effects);
     }
 
@@ -1779,7 +1845,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         if(best<600000)return "";
         string digits=MouseModeResultFlow.FormatScoreDisplay(best);
-        if(best==1000000)digits="<color=#F3D18C>"+digits+"</color>";
+        if(best>=1000000)digits="<color=#C0ACE5>"+digits+"</color>";
+        else if(best>=950000)digits="<color=#F3D18C>"+digits+"</color>";
         return "<size=65%>BEST</size>  "+digits;
     }
 
@@ -1931,6 +1998,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     private void Update()
     {
+        foreach(var aura in recordAuras.Values)ApplyRecordAura(aura);
         if(CarouselActive){RefreshBackHeaderGeometry();if(carouselMotion<1)TickCarousel(Time.unscaledDeltaTime);}
         if(carouselStoryAlert!=null&&carouselStoryAlert.gameObject.activeInHierarchy)
         {

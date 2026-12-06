@@ -97,10 +97,11 @@ public sealed class RuruEditorQARunner : MonoBehaviour
                 return true;
             case 2: return true;
             case 3: score=1000000;return true;
-            case 4: score=950000;return true;
+            case 4: score=925000;return true;
             case 5: score=850000;return true;
             case 6: score=750000;return true;
             case 7: score=650000;return true;
+            case 8: score=975000;return true;
             default: return false;
         }
     }
@@ -186,7 +187,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             if(previous!=null)previous.ExitGameplay();
             Time.timeScale=1f;AudioListener.pause=false;
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
-            int previewMode=scene=="SongSelectScene"?Mathf.Clamp(r.songRankPreview,0,7):0;
+            int previewMode=scene=="SongSelectScene"?Mathf.Clamp(r.songRankPreview,0,8):0;
             // Set before any scene Awake; no dependency on a runner instance.
             SessionState.SetInt(SongRankPreviewKey,previewMode);
             bool storyPreview=r.mode=="storyLibrary"||r.mode=="songs";
