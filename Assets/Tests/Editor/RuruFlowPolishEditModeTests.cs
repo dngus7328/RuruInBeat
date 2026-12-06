@@ -14,6 +14,38 @@ public sealed class RuruFlowPolishEditModeTests
         return type;
     }
 
+    [TestCase("08_Jacket_Selected")]
+    [TestCase("09_Jacket_Normal")]
+    public void RankAuraUsesPaddedOriginalAlphaDistanceSprite(string frameName)
+    {
+        var type=RuntimeType("SongSelectMenuUI");
+        var sprite=(Sprite)type.GetMethod("RecordAuraDistanceSprite").Invoke(null,new object[]{frameName});
+        Assert.IsNotNull(sprite);
+        Assert.AreEqual(480f,sprite.rect.width);
+        Assert.AreEqual(480f,sprite.rect.height);
+        Assert.AreEqual(Vector4.zero,UnityEngine.Sprites.DataUtility.GetPadding(sprite));
+        var importer=(UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(UnityEditor.AssetDatabase.GetAssetPath(sprite));
+        Assert.IsNotNull(importer);
+        Assert.IsFalse(importer.sRGBTexture);
+        Assert.AreEqual(UnityEditor.TextureImporterCompression.Uncompressed,importer.textureCompression);
+    }
+
+    [TestCase(975000,"975,000")]
+    [TestCase(1000000,"1,000,000")]
+    public void BestRecordUsesSingleHueGradientRatherThanInlineColor(int score,string digits)
+    {
+        var type=RuntimeType("SongSelectMenuUI");
+        var format=(string)type.GetMethod("FormatCarouselBestRecord").Invoke(null,new object[]{score});
+        StringAssert.Contains(digits,format);
+        StringAssert.DoesNotContain("<color",format);
+        var gradient=type.GetMethod("BestRecordGradientColor");
+        Color top=(Color)gradient.Invoke(null,new object[]{score,true});
+        Color bottom=(Color)gradient.Invoke(null,new object[]{score,false});
+        Assert.Greater(top.grayscale,bottom.grayscale);
+        if(score==1000000){Assert.Greater(top.b,top.r);Assert.Greater(bottom.b,bottom.r);}
+        else{Assert.Greater(top.r,top.g);Assert.Greater(bottom.r,bottom.g);Assert.Greater(bottom.g,bottom.b);}
+    }
+
     [TestCase(0f,1f)]
     [TestCase(.16f,1f)]
     [TestCase(.34f,.5f)]
