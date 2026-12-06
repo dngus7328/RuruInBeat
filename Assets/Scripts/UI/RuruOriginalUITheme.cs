@@ -76,6 +76,64 @@ public sealed class RuruOriginalUITheme : ScriptableObject
 /// Each independent sprite is nine-sliced; text and button states stay live.</summary>
 public static class RuruConsoleUI
 {
+    // Story library is the approved visual reference for every back control.
+    public const float StoryBackWidth=172f, StoryBackHeight=102f;
+    public const float StoryBackX=16f, StoryBackY=10f;
+    public static void ApplyStoryBackArtwork(Button button)
+    {
+        var face=button!=null?button.targetGraphic as Image:null;
+        if(face==null)return;
+        var plate=Resources.Load<Sprite>("RuruArt/UI/Story/Common/C02_BackButton");
+        var arrowSprite=Resources.Load<Sprite>("RuruArt/UI/Story/Common/C03_BackArrow");
+        if(plate==null||arrowSprite==null)
+        {
+            Debug.LogError("[BackButton] Missing approved story back artwork.");
+            return;
+        }
+        face.sprite=plate;face.overrideSprite=null;face.type=Image.Type.Simple;
+        face.material=null;face.preserveAspect=false;face.color=Color.white;
+        face.raycastTarget=true;face.raycastPadding=Vector4.zero;
+        if(face.transform!=button.transform && face.transform.parent==button.transform)
+        {
+            var r=face.rectTransform;
+            r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;
+            r.offsetMin=r.offsetMax=Vector2.zero;
+            r.localScale=Vector3.one;r.localRotation=Quaternion.identity;
+        }
+        var arrow=button.transform.Find("Arrow")?.GetComponent<Image>();
+        if(arrow==null)arrow=Strip(button.transform,"Arrow",.27f,.24f,.73f,.76f,Color.white);
+        arrow.sprite=arrowSprite;arrow.overrideSprite=null;arrow.type=Image.Type.Simple;
+        arrow.material=null;arrow.color=Color.white;arrow.preserveAspect=true;arrow.raycastTarget=false;
+        var rt=arrow.rectTransform;
+        rt.anchorMin=new Vector2(.27f,.24f);rt.anchorMax=new Vector2(.73f,.76f);
+        rt.offsetMin=rt.offsetMax=Vector2.zero;
+        rt.localScale=Vector3.one;rt.localRotation=Quaternion.identity;
+        arrow.transform.SetAsLastSibling();
+        RuruSettingsButtonFeedback.Attach(button);
+    }
+
+    // Same fitted 16:9 reference geometry, even when the parent is a full
+    // window rather than the story library's fitted stage.
+    public static Rect StoryReferenceRect(Vector2 parentSize,Rect pixels)
+    {
+        if(parentSize.x<=0f||parentSize.y<=0f)return pixels;
+        float scale=Mathf.Min(parentSize.x/1920f,parentSize.y/1080f);
+        Vector2 origin=(parentSize-new Vector2(1920f,1080f)*scale)*.5f;
+        return new Rect(origin+pixels.position*scale,pixels.size*scale);
+    }
+
+    public static void StyleActionCaption(TMP_Text label,float maximum,bool wrap=false)
+    {
+        if(label==null)return;
+        var font=Font();
+        if(font!=null){label.font=font;label.fontSharedMaterial=font.material;EnsureGlyphs(font,label.text);}
+        label.fontStyle=FontStyles.Bold;label.fontWeight=FontWeight.Regular;
+        label.alignment=TextAlignmentOptions.Midline;
+        label.characterSpacing=0f;label.wordSpacing=0f;label.margin=Vector4.zero;
+        label.enableAutoSizing=true;label.fontSizeMin=16f;label.fontSizeMax=maximum;label.fontSize=maximum;
+        label.enableWordWrapping=wrap;label.overflowMode=TextOverflowModes.Truncate;label.raycastTarget=false;
+    }
+
     public static readonly Color Ink = new Color32(36, 29, 52, 255);
     public static readonly Color Paper = new Color32(241, 235, 249, 255);
     public static readonly Color Muted = new Color32(191, 180, 211, 255);
@@ -924,8 +982,7 @@ public sealed class RuruDialogueTools
             var shortcut=button.transform.Find("ShortcutKey");if(shortcut!=null)shortcut.gameObject.SetActive(false);
             var caption=button.GetComponentInChildren<TMP_Text>();
             SetToolbarRect(caption.rectTransform,.12f,.12f,.84f,.88f);
-            caption.alignment=TextAlignmentOptions.Center;caption.fontSizeMax=28;
-            caption.fontSizeMin=18;caption.enableWordWrapping=true;
+            RuruConsoleUI.StyleActionCaption(caption,28f,true);
         }
         skipConfirm.SetActive(false);
         mask=RuruConsoleUI.Strip(stage,"StoryCutMask",0,0,1,1,Color.clear);

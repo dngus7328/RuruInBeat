@@ -1231,7 +1231,7 @@ public sealed class MouseTutorialController : MonoBehaviour
         guideWasVisibleBeforeSkip=guideRoot!=null&&guideRoot.activeSelf;
         if(guideRoot!=null)guideRoot.SetActive(false);
         pinoController.SetPauseCoveredByConfirmation(true);
-        practiceSkipConfirm.SetActive(true);
+        RuruMenuFade.Open(practiceSkipConfirm);
         practiceSkipConfirm.transform.SetAsLastSibling();
         practiceSkipIndex=1;
         RuruDialogueTools.ShowKeyboardChoice(practiceSkipButtons,practiceSkipIndex);
@@ -1240,17 +1240,18 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private void ClosePracticeSkip()
     {
-        if(practiceSkipConfirm==null||!practiceSkipConfirm.activeSelf||!practiceSkipGate.TryAccept(.25f))return;
-        practiceSkipConfirm.SetActive(false);
-        if(pinoController!=null)pinoController.SetPauseCoveredByConfirmation(false);
-        if(guideRoot!=null)guideRoot.SetActive(guideWasVisibleBeforeSkip);
-        if(movementPreludeActive) pinoController.SetTutorialFreeMovement(true);
-        skipInputFrame=Time.frameCount;
+        if(practiceSkipConfirm==null||!practiceSkipConfirm.activeSelf||RuruMenuFade.IsClosing(practiceSkipConfirm)||!practiceSkipGate.TryAccept(.25f))return;
+        RuruMenuFade.Close(practiceSkipConfirm,()=>{
+            if(pinoController!=null)pinoController.SetPauseCoveredByConfirmation(false);
+            if(guideRoot!=null)guideRoot.SetActive(guideWasVisibleBeforeSkip);
+            if(movementPreludeActive) pinoController.SetTutorialFreeMovement(true);
+            skipInputFrame=Time.frameCount;
+        });
     }
 
     private void ConfirmPracticeSkip()
     {
-        if(practiceSkipConfirm==null||!practiceSkipConfirm.activeSelf||!practiceSkipGate.TryAccept(.25f))return;
+        if(practiceSkipConfirm==null||!practiceSkipConfirm.activeSelf||RuruMenuFade.IsClosing(practiceSkipConfirm)||!practiceSkipGate.TryAccept(.25f))return;
         SkipEntireTutorial();
     }
 

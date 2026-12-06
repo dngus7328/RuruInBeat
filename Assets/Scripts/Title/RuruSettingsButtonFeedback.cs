@@ -11,6 +11,7 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
 {
     private Button button;
     private Image face;
+    private TMPro.TMP_Text[] actionCaptions;
     private bool hover,pressed;
     private float submitUntil;
     private bool keyboardSelected,persistentSelected;
@@ -68,6 +69,7 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
         if(feedback==null)feedback=button.gameObject.AddComponent<RuruSettingsButtonFeedback>();
         feedback.button=button;
         feedback.face=image;
+        feedback.actionCaptions=null;
         // Old sprites used large transparent margins. Their serialized raycast
         // inset must not survive when the supplied compact face is installed.
         image.raycastPadding=Vector4.zero;
@@ -121,6 +123,24 @@ public sealed class RuruSettingsButtonFeedback : MonoBehaviour,
             var visible=face.overrideSprite!=null?face.overrideSprite:face.sprite;
             Color color=RuruStoryLibraryUI.EpisodeRowTint(visible.name);
             if(face.color!=color)face.color=color;
+        }
+        var visibleFace=face.overrideSprite!=null?face.overrideSprite:face.sprite;
+        if(visibleFace!=null&&(visibleFace.name.StartsWith("02_Action_")||visibleFace.name.StartsWith("C04_Action_")))
+        {
+            // The actual normal/selected/pressed PNGs have cream or pink
+            // faces. Dark ink has stronger contrast than white on them.
+            if(face.color!=Color.white)face.color=Color.white;
+            if(actionCaptions==null||actionCaptions.Length==0)actionCaptions=button.GetComponentsInChildren<TMPro.TMP_Text>(true);
+            var shortcut=button.transform.Find("ShortcutKey");
+            foreach(var label in actionCaptions)
+            {
+                if(label==null)continue;
+                // ShortcutKey is the dark keycap Image; its TMP child is named Key.
+                // Keep its authored light foreground in every button state.
+                bool isShortcut=shortcut!=null&&label.transform.IsChildOf(shortcut);
+                Color desired=isShortcut?(Color)new Color32(235,223,249,255):RuruConsoleUI.Ink;
+                if(label.color!=desired)label.color=desired;
+            }
         }
         if(StateSprite(face.sprite,"Normal")!=null)
         {

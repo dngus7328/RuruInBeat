@@ -57,6 +57,59 @@ public sealed class TitleButtonSpriteEditModeTests
     }
 
     [Test]
+    public void TitleFrameAssetAndSceneReferenceArePresentAndBehindMenu()
+    {
+        const string path="Assets/Scene/TitleScene.unity";
+        var sprite=Resources.Load<Sprite>("RuruArt/UI/Ruru_Title_Frame");
+        Assert.NotNull(sprite,"Title frame must be included in the player.");
+        Assert.AreEqual(1920f,sprite.rect.width);
+        Assert.AreEqual(1080f,sprite.rect.height);
+        var scene=SceneManager.GetSceneByPath(path);
+        bool opened=!scene.isLoaded;
+        if(opened)scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Additive);
+        try
+        {
+            var root=scene.GetRootGameObjects().Single(x=>x.name=="Canvas").transform;
+            var frame=root.Find("TitleFrame");
+            Assert.NotNull(frame,"Title scene must deserialize its frame.");
+            var imageType=Type.GetType("UnityEngine.UI.Image, UnityEngine.UI");
+            var image=frame.GetComponent(imageType);
+            Assert.NotNull(image);
+            Assert.AreSame(sprite,imageType.GetProperty("sprite").GetValue(image));
+            Assert.IsFalse((bool)imageType.GetProperty("raycastTarget").GetValue(image));
+            Assert.IsTrue(frame.gameObject.activeSelf);
+            Assert.Less(root.Find("Background").GetSiblingIndex(),frame.GetSiblingIndex());
+            Assert.Less(frame.GetSiblingIndex(),root.Find("Logo").GetSiblingIndex());
+            Assert.Less(frame.GetSiblingIndex(),root.Find("MenuRoot").GetSiblingIndex());
+        }
+        finally{if(opened)EditorSceneManager.CloseScene(scene,true);}
+    }
+
+    [Test]
+    public void TitleFrameRuntimeBindingRecoversMissingLayerWithoutChangingLogo()
+    {
+        var root=new GameObject("FrameTest",typeof(RectTransform));
+        try
+        {
+            var background=new GameObject("Background",typeof(RectTransform));
+            background.transform.SetParent(root.transform,false);
+            var logo=new GameObject("Logo",typeof(RectTransform)).GetComponent<RectTransform>();
+            logo.SetParent(root.transform,false);
+            logo.anchoredPosition=new Vector2(590,284);logo.sizeDelta=new Vector2(630,360);
+            var type=Type.GetType("TitleIntroAnimation, Assembly-CSharp");
+            var ensure=type.GetMethod("EnsureTitleFrame");
+            var first=(Component)ensure.Invoke(null,new object[]{logo});
+            var second=(Component)ensure.Invoke(null,new object[]{logo});
+            Assert.AreSame(first,second);
+            Assert.AreEqual(3,root.transform.childCount);
+            Assert.AreEqual(1,first.transform.GetSiblingIndex());
+            Assert.AreEqual(new Vector2(590,284),logo.anchoredPosition);
+            Assert.AreEqual(new Vector2(630,360),logo.sizeDelta);
+        }
+        finally{UnityEngine.Object.DestroyImmediate(root);}
+    }
+
+    [Test]
     public void LogoFloatIsCenteredBoundedAndPeriodic()
     {
         Type type=Type.GetType("TitleIntroAnimation, Assembly-CSharp");
@@ -347,7 +400,7 @@ public sealed class TitleButtonSpriteEditModeTests
                 if(i==0)continue;
                 var upper=(RectTransform)ordered[i-1].transform;
                 var lower=(RectTransform)ordered[i].transform;
-                Assert.GreaterOrEqual(upper.anchoredPosition.y-lower.anchoredPosition.y,176f);
+                Assert.GreaterOrEqual(upper.anchoredPosition.y-lower.anchoredPosition.y,156f);
                 Assert.Greater(upper.anchoredPosition.y-upper.rect.height*.5f,
                     lower.anchoredPosition.y+lower.rect.height*.5f);
             }

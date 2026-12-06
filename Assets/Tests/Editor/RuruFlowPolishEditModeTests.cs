@@ -14,6 +14,81 @@ public sealed class RuruFlowPolishEditModeTests
         return type;
     }
 
+    [TestCase(0f,1f)]
+    [TestCase(.16f,1f)]
+    [TestCase(.34f,.5f)]
+    [TestCase(.52f,0f)]
+    [TestCase(2f,0f)]
+    public void CompletedSettingsPracticeFadesSmoothly(float elapsed,float expected)
+    {
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("CompletionOpacity");
+        Assert.AreEqual(expected,(float)method.Invoke(null,new object[]{elapsed}),.001f);
+    }
+
+    [Test]
+    public void SettingsPracticeReferencePcmAndNotesShareExactSampleGrid()
+    {
+        var type=RuntimeType("RuruSettingsPlayPreview");
+        int rate=(int)type.GetField("PracticeSampleRate").GetRawConstantValue();
+        float period=(float)type.GetField("PracticePeriod").GetRawConstantValue();
+        var pcm=(float[])type.GetMethod("BuildReferenceSamples").Invoke(null,null);
+        Assert.AreEqual(48000,rate);
+        Assert.AreEqual(5f,period);
+        Assert.AreEqual(rate*5,pcm.Length);
+        var beatTime=type.GetMethod("ReferenceBeatTime");
+        var noteTime=type.GetMethod("PracticeNoteTime");
+        for(int beat=0;beat<8;beat++)
+        {
+            float seconds=(float)beatTime.Invoke(null,new object[]{beat});
+            Assert.AreEqual((beat+1)*.5f,seconds);
+            if(beat>=4)Assert.AreEqual(seconds,(float)noteTime.Invoke(null,new object[]{beat-4}));
+            int onset=Mathf.RoundToInt(seconds*rate);
+            Assert.AreEqual(0f,pcm[onset-1]);
+            Assert.AreEqual(0f,pcm[onset]);
+            float peak=0f;
+            for(int k=1;k<rate/100;k++)peak=Mathf.Max(peak,Mathf.Abs(pcm[onset+k]));
+            Assert.Greater(peak,.1f);
+            Assert.Less(peak,1f);
+            for(int k=rate*12/100;k<rate/2;k++)Assert.AreEqual(0f,pcm[onset+k]);
+        }
+        Assert.AreEqual(0f,pcm[pcm.Length-1]);
+        // Target and count-in timbres must not be the same waveform.
+        Assert.AreNotEqual(pcm[rate/2+40],pcm[rate*5/2+40]);
+    }
+
+    [TestCase(0f,1f,0f)]
+    [TestCase(1f,0f,0f)]
+    [TestCase(.5f,.5f,.1375f)]
+    [TestCase(1f,1f,.55f)]
+    public void SettingsPracticeReferenceRespectsMasterAndEffects(float master,float effects,float expected)
+    {
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("ReferenceGain");
+        Assert.AreEqual(expected,(float)method.Invoke(null,new object[]{master,effects}),.0001f);
+    }
+
+    [TestCase(2.90f,false,true,true,0)]
+    [TestCase(3.40f,true,true,true,1)]
+    [TestCase(3.40f,false,true,true,-1)]
+    [TestCase(2.90f,false,false,true,-1)]
+    [TestCase(3.40f,true,true,false,-1)]
+    [TestCase(3.02f,false,true,true,0)]
+    [TestCase(3.04f,false,true,true,-1)]
+    public void SettingsPracticeSelectsMatchingTapByTimeNotPointerPosition(float time,bool right,bool first,bool second,int expected)
+    {
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("FindTapIndex");
+        Assert.IsNotNull(method);
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{time,right,new[]{2.9f,3.4f},new[]{false,true},new[]{first,second},.13f}));
+    }
+
+    [Test]
+    public void SettingsPracticeHasSharedProductionNoteBodyAndTextureFactories()
+    {
+        var player=RuntimeType("LuluInBeat.MouseMode.ChartSystem.MouseModeChartPlayer");
+        Assert.NotNull(player.GetMethod("CreateNoteBody"));
+        Assert.NotNull(player.GetMethod("MakeTexture"));
+        Assert.NotNull(player.GetMethod("MakeApproachTexture"));
+    }
+
     [Test]
     public void ReturningFromGameplayPreservesLastBrowsedChart()
     {
@@ -347,6 +422,44 @@ public sealed class RuruFlowPolishEditModeTests
         var method=RuntimeType("SongSelectBrowseUI").GetMethod("SearchLabelNeedsRefresh");
         Assert.IsNotNull(method);
         Assert.AreEqual(expected,method.Invoke(null,new object[]{before,composingBefore,after,composingAfter}));
+    }
+
+    [TestCase("","솜",1,"솜")]
+    [TestCase("솜","결",2,"솜결")]
+    [TestCase("","か",1,"か")]
+    [TestCase("","仮名",2,"仮名")]
+    [TestCase("","你",1,"你")]
+    [TestCase("Beat","",4,"Beat")]
+    [TestCase("Beat","박",3,"Be박at")]
+    [TestCase("솜결","",2,"솜결")]
+    [TestCase("Beat","a",0,"aBeat")]
+    [TestCase("A😀B","한",3,"A한😀B")]
+    public void SongSearchUsesVisibleUncommittedText(string committed,string composing,int anchor,string expected)
+    {
+        var method=RuntimeType("SongSelectBrowseUI").GetMethod("ComposeLiveSearchQuery");
+        Assert.IsNotNull(method);
+        Assert.AreEqual(expected,method.Invoke(null,new object[]{committed,composing,anchor}));
+    }
+
+    [TestCase(1920f,1080f,16f,10f,172f,102f)]
+    [TestCase(1280f,720f,10.666667f,6.666667f,114.666667f,68f)]
+    [TestCase(2560f,1440f,21.333333f,13.333333f,229.333333f,136f)]
+    [TestCase(2560f,1080f,336f,10f,172f,102f)]
+    [TestCase(1024f,768f,8.533333f,101.333333f,91.733333f,54.4f)]
+    public void StoryBackGeometryUsesIdenticalFittedStage(float width,float height,float x,float y,float w,float h)
+    {
+        var type=RuntimeType("RuruConsoleUI");
+        float bx=(float)type.GetField("StoryBackX").GetRawConstantValue();
+        float by=(float)type.GetField("StoryBackY").GetRawConstantValue();
+        float bw=(float)type.GetField("StoryBackWidth").GetRawConstantValue();
+        float bh=(float)type.GetField("StoryBackHeight").GetRawConstantValue();
+        var method=type.GetMethod("StoryReferenceRect");
+        Assert.IsNotNull(method);
+        var rect=(Rect)method.Invoke(null,new object[]{new Vector2(width,height),new Rect(bx,by,bw,bh)});
+        Assert.AreEqual(x,rect.x,.001f);
+        Assert.AreEqual(y,rect.y,.001f);
+        Assert.AreEqual(w,rect.width,.001f);
+        Assert.AreEqual(h,rect.height,.001f);
     }
 
     [TestCase(20f,20f,.18f)]

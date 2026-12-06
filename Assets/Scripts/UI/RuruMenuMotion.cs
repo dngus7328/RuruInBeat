@@ -81,14 +81,16 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
     private void ClickPulse()
     {
         if(!isActiveAndEnabled||!Effects)return;
-        pulse=.105f;
+        pulse=.23f;
+        compression=Mathf.Max(compression,.45f);
+        if(mesh!=null)mesh.SetDirty();
     }
     public void OnPointerEnter(PointerEventData e){hover=true;}
     public void OnPointerExit(PointerEventData e){hover=pressed=false;}
     public void OnPointerDown(PointerEventData e)
     {
         if(e.button==PointerEventData.InputButton.Left && button!=null && button.IsInteractable())
-            pressed=true;
+            {pressed=true;if(Effects){compression=Mathf.Max(compression,.45f);if(mesh!=null)mesh.SetDirty();}}
     }
     public void OnPointerUp(PointerEventData e)
     {
@@ -114,10 +116,10 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
         bool focus=enabledNow&&(hover||keyboardChoice||
             (button.navigation.mode!=Navigation.Mode.None&&EventSystem.current!=null&&
              EventSystem.current.currentSelectedGameObject==gameObject));
-        bool activePress=enabledNow&&(pressed||pulse>.065f);
+        bool activePress=enabledNow&&(pressed||pulse>.16f);
         float oldCompression=compression, oldHighlight=highlight;
-        compression=effects?Follow(compression,activePress?1f:0f,dt,activePress?.055f:.105f):0f;
-        highlight=effects?Follow(highlight,accepted||focus||pulse>0f&&enabledNow?1f:0f,dt,.085f):0f;
+        compression=effects?Follow(compression,activePress?1f:0f,dt,activePress?.075f:.20f):0f;
+        highlight=effects?Follow(highlight,accepted||focus||pulse>0f&&enabledNow?1f:0f,dt,.16f):0f;
         pulse=Mathf.Max(0f,pulse-dt);
         if(mesh!=null&&(oldCompression!=compression||oldHighlight!=highlight))mesh.SetDirty();
         if(hasCaption&&caption!=null)
@@ -125,7 +127,7 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
             // Only the non-raycast caption, not its button/hit rectangle.
             // Respect any externally authored scale update.
             if(caption.localScale!=captionApplied)captionRest=caption.localScale;
-            captionApplied=captionRest*(1f-.025f*compression);
+            captionApplied=captionRest;
             caption.localScale=captionApplied;
         }
     }
@@ -138,7 +140,8 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
             return feedback!=null&&feedback.HoldsSelectedAppearance;
         }
     }
-    internal Vector2 FaceScale => HoldsSelectedFace?Vector2.one:new Vector2(1f-.012f*compression,1f-.045f*compression);
+    // The common hover mesh owns compression for the whole button now.
+    internal Vector2 FaceScale => Vector2.one;
     internal float FaceBrightness => HoldsSelectedFace?1f:button!=null&&button.transition==Selectable.Transition.None
         ? 1f+.07f*highlight-.09f*compression : 1f+.035f*highlight;
 

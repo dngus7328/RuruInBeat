@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class TitleIntroAnimation : MonoBehaviour
 {
@@ -27,7 +28,7 @@ public class TitleIntroAnimation : MonoBehaviour
 
     [Header("Title menu layout (reference canvas pixels)")]
     [SerializeField, Min(0f)] private float menuTopGapAdjustment = 0f;
-    [SerializeField, Min(1f)] private float menuRowSpacing = 176f;
+    [SerializeField, Min(1f)] private float menuRowSpacing = 156f;
 
     [Header("ÀÔ·Â")]
     [SerializeField] private TitleMenuController menuController;
@@ -41,8 +42,49 @@ public class TitleIntroAnimation : MonoBehaviour
     private Vector2 settingsTargetPosition;
     private Vector2 exitTargetPosition;
 
+    // Restore the supplied frame in both the authored and older local scene.
+    public static Image EnsureTitleFrame(RectTransform logo)
+    {
+        if(logo==null||logo.parent==null)return null;
+        var parent=logo.parent;
+        var background=parent.Find("Background");
+        if(background==null)return null;
+        var frame=parent.Find("TitleFrame");
+        var image=frame!=null?frame.GetComponent<Image>():null;
+        var sprite=Resources.Load<Sprite>("RuruArt/UI/Ruru_Title_Frame");
+        if(sprite==null)
+        {
+            if(image!=null&&image.sprite==null)image.enabled=false;
+            Debug.LogError("[TitleFrame] Missing RuruArt/UI/Ruru_Title_Frame sprite.");
+            return image;
+        }
+        if(frame==null)
+        {
+            var go=new GameObject("TitleFrame",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));
+            go.layer=parent.gameObject.layer;
+            go.transform.SetParent(parent,false);
+            frame=go.transform;
+        }
+        image=frame.GetComponent<Image>();
+        if(image==null)image=frame.gameObject.AddComponent<Image>();
+        var rt=image.rectTransform;
+        rt.anchorMin=Vector2.zero;rt.anchorMax=Vector2.one;
+        rt.pivot=new Vector2(.5f,.5f);
+        rt.offsetMin=rt.offsetMax=Vector2.zero;
+        rt.localRotation=Quaternion.identity;rt.localScale=Vector3.one;
+        image.sprite=sprite;image.overrideSprite=null;
+        image.type=Image.Type.Simple;image.preserveAspect=false;
+        image.material=null;image.color=Color.white;image.raycastTarget=false;
+        image.canvasRenderer.SetAlpha(1f);
+        image.enabled=true;frame.gameObject.SetActive(true);
+        int bgIndex=background.GetSiblingIndex();
+        frame.SetSiblingIndex(frame.GetSiblingIndex()<bgIndex?bgIndex:bgIndex+1);
+        return image;
+    }
+
     private void Awake()
     {
+        EnsureTitleFrame(logoRect);
         logoTargetPosition = logoRect.anchoredPosition;
         startTargetPosition = startRect.anchoredPosition;
         settingsTargetPosition = settingsRect.anchoredPosition;
@@ -57,7 +99,7 @@ public class TitleIntroAnimation : MonoBehaviour
             startTargetPosition.y -= menuTopGapAdjustment;
             // Keep enough space for the active plate, its upper-right burst,
             // and the next row's hitbox even in an older serialized scene.
-            float spacing = Mathf.Max(176f, menuRowSpacing);
+            float spacing = Mathf.Max(156f, menuRowSpacing);
             settingsTargetPosition.y = startTargetPosition.y - spacing;
             exitTargetPosition.y = settingsTargetPosition.y - spacing;
         }

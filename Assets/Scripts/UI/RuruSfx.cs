@@ -41,6 +41,7 @@ public sealed class RuruSfx : MonoBehaviour
     private AudioClip[] playable;
     private float[] last;
     private int lastBombFrame=-1;
+    private float nextButtonDiscovery;
     private readonly HashSet<Button> bound=new HashSet<Button>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -342,6 +343,12 @@ public sealed class RuruSfx : MonoBehaviour
     }
     private void Update()
     {
+        if(Time.unscaledTime>=nextButtonDiscovery)
+        {
+            nextButtonDiscovery=Time.unscaledTime+.25f;
+            foreach(var selectable in Selectable.allSelectablesArray)
+                if(selectable is Button button&&button.GetComponent<RuruButtonHoverZoom>()==null)Attach(button);
+        }
         if(voices==null)return;
         for(int i=0;i<voices.Length;i++)
         {

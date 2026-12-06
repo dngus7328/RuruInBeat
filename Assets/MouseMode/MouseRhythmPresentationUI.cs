@@ -45,6 +45,16 @@ namespace LuluInBeat.MouseMode.ChartSystem
         [SerializeField, Range(0f, 3f)]
         private float judgementLetterSpacing = 0.8f;
 
+        // Current Mouse.unity and Tutorial.unity authored reference values.
+        // The gameplay instance still honours all of its serialized overrides.
+        public const float ReferenceJudgementFontSize = 40.3f;
+        public const float ReferenceJudgementStartScale = 1.28f;
+        public const float ReferenceJudgementDuration = .43f;
+        public const float ReferenceJudgementLetterSpacing = .8f;
+        public const float ReferenceFeedbackLifetime = .28f;
+        public const float ReferenceNoteDiameter = 92f * 1.15f;
+        public const float ReferenceBelowNoteGap = 15f;
+
         private sealed class NoteAppearance
         {
             public int id;
@@ -247,93 +257,13 @@ namespace LuluInBeat.MouseMode.ChartSystem
             // 판정 결과와 위치는 그대로 사용한다.
             original.enabled = false;
 
-            RectTransform visual = NewRect(
-                "RhythmJudgementVisual",
-                root
-            );
-
-            visual.sizeDelta =
-                new Vector2(360f, 92f);
-
-            CanvasGroup group =
-                visual.gameObject
-                    .AddComponent<CanvasGroup>();
-
-            group.alpha = 1f;
-            group.interactable = false;
-            group.blocksRaycasts = false;
-
-            TextMeshProUGUI text =
-                visual.gameObject
-                    .AddComponent<TextMeshProUGUI>();
-
-            text.font = judgementFont != null ? judgementFont : RuruConsoleUI.Font();
-
-            text.text = result;
-            text.fontStyle = FontStyles.Bold;
-            text.fontSize = judgementFontSize;
-
-            text.enableAutoSizing = false;
-            text.enableWordWrapping = false;
-
-            text.alignment =
-                TextAlignmentOptions.Center;
-
-            text.characterSpacing =
-                judgementLetterSpacing;
-
-            text.raycastTarget = false;
-
-            // Apply verdict colors on the FIRST rendered frame.
-            // The later polish pass can override colors from its Inspector,
-            // but newly spawned judgements should never flash a flat tint.
-            Color upper;
-            Color lower;
-            GetJudgementGradient(result, out upper, out lower);
-            text.color = Color.white;
-            text.enableVertexGradient = true;
-            text.colorGradient = new VertexGradient(
-                upper, upper, lower, lower
-            );
-
-            // 두꺼운 외곽선과 이중 그림자 대신
-            // 얇고 어두운 외곽선만 적용한다.
-            text.outlineColor =
-                new Color(0.12f, 0.09f, 0.19f, 0.85f);
-
-            text.outlineWidth = 0.075f;
-
-            // The original player writes signed FAST/LATE milliseconds as a
-            // legacy Text child. Its main verdict has been replaced by TMP,
-            // so move the readout into the same animated, fading visual.
-            // This keeps the device-error text readable for the full verdict
-            // animation instead of hiding it behind the larger TMP glyphs.
             Text legacyTiming = GetChildText(root, "InputTimingError");
-            if (legacyTiming != null &&
-                !string.IsNullOrEmpty(legacyTiming.text))
-            {
-                RectTransform timingRect = NewRect(
-                    "RhythmTimingText", visual
-                );
-                timingRect.sizeDelta = new Vector2(220f, 24f);
-                timingRect.anchoredPosition = new Vector2(0f, -36f);
-
-                TextMeshProUGUI timingText =
-                    timingRect.gameObject.AddComponent<TextMeshProUGUI>();
-                timingText.font = judgementFont != null ? judgementFont : RuruConsoleUI.Font();
-                timingText.text = legacyTiming.text;
-                timingText.fontSize = 18f;
-                timingText.fontStyle = FontStyles.Normal;
-                timingText.alignment = TextAlignmentOptions.Center;
-                timingText.enableAutoSizing = false;
-                timingText.enableWordWrapping = false;
-                timingText.raycastTarget = false;
-                timingText.color = new Color(.84f, .81f, .89f, .94f);
-
-                // The source remains for the gameplay code to update its
-                // fade and destroy it with the parent feedback object.
+            string timing = legacyTiming != null ? legacyTiming.text : null;
+            CanvasGroup group;
+            RectTransform visual = CreateJudgementVisual(root, result, timing,
+                judgementFont, judgementFontSize, judgementLetterSpacing, out group);
+            if (legacyTiming != null && !string.IsNullOrEmpty(timing))
                 legacyTiming.enabled = false;
-            }
 
             judgements.Add(new JudgementAppearance
             {
@@ -344,6 +274,65 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 initialRootPosition = root.anchoredPosition,
                 time = 0f
             });
+        }
+
+        // The same final TMP renderer is used by gameplay and practice.
+        // A reserved timing line lets practice reuse its four visual objects.
+        public static RectTransform CreateJudgementVisual(RectTransform root,
+            string result, string timing, TMP_FontAsset font, float fontSize,
+            float letterSpacing, out CanvasGroup group, bool reserveTiming = false)
+        {
+            RectTransform visual = NewRect("RhythmJudgementVisual", root);
+            visual.sizeDelta = new Vector2(360f, 92f);
+            group = visual.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 1f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+
+            var text = visual.gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = font != null ? font : RuruConsoleUI.Font();
+            text.fontStyle = FontStyles.Bold;
+            text.fontSize = fontSize;
+            text.enableAutoSizing = false;
+            text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.alignment = TextAlignmentOptions.Center;
+            text.characterSpacing = letterSpacing;
+            text.raycastTarget = false;
+            text.outlineColor = new Color(.12f, .09f, .19f, .85f);
+            text.outlineWidth = .075f;
+            SetJudgementText(text, result);
+
+            if (reserveTiming || !string.IsNullOrEmpty(timing))
+            {
+                RectTransform timingRect = NewRect("RhythmTimingText", visual);
+                timingRect.sizeDelta = new Vector2(220f, 24f);
+                timingRect.anchoredPosition = new Vector2(0f, -36f);
+                var timingText = timingRect.gameObject.AddComponent<TextMeshProUGUI>();
+                timingText.font = text.font;
+                timingText.text = timing ?? string.Empty;
+                timingText.fontSize = 18f;
+                timingText.fontStyle = FontStyles.Normal;
+                timingText.alignment = TextAlignmentOptions.Center;
+                timingText.enableAutoSizing = false;
+                timingText.enableWordWrapping = false;
+                timingText.overflowMode = TextOverflowModes.Overflow;
+                timingText.raycastTarget = false;
+                timingText.color = new Color(.84f, .81f, .89f, .94f);
+                RuruConsoleUI.EnsureGlyphs(timingText.font, timingText.text);
+                timingRect.gameObject.SetActive(!string.IsNullOrEmpty(timing));
+            }
+            return visual;
+        }
+
+        public static void SetJudgementText(TMP_Text text, string result)
+        {
+            RuruConsoleUI.EnsureGlyphs(text.font, result);
+            text.text = result;
+            GetJudgementGradient(result, out Color upper, out Color lower);
+            text.color = Color.white;
+            text.enableVertexGradient = true;
+            text.colorGradient = new VertexGradient(upper, upper, lower, lower);
         }
 
         private void UpdateNotes(float dt)
@@ -416,71 +405,71 @@ namespace LuluInBeat.MouseMode.ChartSystem
 
                 fx.time += dt;
 
-                float t = fx.time;
-                float scale;
-
-                // 0~75ms: 크게 등장한 뒤 빠르게 축소.
-                if (t < 0.075f)
-                {
-                    scale = Mathf.Lerp(
-                        judgementStartScale,
-                        0.965f,
-                        EaseOutCubic(t / 0.075f)
-                    );
-                }
-                // 75~145ms: 살짝 되돌아와 원래 크기에 정착.
-                else if (t < 0.145f)
-                {
-                    scale = Mathf.Lerp(
-                        0.965f,
-                        1f,
-                        EaseOutCubic(
-                            (t - 0.075f) / 0.07f
-                        )
-                    );
-                }
-                else
-                {
-                    scale = 1f;
-                }
-
-                float holdUntil = Mathf.Max(
-                    0.16f,
-                    judgementDuration - 0.17f
-                );
-
-                float opacity;
-
-                if (t < 0.018f)
-                {
-                    opacity = EaseOutCubic(
-                        t / 0.018f
-                    );
-                }
-                else if (t < holdUntil)
-                {
-                    opacity = 1f;
-                }
-                else
-                {
-                    opacity = 1f - EaseOutCubic(
-                        (t - holdUntil) / 0.17f
-                    );
-                }
-
-                // 기존 재생기가 판정 글자를
-                // 위로 움직여도 최초 위치에 고정한다.
-                // 따라서 노트 바로 아래에서 움직이지 않는다.
-                fx.visual.anchoredPosition =
-                    fx.initialRootPosition -
-                    fx.root.anchoredPosition;
-
-                fx.visual.localScale =
-                    Vector3.one * scale;
-
-                fx.group.alpha =
-                    Mathf.Clamp01(opacity);
+                ApplyJudgementMotion(fx.visual, fx.group,
+                    fx.initialRootPosition - fx.root.anchoredPosition,
+                    fx.time, judgementStartScale, judgementDuration);
             }
+        }
+
+        // Keep the original final visual animation, including compensation
+        // for the chart player's rising parent, shared by both callers.
+        public static void ApplyJudgementMotion(RectTransform visual, CanvasGroup group,
+            Vector2 rootOffset, float t, float startScale, float duration)
+        {
+            float scale;
+
+            // 0~75ms: 크게 등장한 뒤 빠르게 축소.
+            if (t < 0.075f)
+            {
+                scale = Mathf.Lerp(
+                    startScale,
+                    0.965f,
+                    EaseOutCubic(t / 0.075f)
+                );
+            }
+            // 75~145ms: 살짝 되돌아와 원래 크기에 정착.
+            else if (t < 0.145f)
+            {
+                scale = Mathf.Lerp(
+                    0.965f,
+                    1f,
+                    EaseOutCubic(
+                        (t - 0.075f) / 0.07f
+                    )
+                );
+            }
+            else
+            {
+                scale = 1f;
+            }
+
+            float holdUntil = Mathf.Max(
+                0.16f,
+                duration - 0.17f
+            );
+
+            float opacity;
+
+            if (t < 0.018f)
+            {
+                opacity = EaseOutCubic(
+                    t / 0.018f
+                );
+            }
+            else if (t < holdUntil)
+            {
+                opacity = 1f;
+            }
+            else
+            {
+                opacity = 1f - EaseOutCubic(
+                    (t - holdUntil) / 0.17f
+                );
+            }
+
+            visual.anchoredPosition = rootOffset;
+            visual.localScale = Vector3.one * scale;
+            group.alpha = Mathf.Clamp01(opacity);
         }
 
         private static void AddNotePart(

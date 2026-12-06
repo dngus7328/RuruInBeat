@@ -26,8 +26,8 @@ public class TitleButtonAnimation : MonoBehaviour,
     [Tooltip("Selected button height. Changing width does not change this value.")]
     [SerializeField, Min(1f)] private float selectedArtworkHeight = 122.71331f;
     [SerializeField, Min(1f)] private float labelFontSize = 44f;
-    [SerializeField] private Color labelInk = new Color32(98, 67, 138, 255);
-    [SerializeField] private Color selectedLabelInk = new Color32(113, 59, 120, 255);
+    [SerializeField] private Color labelInk = new Color32(36, 29, 52, 255);
+    [SerializeField] private Color selectedLabelInk = new Color32(48, 26, 70, 255);
     [SerializeField, Min(1f)] private float burstWidth = 60f;
     [SerializeField] private float selectedDrop = 0f;
 
@@ -189,10 +189,10 @@ public class TitleButtonAnimation : MonoBehaviour,
             if (submitRemaining <= 0f) SetPressed(false);
         }
         selectionMotion = Mathf.MoveTowards(selectionMotion, selected ? 1f : 0f,
-            dt / Mathf.Max(0.01f, selectionDuration));
+            dt / Mathf.Max(0.01f, selectionDuration * 1.65f));
         pressMotion = Mathf.MoveTowards(pressMotion, pressed ? 1f : 0f,
-            dt / Mathf.Max(0.01f, pressed ? pressDuration : releaseDuration * 0.55f));
-        if (!pressed) releaseElapsed = Mathf.Min(releaseDuration, releaseElapsed + dt);
+            dt / Mathf.Max(0.01f, pressed ? pressDuration * 1.2f : releaseDuration * 1.1f));
+        if (!pressed) releaseElapsed = Mathf.Min(releaseDuration, releaseElapsed + dt / 1.65f);
 
         if (face != null && (oldSelection != selectionMotion ||
             oldPress != pressMotion || oldRelease != releaseElapsed))
@@ -212,7 +212,7 @@ public class TitleButtonAnimation : MonoBehaviour,
         else hasPreviousGeometry = false;
 
         if (selected && selectionBurst != null && visible)
-            burstElapsed = Mathf.Min(burstElapsed + dt, burstDuration);
+            burstElapsed = Mathf.Min(burstElapsed + dt / 1.4f, burstDuration);
 
         UpdateDecorations(visible);
     }
@@ -415,7 +415,7 @@ public class TitleButtonAnimation : MonoBehaviour,
     public void PlaySubmitFeedback()
     {
         if (button == null || !button.IsInteractable()) return;
-        submitRemaining = 0.09f;
+        submitRemaining = 0.13f;
         SetPressed(true);
         // A keyboard submit can invoke the existing click action immediately.
         // Give it the same instant physical feedback as a pointer press.

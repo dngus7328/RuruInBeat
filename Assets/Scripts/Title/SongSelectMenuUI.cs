@@ -100,6 +100,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private readonly SongEntry[] carouselEntries=new SongEntry[CarouselSlots];
     private readonly Rect[] carouselFrom=new Rect[CarouselSlots], carouselTo=new Rect[CarouselSlots];
     private float carouselMotion=1f;
+    private Vector2 backHeaderParentSize=new Vector2(-1f,-1f);
     private bool carouselInitialized;
     private int carouselStep;
     private Image carouselLevelPlate;
@@ -805,6 +806,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void ApplyArcadeLabels()
     {
         SetInterfaceText("PageHeading", "heading");
+        FitPageHeading();
         SetInterfaceText("StoryLibraryButton/ButtonText", "story");
         SetInterfaceText("PageSubtitle", "subtitle");
         SetInterfaceText("TrackListPanel/ListHeading", "list");
@@ -818,6 +820,19 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         SetInterfaceText(
             "SelectedTrackPanel/JacketImage_Replaceable/" +
             "NoJacketArt_Placeholder/JacketPlaceholderLabel", "noJacket");
+    }
+
+    private void FitPageHeading()
+    {
+        var label=ChildText("PageHeading");
+        if(!CarouselActive||label==null)return;
+        label.fontStyle=FontStyles.Bold;label.fontWeight=FontWeight.Regular;
+        label.alignment=TextAlignmentOptions.Midline;
+        label.margin=new Vector4(12f,2f,12f,2f);
+        label.characterSpacing=interfaceLanguage==SongSelectLanguage.English?-1f:0f;
+        label.fontSizeMin=16f;label.fontSizeMax=interfaceLanguage==SongSelectLanguage.English?32f:40f;
+        label.fontSize=label.fontSizeMax;label.enableAutoSizing=true;
+        label.enableWordWrapping=false;label.overflowMode=TextOverflowModes.Truncate;
     }
 
     private void SetInterfaceText(string path, string key)
@@ -1250,12 +1265,13 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             SongSelectAuthoredArt.Layer(bg,"AuthoredHeader",SongSelectAuthoredArt.Load("01_Header"),new Vector2(0,.73f),Vector2.one);
             // Footer belongs to the same fitted stage as its labels, below.
         }
-        TextAt(ChildText("PageHeading"),185,14,350,70,42,RuruConsoleUI.Ink);
-        SongSelectAuthoredArt.ButtonFace(backButton,"03_Back",true);
+        TextAt(ChildText("PageHeading"),218,14,286,70,42,RuruConsoleUI.Ink);
+        FitPageHeading();
         if(backButton!=null)
         {
-            PlacePixels(backButton.transform as RectTransform,64,20,116,70);
+            RuruConsoleUI.ApplyStoryBackArtwork(backButton);
             var c=backButton.GetComponentInChildren<TMP_Text>(true);if(c!=null)c.enabled=false;
+            RefreshBackHeaderGeometry();
         }
         SongSelectAuthoredArt.ButtonFace(storyLibraryButton,"06_Story",false);
         if(storyLibraryButton!=null)
@@ -1401,6 +1417,24 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         Place(rt,x/1920f,1-(y+h)/1080f,(x+w)/1920f,1-y/1080f);
     }
+    private void RefreshBackHeaderGeometry()
+    {
+        if(!CarouselActive||backButton==null)return;
+        var rt=backButton.transform as RectTransform;
+        var parent=rt!=null?rt.parent as RectTransform:null;
+        if(parent==null)return;
+        Vector2 size=parent.rect.size;
+        if(size.x<=0f||size.y<=0f||size==backHeaderParentSize)return;
+        backHeaderParentSize=size;
+        Rect r=RuruConsoleUI.StoryReferenceRect(size,new Rect(RuruConsoleUI.StoryBackX,RuruConsoleUI.StoryBackY,RuruConsoleUI.StoryBackWidth,RuruConsoleUI.StoryBackHeight));
+        Place(rt,r.x/size.x,1f-r.yMax/size.y,r.xMax/size.x,1f-r.y/size.y);
+        var heading=ChildText("PageHeading");
+        if(heading!=null&&heading.rectTransform.parent==parent)
+        {
+            Rect h=RuruConsoleUI.StoryReferenceRect(size,new Rect(218,14,286,70));
+            Place(heading.rectTransform,h.x/size.x,1f-h.yMax/size.y,h.xMax/size.x,1f-h.y/size.y);
+        }
+    }
     private static void FitStage(RectTransform rt)
     {
         Place(rt,0,0,1,1);
@@ -1485,7 +1519,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void TickCarousel(float dt)
     {
         if(!CarouselActive||!carouselInitialized)return;
-        carouselMotion=RuruMenuMotion.Effects?Mathf.Min(1,carouselMotion+dt/.20f):1;
+        carouselMotion=RuruMenuMotion.Effects?Mathf.Min(1,carouselMotion+dt/.36f):1;
         float blend=1-Mathf.Pow(1-carouselMotion,3);
         for(int i=0;i<CarouselSlots;i++)if(trackButtons[i]!=null)SetCarouselPose(i,LerpRect(carouselFrom[i],carouselTo[i],blend));
     }
@@ -1897,7 +1931,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     private void Update()
     {
-        if(CarouselActive&&carouselMotion<1)TickCarousel(Time.unscaledDeltaTime);
+        if(CarouselActive){RefreshBackHeaderGeometry();if(carouselMotion<1)TickCarousel(Time.unscaledDeltaTime);}
         if(carouselStoryAlert!=null&&carouselStoryAlert.gameObject.activeInHierarchy)
         {
             // Slow color-only breathing; no resizing or distracting flashes.

@@ -21,6 +21,13 @@ public class UIHoverScale :
 
     private bool isHovered;
 
+    public void YieldToMeshFeedback()
+    {
+        if(scaleCoroutine!=null){StopCoroutine(scaleCoroutine);scaleCoroutine=null;}
+        if(originalScale!=Vector3.zero)transform.localScale=originalScale;
+        isHovered=false;enabled=false;
+    }
+
     private void Awake()
     {
         originalScale = transform.localScale;

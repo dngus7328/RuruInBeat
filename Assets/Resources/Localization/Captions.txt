@@ -137,3 +137,6 @@ ESC  /  일시정지 및 재개	Esc / Pause or resume	Esc / 一時停止・再�
 조작 설정	Controls	操作設定
 기타 설정	Other settings	その他の設定
 플레이 미리보기	Play preview	プレイプレビュー
+미리보기 안 어디든 클릭	Click anywhere in the preview	プレビュー内ならどこでもクリック
+게임 기획 / 프로그래밍 / 아트·UI\n서우현\n\n제작 지원 및 판정 효과음\nChatGPT\n\n수록곡\nSuno\n\n외부 효과음\nPixabay\n\n사용 폰트\nPaperlogy / M PLUS 1p Bold	Game Design / Programming / Art & UI\n서우현\n\nProduction assistance & judgement SFX\nChatGPT\n\nPlayable music\nSuno\n\nExternal sound effects\nPixabay\n\nFonts\nPaperlogy / M PLUS 1p Bold	ゲーム企画 / プログラミング / アート・UI\n서우현\n\n制作支援・判定効果音\nChatGPT\n\n収録曲\nSuno\n\n外部効果音\nPixabay\n\n使用フォント\nPaperlogy / M PLUS 1p Bold
+게임 버전\nv0.1.0\n\n사용 폰트\nPaperlogy / M PLUS 1p Bold\n\n라이선스\nSIL Open Font License 1.1\nPixabay Content License\n상세 정보: THIRD_PARTY_NOTICES.txt	Game version\nv0.1.0\n\nFonts\nPaperlogy / M PLUS 1p Bold\n\nLicenses\nSIL Open Font License 1.1\nPixabay Content License\nDetails: THIRD_PARTY_NOTICES.txt	ゲームバージョン\nv0.1.0\n\n使用フォント\nPaperlogy / M PLUS 1p Bold\n\nライセンス\nSIL Open Font License 1.1\nPixabay Content License\n詳細: THIRD_PARTY_NOTICES.txt
