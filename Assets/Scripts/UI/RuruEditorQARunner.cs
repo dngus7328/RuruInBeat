@@ -187,7 +187,7 @@ public sealed class RuruEditorQARunner : MonoBehaviour
             if(previous!=null)previous.ExitGameplay();
             Time.timeScale=1f;AudioListener.pause=false;
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
-            int previewMode=scene=="SongSelectScene"?Mathf.Clamp(r.songRankPreview,0,7):0;
+            int previewMode=scene=="SongSelectScene"?Mathf.Clamp(r.songRankPreview,0,8):0;
             // Set before any scene Awake; no dependency on a runner instance.
             SessionState.SetInt(SongRankPreviewKey,previewMode);
             bool storyPreview=r.mode=="storyLibrary"||r.mode=="songs";
