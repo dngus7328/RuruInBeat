@@ -1040,6 +1040,7 @@ public sealed class MouseModeResultFlowEditModeTests
             var flags=BindingFlags.Instance|BindingFlags.NonPublic;
             var flow=host.AddComponent(type);
             type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            type.GetMethod("ApplyTimingVisibility",flags).Invoke(flow,new object[]{true});
             type.GetMethod("SetTimingSummary",flags).Invoke(flow,new object[]{12,34});
             var fast=(Component)type.GetField("fastLabel",flags).GetValue(flow);
             var late=(Component)type.GetField("lateLabel",flags).GetValue(flow);
@@ -1074,6 +1075,38 @@ public sealed class MouseModeResultFlowEditModeTests
             Assert.IsNull(stats.Find("ScoreDisplay/FastCount"));
             Assert.IsNull(stats.Find("ScoreDisplay/LateCount"));
             Assert.AreEqual(5,((Array)type.GetField("judgmentValues",flags).GetValue(flow)).Length);
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
+    }
+
+    [Test]
+    public void ResultTimingOffHidesBothCellsAndRestoresOriginalFiveColumns()
+    {
+        var host=new GameObject("TimingVisibilityQA",typeof(RectTransform),typeof(Canvas));
+        host.SetActive(false);
+        try
+        {
+            var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp");
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var flow=host.AddComponent(type);
+            type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            var groups=(CanvasGroup[])type.GetField("judgmentGroups",flags).GetValue(flow);
+            var visibility=type.GetMethod("ApplyTimingVisibility",flags);
+            var summary=type.GetMethod("SetTimingSummary",flags);
+            summary.Invoke(flow,new object[]{12,34});
+            visibility.Invoke(flow,new object[]{false});
+            for(int i=0;i<7;i++)
+            {
+                Assert.AreEqual(i<5,groups[i].gameObject.activeSelf);
+                if(i>=5)continue;
+                var cell=(RectTransform)groups[i].transform;
+                Assert.AreEqual(.047f+i*.193f,cell.anchorMin.x,.00001f);
+                Assert.AreEqual(.047f+i*.193f+.181f,cell.anchorMax.x,.00001f);
+            }
+            visibility.Invoke(flow,new object[]{true});
+            foreach(var group in groups)Assert.IsTrue(group.gameObject.activeSelf);
+            Assert.AreEqual("12",groups[5].transform.Find("Value").GetComponent("TextMeshProUGUI").GetType().GetProperty("text").GetValue(groups[5].transform.Find("Value").GetComponent("TextMeshProUGUI")));
+            Assert.AreEqual("34",groups[6].transform.Find("Value").GetComponent("TextMeshProUGUI").GetType().GetProperty("text").GetValue(groups[6].transform.Find("Value").GetComponent("TextMeshProUGUI")));
         }
         finally{UnityEngine.Object.DestroyImmediate(host);}
     }

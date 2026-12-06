@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14a7cd5d23434113a86daf622d3e0ff0, type: 3}
+  m_Name: RuruMusicLevels
+  m_EditorClassIdentifier: 
+  signature: "music-level-v1|Assets/Resources/\uACE1_\uC131\uACF5.mp3:5b313ef00a9232eeec8563f9cb7b66e0|Assets/Resources/\uACE1_\uC2E4\uD328.mp3:fd508f0fd7939f57ff8bf95d5cf02e89|Assets/Resources/\uC2A4\uD1A0\uB9AC\uC52CBGM.mp3:3ee83ea79890a601f30a24ff044bc3d1|Assets/Song/ArcadeGroove.mp3:4796b8b6dd4d00faf2da4c8b82d2fcf3|Assets/Song/BOOTBEAT.wav:e648e3bc6becd00ca9f2a510c47bc1bf|Assets/Song/Full-Band
+    Hit.wav:ba3e3b6074f46f307c290907e77c0927|Assets/Song/Lemon Soda.mp3:c7517ca2691ddb0f673390cf285d528a|Assets/Song/MabatakiNoSenritsu.mp3:05ac7b274a9a0adbc00cf0af515d63a5|Assets/Song/Pop'n
+    Dash.mp3:cc340d10443a4ba0f1b47c0d81bab101|Assets/Song/RhythmGameTheme.mp3:8c07af247049b16d6e83586bcc6ec15b|Assets/Song/\uBA54\uC778BGM.mp3:20b3167619c55ea9945f3dfb01d382b2"
+  targetLevel: -18
+  entries:
+  - clip: {fileID: 8300000, guid: 09113e9fd6195c24f991503641c67b95, type: 3}
+    gain: 0.75229526
+    integratedLevel: -15.527766
+    samplePeakDb: -4.454133
+  - clip: {fileID: 8300000, guid: 49ff6658cc50cd748b1b986896a2f37d, type: 3}
+    gain: 0.6336042
+    integratedLevel: -14.036362
+    samplePeakDb: -1.6733632
+  - clip: {fileID: 8300000, guid: 537470cbdc3c06c49a83e5365da1e040, type: 3}
+    gain: 0.6907097
+    integratedLevel: -14.785912
+    samplePeakDb: -2.6762297
+  - clip: {fileID: 8300000, guid: cf0977df40ae518da74e40ad688916f5, type: 3}
+    gain: 0.74699545
+    integratedLevel: -15.466359
+    samplePeakDb: -4.3669257
+  - clip: {fileID: 8300000, guid: 7d159141884b5b348a69f81e5f1405e9, type: 3}
+    gain: 0.74940544
+    integratedLevel: -15.494337
+    samplePeakDb: -3.3741176
+  - clip: {fileID: 8300000, guid: ca9bddf3deac15a479a8e5ef7ccd8f72, type: 3}
+    gain: 0.7862755
+    integratedLevel: -15.911495
+    samplePeakDb: -4.551621
+  - clip: {fileID: 8300000, guid: 0c04144f42a5b4a4abe8f175b506e9f2, type: 3}
+    gain: 0.6881571
+    integratedLevel: -14.753752
+    samplePeakDb: -3.1827438
+  - clip: {fileID: 8300000, guid: 38346e007f435a6c820c08850308bcd2, type: 3}
+    gain: 0.7483964
+    integratedLevel: -15.482634
+    samplePeakDb: -3.774091
+  - clip: {fileID: 8300000, guid: 4214fb21aaf19e4488ad91785010734a, type: 3}
+    gain: 0.7718483
+    integratedLevel: -15.750639
+    samplePeakDb: -4.7407866
+  - clip: {fileID: 8300000, guid: 77c8a605ffcc54daa25d6b2edb2b1d5f, type: 3}
+    gain: 0.74144965
+    integratedLevel: -15.401633
+    samplePeakDb: -3.924795
+  - clip: {fileID: 8300000, guid: 4c388b9b07f179847ae4a7dd8f00fe00, type: 3}
+    gain: 0.8092242
+    integratedLevel: -16.161377
+    samplePeakDb: -2.8965168

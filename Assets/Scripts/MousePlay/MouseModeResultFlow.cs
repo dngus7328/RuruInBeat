@@ -641,6 +641,22 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(reactionLabel!=null)reactionLabel.color=WithAlpha(reactionLabel.color,alpha);
     }
 
+    private void ApplyTimingVisibility(bool enabled)
+    {
+        if(judgmentGroups==null||judgmentGroups.Length!=7)return;
+        const float bandLeft=.047f,gap=.009f,pairGap=.018f;
+        float width=(1f-bandLeft-5f*gap-pairGap)/7f;
+        for(int i=0;i<judgmentGroups.Length;i++)
+        {
+            var cell=(RectTransform)judgmentGroups[i].transform;
+            cell.gameObject.SetActive(enabled||i<5);
+            if(!enabled&&i>=5)continue;
+            float left=enabled?bandLeft+i*(width+gap)+(i>=5?pairGap-gap:0f):bandLeft+i*.193f;
+            cell.anchorMin=new Vector2(left,.253f);
+            cell.anchorMax=new Vector2(left+(enabled?width:.181f),.45f);
+        }
+    }
+
     private void SetTimingSummary(int fast,int late)
     {
         if(fastLabel!=null)fastLabel.text=Mathf.Max(0,fast).ToString("N0");
@@ -827,6 +843,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(judgmentGroups!=null)foreach(var group in judgmentGroups)group.alpha=0f;
         if(detailCaptions!=null)foreach(var caption in detailCaptions)caption.color=WithAlpha(caption.color,0f);
         if(detailValues!=null)foreach(var value in detailValues)value.color=WithAlpha(value.color,0f);
+        ApplyTimingVisibility(SaveManager.FastLateDisplayEnabled);
         SetTimingSummary(fast,late);
         if (judgmentValues != null)
         {
@@ -1348,6 +1365,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             else if(i==5)fastLabel=value;
             else lateLabel=value;
         }
+        ApplyTimingVisibility(SaveManager.FastLateDisplayEnabled);
         SetTimingSummary(0,0);
         string[] details={"MAX COMBO","정확도","최고 기록"};
         detailValues=new TMP_Text[details.Length];
