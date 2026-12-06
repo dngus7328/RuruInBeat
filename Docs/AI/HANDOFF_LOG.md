@@ -1020,3 +1020,6 @@
 
 ## 2026-12-06 / RESULT-NEW-RECORD-DISPLAY-CHECK
 - 사용자 질문: 신기록과 CLEAR가 같은 위치에 함께 표시되는지. 기준 main 3f4a76ebf183e71abad58cd5feafe87ce0638235; MouseModeResultFlow.PresentResult/ApplyReveal/BuildFallbackPanel 확인. CLEAR/AP/PC/FC 등 outcome은 곡명 우측 독립 표시, 신기록은 !failed&&newBest일 때 SCORE 행 별도 NEW RECORD! 문구로 세부 기록 등장 시 표시. 기존 명세 일치. 질의 답변만, 코드/배치 변경 없음.
+
+## 2026-12-06 / RESULT-NEW-RECORD-FINAL-BANNER
+- 사용자 승인: NEW RECORD!를 CLEAR 등 달성 배너 바로 위에 별도 표시하고 결과 연출 제일 마지막에 등장. 기준 main 43e2e21ff9af4510b8738b670765a05aead04881. 기존 SCORE 행 문구를 stats의 Outcome 독립 sibling으로 이동(동일 가로 영역 .63~1, y .997~1.052, 기존 먹녹색/폰트 유지, 최대 29/최소 22, 중앙 정렬). 기존 outcome·점수·랭크·피노·통계 배치 보존. 기존 !failed&&newBest 판정 그대로 사용(저장 이후 bestScore 재비교 금지). MainRevealDuration과 최종 완료 구분, 기존 모든 연출 종료 후 효과 ON 실제 .15초 대기+.33초 페이드/작은 팝, OFF 대기 없음+.08초 페이드, 신기록 없으면 기존 전체 시간 유지. 만점 sweep 종료 뒤에만 등장, 생략 시 최종 알파/배율 및 입력 잠금 기존 규칙 유지. 다른 UI·BGM·저장·판정·채보 보존. 좌표/시간은 제작 판단. 레이아웃/순서/스킵/비신기록/저효과 회귀 추가. Unity 실제 실행/시각 검수 NOT_RUN. 원복 43e2e21ff9af4510b8738b670765a05aead04881.

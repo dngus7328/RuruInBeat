@@ -485,9 +485,30 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private float PerfectScoreStart()=>PerfectScoreSweepStart(RankStart(),RankDuration(),
         fullMotion?PortraitSlideSeconds:0f,fullMotion);
 
-    private float RevealDuration()=>Mathf.Max(
+    private float MainRevealDuration()=>Mathf.Max(
         finalScore==1000000?PerfectScoreStart()+(fullMotion?PerfectScoreSweepSeconds:0f):PortraitSlideSeconds,
         Mathf.Max(DetailStart()+(fullMotion?.24f:.12f),OutcomeStart()+OutcomeDuration()));
+
+    // The saved new-best decision is already captured in the label text.
+    // Keep the reward outside the outcome animation and append its own
+    // interval only when a real new record exists.
+    private bool HasNewRecord()=>newRecordLabel!=null&&!string.IsNullOrEmpty(newRecordLabel.text);
+    private float NewRecordStart()=>MainRevealDuration()+(fullMotion?.10f:0f);
+    private float NewRecordDuration()=>fullMotion?.22f:.08f;
+    private float RevealDuration()=>HasNewRecord()?NewRecordStart()+NewRecordDuration():MainRevealDuration();
+
+    private void ApplyNewRecord(float elapsed)
+    {
+        if(newRecordLabel==null)return;
+        bool show=HasNewRecord();
+        float p=show?Mathf.Clamp01((elapsed-NewRecordStart())/NewRecordDuration()):0f;
+        newRecordLabel.color=WithAlpha(RecordInk,Ease(p));
+        float scale=1f;
+        if(show&&fullMotion&&p>0f&&p<1f)
+            scale=p<.45f?Mathf.Lerp(.96f,1.045f,Ease(p/.45f)):
+                Mathf.Lerp(1.045f,1f,Ease((p-.45f)/.55f));
+        newRecordLabel.rectTransform.localScale=Vector3.one*scale;
+    }
 
     public static Vector2 AchievementOffset(string outcome,float progress)
     {
@@ -563,7 +584,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             outcomeMotion.localScale=Vector3.one*(1f+.035f*beat);
         }
         float details=Ease((elapsed-DetailStart())/(fullMotion?.18f:.08f));
-        if(newRecordLabel!=null)newRecordLabel.color=WithAlpha(RecordInk,details);
+        ApplyNewRecord(elapsed);
         if(judgmentGroups!=null)for(int i=0;i<judgmentGroups.Length;i++)
             judgmentGroups[i].alpha=Ease((elapsed-JudgmentStart()-(fullMotion?i*.10f:0f))/(fullMotion?.14f:.08f));
         if(detailCaptions!=null)foreach(var caption in detailCaptions)if(caption!=null)caption.color=WithAlpha(caption.color,details);
@@ -728,6 +749,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         {
             newRecordLabel.text=!failed&&newBest?"NEW RECORD!":string.Empty;
             newRecordLabel.color=WithAlpha(RecordInk,0f);
+            newRecordLabel.rectTransform.localScale=Vector3.one;
         }
         var settings=SaveManager.Instance;
         fullMotion=settings==null||settings.Data==null||settings.Data.effectDisplay;
@@ -1236,6 +1258,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         BuildBeatWave(outcome);
         resultLabel=PrintText(outcome,"Label","RESULT",.13f,.13f,.87f,.94f,49,paper,center,true);
         resultLabel.fontSizeMin=24;
+        // Independent sibling, centered directly above the outcome banner.
+        // Its top stays inside the cream information surface at 16:9.
+        newRecordLabel=PrintText(stats,"NewRecord","",.63f,.997f,1,1.052f,29,RecordInk,center,true);
+        newRecordLabel.fontSizeMin=22f;
+        newRecordLabel.raycastTarget=false;
+        newRecordLabel.color=WithAlpha(RecordInk,0f);
         RuruConsoleUI.Strip(stats,"HeaderRule",.12f,.853f,1,.857f,ResultRule);
 
         var score=RuruConsoleUI.Region(stats,"ScoreDisplay",.09f,.49f,1,.845f);
@@ -1264,7 +1292,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         var fillArea=RuruConsoleUI.Region(track.transform,"FillArea",.006f,.18f,.994f,.82f);
         scoreFill=RuruConsoleUI.Strip(fillArea,"ScoreFill",0,0,0,1,PrintedScoreColor("A")).rectTransform;
         scoreSweep=RuruConsoleUI.Strip(fillArea,"ScoreSweep",0,0,0,1,Color.clear);
-        newRecordLabel=PrintText(score,"NewRecord","",.36f,.80f,.70f,.99f,27,RecordInk,TextAlignmentOptions.MidlineRight);
 
         // Transient failure heading occupies the gap above the song title.
         failedOverlay=PrintText(stage,"FailedHeading","FAILED",.43f,.875f,.66f,.925f,46,WithAlpha(PrintedRankColor("F"),0f),center,true);
