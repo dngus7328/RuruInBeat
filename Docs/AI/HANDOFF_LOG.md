@@ -1017,3 +1017,6 @@
 
 ## 2026-12-06 / 전곡 채보 후속 작업 기준 통합
 - 사용자 승인으로 PR #91의 전곡 대표 탄막, 클릭 시각 보정, 1초 파형 검수 도구를 main에 통합한다. 기준 main `7740776`. 최신 결과 랭크 연출 코드와 테스트를 포함하고, 양쪽 인계 기록을 합쳤다. 통합 과정에서 별도 채보 재조정 없음. 1초 검수의 30개 표시 구간은 후속 청취 후보로 유지한다.
+
+## 2026-12-06 / RESULT-NEW-RECORD-DISPLAY-CHECK
+- 사용자 질문: 신기록과 CLEAR가 같은 위치에 함께 표시되는지. 기준 main 3f4a76ebf183e71abad58cd5feafe87ce0638235; MouseModeResultFlow.PresentResult/ApplyReveal/BuildFallbackPanel 확인. CLEAR/AP/PC/FC 등 outcome은 곡명 우측 독립 표시, 신기록은 !failed&&newBest일 때 SCORE 행 별도 NEW RECORD! 문구로 세부 기록 등장 시 표시. 기존 명세 일치. 질의 답변만, 코드/배치 변경 없음.
