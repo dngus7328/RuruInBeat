@@ -17,6 +17,7 @@ on:
       - 'Tools/ChartRework/fullband_music_structure_audit.py'
       - 'Tools/ChartRework/fullband_music_driven_rechart.py'
       - 'Tools/ChartRework/fullband_export_candidate.py'
+      - 'Tools/ChartRework/first_sight_review.*'
       - '.github/workflows/chart-data-checks.yml'
   pull_request:
     branches: [main]
@@ -33,6 +34,7 @@ on:
       - 'Tools/ChartRework/fullband_music_structure_audit.py'
       - 'Tools/ChartRework/fullband_music_driven_rechart.py'
       - 'Tools/ChartRework/fullband_export_candidate.py'
+      - 'Tools/ChartRework/first_sight_review.*'
       - '.github/workflows/chart-data-checks.yml'
 
 permissions:
@@ -96,7 +98,20 @@ jobs:
         shell: bash
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
-          python3 -m pip install --disable-pip-version-check --quiet numpy
+          python3 -m pip install --disable-pip-version-check --quiet numpy PyYAML
+
+      - name: Export all-song offline waveform reviewer
+        run: |
+          git fetch --depth=1 origin main:refs/remotes/origin/main
+          python3 Tools/ChartRework/first_sight_review.py --all-in-one --output waveform-review
+
+      - name: Upload all-song waveform reviewer
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-song-waveform-review
+          path: waveform-review/index.html
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Analyze six original song files
         shell: bash
