@@ -644,9 +644,49 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(expected,(float)method.Invoke(null,new object[]{panel,pino}),.0001f);
     }
 
-    [TestCase("TitleScene","SongSelectScene",.71f,.84f)]
-    [TestCase("SongSelectScene","StoryScene",.65f,.78f)]
-    [TestCase("Mouse","SongSelectScene",.65f,.78f)]
+    [Test]
+    public void PolishCurvesHaveExactEndpointsAndBoundedTravel()
+    {
+        var type=RuntimeType("RuruMenuMotion");
+        var travel=type.GetMethod("TravelProgress");
+        var browse=type.GetMethod("BrowseProgress");
+        var landing=type.GetMethod("LandingProgress");
+        foreach(var curve in new[]{travel,browse})
+        {
+            float prior=-1f;
+            for(int i=0;i<=100;i++)
+            {
+                float v=(float)curve.Invoke(null,new object[]{i/100f});
+                Assert.GreaterOrEqual(v,prior-.00001f);
+                Assert.That(v,Is.InRange(0f,1.00001f));
+                prior=v;
+            }
+            Assert.AreEqual(0f,(float)curve.Invoke(null,new object[]{0f}),.00001f);
+            Assert.AreEqual(1f,(float)curve.Invoke(null,new object[]{1f}),.00001f);
+        }
+        Assert.AreEqual(0f,(float)landing.Invoke(null,new object[]{0f,.04f}));
+        Assert.AreEqual(1.04f,(float)landing.Invoke(null,new object[]{.70f,.04f}),.00001f);
+        Assert.AreEqual(1f,(float)landing.Invoke(null,new object[]{1f,.04f}));
+    }
+
+    [TestCase(false,true,2.302f)]
+    [TestCase(true,true,.796f)]
+    [TestCase(false,false,1.30f)]
+    [TestCase(true,false,.662f)]
+    public void SongIntroSeparatesViewingAndRetryPacing(bool retry,bool effects,float expected)
+    {
+        var type=RuntimeType("MouseBootSequenceUI");
+        var timing=type.GetMethod("SongIntroTiming");
+        var v=(Vector3)timing.Invoke(null,new object[]{.18f,1.10f,.22f,retry,effects});
+        Assert.AreEqual(expected,v.x+v.y+v.z,.003f);
+        var layer=type.GetMethod("IntroLayerProgress");
+        Assert.AreEqual(0f,(float)layer.Invoke(null,new object[]{.10f,.15f,.45f}),.00001f);
+        Assert.AreEqual(1f,(float)layer.Invoke(null,new object[]{.60f,.15f,.45f}),.00001f);
+    }
+
+    [TestCase("TitleScene","SongSelectScene",.78f,.92f)]
+    [TestCase("SongSelectScene","StoryScene",.70f,.85f)]
+    [TestCase("Mouse","SongSelectScene",.70f,.85f)]
     [TestCase("SongSelectScene","Mouse",.48f,.48f)]
     [TestCase("Mouse","Mouse",.36f,.36f)]
     [TestCase("TitleScene","Tutorial",.48f,.48f)]

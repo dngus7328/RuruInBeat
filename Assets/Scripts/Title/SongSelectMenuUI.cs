@@ -1569,7 +1569,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     {
         var old=(SongEntry[])carouselEntries.Clone();
         var poses=new Rect[CarouselSlots];
-        float blend=1-Mathf.Pow(1-carouselMotion,3);
+        float blend=RuruMenuMotion.BrowseProgress(carouselMotion);
         for(int i=0;i<CarouselSlots;i++)poses[i]=LerpRect(carouselFrom[i],carouselTo[i],blend);
         bool changed=false;
         for(int slot=0;slot<trackButtons.Length;slot++)
@@ -1619,8 +1619,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
     private void TickCarousel(float dt)
     {
         if(!CarouselActive||!carouselInitialized)return;
-        carouselMotion=RuruMenuMotion.Effects?Mathf.Min(1,carouselMotion+dt/.47f):1;
-        float blend=1-Mathf.Pow(1-carouselMotion,3);
+        carouselMotion=RuruMenuMotion.Effects?Mathf.Min(1,carouselMotion+dt/.50f):1;
+        float blend=RuruMenuMotion.BrowseProgress(carouselMotion);
         for(int i=0;i<CarouselSlots;i++)if(trackButtons[i]!=null)SetCarouselPose(i,LerpRect(carouselFrom[i],carouselTo[i],blend));
     }
 

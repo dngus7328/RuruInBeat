@@ -103,6 +103,37 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
     public static float Follow(float current,float target,float dt,float seconds)
         => Mathf.MoveTowards(current,target,Mathf.Max(0f,dt)/Mathf.Max(.001f,seconds));
 
+    // Pure presentation curves. Never use them for chart time, input gates
+    // or collision positions. A small bounded overshoot belongs only to art.
+    public static float LandingProgress(float progress,float overshoot)
+    {
+        float t=Mathf.Clamp01(progress);
+        if(t<=0f)return 0f;
+        if(t>=1f)return 1f;
+        float peak=1f+Mathf.Clamp(overshoot,0f,.30f);
+        if(t<=.70f)
+        {
+            float u=t/.70f;
+            return peak*(1f-Mathf.Pow(1f-u,3f));
+        }
+        return Mathf.Lerp(peak,1f,Mathf.SmoothStep(0f,1f,(t-.70f)/.30f));
+    }
+
+    public static float TravelProgress(float progress)
+    {
+        float t=Mathf.Clamp01(progress);
+        // Bounded; safe for adjacent carousel rectangles and opaque mattes.
+        float smooth=t*t*(3f-2f*t);
+        float smoother=t*t*t*(10f+t*(-15f+6f*t));
+        return Mathf.Lerp(smooth,smoother,.45f);
+    }
+
+    public static float BrowseProgress(float progress)
+    {
+        float t=Mathf.Clamp01(progress);
+        return Mathf.Lerp(t*t*(3f-2f*t),1f-Mathf.Pow(1f-t,3f),.45f);
+    }
+
     private void LateUpdate()
     {
         if(button==null)return;
@@ -118,8 +149,8 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
              EventSystem.current.currentSelectedGameObject==gameObject));
         bool activePress=enabledNow&&(pressed||pulse>.16f);
         float oldCompression=compression, oldHighlight=highlight;
-        compression=effects?Follow(compression,activePress?1f:0f,dt,activePress?.075f:.26f):0f;
-        highlight=effects?Follow(highlight,accepted||focus||pulse>0f&&enabledNow?1f:0f,dt,.21f):0f;
+        compression=effects?Follow(compression,activePress?1f:0f,dt,activePress?.055f:.23f):0f;
+        highlight=effects?Follow(highlight,accepted||focus||pulse>0f&&enabledNow?1f:0f,dt,.18f):0f;
         pulse=Mathf.Max(0f,pulse-dt);
         if(mesh!=null&&(oldCompression!=compression||oldHighlight!=highlight))mesh.SetDirty();
         if(hasCaption&&caption!=null)
@@ -127,7 +158,8 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
             // Only the non-raycast caption, not its button/hit rectangle.
             // Respect any externally authored scale update.
             if(caption.localScale!=captionApplied)captionRest=caption.localScale;
-            captionApplied=captionRest;
+            // Only the decorative, non-raycast caption gets the short press response.
+            captionApplied=captionRest*(effects?1f-.035f*compression:1f);
             caption.localScale=captionApplied;
         }
     }
@@ -143,7 +175,7 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
     // The common hover mesh owns compression for the whole button now.
     internal Vector2 FaceScale => Vector2.one;
     internal float FaceBrightness => HoldsSelectedFace?1f:button!=null&&button.transition==Selectable.Transition.None
-        ? 1f+.07f*highlight-.09f*compression : 1f+.035f*highlight;
+        ? 1f+.09f*highlight-.11f*compression : 1f+.045f*highlight;
 
     private void OnDisable()
     {

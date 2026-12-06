@@ -3217,7 +3217,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
             text.color = color;
             // Visible from the judgement frame, then briefly grows and
             // shrinks as it rises and fades. Each label owns its own scale.
-            rt.localScale=Vector3.one*JudgementLabelScale(result,0f);
+            rt.localScale=Vector3.one*(RuruMenuMotion.Effects?JudgementLabelScale(result,0f):1f);
 
             // One restrained error readout makes GREAT/GOOD useful for
             // practice without burying high-density patterns under labels.
@@ -4059,7 +4059,10 @@ namespace LuluInBeat.MouseMode.ChartSystem
                 return Mathf.Lerp(initial,peak,1f-(1f-u)*(1f-u));
             }
             if(t<=.22f)return peak;
-            return Mathf.Lerp(peak,.78f,Mathf.SmoothStep(0f,1f,(t-.22f)/.78f));
+            // Brief recoil/settle before the existing rise and fade. No change
+            // to the judgement instant or feedback lifetime.
+            if(t<.48f)return Mathf.Lerp(peak,1.02f,Mathf.SmoothStep(0f,1f,(t-.22f)/.26f));
+            return Mathf.Lerp(1.02f,.78f,Mathf.SmoothStep(0f,1f,(t-.48f)/.52f));
         }
 
         private void UpdateFeedbacks(
@@ -4088,7 +4091,7 @@ namespace LuluInBeat.MouseMode.ChartSystem
                     feedback.rect.anchoredPosition =
                         feedback.startPosition + Vector2.up * rise * eased;
                     feedback.rect.localScale=Vector3.one*
-                        JudgementLabelScale(feedback.result,fraction);
+                        (RuruMenuMotion.Effects?JudgementLabelScale(feedback.result,fraction):1f);
                 }
 
                 if (feedback.text != null)

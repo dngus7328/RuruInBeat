@@ -125,6 +125,8 @@ public sealed class MouseTutorialController : MonoBehaviour
 
     private GameObject dialogueOverlay;
     private GameObject guideRoot;
+    private int presentedGuideChapter=-1;
+    private bool presentedGuideSuccess;
     private CanvasGroup guideOcclusionGroup, profileOcclusionGroup;
     private readonly Vector3[] pinoWorldCorners = new Vector3[4];
     private TextMeshProUGUI speakerText;
@@ -1302,6 +1304,10 @@ public sealed class MouseTutorialController : MonoBehaviour
         FitGuide();
         int chapter=Mathf.Clamp(currentChapter,0,5);
         bool good=currentChapter>=0&&(passed[chapter]||IsSuccessful(chapter));
+        bool newChapter=presentedGuideChapter!=chapter;
+        bool justPassed=!newChapter&&good&&!presentedGuideSuccess;
+        presentedGuideChapter=chapter;
+        presentedGuideSuccess=good;
         RuruLocale.Render(guideTitle,ChapterText(storyData!=null?storyData.chapterNames:null,ChapterNames,chapter));
         guideTitle.color=good?new Color32(27,100,82,255):RuruConsoleUI.Ink;
         // Remain action-first even after the criterion has been reached.
@@ -1320,6 +1326,15 @@ public sealed class MouseTutorialController : MonoBehaviour
             guideTitle.rectTransform.anchorMax=new Vector2(.95f,.82f);
             guideIconChapter=chapter;
         }
+        // The guide is live during music. Only its child text/icon fades;
+        // the occlusion group, positions, progression and input stay intact.
+        if(newChapter)
+        {
+            RuruMenuFade.Reveal(guideTitle,.65f,.24f,0f);
+            RuruMenuFade.Reveal(guideBody,.75f,.25f,.035f);
+            RuruMenuFade.Reveal(guideIcon,.60f,.25f,0f);
+        }
+        else if(justPassed)RuruMenuFade.Reveal(guideTitle,.55f,.30f,0f);
     }
 
     private void BuildDialogue()

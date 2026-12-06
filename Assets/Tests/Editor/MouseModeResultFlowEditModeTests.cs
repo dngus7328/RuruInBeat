@@ -27,7 +27,7 @@ public sealed class MouseModeResultFlowEditModeTests
     {
         var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
         var clock=type.GetMethod("ResultPresentationElapsed");
-        Assert.AreEqual(1.10f,(float)clock.Invoke(null,new object[]{1.65f,true}),.00001f);
+        Assert.AreEqual(1f,(float)clock.Invoke(null,new object[]{1.65f,true}),.00001f);
         Assert.AreEqual(1.65f,(float)clock.Invoke(null,new object[]{1.65f,false}),.00001f);
         var progress=type.GetMethod("PerfectScoreSweepProgress");
         var tint=type.GetMethod("PerfectScoreVertexColor");
@@ -394,7 +394,7 @@ public sealed class MouseModeResultFlowEditModeTests
             var rank=(CanvasGroup)type.GetField("rankReveal",flags).GetValue(flow);
             var text=score.GetType().GetProperty("text");
             float start=(float)type.GetMethod("RankStart",flags).Invoke(flow,null);
-            Assert.AreEqual(2.05f,start,.0001f);
+            Assert.AreEqual(2.13f,start,.0001f);
             apply.Invoke(flow,new object[]{1.70f});
             Assert.AreEqual("999,999",text.GetValue(score));
             Assert.AreEqual(0f,rank.alpha);
@@ -1182,7 +1182,7 @@ public sealed class MouseModeResultFlowEditModeTests
             if(motion)
             {
                 Assert.Greater(duration,2.5f);
-                Assert.Less(duration,3.1f);
+                Assert.Less(duration,3.5f);
                 apply.Invoke(flow,new object[]{judgments+.08f});
                 Assert.Greater(groups[0].alpha,0f);
                 Assert.AreEqual(0f,groups[1].alpha);

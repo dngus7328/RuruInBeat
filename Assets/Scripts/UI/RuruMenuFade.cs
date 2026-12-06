@@ -49,11 +49,11 @@ public sealed class RuruMenuFade : MonoBehaviour
         if(!RuruMenuMotion.Effects)return;
         var fade=Get(root);
         if(fade.closing)return;
-        fade.BeginIn(0f,.34f);
+        fade.BeginIn(0f,.38f);
         // A modal's scrim remains full-screen; only its content rises.
         var prompt=root.transform.Find("Prompt") as RectTransform;
         if(prompt==null)prompt=root.transform.Find("PracticeSkipConfirm/Prompt") as RectTransform;
-        if(prompt!=null)Reveal(prompt,1f,.34f,0f,18f);
+        if(prompt!=null)Reveal(prompt,1f,.38f,0f,18f);
     }
     // For real content changes: keep the new words legible throughout, and
     // never delay their assignment or replay an animation for a no-op.
@@ -61,7 +61,7 @@ public sealed class RuruMenuFade : MonoBehaviour
     {
         if(!Application.isPlaying||!RuruMenuMotion.Effects||content==null||
            !content.gameObject.activeInHierarchy)return;
-        Reveal(content,minimum,.30f,0f);
+        Reveal(content,minimum,.25f,0f);
     }
     // Explicitly registered menu elements; no gameplay/HUD or global scan.
     public static void Reveal(Component content,float minimum,float seconds,float delay,float rise=0f)
@@ -101,7 +101,7 @@ public sealed class RuruMenuFade : MonoBehaviour
         fade.closing=fade.running=true;
         fade.from=fade.group.alpha;
         fade.target=0f;
-        fade.elapsed=0f;fade.duration=.23f;
+        fade.elapsed=0f;fade.duration=.24f;
         fade.afterClose=completed;
         // Prevent a second confirm/click while fading. Existing modal shield
         // remains in place until the callback restores the underlying menu.
@@ -115,7 +115,7 @@ public sealed class RuruMenuFade : MonoBehaviour
         group.alpha=Mathf.Lerp(from,target,Ease(t));
         if(movingRect!=null)
         {
-            float e=1f-Mathf.Pow(1f-t,3f);
+            float e=RuruMenuMotion.LandingProgress(t,.045f);
             movingRect.anchoredPosition=restPosition-Vector2.up*(risePixels*(1f-e));
         }
         if(t<1f)return;

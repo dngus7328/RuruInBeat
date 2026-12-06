@@ -10,6 +10,19 @@ using UnityEngine.UI;
 public sealed class SceneLoadingTransition : MonoBehaviour
 {
     private static SceneLoadingTransition current;
+    private static string pendingRetryScene;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRetryMarker(){pendingRetryScene=null;}
+
+    // The receiving boot sequence consumes this once. No global last-song
+    // heuristic: returning from song selection always gets the full intro.
+    public static bool ConsumeGameplayRetry(string sceneName)
+    {
+        bool retry=!string.IsNullOrEmpty(pendingRetryScene)&&pendingRetryScene==sceneName;
+        pendingRetryScene=null;
+        return retry;
+    }
     private Canvas loadingCanvas;
     private CanvasGroup overlayGroup;
     private RectTransform cover;
@@ -42,6 +55,7 @@ public sealed class SceneLoadingTransition : MonoBehaviour
             return false;
         }
         EnsureInstance();
+        pendingRetryScene=null;
         current.running = current.StartCoroutine(current.ChangeScene(sceneName));
         return true;
     }
@@ -207,11 +221,11 @@ public sealed class SceneLoadingTransition : MonoBehaviour
             // Intentional navigation rhythm: spend the time on visible
             // motion, not an artificial loading hold. Retries stay shorter
             // because gameplay already has its own power-on/countdown.
-            case RuruTransitionMatte.Record: return opening?.84f:.71f;
-            case RuruTransitionMatte.Story: return opening?.78f:.65f;
+            case RuruTransitionMatte.Record: return opening?.92f:.78f;
+            case RuruTransitionMatte.Story: return opening?.85f:.70f;
             case RuruTransitionMatte.Retry: return opening?.36f:.36f;
             case RuruTransitionMatte.EnterPlay: return opening?.48f:.48f;
-            default: return opening?.78f:.65f;
+            default: return opening?.85f:.70f;
         }
     }
 
@@ -234,7 +248,7 @@ public sealed class SceneLoadingTransition : MonoBehaviour
     public static float SinglePlatePosition(Vector2 viewport,float progress,bool opening,int direction)
     {
         float extent=(Mathf.Max(0f,viewport.x)+SinglePlateSize(viewport).x)*.5f+2f;
-        float t=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(progress));
+        float t=RuruMenuMotion.TravelProgress(progress);
         float sign=direction<0?-1f:1f;
         return sign*extent*(opening?-t:1f-t);
     }
@@ -328,6 +342,7 @@ public sealed class SceneLoadingTransition : MonoBehaviour
             running=null;
             yield break;
         }
+        pendingRetryScene=gameplay&&profile==RuruTransitionMatte.Retry?sceneName:null;
         operation.allowSceneActivation=false;
 
         float waitStart=Time.realtimeSinceStartup;

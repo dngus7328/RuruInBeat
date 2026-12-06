@@ -608,7 +608,7 @@ public class SettingsCategoryController : MonoBehaviour
 
         RefreshSelected();
         if(changed&&categories[index].page!=null)
-            RuruMenuFade.Refresh(categories[index].page.transform,.30f);
+            RuruMenuFade.Reveal(categories[index].page.transform,.50f,.35f,0f);
 
         if (categories[index].button != null &&
             EventSystem.current != null)
