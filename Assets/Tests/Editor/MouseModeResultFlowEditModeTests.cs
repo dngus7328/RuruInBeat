@@ -38,7 +38,7 @@ public sealed class MouseModeResultFlowEditModeTests
         var start=type.GetMethod("PerfectScoreSweepStart");
         Assert.AreEqual(2.17f,(float)start.Invoke(null,new object[]{1.65f,.44f,.26f,true}),.00001f);
         Assert.AreEqual(2.33f,(float)start.Invoke(null,new object[]{1.65f,.44f,.60f,true}),.00001f);
-        Assert.AreEqual(new Color32(139,94,211,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,1f}));
+        Assert.AreEqual(new Color32(96,42,177,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,1f}));
         Assert.AreEqual(new Color32(210,249,229,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,0f}));
         Assert.AreEqual(1f,(float)progress.Invoke(null,new object[]{1000000,1000000,0f,false}));
         Color ink=(Color)tint.Invoke(null,new object[]{-1f,0f,.5f});

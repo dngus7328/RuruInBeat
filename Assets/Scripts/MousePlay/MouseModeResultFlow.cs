@@ -958,7 +958,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     {
         // Deepen the violet end for the requested stronger contrast; retain the light mint.
         // The independent ink keyline provides contrast on the cream sheet.
-        Color final=Color.Lerp(new Color32(210,249,229,255),new Color32(139,94,211,255),Mathf.Clamp01(y));
+        Color final=Color.Lerp(new Color32(210,249,229,255),new Color32(96,42,177,255),Mathf.Clamp01(y));
         if(phase<0f)return ResultInk;
         if(phase>=1f)return final;
         float front=Mathf.Lerp(-.12f,1.12f,Mathf.Clamp01(phase));
