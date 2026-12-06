@@ -1252,7 +1252,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             var shader=baseMaterial!=null?baseMaterial.shader:Shader.Find("Ruru/UI/RankSticker");
             if(shader==null)return;
             var image=SongSelectAuthoredArt.Layer(frame.transform,"RankRecordAura",frame.sprite,
-                new Vector2(-.16f,-.16f),new Vector2(1.16f,1.16f));
+                new Vector2(-.125f,-.125f),new Vector2(1.125f,1.125f));
             image.transform.SetAsFirstSibling();
             image.raycastTarget=false;
             image.preserveAspect=false;
@@ -1271,14 +1271,14 @@ public sealed class SongSelectMenuUI : MonoBehaviour
             recordAuras.Add(frame,aura);
         }
         aura.score=best;
-        aura.image.sprite=frame.sprite;
+        aura.selected=frame.sprite.name=="08_Jacket_Selected";
+        var distance=RecordAuraDistanceSprite(frame.sprite.name);
+        aura.image.sprite=distance!=null?distance:frame.sprite;
         aura.image.enabled=true;
         aura.image.color=Color.white;
         var uv=UnityEngine.Sprites.DataUtility.GetOuterUV(frame.sprite);
-        aura.selected=frame.sprite.name=="08_Jacket_Selected";
-        float shape=aura.selected?2f:frame.sprite.name=="09_Jacket_Normal"?1f:0f;
-        aura.material.SetVector("_SpriteUV",uv);
-        aura.material.SetFloat("_AuraShape",shape);
+        aura.material.SetVector("_SpriteUV",UnityEngine.Sprites.DataUtility.GetOuterUV(aura.image.sprite));
+        aura.material.SetFloat("_AuraShape",distance!=null?1f:0f);
         if(aura.reflection!=null)
         {
             aura.reflection.sprite=frame.sprite;
@@ -1289,13 +1289,20 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         ApplyRecordAura(aura);
     }
 
+    public static Sprite RecordAuraDistanceSprite(string frameName)
+    {
+        string name=frameName=="08_Jacket_Selected"?"RankAuraDistance_Selected":
+            frameName=="09_Jacket_Normal"?"RankAuraDistance_Normal":null;
+        return name!=null?SongSelectAuthoredArt.Load(name):null;
+    }
+
     private static void ApplyRecordAura(RankAuraState aura)
     {
         if(aura==null||aura.score<950000||aura.image==null||!aura.image.gameObject.activeInHierarchy)return;
         bool motion=RuruMenuMotion.Effects;
         float time=motion?Time.unscaledTime:0f;
         bool lavender=aura.score>=1000000;
-        Color color=lavender?new Color32(197,152,255,255):new Color32(255,199,82,255);
+        Color color=lavender?new Color32(198,158,255,255):new Color32(255,205,103,255);
         float phase=time*1.05f;
         float energy=aura.selected?1f:.72f;
         aura.material.SetColor("_AuraTint",color);
@@ -1306,7 +1313,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(aura.reflectionMaterial!=null)
         {
             aura.reflectionMaterial.SetColor("_AuraTint",color);
-            aura.reflectionMaterial.SetFloat("_AuraEnergy",aura.selected?.19f:.10f);
+            aura.reflectionMaterial.SetFloat("_AuraEnergy",aura.selected?.22f:.12f);
             aura.reflectionMaterial.SetFloat("_AuraMotion",motion?1f:0f);
             aura.reflectionMaterial.SetFloat("_AuraPhase",phase);
         }
@@ -1867,19 +1874,40 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         bestRecord.gameObject.SetActive(best>=600000);
         bestRecord.text=CarouselActive?FormatCarouselBestRecord(best):
             (best>=600000?"BEST  "+MouseModeResultFlow.FormatScoreDisplay(best):"");
-        if(CarouselActive)
-            SetSoftTextLight(bestRecord,best>=1000000?
-                new Color32(192,172,229,125):best>=950000?new Color32(243,209,140,125):new Color32(192,172,229,85),
-                best>=600000&&RuruMenuMotion.Effects);
+        ApplyBestRecordStyle(bestRecord,best,CarouselActive);
     }
 
     public static string FormatCarouselBestRecord(int best)
     {
         if(best<600000)return "";
         string digits=MouseModeResultFlow.FormatScoreDisplay(best);
-        if(best>=1000000)digits="<color=#C0ACE5>"+digits+"</color>";
-        else if(best>=950000)digits="<color=#F3D18C>"+digits+"</color>";
         return "<size=65%>BEST</size>  "+digits;
+    }
+
+    public static Color BestRecordGradientColor(int best,bool top)
+    {
+        if(best>=1000000)return top?new Color32(226,203,255,255):new Color32(154,111,211,255);
+        if(best>=950000)return top?new Color32(250,220,150,255):new Color32(194,137,52,255);
+        return Color.white;
+    }
+
+    private static void ApplyBestRecordStyle(TMP_Text label,int best,bool carousel)
+    {
+        bool ss=best>=950000;
+        label.color=ss?Color.white:RuruConsoleUI.Paper;
+        label.enableVertexGradient=ss;
+        if(ss)
+        {
+            Color top=BestRecordGradientColor(best,true),bottom=BestRecordGradientColor(best,false);
+            label.colorGradient=new VertexGradient(top,top,bottom,bottom);
+        }
+        // Use TMP's actual white glyph outline, never a blurred underlay
+        // as an imitation stroke. Reset the material when selecting a lower rank.
+        label.outlineColor=ss?Color.white:new Color32(36,29,52,255);
+        label.outlineWidth=ss?.065f:.10f;
+        if(carousel||ss)SetSoftTextLight(label,new Color32(192,172,229,85),!ss&&carousel&&best>=600000&&RuruMenuMotion.Effects);
+        label.UpdateMeshPadding();
+        label.SetMaterialDirty();
     }
 
     // Zero-offset SDF underlay creates a restrained soft halo even with the
