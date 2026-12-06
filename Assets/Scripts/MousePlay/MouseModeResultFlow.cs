@@ -42,7 +42,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private static readonly Color PerfectLavender=new Color32(190,164,239,255);
     private static readonly Color PerfectMint=new Color32(211,250,232,255);
     public const float PerfectScoreSweepSeconds=1.10f;
-    public const float ResultPresentationStretch=1.30f;
+    public const float ResultPresentationStretch=1.50f;
     public static float ResultPresentationElapsed(float realElapsed,bool effects)
         =>Mathf.Max(0f,realElapsed)/(effects?ResultPresentationStretch:1f);
     private TMP_Text rankLabel;

@@ -27,8 +27,8 @@ public sealed class MouseModeResultFlowEditModeTests
     {
         var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
         var clock=type.GetMethod("ResultPresentationElapsed");
-        Assert.AreEqual(1.10f,(float)clock.Invoke(null,new object[]{1.43f,true}),.00001f);
-        Assert.AreEqual(1.43f,(float)clock.Invoke(null,new object[]{1.43f,false}),.00001f);
+        Assert.AreEqual(1.10f,(float)clock.Invoke(null,new object[]{1.65f,true}),.00001f);
+        Assert.AreEqual(1.65f,(float)clock.Invoke(null,new object[]{1.65f,false}),.00001f);
         var progress=type.GetMethod("PerfectScoreSweepProgress");
         var tint=type.GetMethod("PerfectScoreVertexColor");
         Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{999999,999999,1f,true}));

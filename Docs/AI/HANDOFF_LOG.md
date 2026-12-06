@@ -916,3 +916,6 @@
 
 ## 2026-12-06 / PERFECT-SCORE-MINT-CANVASRENDERER-HOTFIX
 - 사용자 실제 Unity 로그: MintRankSeam에 CanvasRenderer 누락으로 Mask.OnEnable, Mask.OnDisable, RectMask2D clipping 및 SetPhase 반복 예외. 기준 main f64194812f734bca77c7c65e339b2e54a7e8c571. 기존 커스텀 MaskableGraphic에 필수 컴포넌트 선언이 없고 MaskRect가 활성 상태에서 graphic/Mask를 순차 부착한 것이 직접 원인. RuruPerfectScoreMintMask에 RequireComponent(RectTransform, CanvasRenderer) 및 중복 방지 선언, MaskRect의 stencil 생성 시 CanvasRenderer 명시 부착 및 비활성 상태에서 설정 완료 후 활성화. 결과/선곡 배치·색면 비율·외곽선·1.43초 sweep·점수·판정·저장·기존 데이터 유지. 실제 factory를 활성 Canvas/RectMask2D에서 호출하고 Canvas.ForceUpdateCanvases, 비활성/재활성 3회, 독립 component 생성 시 Renderer 존재를 검증하는 EditMode 회귀 추가. 정적 수정 확인; Unity 실행 및 새 회귀 결과는 NOT_RUN. 원복 f64194812f734bca77c7c65e339b2e54a7e8c571.
+
+## 2026-12-06 / RESULT-PRESENTATION-TEMPO-FINE-TUNE
+- 사용자 17:35:01 실제 결과 화면에서 개별 라벤더/민트 색면 개선 긍정 평가, 결과창 애니메이션만 조금 늦추기 승인. 기준 461a0f671d25b7d33345144dea03ca18f81975d1; 기존 색면/마스크/외곽선/배치 유지. ResultPresentationStretch 1.30→1.50(기존 대비 시간 +15.38%, 제작 판단), 실제 카운트업 1.755→2.025초, SS rank .572→.66초, 피노 .338→.39초, 만점 sweep 1.43→1.65초, 기존 순서·통계·결과 달성 모션·스킵 보존. 효과 OFF의 clock 및 BGM, 게임 진입/플레이/채보/탄막/판정/저장/다른 메뉴 속도 유지. 시간 변환 회귀 기대값 갱신, 실제 Unity 새 커밋 실행/영상 검수 NOT_RUN. 원복 461a0f671d25b7d33345144dea03ca18f81975d1.
