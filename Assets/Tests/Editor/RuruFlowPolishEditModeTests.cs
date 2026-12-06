@@ -25,29 +25,45 @@ public sealed class RuruFlowPolishEditModeTests
         Assert.AreEqual(expected,(float)method.Invoke(null,new object[]{elapsed}),.001f);
     }
 
-    [TestCase(50,13)]
-    [TestCase(40,17)]
-    [TestCase(65,9)]
-    public void SettingsPracticeBeatGridTracksPulsePeriodAndPhase(int interval,int offset)
+    [Test]
+    public void SettingsPracticeReferencePcmAndNotesShareExactSampleGrid()
     {
         var type=RuntimeType("RuruSettingsPlayPreview");
-        var flux=new float[3600];
-        for(int i=offset;i<flux.Length;i+=interval)flux[i]=1f;
-        object[] args={flux,.01f,1000,0f,0f};
-        Assert.IsTrue((bool)type.GetMethod("TryEstimateBeatGrid").Invoke(null,args));
-        float beat=(float)args[3],phase=(float)args[4];
-        Assert.AreEqual(interval*.01f,beat,.003f);
-        var next=(double)type.GetMethod("NextBeatAtOrAfter").Invoke(null,new object[]{12.9d,(double)phase,(double)beat});
-        Assert.GreaterOrEqual(next,12.9d-.00001d);
-        Assert.Less(next,12.9d+beat+.00001d);
-        Assert.AreEqual(Math.Round((next-offset*.01d)/(interval*.01d)),(next-offset*.01d)/(interval*.01d),.08d);
+        int rate=(int)type.GetField("PracticeSampleRate").GetRawConstantValue();
+        float period=(float)type.GetField("PracticePeriod").GetRawConstantValue();
+        var pcm=(float[])type.GetMethod("BuildReferenceSamples").Invoke(null,null);
+        Assert.AreEqual(48000,rate);
+        Assert.AreEqual(5f,period);
+        Assert.AreEqual(rate*5,pcm.Length);
+        var beatTime=type.GetMethod("ReferenceBeatTime");
+        var noteTime=type.GetMethod("PracticeNoteTime");
+        for(int beat=0;beat<8;beat++)
+        {
+            float seconds=(float)beatTime.Invoke(null,new object[]{beat});
+            Assert.AreEqual((beat+1)*.5f,seconds);
+            if(beat>=4)Assert.AreEqual(seconds,(float)noteTime.Invoke(null,new object[]{beat-4}));
+            int onset=Mathf.RoundToInt(seconds*rate);
+            Assert.AreEqual(0f,pcm[onset-1]);
+            Assert.AreEqual(0f,pcm[onset]);
+            float peak=0f;
+            for(int k=1;k<rate/100;k++)peak=Mathf.Max(peak,Mathf.Abs(pcm[onset+k]));
+            Assert.Greater(peak,.1f);
+            Assert.Less(peak,1f);
+            for(int k=rate*12/100;k<rate/2;k++)Assert.AreEqual(0f,pcm[onset+k]);
+        }
+        Assert.AreEqual(0f,pcm[pcm.Length-1]);
+        // Target and count-in timbres must not be the same waveform.
+        Assert.AreNotEqual(pcm[rate/2+40],pcm[rate*5/2+40]);
     }
 
-    [Test]
-    public void SilentMusicDoesNotProduceInventedBeatGrid()
+    [TestCase(0f,1f,0f)]
+    [TestCase(1f,0f,0f)]
+    [TestCase(.5f,.5f,.1375f)]
+    [TestCase(1f,1f,.55f)]
+    public void SettingsPracticeReferenceRespectsMasterAndEffects(float master,float effects,float expected)
     {
-        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("TryEstimateBeatGrid");
-        Assert.IsFalse((bool)method.Invoke(null,new object[]{new float[3600],.01f,1000,0f,0f}));
+        var method=RuntimeType("RuruSettingsPlayPreview").GetMethod("ReferenceGain");
+        Assert.AreEqual(expected,(float)method.Invoke(null,new object[]{master,effects}),.0001f);
     }
 
     [TestCase(2.90f,false,true,true,0)]

@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -12,7 +11,7 @@ using LuluInBeat.MouseMode.ChartSystem;
 public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
 {
     private readonly Vector2[] positions={new Vector2(135,145),new Vector2(332,150),new Vector2(135,382),new Vector2(332,382)};
-    private readonly float[] beats={2.9f,3.4f,3.9f,4.4f};
+    private readonly float[] beats={PracticeNoteTime(0),PracticeNoteTime(1),PracticeNoteTime(2),PracticeNoteTime(3)};
     private readonly bool[] right={false,true,false,true};
     private readonly bool[] resolved=new bool[4],available=new bool[4];
     private readonly RectTransform[] bodies=new RectTransform[4];
@@ -35,21 +34,20 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     private Sprite disc,ring,square,approach;
     private Texture2D discTex,ringTex,squareTex,approachTex;
     private double start, completedAt=-1d;
-    private float period=5.25f;
-    private AudioClip analyzedClip;
-    private Coroutine analysis;
-    private float[] onsetEnvelope;
-    private float envelopeStep;
-    private bool analysisFailed;
-    private AudioSource cycleMusic;
-    private double cycleTrackStart;
-    private int waitLoopSample=-1;
-    private bool warnedNoGrid;
+    private AudioSource beatVoice;
+    private AudioClip beatClip;
+    private bool warnedBeatAudio;
+    private bool ownsMusicDuck;
     private int streak;
     private bool running;
     // Same production travel baseline and ring scale; the note is scaled down
     // to fit the existing 467x542 practice area, not a full gameplay field.
-    private const float Diameter=78f,Period=5.25f,Lead=1.75f,RingScale=3.3f;
+    private const float Diameter=78f,Lead=1.75f,RingScale=3.3f;
+    public const int PracticeBpm=120, PracticeSampleRate=48000;
+    public const float BeatInterval=.5f,PracticePeriod=5f;
+    private const int FirstNoteBeat=5,BeatCount=8;
+    private const float ScheduleLead=.20f;
+    private const float BeatGain=.55f;
     private const float FinishHold=.16f,FinishFade=.36f;
     // The actual Mouse/Tutorial scene settings, not the script defaults.
     // Only the overall reference-pixel scale changes for the practice field.
@@ -87,6 +85,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         var voice=new GameObject("PracticeAudio",typeof(AudioSource));
         voice.transform.SetParent(transform,false);
         sound=voice.AddComponent<NoteSoundManager>();
+        PrepareBeatAudio();
     }
     private void CreateVerdictVisuals()
     {
@@ -128,181 +127,138 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         if(bodies[i]==null)return;
         bodies[i].gameObject.SetActive(visible);rings[i].enabled=visible;
     }
+    // Four audible count-in beats, followed by four targets. One immutable
+    // PCM cycle and the judgement clock use the same exact sample grid.
+    public static float PracticeNoteTime(int index)
+        =>(FirstNoteBeat+index)*BeatInterval;
+
+    public static float ReferenceBeatTime(int index)
+        =>(index+1)*BeatInterval;
+
+    public static float ReferenceGain(float master,float effects)
+        =>Mathf.Clamp01(master)*Mathf.Clamp01(effects)*BeatGain;
+
+    // Original, short damped percussive reference tones. They are not the
+    // gameplay hit sounds and play even when the player never clicks.
+    public static float[] BuildReferenceSamples()
+    {
+        int length=Mathf.RoundToInt(PracticePeriod*PracticeSampleRate);
+        var pcm=new float[length];
+        for(int beat=0;beat<BeatCount;beat++)
+        {
+            bool target=beat>=FirstNoteBeat-1;
+            int onset=Mathf.RoundToInt(ReferenceBeatTime(beat)*PracticeSampleRate);
+            int count=Mathf.RoundToInt((target?.105f:.075f)*PracticeSampleRate);
+            double frequency=target?1046.50:523.25;
+            for(int n=0;n<count;n++)
+            {
+                double seconds=n/(double)PracticeSampleRate;
+                double attack=Math.Min(1d,seconds/.0015d);
+                double tail=Math.Min(1d,(count-1-n)/(PracticeSampleRate*.008d));
+                double envelope=attack*tail*Math.Exp(-seconds/(target?.035d:.024d));
+                double phase=2d*Math.PI*frequency*seconds;
+                double wave=.80d*Math.Sin(phase)+.14d*Math.Sin(2d*phase)+.06d*Math.Sin(3d*phase);
+                pcm[onset+n]=(float)(wave*envelope*(target?.75d:.65d));
+            }
+        }
+        return pcm;
+    }
+
+    private void PrepareBeatAudio()
+    {
+        var go=new GameObject("PracticeBeatReference",typeof(AudioSource));
+        go.transform.SetParent(transform,false);
+        beatVoice=go.GetComponent<AudioSource>();
+        beatVoice.playOnAwake=false;
+        beatVoice.loop=true;
+        beatVoice.spatialBlend=0f;
+        beatVoice.pitch=1f;
+        beatVoice.priority=16;
+        beatVoice.dopplerLevel=0f;
+        beatVoice.volume=0f;
+        var pcm=BuildReferenceSamples();
+        beatClip=AudioClip.Create("Practice_120BPM_Reference",pcm.Length,1,PracticeSampleRate,false);
+        if(beatClip!=null&&beatClip.SetData(pcm,0))beatVoice.clip=beatClip;
+    }
+
+    private void UpdateBeatVolume()
+    {
+        if(beatVoice==null)return;
+        var save=SaveManager.Instance;
+        var data=save!=null?save.Data:null;
+        beatVoice.volume=ReferenceGain(data!=null?data.masterVolume:1f,data!=null?data.sfxVolume:1f);
+    }
+
+    private void SetMusicDuck(bool active)
+    {
+        if(ownsMusicDuck==active)return;
+        ownsMusicDuck=active;
+        if(owner!=null&&owner.PreviewMusicOwner!=null)
+            owner.PreviewMusicOwner.SetPracticeMusicDuck(active);
+    }
+
     private bool Restart()
     {
-        // Keep the actual title music running. Read its sample clock, never
-        // restart it or change its pitch to accommodate practice.
-        var controller=owner!=null?owner.PreviewMusicOwner:null;
-        var music=controller!=null?controller.PreviewMusic:null;
-        var clip=music!=null?music.clip:null;
-        if(clip!=analyzedClip)
+        if(beatVoice==null||beatVoice.clip==null)
         {
-            if(analysis!=null)StopCoroutine(analysis);
-            analysis=null;analyzedClip=clip;onsetEnvelope=null;analysisFailed=false;waitLoopSample=-1;warnedNoGrid=false;
-        }
-        if(clip!=null&&onsetEnvelope==null&&!analysisFailed)
-        {
-            if(analysis==null)analysis=StartCoroutine(AnalyzeMusic(clip));
+            if(!warnedBeatAudio){warnedBeatAudio=true;Debug.LogError("[SettingsPreview] Beat reference unavailable.");}
             return false;
         }
-        cycleMusic=null;
-        period=Period;
-        for(int i=0;i<beats.Length;i++)beats[i]=2.9f+.5f*i;
-        if(clip!=null&&music.isPlaying&&onsetEnvelope!=null)
-        {
-            int sample=music.timeSamples;
-            if(waitLoopSample>=0&&sample>=waitLoopSample)return false;
-            waitLoopSample=-1;
-            double trackTime=sample/(double)clip.frequency;
-            int center=Mathf.RoundToInt((float)(trackTime/envelopeStep));
-            if(TryEstimateBeatGrid(onsetEnvelope,envelopeStep,center,out float interval,out float phase))
-            {
-                double first=NextBeatAtOrAfter(trackTime+2.9d,phase,interval);
-                double last=first+interval*(beats.Length-1);
-                // Do not straddle the BGM loop with a guessed beat. Wait for
-                // its next real sample cycle instead.
-                if(last+.85d>=clip.length){waitLoopSample=sample;return false;}
-                for(int i=0;i<beats.Length;i++)beats[i]=(float)(first-trackTime+interval*i);
-                period=beats[beats.Length-1]+.85f;
-                cycleMusic=music;cycleTrackStart=trackTime;
-            }
-            else if(!warnedNoGrid){warnedNoGrid=true;Debug.LogWarning("[SettingsPreview] No reliable local BGM beat grid; using free practice.");}
-        }
-        start=AudioSettingsClock();completedAt=-1d;streak=0;combo.text="";
+        UpdateBeatVolume();
+        SetMusicDuck(true);
+        // Scheduling in advance is independent of rendered frames. The loop
+        // stays scheduled; later cycles never restart or re-phase audio.
+        start=AudioSettingsClock()+ScheduleLead;
+        beatVoice.Stop();
+        beatVoice.PlayScheduled(start);
+        ResetCycle();
+        return true;
+    }
+
+    private void ResetCycle()
+    {
+        completedAt=-1d;streak=0;combo.text="";
         ClearVerdicts();
         for(int i=0;i<4;i++){resolved[i]=available[i]=false;flashed[i]=-100;SetVisible(i,false);bursts[i].enabled=false;}
-        return true;
     }
 
-    private float PracticeTime()
-    {
-        if(cycleMusic==null)return (float)(AudioSettingsClock()-start);
-        if(!cycleMusic.isPlaying||cycleMusic.clip==null)return -1f;
-        return (float)(cycleMusic.timeSamples/(double)cycleMusic.clip.frequency-cycleTrackStart);
-    }
-
-    private IEnumerator AnalyzeMusic(AudioClip clip)
-    {
-        // Yield between PCM blocks so opening settings does not hitch. The
-        // imported title track uses Decompress On Load, allowing GetData.
-        yield return null;
-        if(clip.loadState==AudioDataLoadState.Unloaded)clip.LoadAudioData();
-        while(clip.loadState==AudioDataLoadState.Loading)yield return null;
-        if(clip.loadState!=AudioDataLoadState.Loaded||clip.samples<=0||clip.channels<=0)
-        {analysisFailed=true;analysis=null;yield break;}
-        int hop=Mathf.Max(1,Mathf.RoundToInt(clip.frequency*.01f));
-        int block=hop*100;
-        float[] samples=new float[block*clip.channels];
-        float[] flux=new float[Mathf.CeilToInt(clip.samples/(float)hop)];
-        float low=0f,previousEnergy=0f,previousBass=0f;
-        float lowpass=1f-Mathf.Exp(-2f*Mathf.PI*160f/clip.frequency);
-        for(int offset=0;offset<clip.samples;offset+=block)
-        {
-            if(!clip.GetData(samples,offset))
-            {analysisFailed=true;analysis=null;Debug.LogWarning("[SettingsPreview] Title PCM unavailable; using unsynced practice.");yield break;}
-            int count=Mathf.Min(block,clip.samples-offset);
-            for(int k=0;k<count;k+=hop)
-            {
-                int n=Mathf.Min(hop,count-k);
-                float energy=0f,bass=0f;
-                for(int j=0;j<n;j++)
-                {
-                    int p=(k+j)*clip.channels;
-                    float mono=0f;
-                    for(int ch=0;ch<clip.channels;ch++){float x=samples[p+ch];energy+=Mathf.Abs(x);mono+=x;}
-                    mono/=clip.channels;
-                    low+=lowpass*(mono-low);bass+=Mathf.Abs(low);
-                }
-                float e=Mathf.Log(1f+20f*energy/(n*clip.channels));
-                float b=Mathf.Log(1f+24f*bass/n);
-                flux[(offset+k)/hop]=Mathf.Max(0f,e-previousEnergy)+1.4f*Mathf.Max(0f,b-previousBass);
-                previousEnergy=e;previousBass=b;
-            }
-            yield return null;
-        }
-        envelopeStep=hop/(float)clip.frequency;
-        onsetEnvelope=flux;analysis=null;
-    }
-
-    // Estimate a local beat grid from actual music transients rather than
-    // hard-coding an unverified BPM. Re-fit each phrase to tolerate tempo drift.
-    public static bool TryEstimateBeatGrid(float[] flux,float step,int center,out float interval,out float phase)
-    {
-        interval=phase=0f;
-        if(flux==null||step<=0f||flux.Length<8f/step)return false;
-        int lo=Mathf.Max(0,center-Mathf.RoundToInt(8f/step));
-        int hi=Mathf.Min(flux.Length,Mathf.Max(lo+Mathf.RoundToInt(10f/step),center+Mathf.RoundToInt(18f/step)));
-        if(hi-lo<8f/step)lo=Mathf.Max(0,hi-Mathf.RoundToInt(12f/step));
-        int minLag=Mathf.CeilToInt(.31f/step),maxLag=Mathf.FloorToInt(.85f/step);
-        if(minLag<1||hi-lo<maxLag*4)return false;
-        float mean=0f;
-        for(int i=lo;i<hi;i++)mean+=flux[i];
-        mean/=(hi-lo);
-        if(mean<.00001f)return false;
-        float[] scores=new float[maxLag+2];
-        int bestLag=0;float bestScore=float.NegativeInfinity;
-        for(int lag=minLag-1;lag<=maxLag+1;lag++)
-        {
-            double cross=0,aa=0,bb=0;
-            for(int i=lo+lag;i<hi;i++)
-            {
-                float a=flux[i]-mean,b=flux[i-lag]-mean;
-                cross+=a*b;aa+=a*a;bb+=b*b;
-            }
-            scores[lag]=(float)(cross/Math.Max(1e-10,Math.Sqrt(aa*bb)));
-            if(lag<minLag||lag>maxLag)continue;
-            float score=scores[lag]-.035f*Mathf.Abs(lag*step-.50f)/.35f;
-            if(score>bestScore){bestScore=score;bestLag=lag;}
-        }
-        if(bestLag==0||scores[bestLag]<.12f)return false;
-        float left=scores[bestLag-1],mid=scores[bestLag],rightScore=scores[bestLag+1];
-        float denominator=left-2f*mid+rightScore;
-        float fraction=Mathf.Abs(denominator)>1e-5f?Mathf.Clamp(.5f*(left-rightScore)/denominator,-.5f,.5f):0f;
-        float lagFrames=bestLag+fraction;
-        float bestPhase=0f,bestPhaseScore=-1f;
-        for(float p=0f;p<lagFrames;p+=.25f)
-        {
-            float sum=0f;
-            for(int i=lo;i<hi;i++)
-            {
-                float distance=Mathf.Abs(Mathf.Repeat(i-lo-p+lagFrames*.5f,lagFrames)-lagFrames*.5f);
-                if(distance<3f)sum+=flux[i]*(1f-distance/3f);
-            }
-            if(sum>bestPhaseScore){bestPhaseScore=sum;bestPhase=p;}
-        }
-        interval=lagFrames*step;phase=(lo+bestPhase)*step;
-        return true;
-    }
-
-    public static double NextBeatAtOrAfter(double earliest,double phase,double interval)
-        =>interval>0d?phase+Math.Ceiling((earliest-phase)/interval-1e-8d)*interval:earliest;
+    private float PracticeTime() => (float)(AudioSettingsClock()-start);
     private static double AudioSettingsClock()=>AudioSettings.dspTime;
+
     private void StopPractice()
     {
         if(running)foreach(var source in GetComponentsInChildren<AudioSource>(true))source.Stop();
+        else if(beatVoice!=null)beatVoice.Stop();
         running=false;
+        SetMusicDuck(false);
         ClearVerdicts();
         if(combo!=null)combo.text="";
     }
-    private void OnDisable()
-    {
-        StopPractice();
-        if(analysis!=null){StopCoroutine(analysis);analysis=null;}
-        waitLoopSample=-1;
-    }
+
+    private void OnDisable()=>StopPractice();
+    private void OnApplicationFocus(bool focused){if(!focused)StopPractice();}
+    private void OnApplicationPause(bool paused){if(paused)StopPractice();}
+
     private void Update()
     {
         if(owner==null||combo==null)return;
         if(!owner.IsOpen||!Application.isFocused||AudioListener.pause||SceneLoadingTransition.IsLoading)
         {StopPractice();for(int i=0;i<4;i++){SetVisible(i,false);bursts[i].enabled=false;}return;}
         if(!running){if(!Restart())return;running=true;}
-        float now=PracticeTime();
-        if(now<-.001f){StopPractice();for(int i=0;i<4;i++){SetVisible(i,false);bursts[i].enabled=false;}return;}
-        if(now>=period&&completedAt>=0d&&AudioSettingsClock()-completedAt>=FinishHold+FinishFade)
+        UpdateBeatVolume();
+        double elapsed=AudioSettingsClock()-start;
+        // During the scheduling lead-in, no note or judgement is active.
+        if(elapsed<0d)return;
+        if(elapsed>=PracticePeriod)
         {
-            if(!Restart()){StopPractice();return;}
-            now=0f;
+            // A delayed frame may skip one or more cycles. Advance on the
+            // immutable DSP grid, never on frame time or the last click.
+            double cycles=Math.Floor(elapsed/PracticePeriod);
+            start+=cycles*PracticePeriod;
+            elapsed-=cycles*PracticePeriod;
+            ResetCycle();
         }
+        float now=(float)elapsed;
         var data=SaveManager.Instance!=null?SaveManager.Instance.Data:null;
         float lead=MouseModeChartPlayer.ApproachTravelForSpeed(Lead,data!=null?data.noteSpeed:5f);
         float offset=(float)MouseModeChartPlayer.JudgeOffsetMillisecondsToSeconds(data!=null?data.judgeOffset:0);
@@ -467,7 +423,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         if(!RectTransformUtility.RectangleContainsScreenPoint(field,e.position,e.pressEventCamera))return;
         var data=SaveManager.Instance!=null?SaveManager.Instance.Data:null;
         float raw=PracticeTime();
-        if(raw<0f||raw>=period)return;
+        if(raw<0f||raw>=PracticePeriod)return;
         float lead=MouseModeChartPlayer.ApproachTravelForSpeed(Lead,data!=null?data.noteSpeed:5f);
         float now=raw+(float)MouseModeChartPlayer.JudgeOffsetMillisecondsToSeconds(data!=null?data.judgeOffset:0);
         for(int i=0;i<4;i++)available[i]=!resolved[i]&&raw>=beats[i]-lead;
@@ -491,6 +447,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     }
     private void OnDestroy()
     {
+        StopPractice();
+        if(beatClip!=null)Destroy(beatClip);
         foreach(var sprite in new[]{disc,ring,square,approach})if(sprite!=null)Destroy(sprite);
         foreach(var tex in new[]{discTex,ringTex,squareTex,approachTex})if(tex!=null)Destroy(tex);
     }
