@@ -209,19 +209,23 @@ public sealed class TitleButtonSpriteEditModeTests
         {
             var pcm=(float[])build.Invoke(null,new object[]{row});
             samples[row]=pcm;
-            Assert.AreEqual(3600,pcm.Length);
+            Assert.AreEqual(4080,pcm.Length);
             Assert.AreEqual(0f,pcm[0],.000001f);
             Assert.AreEqual(0f,pcm[pcm.Length-1],.000001f);
             Assert.IsTrue(pcm.All(v=>!float.IsNaN(v)&&!float.IsInfinity(v)));
-            Assert.AreEqual(.65f,pcm.Max(v=>Mathf.Abs(v)),.0001f);
+            Assert.AreEqual(.68f,pcm.Max(v=>Mathf.Abs(v)),.0001f);
             Assert.Greater(pcm.Take(480).Max(v=>Mathf.Abs(v)),.1f);
-            Assert.Less(pcm.Skip(3120).Max(v=>Mathf.Abs(v)),.08f);
+            Assert.Less(pcm.Skip(3600).Max(v=>Mathf.Abs(v)),.08f);
         }
         Assert.IsFalse(samples[0].SequenceEqual(samples[1]));
         Assert.IsFalse(samples[1].SequenceEqual(samples[2]));
-        var alpha=type.GetMethod("ReturnRevealAlpha");
-        Assert.Less((float)alpha.Invoke(null,new object[]{0}),(float)alpha.Invoke(null,new object[]{1}));
-        Assert.Less((float)alpha.Invoke(null,new object[]{1}),(float)alpha.Invoke(null,new object[]{2}));
+        var progress=type.GetMethod("ReturnElementProgress");
+        for(int row=0;row<3;row++)
+        {
+            float end=.34f+row*.15f;
+            Assert.AreEqual(1f,(float)progress.Invoke(null,new object[]{end+.001f,row,true}),.00001f);
+            Assert.Less((float)progress.Invoke(null,new object[]{end-.10f,row,true}),1f);
+        }
     }
 
     [Test]

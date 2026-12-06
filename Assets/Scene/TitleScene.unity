@@ -5972,8 +5972,8 @@ MonoBehaviour:
   logoMoveDistance: 12
   buttonMoveDistance: 55
   logoDuration: 0.45
-  buttonDuration: 0.22
-  buttonInterval: 0.1
+  buttonDuration: 0.34
+  buttonInterval: 0.16
   menuTopGapAdjustment: 0
   menuRowSpacing: 156
   menuController: {fileID: 1183887643}

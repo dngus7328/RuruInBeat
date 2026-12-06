@@ -22,9 +22,9 @@ public class TitleIntroAnimation : MonoBehaviour
     [SerializeField] private float buttonMoveDistance = 18f;
 
     [SerializeField] private float logoDuration = 0.25f;
-    [SerializeField] private float buttonDuration = 0.18f;
+    [SerializeField] private float buttonDuration = 0.34f;
 
-    [SerializeField] private float buttonInterval = 0.07f;
+    [SerializeField] private float buttonInterval = 0.16f;
 
     [Header("Title menu layout (reference canvas pixels)")]
     [SerializeField, Min(0f)] private float menuTopGapAdjustment = 0f;
@@ -41,7 +41,7 @@ public class TitleIntroAnimation : MonoBehaviour
     private AudioClip[] revealClips;
     private int revealPlayedMask;
     public const int ButtonRevealSampleRate=48000;
-    public const float ButtonRevealDuration=.075f;
+    public const float ButtonRevealDuration=.085f;
     private Vector2 logoTargetPosition;
     private Vector2 startTargetPosition;
     private Vector2 settingsTargetPosition;
@@ -165,33 +165,33 @@ public class TitleIntroAnimation : MonoBehaviour
             logoDuration
         );
 
-        PlayButtonReveal(0);
         yield return AnimateElement(
             startGroup,
             startRect,
             startTargetPosition,
             buttonDuration
         );
+        PlayButtonReveal(0);
 
         yield return new WaitForSecondsRealtime(buttonInterval);
 
-        PlayButtonReveal(1);
         yield return AnimateElement(
             settingsGroup,
             settingsRect,
             settingsTargetPosition,
             buttonDuration
         );
+        PlayButtonReveal(1);
 
         yield return new WaitForSecondsRealtime(buttonInterval);
 
-        PlayButtonReveal(2);
         yield return AnimateElement(
             exitGroup,
             exitRect,
             exitTargetPosition,
             buttonDuration
         );
+        PlayButtonReveal(2);
 
         if (menuController != null)
         {
@@ -210,24 +210,17 @@ public class TitleIntroAnimation : MonoBehaviour
         for(int i=0;i<rects.Length;i++)starts[i]=rects[i].anchoredPosition;
         var save=SaveManager.Instance;
         bool effects=save==null||save.Data==null||save.Data.effectDisplay;
-        float duration=effects?.32f:.12f;
+        float duration=effects?.66f:.12f;
         float elapsed=0f;
         while(elapsed<duration)
         {
             for(int i=0;i<groups.Length;i++)
             {
-                float t=SceneLoadingTransition.LayerProgress(elapsed/duration,effects?i*.065f:0f);
+                float t=ReturnElementProgress(elapsed,i-1,effects);
                 groups[i].alpha=t;
                 rects[i].anchoredPosition=Vector2.LerpUnclamped(starts[i],ends[i],t);
             }
-            // Returning menus share a compressed reveal. Separate the audible
-            // accents as the individual rows reach their visible milestones.
-            if(effects)
-            {
-                for(int row=0;row<3;row++)
-                    if(groups[row+1].alpha>=ReturnRevealAlpha(row))PlayButtonReveal(row);
-            }
-            else if(groups[1].alpha>=.35f)PlayButtonReveal(0);
+            PlayReturnLandings(elapsed,effects);
             yield return null;
             elapsed+=Time.unscaledDeltaTime;
         }
@@ -238,8 +231,7 @@ public class TitleIntroAnimation : MonoBehaviour
             groups[i].interactable=true;
             groups[i].blocksRaycasts=true;
         }
-        // A long frame can finish the animation before an intermediate cue.
-        // Do not pile missed sounds onto the same frame.
+        PlayReturnLandings(duration,effects);
         while(SceneLoadingTransition.IsLoading)yield return null;
         if(menuController!=null)
         {
@@ -249,38 +241,54 @@ public class TitleIntroAnimation : MonoBehaviour
         CompleteIntro();
     }
 
-    public static float ReturnRevealAlpha(int row)
-        =>row<=0?.20f:row==1?.48f:.76f;
+    public static float ReturnElementProgress(float elapsed,int row,bool effects)
+    {
+        float start=effects&&row>=0?.04f+row*.15f:0f;
+        float t=Mathf.Clamp01((elapsed-start)/(effects?.30f:.12f));
+        return 1f-Mathf.Pow(1f-t,3f);
+    }
 
-    // Original short UI accent: damped rounded pluck and a quiet air transient.
-    // No external sample, licensing dependency or impact on the music clock.
+    private void PlayReturnLandings(float elapsed,bool effects)
+    {
+        if(!effects)
+        {
+            if(elapsed>=.12f)PlayButtonReveal(0);
+            return;
+        }
+        int latest=-1;
+        for(int row=0;row<3;row++)
+        {
+            if((revealPlayedMask&(1<<row))!=0||elapsed+.00001f<.34f+row*.15f)continue;
+            if(latest>=0)revealPlayedMask|=1<<latest;
+            latest=row;
+        }
+        if(latest>=0)PlayButtonReveal(latest);
+    }
+
+    // Low damped body and filtered mechanical contact, no rising melody.
     public static float[] BuildButtonRevealSamples(int row)
     {
         row=Mathf.Clamp(row,0,2);
         int count=Mathf.RoundToInt(ButtonRevealSampleRate*ButtonRevealDuration);
         var pcm=new float[count];
-        float pitch=620f*Mathf.Pow(2f,row*2f/12f);
-        float air=0f;
+        float low=0f,contact=0f,peak=0f;
         uint seed=0x51A34D21u+(uint)row*1237u;
-        float peak=0f;
-        for(int i=0;i<count;i++)
+        for(int n=0;n<count;n++)
         {
-            float t=i/(float)ButtonRevealSampleRate;
+            float t=n/(float)ButtonRevealSampleRate;
             seed=unchecked(seed*1664525u+1013904223u);
             float noise=((seed>>8)/16777215f)*2f-1f;
-            air+=.12f*(noise-air);
-            // A small downward glide and a soft upper partial avoid a sharp beep.
-            float phase=2f*Mathf.PI*pitch*(t+.0018f*(1f-Mathf.Exp(-t/.009f)));
-            float attack=Mathf.Clamp01(t/.003f);
-            float release=Mathf.Clamp01((count-1-i)/(ButtonRevealSampleRate*.009f));
-            float envelope=attack*release*Mathf.Exp(-t/.022f);
-            float tone=.72f*Mathf.Sin(phase)+.12f*Mathf.Sin(phase*2.01f);
-            float sample=(tone+.20f*air*Mathf.Exp(-t/.009f))*envelope;
-            pcm[i]=sample;
-            peak=Mathf.Max(peak,Mathf.Abs(sample));
+            low+=.055f*(noise-low);
+            contact+=.19f*(noise-contact);
+            float phase=2f*Mathf.PI*(145f*t+.35f*(1f-Mathf.Exp(-t/.010f)));
+            float body=.70f*Mathf.Sin(phase)*Mathf.Exp(-t/.017f);
+            float wood=.15f*Mathf.Sin(2f*Mathf.PI*290f*t)*Mathf.Exp(-t/.010f);
+            float texture=(.95f*low+.22f*(contact-low))*Mathf.Exp(-t/.007f);
+            float edge=Mathf.Clamp01(t/.0015f)*Mathf.Clamp01((count-1-n)/(ButtonRevealSampleRate*.012f));
+            pcm[n]=(body+wood+texture)*edge;
+            peak=Mathf.Max(peak,Mathf.Abs(pcm[n]));
         }
-        if(peak>0f)
-            for(int i=0;i<count;i++)pcm[i]*=.65f/peak;
+        if(peak>0f)for(int n=0;n<count;n++)pcm[n]*=.68f/peak;
         return pcm;
     }
 
@@ -311,7 +319,7 @@ public class TitleIntroAnimation : MonoBehaviour
         var save=SaveManager.Instance;
         float master=save!=null&&save.Data!=null?save.Data.masterVolume:1f;
         float sfx=save!=null&&save.Data!=null?save.Data.sfxVolume:1f;
-        float gain=RuruSfx.MixGain(master,sfx,.42f);
+        float gain=RuruSfx.MixGain(master,sfx,.46f);
         if(gain>0f)revealVoice.PlayOneShot(revealClips[row],gain);
     }
 
