@@ -133,17 +133,17 @@ Shader "Ruru/UI/RankSticker"
                     float angle=atan2(local.y-.5,local.x-.5);
                     float phase=lerp(.75,_AuraPhase,_AuraMotion);
                     float hot=pow(saturate(.5+.5*cos(angle-phase)),9)*_AuraMotion;
-                    float rim=exp(-pow(d/.008,2));
-                    float soft=exp(-pow(d/.024,2));
-                    float air=exp(-pow(d/.043,2));
+                    float rim=exp(-pow(d/.009,2));
+                    float soft=exp(-pow(d/.028,2));
+                    float air=exp(-pow(d/.047,2));
                     float3 core=lerp(float3(1,.93,.68),float3(.91,.83,1),_AuraTier);
-                    c.rgb=lerp(_AuraTint.rgb,core,.40*exp(-d/.018));
+                    c.rgb=lerp(_AuraTint.rgb,core,.23*exp(-d/.018));
                     // A narrow contact band extends less than one source
                     // pixel into the frame, preventing a dark air gap.
                     float contact=smoothstep(-.0045,-.0005,signedD);
                     float fade=1-smoothstep(.055,.075,d);
-                    float baseLight=.40*rim+.42*soft+.15*air;
-                    float accent=hot*(.07*rim+.06*soft);
+                    float baseLight=.49*rim+.56*soft+.21*air;
+                    float accent=hot*(.09*rim+.08*soft);
                     c.a=saturate(baseLight+accent)*contact*fade*
                         _AuraEnergy*i.color.a*_Color.a;
                 }
