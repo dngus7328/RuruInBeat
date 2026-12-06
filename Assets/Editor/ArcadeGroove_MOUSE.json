@@ -569,17 +569,6 @@
       ]
     },
     {
-      "id": 49,
-      "kind": 0,
-      "beat": 66.80975,
-      "position": {
-        "x": 0.595,
-        "y": 0.424
-      },
-      "endBeat": 67.80975,
-      "path": []
-    },
-    {
       "id": 50,
       "kind": 1,
       "beat": 67.309875,
@@ -1368,17 +1357,6 @@
           "y": 0.135131
         }
       ]
-    },
-    {
-      "id": 133,
-      "kind": 0,
-      "beat": 153.842,
-      "position": {
-        "x": 0.23,
-        "y": 0.33
-      },
-      "endBeat": 154.842,
-      "path": []
     },
     {
       "id": 134,
@@ -3134,28 +3112,6 @@
       ]
     },
     {
-      "id": 355,
-      "kind": 0,
-      "beat": 382.267983,
-      "position": {
-        "x": 0.5,
-        "y": 0.32
-      },
-      "endBeat": 383.267983,
-      "path": []
-    },
-    {
-      "id": 356,
-      "kind": 1,
-      "beat": 383.490413,
-      "position": {
-        "x": 0.62,
-        "y": 0.46
-      },
-      "endBeat": 384.490413,
-      "path": []
-    },
-    {
       "id": 357,
       "kind": 0,
       "beat": 384.062943,
@@ -3234,7 +3190,7 @@
     },
     {
       "beat": 58.8124508,
-      "patternId": "music_fan|source=0.35|lanes=17|flight=2.249|pulses=3|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.506895|p2=2.9984136"
+      "patternId": "music_fan|source=0.35|lanes=17|flight=2.249|pulses=4|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.506895|p2=2.9984136|p3=8.03177630|s3=0.24|g3=0.63|f3=0|flight3=2.35"
     },
     {
       "beat": 61.8108644,
@@ -3262,7 +3218,7 @@
     },
     {
       "beat": 141.3357345,
-      "patternId": "music_fan|source=0.35|lanes=17|flight=2.254|pulses=4|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.510053|p2=4.5147482|p3=6.0093914"
+      "patternId": "music_fan|source=0.35|lanes=17|flight=2.254|pulses=5|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.510053|p2=4.5147482|p3=6.0093914|p4=12.51787902|s4=0.76|g4=0.4|f4=0|flight4=2.35"
     },
     {
       "beat": 150.8428993,
@@ -3334,7 +3290,7 @@
     },
     {
       "beat": 368.8057815,
-      "patternId": "music_fan|source=0.35|lanes=17|flight=2.263|pulses=5|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.5009582|p2=2.9864425|p3=4.4874007|p4=5.9883589"
+      "patternId": "music_fan|source=0.35|lanes=17|flight=2.263|pulses=6|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=1.5009582|p2=2.9864425|p3=4.4874007|p4=5.9883589|p5=13.53183424|s5=0.31|g5=0.65|f5=0|flight5=2.35"
     }
   ]
 }

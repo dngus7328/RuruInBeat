@@ -1006,17 +1006,6 @@
       ]
     },
     {
-      "id": 113,
-      "kind": 0,
-      "beat": 95.5896827,
-      "position": {
-        "x": 0.25,
-        "y": 0.35
-      },
-      "endBeat": 96.5896827,
-      "path": []
-    },
-    {
       "id": 114,
       "kind": 1,
       "beat": 96.0894327,
@@ -1486,17 +1475,6 @@
           "y": 0.335164
         }
       ]
-    },
-    {
-      "id": 302,
-      "kind": 1,
-      "beat": 138.0772404,
-      "position": {
-        "x": 0.31,
-        "y": 0.485
-      },
-      "endBeat": 139.0772404,
-      "path": []
     },
     {
       "id": 303,
@@ -2496,17 +2474,6 @@
       ]
     },
     {
-      "id": 275,
-      "kind": 0,
-      "beat": 224.5423077,
-      "position": {
-        "x": 0.15,
-        "y": 0.52
-      },
-      "endBeat": 225.5423077,
-      "path": []
-    },
-    {
       "id": 276,
       "kind": 0,
       "beat": 225.0421827,
@@ -2675,7 +2642,7 @@
     },
     {
       "beat": 89.8431953,
-      "patternId": "music_fan|source=0.65|lanes=17|flight=2|pulses=3|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.0918934|p2=1.8445574"
+      "patternId": "music_fan|source=0.65|lanes=17|flight=2|pulses=4|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.0918934|p2=1.8445574|p3=5.75446126|s3=0.27|g3=0.62|f3=0|flight3=2.35"
     },
     {
       "beat": 100.5818964,
@@ -2695,7 +2662,7 @@
     },
     {
       "beat": 131.5788961,
-      "patternId": "music_fan|source=0.35|lanes=17|flight=2|pulses=2|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=2.0989776"
+      "patternId": "music_fan|source=0.35|lanes=17|flight=2|pulses=3|gapx=0.63|gapwidth=0.42|drift=-0.025|p1=2.0989776|p2=6.51424560|s2=0.74|g2=0.38|f2=0|flight2=2.35"
     },
     {
       "beat": 142.837702,
@@ -2731,7 +2698,7 @@
     },
     {
       "beat": 216.0467781,
-      "patternId": "music_fan|source=0.65|lanes=17|flight=2|pulses=5|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.1024956|p2=2.003568|p3=3.0000516|p4=4.007136"
+      "patternId": "music_fan|source=0.65|lanes=17|flight=2|pulses=6|gapx=0.37|gapwidth=0.42|drift=0.025|p1=1.1024956|p2=2.003568|p3=3.0000516|p4=4.007136|p5=8.52733850|s5=0.28|g5=0.6|f5=0|flight5=2.35"
     },
     {
       "beat": 230.5375307,
