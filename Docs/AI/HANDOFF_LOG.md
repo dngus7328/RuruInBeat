@@ -868,3 +868,6 @@
 
 ## 2026-12-06 / BEST-STRONGER-SINGLE-HUE-GRADIENT
 - 사용자 요청: 점수 숫자의 그라데이션을 더 강하게. 기준 main d8351e4d129984b1f80abd00f1ed58ceb78980bf; AGENTS/인덱스/변경표/인계/UI 및 실제 선곡 스타일과 테스트 확인. 라벤더 상하 #EBCFFF→#7E48C2, 금 #FFE9A5→#B57419로 명도 대비 확대(제작값). 기존 BEST 흰색 처리, 폰트 굵기, 흰 외곽선 및 대비층, 위치·크기·오라·원본·기록 등 모두 보존. 독립 grayscale/HSV 조건 검사 PASS, 기존 대비 대비 라벤더 1.67배/금 1.78배, EditMode 대비 회귀 조건 강화. 실제 Unity 렌더 및 실행 검수 NOT_RUN.
+
+## 2026-12-06 / BEST-HIGH-CONTRAST-GRADIENT
+- 사용자 요청: 직전 점수 그라데이션보다 더 강하게. 기준 main bb9bd0134356c2734e832d14a72323e7c996c99c; AGENTS/인덱스/변경표/인계/UI 및 실제 선곡 코드·테스트 확인. 라벤더 #EBCFFF→#5E229D, 금 #FFE9A5→#8C530A로 하단 색상 명도 감소 및 채도 강화(제작값). 기존 흰 BEST, 폰트 굵기, 흰 외곽선, 대비층, 오라, 배치 및 기록 보존. 독립 grayscale/HSV 검사 PASS, 직전 대비 라벤더 1.30배/금 1.31배. EditMode 대비 기준 갱신. 실제 Unity 렌더 검수 NOT_RUN.
