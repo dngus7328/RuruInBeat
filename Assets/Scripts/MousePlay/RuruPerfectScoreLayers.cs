@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,6 +20,8 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
     private string lastText;
     private float left,right,bottom,top,padding;
     private bool hasBounds;
+    private RuruPerfectScoreMintMask mintMaskGraphic;
+    private readonly List<Vector4> mintStrips=new List<Vector4>();
 
     public void Initialize(TMP_Text label,Color border,Color upper,Color lower)
     {
@@ -27,7 +30,7 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
     }
 
     public static float SeamHeight(float normalizedX)
-        =>.32f-.12f*(Mathf.Clamp01(normalizedX)-.5f);
+        =>.42f+.28f*(Mathf.Clamp01(normalizedX)-.5f);
 
     public static float SweepFront(float amount)
         =>Mathf.Lerp(-.12f,1.12f,Mathf.Clamp01(amount));
@@ -42,9 +45,9 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
         rt.localScale=Vector3.one;
         if(stencil)
         {
-            var image=go.AddComponent<Image>();
-            image.color=Color.white;
-            image.raycastTarget=false;
+            mintMaskGraphic=go.AddComponent<RuruPerfectScoreMintMask>();
+            mintMaskGraphic.color=Color.white;
+            mintMaskGraphic.raycastTarget=false;
             var mask=go.AddComponent<Mask>();
             mask.showMaskGraphic=false;
         }
@@ -64,9 +67,9 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
         if(material.HasProperty("_FaceColor"))material.SetColor("_FaceColor",Color.white);
         if(material.HasProperty("_OutlineColor"))material.SetColor("_OutlineColor",ink);
         if(material.HasProperty("_OutlineSoftness"))material.SetFloat("_OutlineSoftness",0f);
-        if(material.HasProperty("_OutlineWidth"))material.SetFloat("_OutlineWidth",.18f);
+        if(material.HasProperty("_OutlineWidth"))material.SetFloat("_OutlineWidth",0f);
         if(material.HasProperty("_FaceDilate"))material.SetFloat("_FaceDilate",0f);
-        material.EnableKeyword("OUTLINE_ON");
+        material.DisableKeyword("OUTLINE_ON");
         material.DisableKeyword("UNDERLAY_ON");
         material.DisableKeyword("UNDERLAY_INNER");
         material.DisableKeyword("GLOW_ON");
@@ -92,7 +95,7 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
         painted.anchorMin=painted.anchorMax=sourceRect.pivot;
         lavender=CopyGlyphs("LavenderFace",painted,lavenderColor,out lavenderMaterial);
         mintStencil=MaskRect("MintRankSeam",painted,true);
-        mintStencil.pivot=new Vector2(.5f,1f);
+        mintStencil.pivot=Vector2.zero;
         mint=CopyGlyphs("MintFace",mintStencil,mintColor,out mintMaterial);
         shineMask=MaskRect("PerfectScoreShine",sourceRect,false);
         shineMask.anchorMin=shineMask.anchorMax=sourceRect.pivot;
@@ -101,8 +104,10 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
 
     public void SetPhase(float value)
     {
+        bool wasReward=phase>=0f;
         phase=value;
         if(source==null)return;
+        if(wasReward!=(value>=0f))SetSourceOutline(value>=0f);
         if(value<0f)
         {
             if(painted!=null)painted.gameObject.SetActive(false);
@@ -113,6 +118,73 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
         if(!hasBounds||lastSize!=sourceRect.rect.size||lastText!=source.text)
             RefreshGlyphBounds();
         ApplyMasks();
+    }
+
+    // One dark silhouette beneath all opaque faces. Do not give each
+    // clipped face its own outline; that produces muddy overlapping edges.
+    private void SetSourceOutline(bool reward)
+    {
+        var material=source.fontMaterial;
+        if(material==null)return;
+        if(material.HasProperty("_FaceColor"))material.SetColor("_FaceColor",Color.white);
+        if(material.HasProperty("_OutlineColor"))material.SetColor("_OutlineColor",ink);
+        if(material.HasProperty("_OutlineSoftness"))material.SetFloat("_OutlineSoftness",0f);
+        if(material.HasProperty("_OutlineWidth"))material.SetFloat("_OutlineWidth",reward?.24f:0f);
+        if(material.HasProperty("_FaceDilate"))material.SetFloat("_FaceDilate",reward?.06f:0f);
+        if(reward)material.EnableKeyword("OUTLINE_ON");else material.DisableKeyword("OUTLINE_ON");
+        material.DisableKeyword("UNDERLAY_ON");
+        material.DisableKeyword("UNDERLAY_INNER");
+        material.DisableKeyword("GLOW_ON");
+        source.UpdateMeshPadding();
+        source.SetMaterialDirty();
+    }
+
+    public static Vector4 MintStrip(Rect glyph,float x0,float x1,bool comma)
+    {
+        if(comma)return new Vector4(x0,x1,glyph.yMax,glyph.yMax);
+        return new Vector4(x0,x1,
+            glyph.yMin+glyph.height*SeamHeight((x0-glyph.xMin)/Mathf.Max(.001f,glyph.width)),
+            glyph.yMin+glyph.height*SeamHeight((x1-glyph.xMin)/Mathf.Max(.001f,glyph.width)));
+    }
+
+    private void BuildMintStrips(TMP_TextInfo info)
+    {
+        var glyphs=new List<Rect>();
+        var commas=new List<bool>();
+        for(int i=0;i<info.characterCount;i++)
+        {
+            var c=info.characterInfo[i];
+            if(!c.isVisible)continue;
+            float x0=c.bottomLeft.x,x1=c.topRight.x,y0=c.bottomLeft.y,y1=c.topRight.y;
+            // The TMP quad includes SDF atlas padding. Recover the visible
+            // glyph's metrics so descenders and padding cannot lower the seam.
+            if(c.textElement!=null&&c.textElement.glyph!=null)
+            {
+                var metrics=c.textElement.glyph.metrics;
+                float w=metrics.width*c.scale,h=metrics.height*c.scale;
+                if(w>0f&&w<=x1-x0)
+                {float p=(x1-x0-w)*.5f;x0+=p;x1-=p;}
+                if(h>0f&&h<=y1-y0)
+                {float p=(y1-y0-h)*.5f;y0+=p;y1-=p;}
+            }
+            if(x1<=x0||y1<=y0)continue;
+            glyphs.Add(Rect.MinMaxRect(x0,y0,x1,y1));
+            commas.Add(c.character==',');
+        }
+        mintStrips.Clear();
+        for(int i=0;i<glyphs.Count;i++)
+        {
+            Rect g=glyphs[i];
+            float x0=i==0?left-padding:(glyphs[i-1].xMax+g.xMin)*.5f;
+            float x1=i==glyphs.Count-1?right+padding:(g.xMax+glyphs[i+1].xMin)*.5f;
+            if(x1<=x0)continue;
+            // Each digit has its own seam, independent of score length.
+            // The comma is entirely mint, as in the previous rendered result.
+            var strip=MintStrip(g,x0,x1,commas[i]);
+            if(commas[i]){strip.z=top+padding;strip.w=top+padding;}
+            mintStrips.Add(strip);
+        }
+        mintMaskGraphic.SetStrips(mintStrips,new Vector2(left-padding,bottom-padding));
     }
 
     private void LateUpdate()
@@ -138,6 +210,7 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
         if(!hasBounds)return;
         lastSize=sourceRect.rect.size;lastText=source.text;
         padding=Mathf.Max(8f,(top-bottom)*.16f);
+        BuildMintStrips(info);
         foreach(var text in new[]{lavender,mint,shine})
         {
             // Use the original TMP's resolved font size, rather than
@@ -183,14 +256,11 @@ public sealed class RuruPerfectScoreLayers : MonoBehaviour
         PlaceRect(painted,origin,new Vector2(Mathf.Max(.001f,paintRight-minX),maxY-minY));
         AlignGlyphs(lavender,painted,origin,Quaternion.identity);
 
-        // A stock Unity stencil clips the mint face below an oblique edge.
-        // Counter-rotate the text so every digit still matches the base TMP.
-        float angle=Mathf.Atan2(-.12f*height,width)*Mathf.Rad2Deg;
-        var rotation=Quaternion.Euler(0f,0f,angle);
-        Vector2 seam=new Vector2((left+right)*.5f,bottom+height*SeamHeight(.5f));
-        mintStencil.localRotation=rotation;
-        PlaceRect(mintStencil,seam-origin,new Vector2(width*2f+padding*4f,height*2f+padding*4f));
-        AlignGlyphs(mint,mintStencil,seam,rotation);
+        // One stencil graphic, composed of per-glyph polygons. Its local
+        // origin is the full score bounds, while the parent supplies the sweep.
+        mintStencil.localRotation=Quaternion.identity;
+        PlaceRect(mintStencil,Vector2.zero,new Vector2(maxX-minX,maxY-minY));
+        AlignGlyphs(mint,mintStencil,origin,Quaternion.identity);
 
         float shineHalf=width*.023f;
         float shineLeft=Mathf.Max(minX,front-shineHalf),shineRight=Mathf.Min(maxX,front+shineHalf);

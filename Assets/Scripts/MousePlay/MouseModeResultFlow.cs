@@ -950,7 +950,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     public static Color PerfectScoreVertexColor(float phase,float x,float y)
     {
         if(phase<0f)return ResultInk;
-        Color rank=y+.12f*(Mathf.Clamp01(x)-.5f)>=.32f?PerfectLavender:PerfectMint;
+        Color rank=y>=RuruPerfectScoreLayers.SeamHeight(.5f)?PerfectLavender:PerfectMint;
         if(phase>=1f)return rank;
         float distance=Mathf.Lerp(-.12f,1.12f,Mathf.Clamp01(phase))-Mathf.Clamp01(x);
         return distance>=0f?rank:ResultInk;

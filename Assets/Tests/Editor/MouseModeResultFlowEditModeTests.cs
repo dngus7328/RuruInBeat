@@ -57,8 +57,14 @@ public sealed class MouseModeResultFlowEditModeTests
         }
         var layers=Type.GetType("RuruPerfectScoreLayers, Assembly-CSharp",true);
         var seam=layers.GetMethod("SeamHeight");
-        Assert.AreEqual(.38f,(float)seam.Invoke(null,new object[]{0f}),.00001f);
-        Assert.AreEqual(.26f,(float)seam.Invoke(null,new object[]{1f}),.00001f);
+        Assert.AreEqual(.28f,(float)seam.Invoke(null,new object[]{0f}),.00001f);
+        Assert.AreEqual(.56f,(float)seam.Invoke(null,new object[]{1f}),.00001f);
+        var strip=layers.GetMethod("MintStrip");
+        var a=(Vector4)strip.Invoke(null,new object[]{Rect.MinMaxRect(10,20,40,120),8f,42f,false});
+        var b=(Vector4)strip.Invoke(null,new object[]{Rect.MinMaxRect(90,20,120,120),88f,122f,false});
+        Assert.AreEqual(48f,a.z,.001f);Assert.AreEqual(76f,a.w,.001f);
+        Assert.AreEqual(a.z,b.z,.001f);Assert.AreEqual(a.w,b.w,.001f);
+        Assert.AreEqual(42f,(a.z+a.w)*.5f-20f,.001f);
         var front=layers.GetMethod("SweepFront");
         Assert.Less((float)front.Invoke(null,new object[]{0f}),0f);
         Assert.AreEqual(.5f,(float)front.Invoke(null,new object[]{.5f}),.00001f);
