@@ -1297,7 +1297,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         bool lavender=aura.score>=1000000;
         Color color=lavender?new Color32(197,152,255,255):new Color32(255,199,82,255);
         float phase=time*1.05f;
-        float energy=aura.selected?1f:.52f;
+        float energy=aura.selected?1f:.72f;
         aura.material.SetColor("_AuraTint",color);
         aura.material.SetFloat("_AuraTier",lavender?1f:0f);
         aura.material.SetFloat("_AuraEnergy",energy);

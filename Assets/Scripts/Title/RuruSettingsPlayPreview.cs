@@ -39,7 +39,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     private AudioClip beatClip;
     private bool warnedBeatAudio;
     private bool ownsMusicDuck;
-    private int streak,comboRound;
+    private int streak,comboRound,activeRound;
     private bool running;
     // Same production travel baseline and ring scale; the note is scaled down
     // to fit the existing 467x542 practice area, not a full gameplay field.
@@ -47,6 +47,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     public const int PracticeBpm=120, PracticeSampleRate=48000;
     public const float BeatInterval=.5f;
     public const int CountInBeats=4,NotesPerRound=4,RestBeats=2;
+    public const float CountInToneDuration=.075f;
+    public const float CountInAudioEnd=(CountInBeats-1)*BeatInterval+CountInToneDuration;
     public const float InitialLeadIn=CountInBeats*BeatInterval;
     public const float PracticePeriod=(CountInBeats+NotesPerRound+RestBeats)*BeatInterval;
     private const float ScheduleLead=.20f;
@@ -148,6 +150,13 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         return Math.Max(currentRound+1,(int)Math.Ceiling(lastAcceptable/PracticePeriod));
     }
 
+    public static bool IsPracticeInputPhase(double elapsed)
+    {
+        if(elapsed<0d||double.IsNaN(elapsed)||double.IsInfinity(elapsed))return false;
+        double phase=elapsed-Math.Floor(elapsed/PracticePeriod)*PracticePeriod;
+        return phase>=CountInAudioEnd&&phase<InitialLeadIn+NotesPerRound*BeatInterval;
+    }
+
     public static float ReferenceGain(float master,float effects)
         =>Mathf.Clamp01(master)*Mathf.Clamp01(effects)*BeatGain;
 
@@ -160,7 +169,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         for(int beat=0;beat<CountInBeats;beat++)
         {
             int onset=Mathf.RoundToInt(ReferenceBeatTime(beat)*PracticeSampleRate);
-            int count=Mathf.RoundToInt(.075f*PracticeSampleRate);
+            int count=Mathf.RoundToInt(CountInToneDuration*PracticeSampleRate);
             const double frequency=523.25;
             for(int n=0;n<count;n++)
             {
@@ -233,11 +242,18 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         return true;
     }
 
-    private void ResetCycle()
+    private void ResetCycle(int round=0)
     {
-        completedAt=-1d;streak=0;comboRound=0;combo.text="";
+        activeRound=round;
+        completedAt=-1d;streak=0;comboRound=round;combo.text="";
         ClearVerdicts();
-        for(int i=0;i<4;i++){noteRounds[i]=0;resolvedRounds[i]=-1;resolved[i]=available[i]=false;flashed[i]=-100;SetVisible(i,false);bursts[i].enabled=false;}
+        for(int i=0;i<4;i++){noteRounds[i]=round;resolvedRounds[i]=round-1;resolved[i]=available[i]=false;flashed[i]=-100;SetVisible(i,false);bursts[i].enabled=false;}
+    }
+
+    private void SynchronizePhrase(double elapsed)
+    {
+        int round=(int)Math.Floor(elapsed/PracticePeriod);
+        if(round!=activeRound)ResetCycle(round);
     }
 
     private double PracticeTime() => AudioSettingsClock()-start;
@@ -270,10 +286,12 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         double elapsed=AudioSettingsClock()-start;
         // During the scheduling lead-in, no note or judgement is active.
         if(elapsed<0d)return;
+        SynchronizePhrase(elapsed);
         var data=SaveManager.Instance!=null?SaveManager.Instance.Data:null;
         float lead=MouseModeChartPlayer.ApproachTravelForSpeed(Lead,data!=null?data.noteSpeed:5f);
         float offset=(float)MouseModeChartPlayer.JudgeOffsetMillisecondsToSeconds(data!=null?data.judgeOffset:0);
         RefreshNoteClock(elapsed,offset,lead);
+        bool inputPhase=IsPracticeInputPhase(elapsed);
         int order=0;
         float earliest=float.PositiveInfinity;
         for(int i=0;i<4;i++)if(available[i])earliest=Mathf.Min(earliest,relativeBeats[i]);
@@ -298,7 +316,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
                 targets[i].color=new Color(.97f,.96f,1f,MouseModeChartPlayer.HitGuideOpacityAt(pending,0f,lead,current));
             }
             float fade=(Time.unscaledTime-flashed[i])/.28f;
-            bursts[i].enabled=fade<1f&&fade>=0f&&(data==null||data.effectDisplay);
+            bursts[i].enabled=inputPhase&&fade<1f&&fade>=0f&&(data==null||data.effectDisplay);
             if(bursts[i].enabled)
             {
                 PlaceCentered(bursts[i].rectTransform,positions[i],Diameter*Mathf.Lerp(1f,1.65f,fade));
@@ -336,10 +354,11 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
                 target=PracticeNoteTimeForRound(i,next);
             }
             relativeBeats[i]=(float)(target-elapsed);
-            // Never show a new phrase during the preceding two-beat rest.
-            // Its approach rings may begin during its own count-in.
-            double release=noteRounds[i]*PracticePeriod;
-            available[i]=!resolved[i]&&elapsed>=release&&relativeBeats[i]<=lead;
+            // Never expose a note during any of the four count-in sounds
+            // or the two-beat rest. The first note joins its existing ring
+            // trajectory after the final tone tail; hit time is unchanged.
+            double release=noteRounds[i]*PracticePeriod+CountInAudioEnd;
+            available[i]=!resolved[i]&&IsPracticeInputPhase(elapsed)&&elapsed>=release&&relativeBeats[i]<=lead;
         }
     }
 
@@ -481,6 +500,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         var data=SaveManager.Instance!=null?SaveManager.Instance.Data:null;
         double raw=PracticeTime();
         if(raw<0d)return;
+        SynchronizePhrase(raw);
+        if(!IsPracticeInputPhase(raw))return;
         float lead=MouseModeChartPlayer.ApproachTravelForSpeed(Lead,data!=null?data.noteSpeed:5f);
         float now=(float)MouseModeChartPlayer.JudgeOffsetMillisecondsToSeconds(data!=null?data.judgeOffset:0);
         RefreshNoteClock(raw,now,lead);
