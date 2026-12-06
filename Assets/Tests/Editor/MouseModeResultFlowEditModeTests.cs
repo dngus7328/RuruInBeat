@@ -30,7 +30,16 @@ public sealed class MouseModeResultFlowEditModeTests
         var tint=type.GetMethod("PerfectScoreVertexColor");
         Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{999999,999999,1f,true}));
         Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{1000000,999999,1f,true}));
+        Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{1000000,1000000,-.001f,true}));
+        Assert.AreEqual(-1f,(float)progress.Invoke(null,new object[]{1000000,1000000,-.001f,false}));
         Assert.AreEqual(0f,(float)progress.Invoke(null,new object[]{1000000,1000000,0f,true}));
+        Assert.AreEqual(.5f,(float)progress.Invoke(null,new object[]{1000000,1000000,.55f,true}),.00001f);
+        Assert.AreEqual(1f,(float)progress.Invoke(null,new object[]{1000000,1000000,1.10f,true}));
+        var start=type.GetMethod("PerfectScoreSweepStart");
+        Assert.AreEqual(2.17f,(float)start.Invoke(null,new object[]{1.65f,.44f,.26f,true}),.00001f);
+        Assert.AreEqual(2.33f,(float)start.Invoke(null,new object[]{1.65f,.44f,.60f,true}),.00001f);
+        Assert.AreEqual(new Color32(190,164,239,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,1f}));
+        Assert.AreEqual(new Color32(210,249,229,255),(Color32)(Color)tint.Invoke(null,new object[]{1f,0f,0f}));
         Assert.AreEqual(1f,(float)progress.Invoke(null,new object[]{1000000,1000000,0f,false}));
         Color ink=(Color)tint.Invoke(null,new object[]{-1f,0f,.5f});
         Color final=(Color)tint.Invoke(null,new object[]{1f,0f,.5f});

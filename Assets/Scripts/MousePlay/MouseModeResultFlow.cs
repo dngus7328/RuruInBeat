@@ -38,7 +38,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private bool fullMotion;
     private TMP_Text scoreLabel;
     private float perfectScoreSweep=-1f;
-    public const float PerfectScoreSweepSeconds=.42f;
+    public const float PerfectScoreSweepSeconds=1.10f;
     private TMP_Text rankLabel;
     private Image rankArt, rankHalo;
     private Material rankArtMaterial, rankHaloMaterial;
@@ -417,7 +417,15 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private float RankDuration()=>fullMotion?RankRevealDuration(finalRank):.18f;
     private float OutcomeDuration()=>fullMotion?AchievementDuration(achievement):.12f;
     private float OutcomeStart()=>RankStart()+RankDuration()*.65f;
-    private float RevealDuration()=>Mathf.Max(PortraitSlideSeconds,
+    // The score reward follows the stamp and Pino's entrance, not the count-up.
+    public static float PerfectScoreSweepStart(float rankStart,float rankDuration,float portraitDuration,bool effects)
+        =>rankStart+Mathf.Max(rankDuration,portraitDuration)+(effects?.08f:0f);
+
+    private float PerfectScoreStart()=>PerfectScoreSweepStart(RankStart(),RankDuration(),
+        fullMotion?PortraitSlideSeconds:0f,fullMotion);
+
+    private float RevealDuration()=>Mathf.Max(
+        finalScore==1000000?PerfectScoreStart()+(fullMotion?PerfectScoreSweepSeconds:0f):PortraitSlideSeconds,
         Mathf.Max(DetailStart()+(fullMotion?.24f:.12f),OutcomeStart()+OutcomeDuration()));
 
     public static Vector2 AchievementOffset(string outcome,float progress)
@@ -462,10 +470,12 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(scoreLabel!=null)
         {
             scoreLabel.text=FormatScoreDisplay(shown);
-            float phase=PerfectScoreSweepProgress(finalScore,shown,elapsed-ScoreDuration(finalScore),fullMotion);
+            float phase=PerfectScoreSweepProgress(finalScore,shown,elapsed-PerfectScoreStart(),fullMotion);
             if(!Mathf.Approximately(phase,perfectScoreSweep))
             {
+                bool rewardChanged=(perfectScoreSweep<0f)!=(phase<0f);
                 perfectScoreSweep=phase;
+                if(rewardChanged)SetPerfectScoreOutline(phase>=0f);
                 scoreLabel.ForceMeshUpdate();
             }
         }
@@ -692,7 +702,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             pinoResultPortrait.gameObject.SetActive(portrait!=null);
         }
         perfectScoreSweep=-1f;
-        if(scoreLabel!=null){scoreLabel.color=ResultInk;scoreLabel.text=FormatScoreDisplay(0);scoreLabel.ForceMeshUpdate();}
+        if(scoreLabel!=null){SetPerfectScoreOutline(false);scoreLabel.color=ResultInk;scoreLabel.text=FormatScoreDisplay(0);scoreLabel.ForceMeshUpdate();}
         if(rankLabel!=null)
         {
             rankLabel.text=finalRank;
@@ -927,21 +937,35 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         => score>=1000000?(Color)new Color32(192,172,229,255):
             score>=950000?(Color)new Color32(243,209,140,255):Color.clear;
 
-    public static float PerfectScoreSweepProgress(int final,int shown,float elapsedAfterScore,bool effects)
-        =>final!=1000000||shown!=1000000?-1f:
-            effects?Mathf.Clamp01(elapsedAfterScore/PerfectScoreSweepSeconds):1f;
+    public static float PerfectScoreSweepProgress(int final,int shown,float elapsedAfterEntrance,bool effects)
+        =>final!=1000000||shown!=1000000||elapsedAfterEntrance<0f?-1f:
+            effects?Mathf.Clamp01(elapsedAfterEntrance/PerfectScoreSweepSeconds):1f;
+
+    private void SetPerfectScoreOutline(bool reward)
+    {
+        if(scoreLabel==null)return;
+        var material=scoreLabel.fontMaterial;
+        if(material==null||!material.HasProperty("_OutlineWidth"))return;
+        if(material.HasProperty("_OutlineColor"))material.SetColor("_OutlineColor",ResultInk);
+        if(material.HasProperty("_OutlineSoftness"))material.SetFloat("_OutlineSoftness",0f);
+        material.SetFloat("_OutlineWidth",reward?.11f:0f);
+        if(reward)material.EnableKeyword("OUTLINE_ON");else material.DisableKeyword("OUTLINE_ON");
+        scoreLabel.UpdateMeshPadding();
+        scoreLabel.SetMaterialDirty();
+    }
 
     public static Color PerfectScoreVertexColor(float phase,float x,float y)
     {
-        // Perfect SS sticker palette, with enough contrast on the cream result sheet.
-        Color final=Color.Lerp(new Color32(45,124,108,255),new Color32(111,66,174,255),Mathf.Clamp01(y));
+        // Match the light lavender and mint sampled from the actual perfect SS sticker.
+        // The independent ink keyline provides contrast on the cream sheet.
+        Color final=Color.Lerp(new Color32(210,249,229,255),new Color32(190,164,239,255),Mathf.Clamp01(y));
         if(phase<0f)return ResultInk;
         if(phase>=1f)return final;
         float front=Mathf.Lerp(-.12f,1.12f,Mathf.Clamp01(phase));
         float distance=front-Mathf.Clamp01(x);
         float mix=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(-.035f,.035f,distance));
-        float shine=Mathf.Clamp01(1f-Mathf.Abs(distance)/.10f)*.65f;
-        return Color.Lerp(Color.Lerp(ResultInk,final,mix),new Color32(217,187,249,255),shine);
+        float shine=Mathf.Clamp01(1f-Mathf.Abs(distance)/.085f)*.85f;
+        return Color.Lerp(Color.Lerp(ResultInk,final,mix),new Color32(255,249,255,255),shine);
     }
 
     private void TintPerfectScoreMesh(TMP_TextInfo info)
