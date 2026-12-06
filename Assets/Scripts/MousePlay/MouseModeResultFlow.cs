@@ -159,7 +159,6 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(revealStart<0f)
         {
             revealStart=Time.unscaledTime;
-            if(resultMusic!=null)resultMusic.StartMusic();
         }
         float elapsed=ResultPresentationElapsed(Time.unscaledTime-revealStart,fullMotion);
         if(!revealComplete)
@@ -195,9 +194,14 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         RuruDialogueTools.NavigateButtons(resultKeyboardButtons,ref resultKeyboardIndex);
     }
 
-    private float ScoreDuration(int score)=>fullMotion?
-        (score>0?ScoreIntroSeconds+ScoreRevealSeconds+
-            (score==1000000?PerfectScoreHoldSeconds+PerfectScoreLandingSeconds:0f):ScoreIntroSeconds):.12f;
+    // Music starts with the final score fill, including the million-point hold,
+    // but does not wait for the subsequent landing, rank or record animation.
+    public static float ResultMusicStartTime(int score,bool effects)
+        =>!effects?.12f:ScoreIntroSeconds+(score>0?
+            ScoreRevealSeconds+(score==1000000?PerfectScoreHoldSeconds:0f):0f);
+
+    private float ScoreDuration(int score)=>ResultMusicStartTime(score,fullMotion)+
+        (fullMotion&&score==1000000?PerfectScoreLandingSeconds:0f);
     private float RankStart()=>ScoreDuration(finalScore)+(fullMotion?RankBreathSeconds:0f);
     private float JudgmentStart()=>RankStart()+RankDuration();
     private float DetailStart()=>JudgmentStart()+(fullMotion?.56f:0f);
@@ -568,6 +572,10 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             }
         }
         if(scoreFill!=null)scoreFill.anchorMax=new Vector2(shown/1000000f,1f);
+        // CompleteReveal also applies this final frame when the player skips.
+        // StartMusic is idempotent for each prepared result.
+        if(resultMusic!=null&&shown==finalScore&&elapsed>=ResultMusicStartTime(finalScore,fullMotion))
+            resultMusic.StartMusic();
         float rankTime=elapsed-RankStart();
         float p=Mathf.Clamp01(rankTime/RankDuration());
         // Rank, Pino and her reaction share the same reveal clock.
