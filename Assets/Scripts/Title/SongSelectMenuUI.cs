@@ -1302,9 +1302,9 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         bool motion=RuruMenuMotion.Effects;
         float time=motion?Time.unscaledTime:0f;
         bool lavender=aura.score>=1000000;
-        Color color=lavender?new Color32(198,158,255,255):new Color32(255,205,103,255);
+        Color color=lavender?new Color32(189,142,255,255):new Color32(255,196,78,255);
         float phase=time*1.05f;
-        float energy=aura.selected?1f:.72f;
+        float energy=aura.selected?1f:.82f;
         aura.material.SetColor("_AuraTint",color);
         aura.material.SetFloat("_AuraTier",lavender?1f:0f);
         aura.material.SetFloat("_AuraEnergy",energy);
@@ -1886,8 +1886,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     public static Color BestRecordGradientColor(int best,bool top)
     {
-        if(best>=1000000)return top?new Color32(226,203,255,255):new Color32(154,111,211,255);
-        if(best>=950000)return top?new Color32(250,220,150,255):new Color32(194,137,52,255);
+        if(best>=1000000)return top?new Color32(232,217,255,255):new Color32(172,139,223,255);
+        if(best>=950000)return top?new Color32(255,233,183,255):new Color32(213,166,75,255);
         return Color.white;
     }
 
@@ -1896,6 +1896,10 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         bool ss=best>=950000;
         label.color=ss?Color.white:RuruConsoleUI.Paper;
         label.enableVertexGradient=ss;
+        // The authored font is already bold. Avoid adding synthetic bold
+        // on top of the white outline of SS score glyphs.
+        label.fontStyle=ss?FontStyles.Normal:FontStyles.Bold;
+        label.characterSpacing=ss?.7f:0f;
         if(ss)
         {
             Color top=BestRecordGradientColor(best,true),bottom=BestRecordGradientColor(best,false);
@@ -1904,8 +1908,18 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         // Use TMP's actual white glyph outline, never a blurred underlay
         // as an imitation stroke. Reset the material when selecting a lower rank.
         label.outlineColor=ss?Color.white:new Color32(36,29,52,255);
-        label.outlineWidth=ss?.065f:.10f;
+        label.outlineWidth=ss?.045f:.10f;
         if(carousel||ss)SetSoftTextLight(label,new Color32(192,172,229,85),!ss&&carousel&&best>=600000&&RuruMenuMotion.Effects);
+        if(ss)
+        {
+            var mat=label.fontMaterial;
+            if(mat!=null)
+            {
+                if(mat.HasProperty("_FaceColor"))mat.SetColor("_FaceColor",Color.white);
+                if(mat.HasProperty("_OutlineSoftness"))mat.SetFloat("_OutlineSoftness",0f);
+                if(mat.HasProperty("_UnderlayColor"))mat.SetColor("_UnderlayColor",Color.clear);
+            }
+        }
         label.UpdateMeshPadding();
         label.SetMaterialDirty();
     }
