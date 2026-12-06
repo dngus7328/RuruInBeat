@@ -1051,3 +1051,6 @@
 
 ## 2026-12-06 / RESULT-TIMING-SETTING-VISIBILITY
 - 사용자 보고: FAST/LATE 설정 OFF인데 결과창에 표시됨. 기준 main 3984eb1ef71bf33cbb581f3835821ba2381817c4. SettingsCategoryController.SetFastLateDisplay 및 SaveManager.FastLateDisplayEnabled는 기존 설정값 저장/읽기, MouseModeChartPlayer는 인게임 표시에서 참조하나 결과창은 참조하지 않았음을 확인. MouseModeResultFlow.BuildFallbackPanel 및 PresentResult에서 동일 설정을 읽고 FAST/LATE 두 전체 셀을 비활성화, OFF 시 기존 PERFECT/GREAT/GOOD/MISS/HIT 5열 원래 좌표(.047+i*.193, 폭 .181) 복원, ON 시 직전 7열 복원. 내부 실제 오차 집계/판정/점수/저장/연출·타 영역 불변. ON/OFF 전환/5열 좌표 및 집계 보존 EditMode 회귀 추가, GitHub 정적 검수, Unity 컴파일/실행 NOT_RUN. 원복 3984eb1ef71bf33cbb581f3835821ba2381817c4.
+
+## 2026-12-06 / FULL-GAME-POLISH-DIRECTION
+- 사용자 요청 범위는 결과창 단독이 아닌 전체 게임 애니메이션 강화·의도적 연출 여유·상용 수준 폴리싱. 기준 main fafc925bbdf85fbf4d01c3774d094a60bffa3373. 기존 SceneLoadingTransition Record .71/.84초, Story .65/.78, Retry .36/.36, EnterPlay .48/.48, SongSelectMenuUI 이동 .47/preview .30, MouseBootSequenceUI 소개 기본 1.5초, ResultPresentationStretch 1.50, 일부 메뉴 1.30 감속 확인. 추가 일괄 감속 금지 방향 제안: 화면별 등장/강조/안착/퇴장 구분, 감상 연출과 반복 탐색 분리, 실제 입력/판정/DSP/클릭 영역/기존 배치와 효과 OFF 보존. 제안: 곡 소개 약 2.1~2.4초(첫 진입/곡 변경), 재도전 단축 후보, 실제 전환/대화/일시정지/결과 단계별 타임라인 및 빠른 연속 입력 검수. 현 대화는 방법 설명 단계, 코드/씬/자산 변경 없음. 다음 작업은 공통 전환·타이틀·선곡부터 실제 코드/직렬화값·상용 화면 비교 후 단계별 구현, 이어 설정/스토리/튜토리얼/인게임/일시정지/결과 및 통합 QA. 시간 수치는 미확정 후보, Unity/상용 영상 비교 NOT_RUN.
