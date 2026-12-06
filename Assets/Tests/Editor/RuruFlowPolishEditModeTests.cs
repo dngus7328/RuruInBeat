@@ -42,6 +42,13 @@ public sealed class RuruFlowPolishEditModeTests
         Color top=(Color)gradient.Invoke(null,new object[]{score,true});
         Color bottom=(Color)gradient.Invoke(null,new object[]{score,false});
         Assert.Greater(top.grayscale,bottom.grayscale);
+        // SS fill must stay distinctly coloured instead of washing out
+        // into the white stroke on a bright jacket background.
+        Color.RGBToHSV(top,out float topH,out float topS,out float topV);
+        Color.RGBToHSV(bottom,out float bottomH,out float bottomS,out float bottomV);
+        Assert.Greater(topS,.35f);
+        Assert.Greater(bottomS,.50f);
+        Assert.Less(Mathf.Abs(topH-bottomH),.035f);
         if(score==1000000){Assert.Greater(top.b,top.r);Assert.Greater(bottom.b,bottom.r);}
         else{Assert.Greater(top.r,top.g);Assert.Greater(bottom.r,bottom.g);Assert.Greater(bottom.g,bottom.b);}
     }

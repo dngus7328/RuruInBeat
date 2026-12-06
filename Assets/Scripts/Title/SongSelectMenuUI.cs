@@ -1886,8 +1886,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
 
     public static Color BestRecordGradientColor(int best,bool top)
     {
-        if(best>=1000000)return top?new Color32(232,217,255,255):new Color32(172,139,223,255);
-        if(best>=950000)return top?new Color32(255,233,183,255):new Color32(213,166,75,255);
+        if(best>=1000000)return top?new Color32(184,144,241,255):new Color32(128,78,194,255);
+        if(best>=950000)return top?new Color32(246,202,99,255):new Color32(193,135,39,255);
         return Color.white;
     }
 
@@ -1899,7 +1899,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         // The authored font is already bold. Avoid adding synthetic bold
         // on top of the white outline of SS score glyphs.
         label.fontStyle=ss?FontStyles.Normal:FontStyles.Bold;
-        label.characterSpacing=ss?.7f:0f;
+        label.characterSpacing=0f;
         if(ss)
         {
             Color top=BestRecordGradientColor(best,true),bottom=BestRecordGradientColor(best,false);
@@ -1908,17 +1908,35 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         // Use TMP's actual white glyph outline, never a blurred underlay
         // as an imitation stroke. Reset the material when selecting a lower rank.
         label.outlineColor=ss?Color.white:new Color32(36,29,52,255);
-        label.outlineWidth=ss?.045f:.10f;
-        if(carousel||ss)SetSoftTextLight(label,new Color32(192,172,229,85),!ss&&carousel&&best>=600000&&RuruMenuMotion.Effects);
+        label.outlineWidth=.10f;
         if(ss)
         {
+            // Match the printed sticker: saturated fill, white stroke, and
+            // a crisp dark backing line for pale or patterned jacket art.
+            // This is an edge, not a coloured glow, and remains with FX off.
             var mat=label.fontMaterial;
             if(mat!=null)
             {
                 if(mat.HasProperty("_FaceColor"))mat.SetColor("_FaceColor",Color.white);
                 if(mat.HasProperty("_OutlineSoftness"))mat.SetFloat("_OutlineSoftness",0f);
-                if(mat.HasProperty("_UnderlayColor"))mat.SetColor("_UnderlayColor",Color.clear);
+                if(mat.HasProperty("_FaceDilate"))mat.SetFloat("_FaceDilate",.025f);
+                if(mat.HasProperty("_UnderlayColor"))
+                {
+                    mat.SetColor("_UnderlayColor",new Color32(36,29,52,255));
+                    mat.SetFloat("_UnderlayOffsetX",0f);
+                    mat.SetFloat("_UnderlayOffsetY",0f);
+                    mat.SetFloat("_UnderlayDilate",.23f);
+                    mat.SetFloat("_UnderlaySoftness",.015f);
+                    mat.DisableKeyword("UNDERLAY_INNER");
+                    mat.EnableKeyword("UNDERLAY_ON");
+                }
             }
+        }
+        else
+        {
+            var mat=label.fontMaterial;
+            if(mat!=null&&mat.HasProperty("_FaceDilate"))mat.SetFloat("_FaceDilate",0f);
+            SetSoftTextLight(label,new Color32(192,172,229,85),carousel&&best>=600000&&RuruMenuMotion.Effects);
         }
         label.UpdateMeshPadding();
         label.SetMaterialDirty();
