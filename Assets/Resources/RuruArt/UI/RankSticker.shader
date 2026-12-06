@@ -5,6 +5,8 @@ Shader "Ruru/UI/RankSticker"
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _AuraMode ("Alpha outline mode", Float) = 0
+        _AuraShape ("Jacket silhouette", Float) = 0
+        _AuraTier ("Lavender tier", Float) = 0
         _AuraTint ("Halo tint", Color) = (1,1,1,1)
         _AuraEnergy ("Halo energy", Range(0,1)) = 0
         _AuraPhase ("Halo phase", Float) = 0
@@ -70,6 +72,7 @@ Shader "Ruru/UI/RankSticker"
             float4 _ClipRect;
             float _AuraMode, _AuraEnergy, _AuraPhase, _AuraMotion, _StampEnergy, _StampSweep;
             float4 _AuraTint, _SpriteUV;
+            float _AuraShape, _AuraTier;
 
             float SampleAlpha(float2 uv)
             {
@@ -77,6 +80,54 @@ Shader "Ruru/UI/RankSticker"
                 float2 p=(uv-_SpriteUV.xy)/span;
                 float inside=step(0,p.x)*step(p.x,1)*step(0,p.y)*step(p.y,1);
                 return tex2D(_MainTex,clamp(uv,_SpriteUV.xy,_SpriteUV.zw)).a*inside;
+            }
+
+            // Distance to the convex outer envelope of each authored
+            // jacket frame. Continuous distances, not offset alpha copies.
+            void AuraEdge(float2 p,float2 a,float2 b,inout float d,inout float side)
+            {
+                float2 v=b-a;
+                float2 w=p-a;
+                float l=max(dot(v,v),.000001);
+                d=min(d,length(w-v*saturate(dot(w,v)/l)));
+                side=min(side,(v.x*w.y-v.y*w.x)*rsqrt(l));
+            }
+
+            float JacketDistance(float2 p)
+            {
+                float d=10;
+                float side=10;
+                if(_AuraShape>1.5)
+                {
+                    // Selected 542px frame, including the lower pink wing.
+                    AuraEdge(p,float2(.069,.011),float2(.894,.004),d,side);
+                    AuraEdge(p,float2(.894,.004),float2(.963,.104),d,side);
+                    AuraEdge(p,float2(.963,.104),float2(.998,.918),d,side);
+                    AuraEdge(p,float2(.998,.918),float2(.965,.965),d,side);
+                    AuraEdge(p,float2(.965,.965),float2(.153,.965),d,side);
+                    AuraEdge(p,float2(.153,.965),float2(.074,.888),d,side);
+                    AuraEdge(p,float2(.074,.888),float2(.054,.078),d,side);
+                    AuraEdge(p,float2(.054,.078),float2(.069,.011),d,side);
+                }
+                else if(_AuraShape>.5)
+                {
+                    // Normal 408px frame.
+                    AuraEdge(p,float2(.073,.064),float2(.891,.064),d,side);
+                    AuraEdge(p,float2(.891,.064),float2(.935,.116),d,side);
+                    AuraEdge(p,float2(.935,.116),float2(.935,.912),d,side);
+                    AuraEdge(p,float2(.935,.912),float2(.911,.929),d,side);
+                    AuraEdge(p,float2(.911,.929),float2(.123,.929),d,side);
+                    AuraEdge(p,float2(.123,.929),float2(.069,.878),d,side);
+                    AuraEdge(p,float2(.069,.878),float2(.073,.064),d,side);
+                }
+                else
+                {
+                    AuraEdge(p,float2(0,0),float2(1,0),d,side);
+                    AuraEdge(p,float2(1,0),float2(1,1),d,side);
+                    AuraEdge(p,float2(1,1),float2(0,1),d,side);
+                    AuraEdge(p,float2(0,1),float2(0,0),d,side);
+                }
+                return side<0?d:-d;
             }
 
             v2f vert(appdata v)
@@ -99,7 +150,40 @@ Shader "Ruru/UI/RankSticker"
                 c.a = tex.a * i.color.a * _Color.a;
                 float2 span=max(_SpriteUV.zw-_SpriteUV.xy,float2(.0001,.0001));
                 float2 p=(i.uv-_SpriteUV.xy)/span;
-                if(_AuraMode>.5)
+                if(_AuraMode>2.5)
+                {
+                    // A restrained coloured reflection on the original light
+                    // ink only. Dark keylines and the artwork hole stay intact.
+                    float luma=dot(tex.rgb,float3(.299,.587,.114));
+                    float wave=.5+.5*sin((p.x-p.y)*6.283+_AuraPhase);
+                    float sheen=lerp(.60,.32+.68*wave,_AuraMotion);
+                    c.rgb=lerp(_AuraTint.rgb,float3(1,.98,1),.28);
+                    c.a=tex.a*smoothstep(.62,.96,luma)*_AuraEnergy*sheen*i.color.a*_Color.a;
+                }
+                else if(_AuraMode>1.5)
+                {
+                    // The larger canvas is only a carrier for smooth light.
+                    // A broad Gaussian falloff and a soft rim share one
+                    // continuous distance; no sharp duplicate outline.
+                    float2 local=(p-.5)*1.32+.5;
+                    float2 q=_SpriteUV.xy+local*span;
+                    float signedD=JacketDistance(local);
+                    float d=max(0,signedD);
+                    float rim=exp(-pow(d/.012,2));
+                    float bloom=exp(-pow(d/.040,2));
+                    float air=exp(-pow(d/.083,2));
+                    float sweep=.5+.5*sin((local.x-local.y)*5.5+_AuraPhase);
+                    float motion=lerp(1,.88+.12*sweep,_AuraMotion);
+                    float lavender=_AuraTier;
+                    float3 core=lerp(float3(1,.93,.68),float3(.91,.83,1),lavender);
+                    float3 outer=_AuraTint.rgb;
+                    c.rgb=lerp(outer,core,exp(-d/.028)*.62);
+                    float envelope=smoothstep(-.016,.003,signedD);
+                    float fade=1-smoothstep(.095,.145,d);
+                    c.a=saturate(.19*rim+.53*bloom+.22*air)*envelope*fade*
+                        (1-SampleAlpha(q))*_AuraEnergy*motion*i.color.a*_Color.a;
+                }
+                else if(_AuraMode>.5)
                 {
                     // Expanded sprite canvas; the original alpha supplies the
                     // shape of the quiet outer light. No flat rectangle.

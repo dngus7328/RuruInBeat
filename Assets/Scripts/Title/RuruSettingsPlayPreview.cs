@@ -11,7 +11,8 @@ using LuluInBeat.MouseMode.ChartSystem;
 public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
 {
     private readonly Vector2[] positions={new Vector2(135,145),new Vector2(332,150),new Vector2(135,382),new Vector2(332,382)};
-    private readonly float[] beats={PracticeNoteTime(0),PracticeNoteTime(1),PracticeNoteTime(2),PracticeNoteTime(3)};
+    private readonly int[] noteRounds=new int[4], resolvedRounds={-1,-1,-1,-1};
+    private readonly float[] relativeBeats=new float[4];
     private readonly bool[] right={false,true,false,true};
     private readonly bool[] resolved=new bool[4],available=new bool[4];
     private readonly RectTransform[] bodies=new RectTransform[4];
@@ -34,18 +35,18 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     private Sprite disc,ring,square,approach;
     private Texture2D discTex,ringTex,squareTex,approachTex;
     private double start, completedAt=-1d;
-    private AudioSource beatVoice;
-    private AudioClip beatClip;
+    private AudioSource beatVoice,countInVoice;
+    private AudioClip beatClip,countInClip;
     private bool warnedBeatAudio;
     private bool ownsMusicDuck;
-    private int streak;
+    private int streak,comboRound;
     private bool running;
     // Same production travel baseline and ring scale; the note is scaled down
     // to fit the existing 467x542 practice area, not a full gameplay field.
     private const float Diameter=78f,Lead=1.75f,RingScale=3.3f;
     public const int PracticeBpm=120, PracticeSampleRate=48000;
-    public const float BeatInterval=.5f,PracticePeriod=5f;
-    private const int FirstNoteBeat=5,BeatCount=8;
+    public const float BeatInterval=.5f,PracticePeriod=2f,CountInDuration=2.5f;
+    private const int FirstNoteBeat=5,NotesPerRound=4;
     private const float ScheduleLead=.20f;
     private const float BeatGain=.55f;
     private const float FinishHold=.16f,FinishFade=.36f;
@@ -127,27 +128,41 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         if(bodies[i]==null)return;
         bodies[i].gameObject.SetActive(visible);rings[i].enabled=visible;
     }
-    // Four audible count-in beats, followed by four targets. One immutable
-    // PCM cycle and the judgement clock use the same exact sample grid.
+    // One four-beat count-in, then continuous four-note measures. The
+    // repeating audio contains no count-in; judgement uses the same DSP origin.
     public static float PracticeNoteTime(int index)
         =>(FirstNoteBeat+index)*BeatInterval;
 
     public static float ReferenceBeatTime(int index)
         =>(index+1)*BeatInterval;
 
+    public static double PracticeNoteTimeForRound(int index,int round)
+        =>PracticeNoteTime(index)+(double)round*PracticePeriod;
+
+    public static int NextPracticeRound(int index,int currentRound,double elapsed,float offset,float window)
+    {
+        // A delayed frame may skip measures; jump on the original grid.
+        double lastAcceptable=elapsed+offset-window-PracticeNoteTime(index);
+        return Math.Max(currentRound+1,(int)Math.Ceiling(lastAcceptable/PracticePeriod));
+    }
+
     public static float ReferenceGain(float master,float effects)
         =>Mathf.Clamp01(master)*Mathf.Clamp01(effects)*BeatGain;
 
-    // Original, short damped percussive reference tones. They are not the
-    // gameplay hit sounds and play even when the player never clicks.
+    // Only the four target beats loop. A separate, finite count-in clip
+    // plays once at the beginning of each practice session.
     public static float[] BuildReferenceSamples()
+        =>BuildBeatSamples(PracticePeriod,true,0);
+
+    public static float[] BuildCountInSamples()
+        =>BuildBeatSamples(CountInDuration,false,1);
+
+    private static float[] BuildBeatSamples(float duration,bool target,int firstBeat)
     {
-        int length=Mathf.RoundToInt(PracticePeriod*PracticeSampleRate);
-        var pcm=new float[length];
-        for(int beat=0;beat<BeatCount;beat++)
+        var pcm=new float[Mathf.RoundToInt(duration*PracticeSampleRate)];
+        for(int beat=0;beat<NotesPerRound;beat++)
         {
-            bool target=beat>=FirstNoteBeat-1;
-            int onset=Mathf.RoundToInt(ReferenceBeatTime(beat)*PracticeSampleRate);
+            int onset=Mathf.RoundToInt((beat+firstBeat)*BeatInterval*PracticeSampleRate);
             int count=Mathf.RoundToInt((target?.105f:.075f)*PracticeSampleRate);
             double frequency=target?1046.50:523.25;
             for(int n=0;n<count;n++)
@@ -164,21 +179,31 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         return pcm;
     }
 
+    private AudioSource CreateBeatVoice(string name,bool loop)
+    {
+        var go=new GameObject(name,typeof(AudioSource));
+        go.transform.SetParent(transform,false);
+        var voice=go.GetComponent<AudioSource>();
+        voice.playOnAwake=false;
+        voice.loop=loop;
+        voice.spatialBlend=0f;
+        voice.pitch=1f;
+        voice.priority=16;
+        voice.dopplerLevel=0f;
+        voice.volume=0f;
+        return voice;
+    }
+
     private void PrepareBeatAudio()
     {
-        var go=new GameObject("PracticeBeatReference",typeof(AudioSource));
-        go.transform.SetParent(transform,false);
-        beatVoice=go.GetComponent<AudioSource>();
-        beatVoice.playOnAwake=false;
-        beatVoice.loop=true;
-        beatVoice.spatialBlend=0f;
-        beatVoice.pitch=1f;
-        beatVoice.priority=16;
-        beatVoice.dopplerLevel=0f;
-        beatVoice.volume=0f;
+        beatVoice=CreateBeatVoice("PracticeBeatReference",true);
+        countInVoice=CreateBeatVoice("PracticeCountIn",false);
         var pcm=BuildReferenceSamples();
-        beatClip=AudioClip.Create("Practice_120BPM_Reference",pcm.Length,1,PracticeSampleRate,false);
+        beatClip=AudioClip.Create("Practice_120BPM_FourBeatLoop",pcm.Length,1,PracticeSampleRate,false);
         if(beatClip!=null&&beatClip.SetData(pcm,0))beatVoice.clip=beatClip;
+        var countIn=BuildCountInSamples();
+        countInClip=AudioClip.Create("Practice_120BPM_CountIn",countIn.Length,1,PracticeSampleRate,false);
+        if(countInClip!=null&&countInClip.SetData(countIn,0))countInVoice.clip=countInClip;
     }
 
     private void UpdateBeatVolume()
@@ -187,6 +212,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         var save=SaveManager.Instance;
         var data=save!=null?save.Data:null;
         beatVoice.volume=ReferenceGain(data!=null?data.masterVolume:1f,data!=null?data.sfxVolume:1f);
+        if(countInVoice!=null)countInVoice.volume=beatVoice.volume;
     }
 
     private void SetMusicDuck(bool active)
@@ -199,36 +225,41 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
 
     private bool Restart()
     {
-        if(beatVoice==null||beatVoice.clip==null)
+        if(beatVoice==null||beatVoice.clip==null||countInVoice==null||countInVoice.clip==null)
         {
             if(!warnedBeatAudio){warnedBeatAudio=true;Debug.LogError("[SettingsPreview] Beat reference unavailable.");}
             return false;
         }
         UpdateBeatVolume();
         SetMusicDuck(true);
-        // Scheduling in advance is independent of rendered frames. The loop
-        // stays scheduled; later cycles never restart or re-phase audio.
+        // Both clips use a single scheduled DSP origin. The count-in ends
+        // precisely when the first target beat begins, and never repeats.
         start=AudioSettingsClock()+ScheduleLead;
-        beatVoice.Stop();
-        beatVoice.PlayScheduled(start);
+        beatVoice.Stop();countInVoice.Stop();
+        countInVoice.PlayScheduled(start);
+        beatVoice.PlayScheduled(start+CountInDuration);
         ResetCycle();
         return true;
     }
 
     private void ResetCycle()
     {
-        completedAt=-1d;streak=0;combo.text="";
+        completedAt=-1d;streak=0;comboRound=0;combo.text="";
         ClearVerdicts();
-        for(int i=0;i<4;i++){resolved[i]=available[i]=false;flashed[i]=-100;SetVisible(i,false);bursts[i].enabled=false;}
+        for(int i=0;i<4;i++){noteRounds[i]=0;resolvedRounds[i]=-1;resolved[i]=available[i]=false;flashed[i]=-100;SetVisible(i,false);bursts[i].enabled=false;}
     }
 
-    private float PracticeTime() => (float)(AudioSettingsClock()-start);
+    private double PracticeTime() => AudioSettingsClock()-start;
     private static double AudioSettingsClock()=>AudioSettings.dspTime;
 
     private void StopPractice()
     {
         if(running)foreach(var source in GetComponentsInChildren<AudioSource>(true))source.Stop();
-        else if(beatVoice!=null)beatVoice.Stop();
+        else
+        {
+            if(beatVoice!=null)beatVoice.Stop();
+            if(countInVoice!=null)countInVoice.Stop();
+        }
         running=false;
         SetMusicDuck(false);
         ClearVerdicts();
@@ -249,41 +280,32 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         double elapsed=AudioSettingsClock()-start;
         // During the scheduling lead-in, no note or judgement is active.
         if(elapsed<0d)return;
-        if(elapsed>=PracticePeriod)
-        {
-            // A delayed frame may skip one or more cycles. Advance on the
-            // immutable DSP grid, never on frame time or the last click.
-            double cycles=Math.Floor(elapsed/PracticePeriod);
-            start+=cycles*PracticePeriod;
-            elapsed-=cycles*PracticePeriod;
-            ResetCycle();
-        }
-        float now=(float)elapsed;
         var data=SaveManager.Instance!=null?SaveManager.Instance.Data:null;
         float lead=MouseModeChartPlayer.ApproachTravelForSpeed(Lead,data!=null?data.noteSpeed:5f);
         float offset=(float)MouseModeChartPlayer.JudgeOffsetMillisecondsToSeconds(data!=null?data.judgeOffset:0);
-        float judged=now+offset;
+        RefreshNoteClock(elapsed,offset,lead);
         int order=0;
+        float earliest=float.PositiveInfinity;
+        for(int i=0;i<4;i++)if(available[i])earliest=Mathf.Min(earliest,relativeBeats[i]);
         for(int i=0;i<4;i++)
         {
-            if(!resolved[i]&&judged>beats[i]+MouseModeChartPlayer.DefaultGoodWindow)
-            {resolved[i]=true;ShowResult(NoteSoundManager.NoteJudgement.Miss,i); /* quiet while adjusting settings */}
-            bool visible=!resolved[i]&&now>=beats[i]-lead;
-            available[i]=visible;SetVisible(i,visible);
+            bool visible=available[i];SetVisible(i,visible);
             if(visible)
             {
-                order++;
-                float pending=beats[i]-now;
+                float pending=relativeBeats[i];
+                // Slots recycle independently; time order is no longer array order.
+                order=1;
+                for(int j=0;j<4;j++)if(available[j]&&relativeBeats[j]<pending)order++;
                 float remaining=Mathf.Clamp01(pending/lead);
                 float visibility=MouseModeChartPlayer.RhythmPreviewVisibility(order,pending);
-                bool current=order==1;
+                bool current=pending==earliest;
                 bodyGroups[i].alpha=visibility*MouseModeChartPlayer.RhythmBodyPriority(order,pending,current,false);
-                float size=Diameter*1.04f*MouseModeChartPlayer.ApproachScaleAt(beats[i],now,lead,RingScale);
+                float size=Diameter*1.04f*MouseModeChartPlayer.ApproachScaleAt(pending,0f,lead,RingScale);
                 PlaceCentered(rings[i].rectTransform,positions[i],size);
                 Color color=Color.Lerp(NoteColor(i),new Color(.97f,.96f,1f,1f),current?Mathf.Clamp01((.20f-pending)/.20f)*.48f:0f);
                 color.a=.84f*MouseModeChartPlayer.ApproachVisibilityForOrder(order,remaining,current,false)*visibility;
                 rings[i].color=color;
-                targets[i].color=new Color(.97f,.96f,1f,MouseModeChartPlayer.HitGuideOpacityAt(beats[i],now,lead,current));
+                targets[i].color=new Color(.97f,.96f,1f,MouseModeChartPlayer.HitGuideOpacityAt(pending,0f,lead,current));
             }
             float fade=(Time.unscaledTime-flashed[i])/.28f;
             bursts[i].enabled=fade<1f&&fade>=0f&&(data==null||data.effectDisplay);
@@ -301,13 +323,46 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         if(finishAlpha<=0f)combo.text="";
     }
 
+    private void RefreshNoteClock(double elapsed,float offset,float lead)
+    {
+        // Keep exactly one live note per authored position. At very slow
+        // note speed a new ring joins at its true current scale after the
+        // preceding note at that position has cleared, never overlapping it.
+        float window=MouseModeChartPlayer.DefaultGoodWindow;
+        for(int i=0;i<4;i++)
+        {
+            double target=PracticeNoteTimeForRound(i,noteRounds[i]);
+            if(!resolved[i]&&elapsed+offset>target+window)
+            {
+                ResolveSlot(i);
+                ShowResult(NoteSoundManager.NoteJudgement.Miss,i);
+            }
+            if(resolved[i]&&elapsed>=target+.12d)
+            {
+                int next=NextPracticeRound(i,noteRounds[i],elapsed,offset,window);
+                resolvedRounds[i]=Math.Max(resolvedRounds[i],next-1);
+                noteRounds[i]=next;
+                resolved[i]=false;
+                target=PracticeNoteTimeForRound(i,next);
+            }
+            relativeBeats[i]=(float)(target-elapsed);
+            available[i]=!resolved[i]&&relativeBeats[i]<=lead;
+        }
+    }
+
+    private void ResolveSlot(int index)
+    {
+        resolved[index]=true;
+        resolvedRounds[index]=noteRounds[index];
+    }
+
     public static float CompletionOpacity(float secondsSinceFinish)
         =>1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((secondsSinceFinish-FinishHold)/FinishFade));
 
     private void MarkCompletion()
     {
         if(completedAt>=0d)return;
-        for(int i=0;i<resolved.Length;i++)if(!resolved[i])return;
+        for(int i=0;i<resolvedRounds.Length;i++)if(resolvedRounds[i]<comboRound)return;
         completedAt=AudioSettingsClock();
     }
 
@@ -410,38 +465,47 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
 
     private void ShowResult(NoteSoundManager.NoteJudgement grade,int index=-1,double inputErrorMilliseconds=double.NaN)
     {
-        if(grade==NoteSoundManager.NoteJudgement.Miss){streak=0;combo.text="";}
-        else {streak++;combo.text=streak.ToString();}
-        // Empty taps retain their existing combo/audio penalty but, like
-        // RegisterEmptyClick in gameplay, do not fabricate a judged note.
+        int round=index>=0?noteRounds[index]:comboRound;
+        if(round>comboRound)
+        {
+            comboRound=round;completedAt=-1d;streak=0;combo.text="";
+        }
+        if(round==comboRound)
+        {
+            if(grade==NoteSoundManager.NoteJudgement.Miss){streak=0;combo.text="";}
+            else {streak++;combo.text=streak.ToString();}
+        }
+        // An older note can finish after the next measure starts; it still
+        // displays a verdict but must not reset the new measure's combo.
         ShowVerdict(index,grade.ToString().ToUpperInvariant(),inputErrorMilliseconds);
         MarkCompletion();
     }
     public void OnPointerDown(PointerEventData e)
     {
-        if(!running||completedAt>=0d||owner==null||!owner.IsOpen||!Application.isFocused||AudioListener.pause||SceneLoadingTransition.IsLoading)return;
+        if(!running||owner==null||!owner.IsOpen||!Application.isFocused||AudioListener.pause||SceneLoadingTransition.IsLoading)return;
         if(e.button!=PointerEventData.InputButton.Left&&e.button!=PointerEventData.InputButton.Right)return;
         if(!RectTransformUtility.RectangleContainsScreenPoint(field,e.position,e.pressEventCamera))return;
         var data=SaveManager.Instance!=null?SaveManager.Instance.Data:null;
-        float raw=PracticeTime();
-        if(raw<0f||raw>=PracticePeriod)return;
+        double raw=PracticeTime();
+        if(raw<0d)return;
         float lead=MouseModeChartPlayer.ApproachTravelForSpeed(Lead,data!=null?data.noteSpeed:5f);
-        float now=raw+(float)MouseModeChartPlayer.JudgeOffsetMillisecondsToSeconds(data!=null?data.judgeOffset:0);
-        for(int i=0;i<4;i++)available[i]=!resolved[i]&&raw>=beats[i]-lead;
+        float now=(float)MouseModeChartPlayer.JudgeOffsetMillisecondsToSeconds(data!=null?data.judgeOffset:0);
+        RefreshNoteClock(raw,now,lead);
         bool isRight=e.button==PointerEventData.InputButton.Right;
         var type=isRight?NoteSoundManager.NoteSoundType.RightTap:NoteSoundManager.NoteSoundType.Normal;
-        int index=FindTapIndex(now,isRight,beats,right,available,MouseModeChartPlayer.DefaultGoodWindow);
+        int index=FindTapIndex(now,isRight,relativeBeats,right,available,MouseModeChartPlayer.DefaultGoodWindow);
         if(index<0)
         {
+            if(completedAt>=0d)return;
             ShowResult(NoteSoundManager.NoteJudgement.Miss);
             sound?.PlayJudgement(type,NoteSoundManager.NoteJudgement.Miss);
             return;
         }
-        float distance=Mathf.Abs(now-beats[index]);
+        float distance=Mathf.Abs(now-relativeBeats[index]);
         var grade=distance<=MouseModeChartPlayer.DefaultPerfectWindow?NoteSoundManager.NoteJudgement.Perfect:
             distance<=MouseModeChartPlayer.DefaultGreatWindow?NoteSoundManager.NoteJudgement.Great:NoteSoundManager.NoteJudgement.Good;
-        resolved[index]=true;flashed[index]=Time.unscaledTime;
-        ShowResult(grade,index,(now-beats[index])*1000d);
+        ResolveSlot(index);flashed[index]=Time.unscaledTime;
+        ShowResult(grade,index,(now-relativeBeats[index])*1000d);
         impactColors[index]=MouseModeChartPlayer.JudgementColor(grade.ToString().ToUpperInvariant());
         sound?.PlayJudgement(type,grade);
         SetVisible(index,false);
@@ -450,6 +514,7 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     {
         StopPractice();
         if(beatClip!=null)Destroy(beatClip);
+        if(countInClip!=null)Destroy(countInClip);
         foreach(var sprite in new[]{disc,ring,square,approach})if(sprite!=null)Destroy(sprite);
         foreach(var tex in new[]{discTex,ringTex,squareTex,approachTex})if(tex!=null)Destroy(tex);
     }

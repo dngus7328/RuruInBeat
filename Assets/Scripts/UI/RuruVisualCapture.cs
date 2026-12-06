@@ -84,6 +84,29 @@ public sealed class RuruVisualCapture : MonoBehaviour
             }
         }
         yield return Load("SongSelectScene"); yield return Shot("03-song-select");
+        var selector=FindObjectOfType<SongSelectMenuUI>();
+        if(selector!=null)
+        {
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var frames=(UnityEngine.UI.Image[])typeof(SongSelectMenuUI).GetField("authoredRowFrames",flags)?.GetValue(selector);
+            var badges=(UnityEngine.UI.Image[])typeof(SongSelectMenuUI).GetField("rowRankBadges",flags)?.GetValue(selector);
+            var aura=typeof(SongSelectMenuUI).GetMethod("UpdateRecordAura",flags);
+            var theme=Resources.Load<RuruOriginalUITheme>("RuruOriginalUITheme");
+            if(frames!=null&&aura!=null&&theme!=null)
+            {
+                foreach(int score in new[]{970000,1000000})
+                {
+                    foreach(var frame in frames)if(frame!=null)aura.Invoke(selector,new object[]{frame,score});
+                    if(badges!=null&&badges.Length>SongSelectMenuUI.CarouselCenterSlot)
+                    {
+                        var badge=badges[SongSelectMenuUI.CarouselCenterSlot];
+                        if(badge!=null){badge.sprite=theme.GetSongSelectRank(score);badge.enabled=true;}
+                    }
+                    yield return new WaitForSecondsRealtime(.3f);
+                    yield return Shot(score==1000000?"03b-song-select-lavender-ss":"03a-song-select-gold-ss");
+                }
+            }
+        }
         yield return Load("Tutorial"); yield return new WaitForSecondsRealtime(2f);
         yield return Shot("04-tutorial-dialogue");
         // Capture the actual new UI via the normal boot/prelude path; do not
