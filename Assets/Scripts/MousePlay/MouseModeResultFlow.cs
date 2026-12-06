@@ -43,7 +43,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private static readonly Color PerfectLavender=new Color32(190,164,239,255);
     private static readonly Color PerfectMint=new Color32(211,250,232,255);
     public const float PerfectScoreSweepSeconds=1.10f;
-    public const float ResultPresentationStretch=1.50f;
+    public const float ResultPresentationStretch=1.65f;
     public static float ResultPresentationElapsed(float realElapsed,bool effects)
         =>Mathf.Max(0f,realElapsed)/(effects?ResultPresentationStretch:1f);
     private TMP_Text rankLabel;
@@ -73,8 +73,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     public const float PerfectScoreHoldSeconds=.18f;
     public const float PerfectScoreLandingSeconds=.22f;
     private const float ScoreIntroSeconds = .20f;
-    private const float RankBreathSeconds = .10f;
-    private const float PortraitSlideSeconds = .26f;
+    private const float RankBreathSeconds = .18f;
+    private const float PortraitSlideSeconds = .32f;
     private bool finished;
     private Button[] resultKeyboardButtons;
     private int resultKeyboardIndex=1;
@@ -204,8 +204,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private float ScoreDuration(int score)=>ResultMusicStartTime(score,fullMotion)+
         (fullMotion&&score==1000000?PerfectScoreLandingSeconds:0f);
     private float RankStart()=>ScoreDuration(finalScore)+(fullMotion?RankBreathSeconds:0f);
-    private float JudgmentStart()=>RankStart()+RankDuration();
-    private float DetailStart()=>JudgmentStart()+(fullMotion?.56f:0f);
+    private float JudgmentStart()=>RankStart()+RankDuration()+(fullMotion?.07f:0f);
+    private float DetailStart()=>JudgmentStart()+(fullMotion?.68f:0f);
 
     public static int ScoreAtRevealTime(int score,float elapsed)
     {
@@ -488,7 +488,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     private float RankDuration()=>fullMotion?RankRevealDuration(finalRank):.18f;
     private float OutcomeDuration()=>fullMotion?AchievementDuration(achievement):.12f;
-    private float OutcomeStart()=>RankStart()+RankDuration()*.65f;
+    private float OutcomeStart()=>RankStart()+(fullMotion&&achievement!="FAILED"?RankDuration()+.05f:RankDuration()*.65f);
     // The score reward follows the stamp and Pino's entrance, not the count-up.
     public static float PerfectScoreSweepStart(float rankStart,float rankDuration,float portraitDuration,bool effects)
         =>rankStart+Mathf.Max(rankDuration,portraitDuration)+(effects?.115f:0f);
@@ -504,8 +504,8 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     // Keep the reward outside the outcome animation and append its own
     // interval only when a real new record exists.
     private bool HasNewRecord()=>newRecordLabel!=null&&!string.IsNullOrEmpty(newRecordLabel.text);
-    private float NewRecordStart()=>MainRevealDuration()+(fullMotion?.10f:0f);
-    private float NewRecordDuration()=>fullMotion?.22f:.08f;
+    private float NewRecordStart()=>MainRevealDuration()+(fullMotion?.16f:0f);
+    private float NewRecordDuration()=>fullMotion?.28f:.08f;
     private float RevealDuration()=>HasNewRecord()?NewRecordStart()+NewRecordDuration():MainRevealDuration();
 
     private void ApplyNewRecord(float elapsed)
@@ -601,7 +601,15 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         float details=Ease((elapsed-DetailStart())/(fullMotion?.18f:.08f));
         ApplyNewRecord(elapsed);
         if(judgmentGroups!=null)for(int i=0;i<judgmentGroups.Length;i++)
-            judgmentGroups[i].alpha=Ease((elapsed-JudgmentStart()-(fullMotion?Mathf.Min(i,5)*.10f:0f))/(fullMotion?.14f:.08f));
+        {
+            float progress=Mathf.Clamp01((elapsed-JudgmentStart()-(fullMotion?Mathf.Min(i,5)*.11f:0f))/(fullMotion?.20f:.08f));
+            judgmentGroups[i].alpha=Ease(progress);
+            // Pop only the non-interactive numbers, not the seven-column band.
+            TMP_Text number=i<5&&judgmentValues!=null?judgmentValues[i]:i==5?fastLabel:lateLabel;
+            if(number!=null)
+                number.rectTransform.localScale=Vector3.one*(fullMotion?
+                    Mathf.LerpUnclamped(.92f,1f,RuruMenuMotion.LandingProgress(progress,.28f)):1f);
+        }
         if(detailCaptions!=null)foreach(var caption in detailCaptions)if(caption!=null)caption.color=WithAlpha(caption.color,details);
         if(detailValues!=null)foreach(var value in detailValues)if(value!=null)value.color=WithAlpha(value.color,details);
         bool combo=achievement=="FULL COMBO!"||achievement=="PERFECT COMBO!"||achievement=="ALL PERFECT!";

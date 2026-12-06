@@ -361,6 +361,19 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
         label.SetMaterialDirty();
     }
 
+    // Runtime-only multipliers preserve authored Inspector timings while
+    // distinguishing a deliberate first viewing from a repeated attempt.
+    public static Vector3 SongIntroTiming(float enter,float hold,float exit,bool retry,bool effects)
+    {
+        enter=Mathf.Max(0f,enter);hold=Mathf.Max(0f,hold);exit=Mathf.Max(0f,exit);
+        if(!effects)return new Vector3(Mathf.Min(enter,.10f),hold*(retry?.42f:1f),Mathf.Min(exit,.10f));
+        if(retry)return new Vector3(enter,hold*.42f,exit*.70f);
+        return new Vector3(enter*1.78f,hold*1.53f,exit*1.36f);
+    }
+
+    public static float IntroLayerProgress(float elapsed,float delay,float duration)
+        =>Mathf.SmoothStep(0f,1f,Mathf.Clamp01((elapsed-delay)/Mathf.Max(.001f,duration)));
+
     private IEnumerator ShowSongIntroduction(MouseModeChartAsset chart)
     {
         Canvas parentCanvas = GetComponentInParent<Canvas>();
@@ -434,10 +447,29 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
             StyleSongIntroText(artistLabel,22f);
         }
 
-        float enter = Mathf.Max(0f, songIntroEnterSeconds);
-        float hold = Mathf.Max(0f, songIntroHoldSeconds);
-        float exit = Mathf.Max(0f, songIntroExitSeconds);
+        bool effects=RuruMenuMotion.Effects;
+        bool retry=SceneLoadingTransition.ConsumeGameplayRetry(gameObject.scene.name);
+        Vector3 timing=SongIntroTiming(songIntroEnterSeconds,songIntroHoldSeconds,songIntroExitSeconds,retry,effects);
+        float enter=timing.x,hold=timing.y,exit=timing.z;
         float total = enter + hold + exit;
+        // Every child is decorative; the caption plate and its words fade
+        // together. The authored final geometry is not changed.
+        var jacketWell=stage.Find("TrackIntroductionJacket") as RectTransform;
+        var introLayers=new System.Collections.Generic.List<CanvasGroup>();
+        CanvasGroup jacketLayer=null;
+        Vector3 jacketScale=jacketWell!=null?jacketWell.localScale:Vector3.one;
+        for(int i=0;i<stage.childCount;i++)
+        {
+            var child=stage.GetChild(i);
+            var layer=child.gameObject.AddComponent<CanvasGroup>();
+            layer.blocksRaycasts=false;layer.interactable=false;layer.alpha=0f;
+            if(child==jacketWell)jacketLayer=layer;
+            else introLayers.Add(layer);
+        }
+        float jacketDelay=effects?Mathf.Min(enter*.45f,hold*.22f):0f;
+        float jacketEnter=Mathf.Min(enter*(effects?1.35f:1f),Mathf.Max(.001f,enter+hold-jacketDelay));
+        float captionDelay=effects?Mathf.Min(enter*.95f,hold*.45f):0f;
+        float captionEnter=Mathf.Min(enter*(effects?1.20f:1f),Mathf.Max(.001f,enter+hold-captionDelay));
         float elapsed = 0f;
         while (elapsed < total && songIntroRoot != null)
         {
@@ -448,7 +480,15 @@ public sealed class MouseBootSequenceUI : MonoBehaviour
                 continue;
             }
             float alpha = SongIntroOpacity(elapsed, enter, hold, exit);
-            group.alpha = SongIntroForegroundOpacity(elapsed, enter, hold, exit);
+            group.alpha=elapsed<enter+hold?1f:1f-IntroLayerProgress(elapsed,enter+hold,exit);
+            float captionAlpha=IntroLayerProgress(elapsed,captionDelay,captionEnter);
+            foreach(var layer in introLayers)layer.alpha=captionAlpha;
+            if(jacketLayer!=null)
+            {
+                jacketLayer.alpha=IntroLayerProgress(elapsed,jacketDelay,jacketEnter);
+                float pose=effects?RuruMenuMotion.LandingProgress((elapsed-jacketDelay)/Mathf.Max(.001f,jacketEnter),.23f):1f;
+                jacketWell.localScale=jacketScale*Mathf.LerpUnclamped(.94f,1f,pose);
+            }
             if (illustration != null)
                 illustration.color = new Color(1f, 1f, 1f, alpha);
             else

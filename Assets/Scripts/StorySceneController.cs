@@ -136,7 +136,7 @@ public sealed class StorySceneController : MonoBehaviour
         }
         SkipNullLines();
         ShowLine();
-        RuruMenuFade.Reveal(nextButton.transform.parent,.60f,.20f,0f);
+        RuruMenuFade.Reveal(nextButton.transform.parent,.65f,.28f,0f);
     }
 
     private void SkipNullLines()
@@ -181,6 +181,7 @@ public sealed class StorySceneController : MonoBehaviour
         motionRunning=motionActor!=null&&motionActor.enabled&&motion!=StoryMotion.None;
         motionStart=Time.unscaledTime;
         if(motionActor!=null)motionOrigin=motionActor.rectTransform.anchoredPosition;
+        if(motionRunning)ApplyStoryMotion(RuruMenuMotion.Effects?0f:1f);
         pauseUntil=Time.unscaledTime+Mathf.Max(0f,line.holdSeconds);
         nextButton.interactable=!pause;
         if(line.changeMusic)SetMusic(line.music,true);
@@ -195,6 +196,47 @@ public sealed class StorySceneController : MonoBehaviour
             if (line.sound != null) soundSource.PlayOneShot(line.sound);
         }
         RuruSfx.ErrorLine(line,this);
+    }
+
+    public static float StoryMotionSeconds(StoryMotion value)
+    {
+        switch(value)
+        {
+            case StoryMotion.Enter:return .46f;
+            case StoryMotion.Exit:return .38f;
+            case StoryMotion.Shake:return .34f;
+            case StoryMotion.ShiftLeft:
+            case StoryMotion.ShiftRight:return .40f;
+            default:return .32f;
+        }
+    }
+
+    private void ApplyStoryMotion(float progress)
+    {
+        if(motionActor==null)return;
+        float t=Mathf.Clamp01(progress);
+        float e=RuruMenuMotion.TravelProgress(t);
+        float x=0f;
+        switch(motion)
+        {
+            case StoryMotion.Enter:x=180f*(1f-RuruMenuMotion.LandingProgress(t,.025f));break;
+            case StoryMotion.Exit:x=180f*e;break;
+            case StoryMotion.Shake:x=Mathf.Sin(t*6f*Mathf.PI)*14f*(1f-t)*(1f-t);break;
+            case StoryMotion.ShiftLeft:x=-36f*RuruMenuMotion.LandingProgress(t,.035f);break;
+            case StoryMotion.ShiftRight:x=36f*RuruMenuMotion.LandingProgress(t,.035f);break;
+        }
+        motionActor.rectTransform.anchoredPosition=motionOrigin+Vector2.right*x;
+        if(motion==StoryMotion.Enter||motion==StoryMotion.Exit)
+        {
+            var color=motionActor.color;
+            color.a=motion==StoryMotion.Enter?1f-Mathf.Pow(1f-t,3f):1f-e;
+            motionActor.color=color;
+        }
+        if(t>=1f)
+        {
+            motionRunning=false;
+            if(motion==StoryMotion.Exit)motionActor.enabled=false;
+        }
     }
 
     public static Sprite Portrait(Sprite custom, Sprite[] common, int expression)
@@ -267,25 +309,7 @@ public sealed class StorySceneController : MonoBehaviour
         if (leaving) return;
         if(library!=null&&library.Visible){library.Tick();return;}
         if(motionRunning&&motionActor!=null)
-        {
-            float t=Mathf.Clamp01((Time.unscaledTime-motionStart)/.32f);
-            float e=1f-Mathf.Pow(1f-t,3f);
-            float x=0f;
-            switch(motion)
-            {
-                case StoryMotion.Enter:x=180f*(1f-e);break;
-                case StoryMotion.Exit:x=180f*e;break;
-                case StoryMotion.Shake:x=Mathf.Sin(t*6f*Mathf.PI)*14f*(1f-t);break;
-                case StoryMotion.ShiftLeft:x=-36f*e;break;
-                case StoryMotion.ShiftRight:x=36f*e;break;
-            }
-            motionActor.rectTransform.anchoredPosition=motionOrigin+Vector2.right*x;
-            if(motion==StoryMotion.Enter||motion==StoryMotion.Exit)
-            {
-                var color=motionActor.color;color.a=motion==StoryMotion.Enter?e:1f-e;motionActor.color=color;
-            }
-            if(t>=1f){motionRunning=false;if(motion==StoryMotion.Exit)motionActor.enabled=false;}
-        }
+            ApplyStoryMotion(RuruMenuMotion.Effects?(Time.unscaledTime-motionStart)/StoryMotionSeconds(motion):1f);
         if(InPause)
         {
             if(Time.unscaledTime>=pauseUntil&&!dialogueTools.Busy){nextButton.interactable=true;AdvanceCore();}

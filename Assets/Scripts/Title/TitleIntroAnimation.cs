@@ -173,7 +173,7 @@ public class TitleIntroAnimation : MonoBehaviour
         );
         PlayButtonReveal(0);
 
-        yield return new WaitForSecondsRealtime(buttonInterval);
+        if(RuruMenuMotion.Effects)yield return new WaitForSecondsRealtime(buttonInterval*1.15f);
 
         yield return AnimateElement(
             settingsGroup,
@@ -181,9 +181,9 @@ public class TitleIntroAnimation : MonoBehaviour
             settingsTargetPosition,
             buttonDuration
         );
-        PlayButtonReveal(1);
+        if(RuruMenuMotion.Effects)PlayButtonReveal(1);
 
-        yield return new WaitForSecondsRealtime(buttonInterval);
+        if(RuruMenuMotion.Effects)yield return new WaitForSecondsRealtime(buttonInterval*1.15f);
 
         yield return AnimateElement(
             exitGroup,
@@ -191,8 +191,8 @@ public class TitleIntroAnimation : MonoBehaviour
             exitTargetPosition,
             buttonDuration
         );
-        PlayButtonReveal(2);
-        if(RuruMenuMotion.Effects)yield return new WaitForSecondsRealtime(.10f);
+        if(RuruMenuMotion.Effects)PlayButtonReveal(2);
+        if(RuruMenuMotion.Effects)yield return new WaitForSecondsRealtime(.16f);
 
         if (menuController != null)
         {
@@ -219,7 +219,9 @@ public class TitleIntroAnimation : MonoBehaviour
             {
                 float t=ReturnElementProgress(elapsed,i-1,effects);
                 groups[i].alpha=t;
-                rects[i].anchoredPosition=Vector2.LerpUnclamped(starts[i],ends[i],t);
+                float begin=effects&&i>0?.04f+(i-1)*.15f:0f;
+                float pose=effects?RuruMenuMotion.LandingProgress((elapsed-begin)/.30f,.025f):t;
+                rects[i].anchoredPosition=Vector2.LerpUnclamped(starts[i],ends[i],pose);
             }
             PlayReturnLandings(elapsed,effects);
             yield return null;
@@ -393,20 +395,15 @@ public class TitleIntroAnimation : MonoBehaviour
         Vector2 startPosition = rect.anchoredPosition;
 
         float timer = 0f;
+        float seconds=RuruMenuMotion.Effects?Mathf.Max(0f,duration*1.18f):0f;
 
-        while (timer < duration)
+        while (timer < seconds)
         {
             timer += Time.unscaledDeltaTime;
-
-            float t = Mathf.Clamp01(timer / duration);
-
-            t = 1f - Mathf.Pow(1f - t, 3f);
-
-            rect.anchoredPosition =
-                Vector2.LerpUnclamped(startPosition, targetPosition, t);
-
-            group.alpha = t;
-
+            float t=Mathf.Clamp01(timer/seconds);
+            float pose=RuruMenuMotion.LandingProgress(t,rect==logoRect?.025f:.04f);
+            rect.anchoredPosition=Vector2.LerpUnclamped(startPosition,targetPosition,pose);
+            group.alpha=1f-Mathf.Pow(1f-t,3f);
             yield return null;
         }
 

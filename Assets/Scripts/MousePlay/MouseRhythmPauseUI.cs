@@ -476,8 +476,9 @@ public sealed class MouseRhythmPauseUI : MonoBehaviour
         if (panelGroup == null) return;
         float target = panelWantsToShow ? 1f : 0f;
         float duration = panelWantsToShow ? pauseEnterSeconds : pauseExitSeconds;
-        animationProgress = Mathf.MoveTowards(animationProgress, target,
-            Time.unscaledDeltaTime / Mathf.Max(0.01f, duration*(RuruMenuMotion.Effects?1.30f:1f)));
+        bool effects=RuruMenuMotion.Effects;
+        animationProgress = effects?Mathf.MoveTowards(animationProgress,target,
+            Time.unscaledDeltaTime/Mathf.Max(.01f,duration*(panelWantsToShow?1.50f:1.25f))):target;
         ApplyPanelAnimation();
         if (!panelWantsToShow && animationProgress <= 0f && pausePanel.activeSelf)
             pausePanel.SetActive(false);
@@ -500,7 +501,7 @@ public sealed class MouseRhythmPauseUI : MonoBehaviour
         {
             AnimatedItem item = items[i];
             if (item.rect == null || item.group == null) continue;
-            float delay = sideMenu ? Mathf.Min(i * .035f, pauseEnterSeconds * .45f) : 0f;
+            float delay = sideMenu ? Mathf.Min(i * .045f, pauseEnterSeconds * .48f) : 0f;
             float enter = Mathf.Clamp01((t * pauseEnterSeconds - delay) /
                 Mathf.Max(.01f, pauseEnterSeconds - delay));
             float progress = panelWantsToShow && sideMenu
@@ -509,8 +510,13 @@ public sealed class MouseRhythmPauseUI : MonoBehaviour
             item.group.alpha = sideMenu ? progress : item.alpha * progress;
             item.rect.localScale = item.scale * Mathf.Lerp(sideMenu ? 1f : pauseStartScale, 1f, progress);
             if (item.movePosition)
-                item.rect.anchoredPosition = item.position +
-                    (sideMenu ? Vector2.right * 24f : Vector2.down * pauseRisePixels) * (1f - progress);
+            {
+                float pose=panelWantsToShow&&sideMenu&&RuruMenuMotion.Effects
+                    ?RuruMenuMotion.LandingProgress(enter,.035f):progress;
+                if(panelWantsToShow&&t>=.99f)pose=1f;
+                item.rect.anchoredPosition=item.position+
+                    (sideMenu?Vector2.right*24f:Vector2.down*pauseRisePixels)*(1f-pose);
+            }
         }
     }
 
