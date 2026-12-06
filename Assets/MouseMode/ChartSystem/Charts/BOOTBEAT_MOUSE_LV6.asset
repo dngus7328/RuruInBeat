@@ -104,19 +104,19 @@ MonoBehaviour:
     notes:
     - id: 230
       kind: 1
-      beat: 3.924
+      beat: 3.91988656
       position: {x: 0.5, y: 0.32}
       endBeat: 4.924
       path: []
     - id: 231
       kind: 1
-      beat: 5.9255
+      beat: 5.91923809
       position: {x: 0.62, y: 0.46}
       endBeat: 6.9255
       path: []
     - id: 232
       kind: 0
-      beat: 7.426825
+      beat: 7.42535752
       position: {x: 0.5, y: 0.64}
       endBeat: 8.426825
       path: []
@@ -313,7 +313,7 @@ MonoBehaviour:
       path: []
     - id: 260
       kind: 1
-      beat: 48.97125
+      beat: 48.94744544
       position: {x: 0.5588, y: 0.3336}
       endBeat: 49.97125
       path: []

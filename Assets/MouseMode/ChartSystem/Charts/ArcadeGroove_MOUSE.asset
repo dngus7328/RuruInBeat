@@ -524,7 +524,7 @@ MonoBehaviour:
       path: []
     - id: 91
       kind: 0
-      beat: 101.7865
+      beat: 101.82135949
       position: {x: 0.6423, y: 0.5683}
       endBeat: 102.7865
       path: []
@@ -577,7 +577,7 @@ MonoBehaviour:
       path: []
     - id: 101
       kind: 0
-      beat: 117.807
+      beat: 117.83883481
       position: {x: 0.78, y: 0.34}
       endBeat: 118.807
       path: []
@@ -685,19 +685,19 @@ MonoBehaviour:
       path: []
     - id: 121
       kind: 1
-      beat: 131.828
+      beat: 131.83820215
       position: {x: 0.54, y: 0.56}
       endBeat: 132.828
       path: []
     - id: 122
       kind: 1
-      beat: 133.3295
+      beat: 133.31743671
       position: {x: 0.66, y: 0.45}
       endBeat: 134.3295
       path: []
     - id: 123
       kind: 0
-      beat: 134.3305
+      beat: 134.32285395
       position: {x: 0.78, y: 0.34}
       endBeat: 135.3305
       path: []
@@ -1512,7 +1512,7 @@ MonoBehaviour:
       path: []
     - id: 310
       kind: 0
-      beat: 338.832
+      beat: 338.87329535
       position: {x: 0.15, y: 0.34}
       endBeat: 339.832
       path: []
@@ -1667,7 +1667,7 @@ MonoBehaviour:
       path: []
     - id: 361
       kind: 0
-      beat: 387.25925
+      beat: 387.20944356
       position: {x: 0.38, y: 0.23}
       endBeat: 388.25925
       path: []
