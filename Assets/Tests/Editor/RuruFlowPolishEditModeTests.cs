@@ -109,6 +109,35 @@ public sealed class RuruFlowPolishEditModeTests
     }
 
     [Test]
+    public void SettingsPracticeRequiresExplicitStartAndDoesNotRearmOnRepeatedClick()
+    {
+        var type=RuntimeType("RuruSettingsPlayPreview");
+        var host=new GameObject("PracticeStartGateQA",typeof(RectTransform));
+        host.SetActive(false);
+        try
+        {
+            var preview=host.AddComponent(type);
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            var request=type.GetMethod("RequestPracticeStart",flags);
+            var stop=type.GetMethod("StopPractice",flags);
+            var requested=type.GetField("startRequested",flags);
+            var since=type.GetField("readySince",flags);
+            Assert.IsFalse((bool)requested.GetValue(preview));
+            Assert.IsFalse((bool)type.GetMethod("Restart",flags).Invoke(preview,null));
+            Assert.IsTrue((bool)request.Invoke(preview,new object[]{20d}));
+            Assert.IsTrue((bool)requested.GetValue(preview));
+            Assert.IsFalse((bool)request.Invoke(preview,new object[]{20.5d}));
+            Assert.AreEqual(20d,since.GetValue(preview));
+            stop.Invoke(preview,null);
+            Assert.IsFalse((bool)requested.GetValue(preview));
+            Assert.AreEqual(-1d,since.GetValue(preview));
+            Assert.IsTrue((bool)request.Invoke(preview,new object[]{30d}));
+            Assert.AreEqual(30d,since.GetValue(preview));
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
+    }
+
+    [Test]
     public void SettingsPracticeFourthCountIsSampleIdenticalAndNotTruncated()
     {
         var type=RuntimeType("RuruSettingsPlayPreview");
