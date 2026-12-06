@@ -35,8 +35,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     private Sprite disc,ring,square,approach;
     private Texture2D discTex,ringTex,squareTex,approachTex;
     private double start, completedAt=-1d;
-    private AudioSource beatVoice,countInVoice;
-    private AudioClip beatClip,countInClip;
+    private AudioSource beatVoice;
+    private AudioClip beatClip;
     private bool warnedBeatAudio;
     private bool ownsMusicDuck;
     private int streak,comboRound;
@@ -45,8 +45,8 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     // to fit the existing 467x542 practice area, not a full gameplay field.
     private const float Diameter=78f,Lead=1.75f,RingScale=3.3f;
     public const int PracticeBpm=120, PracticeSampleRate=48000;
-    public const float BeatInterval=.5f,PracticePeriod=2f,CountInDuration=2.5f;
-    private const int FirstNoteBeat=5,NotesPerRound=4;
+    public const float BeatInterval=.5f,PracticePeriod=3f,InitialLeadIn=2.5f;
+    public const int NotesPerRound=4,RestBeats=2;
     private const float ScheduleLead=.20f;
     private const float BeatGain=.55f;
     private const float FinishHold=.16f,FinishFade=.36f;
@@ -128,13 +128,13 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         if(bodies[i]==null)return;
         bodies[i].gameObject.SetActive(visible);rings[i].enabled=visible;
     }
-    // One four-beat count-in, then continuous four-note measures. The
-    // repeating audio contains no count-in; judgement uses the same DSP origin.
+    // Four clicks, L/R/L/R, then two silent beat positions.
+    // The first visual lead-in is silent and does not repeat.
     public static float PracticeNoteTime(int index)
-        =>(FirstNoteBeat+index)*BeatInterval;
+        =>InitialLeadIn+ReferenceBeatTime(index);
 
     public static float ReferenceBeatTime(int index)
-        =>(index+1)*BeatInterval;
+        =>index*BeatInterval;
 
     public static double PracticeNoteTimeForRound(int index,int round)
         =>PracticeNoteTime(index)+(double)round*PracticePeriod;
@@ -149,31 +149,25 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     public static float ReferenceGain(float master,float effects)
         =>Mathf.Clamp01(master)*Mathf.Clamp01(effects)*BeatGain;
 
-    // Only the four target beats loop. A separate, finite count-in clip
-    // plays once at the beginning of each practice session.
+    // One PCM loop is the entire audible schedule: 4 evenly spaced
+    // reference taps, 2 silent beats, then repeat. Never add a count-in.
     public static float[] BuildReferenceSamples()
-        =>BuildBeatSamples(PracticePeriod,true,0);
-
-    public static float[] BuildCountInSamples()
-        =>BuildBeatSamples(CountInDuration,false,1);
-
-    private static float[] BuildBeatSamples(float duration,bool target,int firstBeat)
     {
-        var pcm=new float[Mathf.RoundToInt(duration*PracticeSampleRate)];
+        var pcm=new float[Mathf.RoundToInt(PracticePeriod*PracticeSampleRate)];
         for(int beat=0;beat<NotesPerRound;beat++)
         {
-            int onset=Mathf.RoundToInt((beat+firstBeat)*BeatInterval*PracticeSampleRate);
-            int count=Mathf.RoundToInt((target?.105f:.075f)*PracticeSampleRate);
-            double frequency=target?1046.50:523.25;
+            int onset=Mathf.RoundToInt(ReferenceBeatTime(beat)*PracticeSampleRate);
+            int count=Mathf.RoundToInt(.075f*PracticeSampleRate);
+            const double frequency=523.25;
             for(int n=0;n<count;n++)
             {
                 double seconds=n/(double)PracticeSampleRate;
                 double attack=Math.Min(1d,seconds/.0015d);
                 double tail=Math.Min(1d,(count-1-n)/(PracticeSampleRate*.008d));
-                double envelope=attack*tail*Math.Exp(-seconds/(target?.035d:.024d));
+                double envelope=attack*tail*Math.Exp(-seconds/.024d);
                 double phase=2d*Math.PI*frequency*seconds;
                 double wave=.80d*Math.Sin(phase)+.14d*Math.Sin(2d*phase)+.06d*Math.Sin(3d*phase);
-                pcm[onset+n]=(float)(wave*envelope*(target?.75d:.65d));
+                pcm[onset+n]=(float)(wave*envelope*.65d);
             }
         }
         return pcm;
@@ -197,13 +191,9 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     private void PrepareBeatAudio()
     {
         beatVoice=CreateBeatVoice("PracticeBeatReference",true);
-        countInVoice=CreateBeatVoice("PracticeCountIn",false);
         var pcm=BuildReferenceSamples();
-        beatClip=AudioClip.Create("Practice_120BPM_FourBeatLoop",pcm.Length,1,PracticeSampleRate,false);
+        beatClip=AudioClip.Create("Practice_120BPM_4Tap2Rest",pcm.Length,1,PracticeSampleRate,false);
         if(beatClip!=null&&beatClip.SetData(pcm,0))beatVoice.clip=beatClip;
-        var countIn=BuildCountInSamples();
-        countInClip=AudioClip.Create("Practice_120BPM_CountIn",countIn.Length,1,PracticeSampleRate,false);
-        if(countInClip!=null&&countInClip.SetData(countIn,0))countInVoice.clip=countInClip;
     }
 
     private void UpdateBeatVolume()
@@ -212,7 +202,6 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         var save=SaveManager.Instance;
         var data=save!=null?save.Data:null;
         beatVoice.volume=ReferenceGain(data!=null?data.masterVolume:1f,data!=null?data.sfxVolume:1f);
-        if(countInVoice!=null)countInVoice.volume=beatVoice.volume;
     }
 
     private void SetMusicDuck(bool active)
@@ -225,19 +214,18 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
 
     private bool Restart()
     {
-        if(beatVoice==null||beatVoice.clip==null||countInVoice==null||countInVoice.clip==null)
+        if(beatVoice==null||beatVoice.clip==null)
         {
             if(!warnedBeatAudio){warnedBeatAudio=true;Debug.LogError("[SettingsPreview] Beat reference unavailable.");}
             return false;
         }
         UpdateBeatVolume();
         SetMusicDuck(true);
-        // Both clips use a single scheduled DSP origin. The count-in ends
-        // precisely when the first target beat begins, and never repeats.
+        // Schedule once. The same fixed DSP origin determines the first
+        // note and every following six-beat phrase, regardless of input.
         start=AudioSettingsClock()+ScheduleLead;
-        beatVoice.Stop();countInVoice.Stop();
-        countInVoice.PlayScheduled(start);
-        beatVoice.PlayScheduled(start+CountInDuration);
+        beatVoice.Stop();
+        beatVoice.PlayScheduled(start+InitialLeadIn);
         ResetCycle();
         return true;
     }
@@ -258,7 +246,6 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
         else
         {
             if(beatVoice!=null)beatVoice.Stop();
-            if(countInVoice!=null)countInVoice.Stop();
         }
         running=false;
         SetMusicDuck(false);
@@ -346,7 +333,10 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
                 target=PracticeNoteTimeForRound(i,next);
             }
             relativeBeats[i]=(float)(target-elapsed);
-            available[i]=!resolved[i]&&relativeBeats[i]<=lead;
+            // Do not introduce the next phrase before the previous
+            // phrase's last target. Keep the ring on its true timing scale.
+            double release=noteRounds[i]==0?0d:PracticeNoteTimeForRound(NotesPerRound-1,noteRounds[i]-1)+.28d;
+            available[i]=!resolved[i]&&elapsed>=release&&relativeBeats[i]<=lead;
         }
     }
 
@@ -514,7 +504,6 @@ public sealed class RuruSettingsPlayPreview : MonoBehaviour, IPointerDownHandler
     {
         StopPractice();
         if(beatClip!=null)Destroy(beatClip);
-        if(countInClip!=null)Destroy(countInClip);
         foreach(var sprite in new[]{disc,ring,square,approach})if(sprite!=null)Destroy(sprite);
         foreach(var tex in new[]{discTex,ringTex,squareTex,approachTex})if(tex!=null)Destroy(tex);
     }
