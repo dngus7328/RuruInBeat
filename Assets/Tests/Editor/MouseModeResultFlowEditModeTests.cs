@@ -663,6 +663,41 @@ public sealed class MouseModeResultFlowEditModeTests
         finally { UnityEngine.Object.DestroyImmediate(host); }
     }
 
+    [TestCase(0,true,.20f)]
+    [TestCase(450000,true,1.55f)]
+    [TestCase(973280,true,1.55f)]
+    [TestCase(1000000,true,1.73f)]
+    [TestCase(0,false,.12f)]
+    [TestCase(450000,false,.12f)]
+    [TestCase(1000000,false,.12f)]
+    public void ResultMusicWaitsForFinalScoreFill(int score,bool motion,float expected)
+    {
+        var host=new GameObject("ResultMusicTimingQA",typeof(RectTransform),typeof(Canvas));
+        host.SetActive(false);
+        try
+        {
+            var type=Type.GetType("MouseModeResultFlow, Assembly-CSharp",true);
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var flow=host.AddComponent(type);
+            type.GetMethod("BuildFallbackPanel",flags).Invoke(flow,null);
+            type.GetField("fullMotion",flags).SetValue(flow,motion);
+            type.GetField("finalScore",flags).SetValue(flow,score);
+            type.GetField("finalRank",flags).SetValue(flow,type.GetMethod("RankForScore").Invoke(null,new object[]{score}));
+            float cue=(float)type.GetMethod("ResultMusicStartTime").Invoke(null,new object[]{score,motion});
+            Assert.AreEqual(expected,cue,.00001f);
+            float rankStart=(float)type.GetMethod("RankStart",flags).Invoke(flow,null);
+            Assert.LessOrEqual(cue,rankStart);
+            var apply=type.GetMethod("ApplyReveal",flags);
+            var fill=(RectTransform)type.GetField("scoreFill",flags).GetValue(flow);
+            apply.Invoke(flow,new object[]{cue+.001f});
+            Assert.AreEqual(score/1000000f,fill.anchorMax.x,.000001f);
+            apply.Invoke(flow,new object[]{0f});
+            type.GetMethod("CompleteReveal",flags).Invoke(flow,null);
+            Assert.AreEqual(score/1000000f,fill.anchorMax.x,.000001f);
+        }
+        finally{UnityEngine.Object.DestroyImmediate(host);}
+    }
+
     [Test]
     public void ResultMusicSeparatesOutcomeAndUsesMusicVolume()
     {
