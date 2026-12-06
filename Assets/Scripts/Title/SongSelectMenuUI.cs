@@ -1892,31 +1892,99 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         return Color.white;
     }
 
+    // Band 0 = shaded lower face, 1 = main face, 2 = top highlight.
+    public static Color BestRecordCelColor(int best,int band)
+    {
+        if(best>=1000000)
+            return band==2?new Color32(242,221,255,255):
+                band==1?new Color32(185,137,241,255):new Color32(121,59,203,255);
+        if(best>=950000)
+            return band==2?new Color32(255,240,179,255):
+                band==1?new Color32(255,202,72,255):new Color32(200,134,19,255);
+        return Color.white;
+    }
+
+    // TMP supplies the real rendered glyph geometry. Mark only numeric
+    // glyphs in the primary font mesh; BEST and spaces keep their own colors.
+    // Using local geometry rather than interpolated RGB for the phase keeps
+    // the three hard bands consistent in linear and gamma color spaces.
+    private static void MarkBestScoreCelGlyphs(TMP_TextInfo info)
+    {
+        if(info==null||info.textComponent==null)return;
+        float minY=float.PositiveInfinity,maxY=float.NegativeInfinity;
+        float minX=float.PositiveInfinity,maxX=float.NegativeInfinity;
+        for(int i=0;i<info.characterCount;i++)
+        {
+            var c=info.characterInfo[i];
+            if(!c.isVisible||c.materialReferenceIndex!=0||!char.IsDigit(c.character))continue;
+            var vertices=info.meshInfo[0].vertices;
+            int v=c.vertexIndex;
+            if(vertices==null||v<0||v+3>=vertices.Length)continue;
+            for(int j=0;j<4;j++)
+            {
+                Vector3 p=vertices[v+j];
+                minX=Mathf.Min(minX,p.x);maxX=Mathf.Max(maxX,p.x);
+                minY=Mathf.Min(minY,p.y);maxY=Mathf.Max(maxY,p.y);
+            }
+        }
+        if(!(maxY>minY)||!(maxX>minX))return;
+        var mat=info.textComponent.fontMaterial;
+        if(mat==null||!mat.HasProperty("_RuruCelBounds")||mat.GetFloat("_RuruCelEnabled")<.5f)return;
+        mat.SetVector("_RuruCelBounds",new Vector4(minY,maxY,minX,maxX));
+        for(int i=0;i<info.characterCount;i++)
+        {
+            var c=info.characterInfo[i];
+            if(!c.isVisible||c.materialReferenceIndex!=0||(!char.IsDigit(c.character)&&c.character!=','))continue;
+            var colors=info.meshInfo[0].colors32;
+            int v=c.vertexIndex;
+            if(colors==null||v<0||v+3>=colors.Length)continue;
+            for(int j=0;j<4;j++)
+            {
+                Color32 original=colors[v+j];
+                colors[v+j]=new Color32(0,0,0,original.a);
+            }
+        }
+    }
+
     private static void ApplyBestRecordStyle(TMP_Text label,int best,bool carousel)
     {
         bool ss=best>=950000;
+        label.OnPreRenderText-=MarkBestScoreCelGlyphs;
         label.color=ss?Color.white:RuruConsoleUI.Paper;
-        label.enableVertexGradient=ss;
-        // Use the existing screen's stronger, filled-in score weight.
-        // TMP's explicit white color tag suppresses the gradient on BEST.
         label.richText=true;
         label.overrideColorTags=false;
         label.fontStyle=FontStyles.Bold;
         label.characterSpacing=0f;
-        if(ss)
+
+        var mat=label.fontMaterial;
+        Shader celShader=ss&&carousel?Resources.Load<Shader>("RuruBestScoreCel"):null;
+        bool cel=celShader!=null&&celShader.isSupported&&mat!=null&&mat.shader!=null&&
+            (mat.shader==celShader||mat.shader.name=="TextMeshPro/Mobile/Distance Field");
+        if(cel&&mat.shader!=celShader)mat.shader=celShader;
+        if(mat!=null&&mat.HasProperty("_RuruCelEnabled"))
+        {
+            mat.SetFloat("_RuruCelEnabled",cel?1f:0f);
+            if(cel)
+            {
+                mat.SetColor("_RuruCelTop",BestRecordCelColor(best,2));
+                mat.SetColor("_RuruCelMid",BestRecordCelColor(best,1));
+                mat.SetColor("_RuruCelBottom",BestRecordCelColor(best,0));
+                label.OnPreRenderText+=MarkBestScoreCelGlyphs;
+            }
+        }
+        // Keep the existing gradient for legacy layouts or unsupported shaders.
+        label.enableVertexGradient=ss&&!cel;
+        if(ss&&!cel)
         {
             Color top=BestRecordGradientColor(best,true),bottom=BestRecordGradientColor(best,false);
             label.colorGradient=new VertexGradient(top,top,bottom,bottom);
         }
-        // Use TMP's actual white glyph outline, never a blurred underlay
-        // as an imitation stroke. Reset the material when selecting a lower rank.
+
         label.outlineColor=ss?Color.white:new Color32(36,29,52,255);
-        label.outlineWidth=ss?.045f:.10f;
+        label.outlineWidth=ss?(cel?.055f:.045f):.10f;
         if(ss)
         {
-            // Preserve a substantial filled glyph. A narrow white keyline
-            // and dark backing edge separate the score from patterned art.
-            var mat=label.fontMaterial;
+            mat=label.fontMaterial;
             if(mat!=null)
             {
                 if(mat.HasProperty("_FaceColor"))mat.SetColor("_FaceColor",Color.white);
@@ -1927,8 +1995,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
                     mat.SetColor("_UnderlayColor",new Color32(36,29,52,255));
                     mat.SetFloat("_UnderlayOffsetX",0f);
                     mat.SetFloat("_UnderlayOffsetY",0f);
-                    mat.SetFloat("_UnderlayDilate",.26f);
-                    mat.SetFloat("_UnderlaySoftness",.025f);
+                    mat.SetFloat("_UnderlayDilate",cel?.20f:.26f);
+                    mat.SetFloat("_UnderlaySoftness",cel?.015f:.025f);
                     mat.DisableKeyword("UNDERLAY_INNER");
                     mat.EnableKeyword("UNDERLAY_ON");
                 }
@@ -1936,11 +2004,11 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         }
         else
         {
-            var mat=label.fontMaterial;
             if(mat!=null&&mat.HasProperty("_FaceDilate"))mat.SetFloat("_FaceDilate",0f);
             SetSoftTextLight(label,new Color32(192,172,229,85),carousel&&best>=600000&&RuruMenuMotion.Effects);
         }
         label.UpdateMeshPadding();
+        label.SetVerticesDirty();
         label.SetMaterialDirty();
     }
 
