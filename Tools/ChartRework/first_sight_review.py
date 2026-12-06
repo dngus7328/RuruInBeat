@@ -1,8 +1,11 @@
 """Export a read-only chart review from current Unity assets and a Git baseline."""
 import argparse
 import base64
+from bisect import bisect_left
+import csv
 import hashlib
 import json
+import math
 import mimetypes
 import os
 from pathlib import Path
@@ -132,6 +135,73 @@ def editor_markers(report, audio_hash, chart_hash):
             report["analysis"]["sampleRate"]}
 
 
+def analysis_markers(chart, onsets):
+    events = []
+
+    def add(t, kind, label):
+        index = bisect_left(onsets, t)
+        nearest = min(onsets[max(0, index - 1):index + 1], key=lambda hit: abs(hit - t), default=None)
+        events.append({"t": t, "type": kind, "label": label,
+                       "onset": nearest if nearest is not None and abs(t - nearest) <= .15 else None})
+
+    for note in chart["notes"]:
+        add(note["t"], "notes", f"#{note['id']} {('좌클릭', '우클릭', '휠 시작')[note['kind']]}")
+        if note["kind"] == 2:
+            add(note["end"], "notes", f"#{note['id']} 휠 종료")
+    for attack in chart["attacks"]:
+        if attack["kind"] == "music_fan":
+            for index, wave in enumerate(attack["waves"], 1):
+                add(wave["t"], "barrage", f"탄막 {index}/{len(attack['waves'])}")
+        elif attack["kind"] == "burst":
+            for index, t in enumerate(attack["rings"]):
+                add(t, "bomb", "폭탄 후속 대열" if index else "폭탄 폭발")
+        elif attack["kind"] == "laser":
+            add(attack["t"], "laser", "레이저 점등")
+    return sorted(events, key=lambda event: event["t"])
+
+
+def write_second_review(output, songs):
+    lanes = ("notes", "barrage", "bomb", "laser")
+    versions = ("before", "after")
+    with (output / "second-by-second.csv").open("w", encoding="utf-8-sig", newline="") as file:
+        rows = csv.writer(file)
+        rows.writerow(["곡", "시작 초", "끝 초", "원곡 피크", "검출 강세 시각",
+                       *[f"{version} {lane}" for version in versions for lane in lanes],
+                       "후보 확인 표시 수", "후보 공격 스케줄 출처", "독립 화면 미재현 패턴"])
+        for song in songs:
+            pcm = song["pcm"]
+            duration = pcm["duration"]
+            events = {}
+            for version in versions:
+                chart = song[version]
+                for item in chart.get("unity", {}).get("events", chart["syncEvents"]):
+                    if 0 <= item["t"] < duration:
+                        key = (int(item["t"]), version, item["type"])
+                        events.setdefault(key, []).append(item)
+            for start in range(math.ceil(duration)):
+                end = min(start + 1, duration)
+                low, high = [bisect_left(pcm["onsets"], t) for t in (start, end)]
+                left = round(start * pcm["waveHz"]) * 2
+                right = math.ceil(end * pcm["waveHz"]) * 2
+                fields = []
+                flagged = 0
+                for version in versions:
+                    for lane in lanes:
+                        entries = []
+                        for item in events.get((start, version, lane), []):
+                            delta = None if item["onset"] is None else (item["t"] - item["onset"]) * 1000
+                            if version == "after" and (delta is None or abs(delta) > 40):
+                                flagged += 1
+                            annotation = "강세 후보 없음" if delta is None else f"{delta:+.1f}ms"
+                            entries.append(f"{item['t']:.3f} {item['label']} ({annotation})")
+                        fields.append(" | ".join(entries))
+                rows.writerow([song["title"], start, f"{end:.3f}",
+                               f"{max(map(abs, pcm['wave'][left:right]), default=0) / 127:.3f}",
+                               " ".join(f"{onset:.3f}" for onset in pcm["onsets"][low:high]),
+                               *fields, flagged, "Unity 내보내기" if song["after"].get("unity") else "독립 모델",
+                               ", ".join(song["after"]["omitted"])])
+
+
 def export(output, baseline, unity_report=None, portable=False, single_html=False, all_in_one=False):
     output.mkdir(parents=True, exist_ok=True)
     reports = {}
@@ -163,6 +233,9 @@ def export(output, baseline, unity_report=None, portable=False, single_html=Fals
         audio_hash = hashlib.sha256(audio.read_bytes()).hexdigest()
         chart_hash = hashlib.sha256(path.read_bytes()).hexdigest()
         before, after = timeline(original), timeline(current)
+        pcm = analyze_pcm(audio)
+        for chart_version in (before, after):
+            chart_version["syncEvents"] = analysis_markers(chart_version, pcm["onsets"])
         report = reports.get((chart["songId"], chart_hash))
         if report:
             after["unity"] = editor_markers(report, audio_hash, chart_hash)
@@ -177,16 +250,20 @@ def export(output, baseline, unity_report=None, portable=False, single_html=Fals
         songs.append({
             "id": chart["songId"], "level": chart["level"], "title": current["displayTitle"],
             "audio": audio_link, "audioSha256": audio_hash,
-            "pcm": analyze_pcm(audio),
+            "pcm": pcm,
             "scene": read_scene("Tutorial" if path == tutorial else "Mouse"),
             "before": before, "after": after,
         })
     songs.sort(key=lambda song: (song["level"], song["title"]))
+    write_second_review(output, songs)
     here = Path(__file__).resolve().parent
     html = (here / "first_sight_review.html").read_text()
     if portable or single_html or all_in_one:
         for value in ("analysis", "after"):
             html = html.replace(f'<option value="{value}">', f'<option value="{value}" selected>')
+    if all_in_one:
+        html = html.replace('<option value="12" selected>', '<option value="12">')
+        html = html.replace('<option value="1">1초', '<option value="1" selected>1초')
     if single_html or all_in_one:
         groups = [(f"{song['id']}.html", [song]) for song in songs] if single_html else [("index.html", songs)]
         prefix, suffix = html.split('<script src="charts.js"></script>', 1)

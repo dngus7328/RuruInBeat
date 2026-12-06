@@ -109,7 +109,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: all-song-waveform-review
-          path: waveform-review/index.html
+          path: |
+            waveform-review/index.html
+            waveform-review/second-by-second.csv
           if-no-files-found: error
           retention-days: 14
 
