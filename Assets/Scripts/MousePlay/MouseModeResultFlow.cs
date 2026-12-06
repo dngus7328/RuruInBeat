@@ -38,6 +38,10 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private bool fullMotion;
     private TMP_Text scoreLabel;
     private float perfectScoreSweep=-1f;
+    private Shader normalScoreShader;
+    private bool perfectScoreShaderActive;
+    private static readonly Color PerfectLavender=new Color32(190,164,239,255);
+    private static readonly Color PerfectMint=new Color32(211,250,232,255);
     public const float PerfectScoreSweepSeconds=1.10f;
     public const float ResultPresentationStretch=1.30f;
     public static float ResultPresentationElapsed(float realElapsed,bool effects)
@@ -479,6 +483,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
                 bool rewardChanged=(perfectScoreSweep<0f)!=(phase<0f);
                 perfectScoreSweep=phase;
                 if(rewardChanged)SetPerfectScoreOutline(phase>=0f);
+                if(perfectScoreShaderActive)scoreLabel.fontMaterial.SetFloat("_RuruSweep",phase);
                 scoreLabel.ForceMeshUpdate();
             }
         }
@@ -949,6 +954,25 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(scoreLabel==null)return;
         var material=scoreLabel.fontMaterial;
         if(material==null||!material.HasProperty("_OutlineWidth"))return;
+        if(reward)
+        {
+            var shader=Resources.Load<Shader>("RuruPerfectResultScore");
+            if(shader!=null&&shader.isSupported)
+            {
+                if(!perfectScoreShaderActive)normalScoreShader=material.shader;
+                material.shader=shader;
+                perfectScoreShaderActive=true;
+                material.SetColor("_RuruLavender",PerfectLavender);
+                material.SetColor("_RuruMint",PerfectMint);
+                material.SetColor("_RuruInk",ResultInk);
+                material.SetFloat("_RuruSweep",Mathf.Max(0f,perfectScoreSweep));
+            }
+        }
+        else if(perfectScoreShaderActive)
+        {
+            if(normalScoreShader!=null)material.shader=normalScoreShader;
+            perfectScoreShaderActive=false;
+        }
         if(material.HasProperty("_OutlineColor"))material.SetColor("_OutlineColor",ResultInk);
         if(material.HasProperty("_OutlineSoftness"))material.SetFloat("_OutlineSoftness",0f);
         material.SetFloat("_OutlineWidth",reward?.11f:0f);
@@ -957,18 +981,14 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         scoreLabel.SetMaterialDirty();
     }
 
+    // Reference palette for the shader and discrete lavender fallback.
     public static Color PerfectScoreVertexColor(float phase,float x,float y)
     {
-        // Deep violet and near-white mint, with a deliberately wide lightness range.
-        // The independent ink keyline provides contrast on the cream sheet.
-        Color final=Color.Lerp(new Color32(229,255,243,255),new Color32(67,23,134,255),Mathf.Clamp01(y));
         if(phase<0f)return ResultInk;
-        if(phase>=1f)return final;
-        float front=Mathf.Lerp(-.12f,1.12f,Mathf.Clamp01(phase));
-        float distance=front-Mathf.Clamp01(x);
-        float mix=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(-.035f,.035f,distance));
-        float shine=Mathf.Clamp01(1f-Mathf.Abs(distance)/.085f)*.85f;
-        return Color.Lerp(Color.Lerp(ResultInk,final,mix),new Color32(255,249,255,255),shine);
+        Color rank=y+.12f*(Mathf.Clamp01(x)-.5f)>=.32f?PerfectLavender:PerfectMint;
+        if(phase>=1f)return rank;
+        float distance=Mathf.Lerp(-.12f,1.12f,Mathf.Clamp01(phase))-Mathf.Clamp01(x);
+        return distance>=0f?rank:ResultInk;
     }
 
     private void TintPerfectScoreMesh(TMP_TextInfo info)
@@ -983,16 +1003,25 @@ public sealed class MouseModeResultFlow : MonoBehaviour
             bottom=Mathf.Min(bottom,c.bottomLeft.y);top=Mathf.Max(top,c.topRight.y);
         }
         if(!(right>left)||!(top>bottom))return;
+        if(perfectScoreShaderActive)
+        {
+            // Per-pixel SDF sweep; TMP quads no longer interpolate incompatible colors.
+            var material=scoreLabel.fontMaterial;
+            material.SetVector("_RuruScoreBounds",new Vector4(bottom,top,left,right));
+            return;
+        }
+        // Unsupported-shader fallback: each entire glyph switches directly
+        // to the lavender face, rather than mixing mint into grey.
         for(int i=0;i<info.characterCount;i++)
         {
             var c=info.characterInfo[i];if(!c.isVisible)continue;
             var mesh=info.meshInfo[c.materialReferenceIndex];
+            float x=Mathf.InverseLerp(left,right,(c.bottomLeft.x+c.topRight.x)*.5f);
+            Color32 color=PerfectScoreVertexColor(perfectScoreSweep,x,1f);
             for(int k=0;k<4;k++)
             {
                 int index=c.vertexIndex+k;
                 if(index>=mesh.vertices.Length||index>=mesh.colors32.Length)continue;
-                Vector3 v=mesh.vertices[index];
-                Color32 color=PerfectScoreVertexColor(perfectScoreSweep,Mathf.InverseLerp(left,right,v.x),Mathf.InverseLerp(bottom,top,v.y));
                 color.a=mesh.colors32[index].a;
                 mesh.colors32[index]=color;
             }
