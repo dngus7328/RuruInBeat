@@ -1035,3 +1035,6 @@
 
 ## 2026-12-06 / RESULT-MUSIC-FILENAME-MISMATCH
 - 사용자 Unity Project 창 캡처 확인: Assets/Resources에 `곡_클리어`, `곡_실패` AudioClip 표시. 현재 RuruResultMusicLibrary.SuccessName은 `곡_성공`으로 불일치. 원인은 성공 음원명 불일치로 특정. 로컬 Unity에서 `곡_클리어`를 `곡_성공`으로 이름 변경하고 Bind Result Music 실행 안내. 코드 및 에셋 변경 없음, 실제 재생 확인 대기.
+
+## 2026-12-06 / RESULT-MUSIC-SCORE-FILL-CUE
+- 사용자 요청: 결과창 음악을 점수 게이지 채움 완료 순간에 시작. 기준 main 9edf379129120e4846b6a718428311dc0e76adab. 기존 scoreFill은 표시 점수/1000000; 최초 Update의 즉시 재생을 제거하고 ApplyReveal에서 실제 최종 점수와 공유 카운트업 시각이 모두 충족된 직후 기존 StartMusic 호출. 일반 점수 효과 ON 1.55 연출초, 만점 999999 hold 후 1.73 연출초(실제 2.325/2.595초), 0점 .20 연출초, 효과 OFF .12초. 만점 안착 종료/랭크/신기록까지는 기다리지 않는 제작 판단. CompleteReveal 스킵도 최종 게이지 적용 후 같은 경로; 기존 StartMusic의 prepared/started 가드, 성공/실패 분기, 볼륨/루프/전환 정지 보존. runtime a13c8b48e642e6732b659c6caa3449c4bc83d207, 회귀 테스트 8ead87aa70c926d7845b63cc9b70c578b83cecab. 7가지 타이밍 및 실제 게이지/스킵 최종값 검사 추가. GitHub 파일 재조회 PASS, Unity 컴파일/EditMode/실제 청취 NOT_RUN. 다른 UI/배치/판정/채보 변경 없음.
