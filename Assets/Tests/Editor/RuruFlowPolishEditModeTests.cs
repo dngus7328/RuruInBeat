@@ -55,6 +55,36 @@ public sealed class RuruFlowPolishEditModeTests
         else{Assert.Greater(top.r,top.g);Assert.Greater(bottom.r,bottom.g);Assert.Greater(bottom.g,bottom.b);}
     }
 
+    [TestCase(949999,0,255,255,255)]
+    [TestCase(950000,0,200,134,19)]
+    [TestCase(975000,1,255,202,72)]
+    [TestCase(999999,2,255,240,179)]
+    [TestCase(1000000,0,121,59,203)]
+    [TestCase(1000000,1,185,137,241)]
+    [TestCase(1000000,2,242,221,255)]
+    public void BestScoreCelPalettePreservesRankBoundary(int score,int band,int r,int g,int b)
+    {
+        var method=RuntimeType("SongSelectMenuUI").GetMethod("BestRecordCelColor");
+        Color32 actual=(Color32)(Color)method.Invoke(null,new object[]{score,band});
+        Assert.AreEqual(new Color32((byte)r,(byte)g,(byte)b,255),actual);
+    }
+
+    [Test]
+    public void BestScoreCelShaderIsPackagedWithTmpProperties()
+    {
+        var shader=Resources.Load<Shader>("RuruBestScoreCel");
+        Assert.IsNotNull(shader);
+        Assert.AreEqual("Ruru/Best Score Cel SDF",shader.name);
+        var mat=new Material(shader);
+        try
+        {
+            foreach(string property in new[]{"_RuruCelEnabled","_RuruCelBounds","_RuruCelTop","_RuruCelMid","_RuruCelBottom","_MainTex","_OutlineColor","_UnderlayColor","_StencilComp"})
+                Assert.IsTrue(mat.HasProperty(property),property);
+            Assert.AreEqual(0f,mat.GetFloat("_RuruCelEnabled"));
+        }
+        finally{UnityEngine.Object.DestroyImmediate(mat);}
+    }
+
     [TestCase(0f,1f)]
     [TestCase(.16f,1f)]
     [TestCase(.34f,.5f)]
