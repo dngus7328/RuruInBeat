@@ -155,33 +155,36 @@ Shader "Ruru/UI/RankSticker"
                     // A restrained coloured reflection on the original light
                     // ink only. Dark keylines and the artwork hole stay intact.
                     float luma=dot(tex.rgb,float3(.299,.587,.114));
-                    float wave=.5+.5*sin((p.x-p.y)*6.283+_AuraPhase);
-                    float sheen=lerp(.60,.32+.68*wave,_AuraMotion);
+                    float angle=atan2(p.y-.5,p.x-.5);
+                    float phase=lerp(.75,_AuraPhase,_AuraMotion);
+                    float sheen=.10+.90*pow(saturate(.5+.5*cos(angle-phase)),9);
                     c.rgb=lerp(_AuraTint.rgb,float3(1,.98,1),.28);
                     c.a=tex.a*smoothstep(.62,.96,luma)*_AuraEnergy*sheen*i.color.a*_Color.a;
                 }
                 else if(_AuraMode>1.5)
                 {
-                    // The larger canvas is only a carrier for smooth light.
-                    // A broad Gaussian falloff and a soft rim share one
-                    // continuous distance; no sharp duplicate outline.
+                    // Weak continuous rim, with spatially concentrated
+                    // moving highlights. Avoid a uniform backlit rectangle.
                     float2 local=(p-.5)*1.32+.5;
                     float2 q=_SpriteUV.xy+local*span;
                     float signedD=JacketDistance(local);
                     float d=max(0,signedD);
-                    float rim=exp(-pow(d/.012,2));
-                    float bloom=exp(-pow(d/.040,2));
-                    float air=exp(-pow(d/.083,2));
-                    float sweep=.5+.5*sin((local.x-local.y)*5.5+_AuraPhase);
-                    float motion=lerp(1,.88+.12*sweep,_AuraMotion);
+                    float angle=atan2(local.y-.5,local.x-.5);
+                    float phase=lerp(.75,_AuraPhase,_AuraMotion);
+                    float primary=pow(saturate(.5+.5*cos(angle-phase)),9);
+                    float secondary=pow(saturate(.5+.5*cos(angle-phase+2.55)),15);
+                    float hot=saturate(primary+.54*secondary);
+                    float rim=exp(-pow(d/.009,2));
+                    float soft=exp(-pow(d/.020,2));
+                    float localLight=exp(-pow(d/.047,2));
                     float lavender=_AuraTier;
-                    float3 core=lerp(float3(1,.93,.68),float3(.91,.83,1),lavender);
-                    float3 outer=_AuraTint.rgb;
-                    c.rgb=lerp(outer,core,exp(-d/.028)*.62);
-                    float envelope=smoothstep(-.016,.003,signedD);
-                    float fade=1-smoothstep(.095,.145,d);
-                    c.a=saturate(.19*rim+.53*bloom+.22*air)*envelope*fade*
-                        (1-SampleAlpha(q))*_AuraEnergy*motion*i.color.a*_Color.a;
+                    float3 core=lerp(float3(1,.96,.78),float3(.91,.84,1),lavender);
+                    float3 outer=lerp(_AuraTint.rgb,float3(.67,.93,.84),lavender*secondary*.28);
+                    c.rgb=lerp(outer,core,saturate(.22+.62*hot)*exp(-d/.030));
+                    float envelope=smoothstep(-.012,.003,signedD);
+                    float fade=1-smoothstep(.055,.090,d);
+                    c.a=saturate(.12*rim+.10*soft+hot*(.33*rim+.29*soft+.21*localLight))*
+                        envelope*fade*(1-SampleAlpha(q))*_AuraEnergy*i.color.a*_Color.a;
                 }
                 else if(_AuraMode>.5)
                 {

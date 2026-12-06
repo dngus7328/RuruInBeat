@@ -1296,10 +1296,8 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         float time=motion?Time.unscaledTime:0f;
         bool lavender=aura.score>=1000000;
         Color color=lavender?new Color32(197,152,255,255):new Color32(255,199,82,255);
-        if(lavender&&motion)
-            color=Color.Lerp(color,new Color32(166,232,214,255),.09f+.07f*Mathf.Sin(time*1.4f));
-        float phase=time*1.65f;
-        float energy=aura.selected?1f:.67f;
+        float phase=time*1.05f;
+        float energy=aura.selected?1f:.52f;
         aura.material.SetColor("_AuraTint",color);
         aura.material.SetFloat("_AuraTier",lavender?1f:0f);
         aura.material.SetFloat("_AuraEnergy",energy);
@@ -1308,7 +1306,7 @@ public sealed class SongSelectMenuUI : MonoBehaviour
         if(aura.reflectionMaterial!=null)
         {
             aura.reflectionMaterial.SetColor("_AuraTint",color);
-            aura.reflectionMaterial.SetFloat("_AuraEnergy",aura.selected?.27f:.17f);
+            aura.reflectionMaterial.SetFloat("_AuraEnergy",aura.selected?.19f:.10f);
             aura.reflectionMaterial.SetFloat("_AuraMotion",motion?1f:0f);
             aura.reflectionMaterial.SetFloat("_AuraPhase",phase);
         }
