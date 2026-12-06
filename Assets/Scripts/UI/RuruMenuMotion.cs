@@ -118,8 +118,8 @@ public sealed class RuruMenuMotion : MonoBehaviour, IPointerEnterHandler,
              EventSystem.current.currentSelectedGameObject==gameObject));
         bool activePress=enabledNow&&(pressed||pulse>.16f);
         float oldCompression=compression, oldHighlight=highlight;
-        compression=effects?Follow(compression,activePress?1f:0f,dt,activePress?.075f:.20f):0f;
-        highlight=effects?Follow(highlight,accepted||focus||pulse>0f&&enabledNow?1f:0f,dt,.16f):0f;
+        compression=effects?Follow(compression,activePress?1f:0f,dt,activePress?.075f:.26f):0f;
+        highlight=effects?Follow(highlight,accepted||focus||pulse>0f&&enabledNow?1f:0f,dt,.21f):0f;
         pulse=Mathf.Max(0f,pulse-dt);
         if(mesh!=null&&(oldCompression!=compression||oldHighlight!=highlight))mesh.SetDirty();
         if(hasCaption&&caption!=null)

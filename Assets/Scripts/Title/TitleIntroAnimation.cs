@@ -22,9 +22,9 @@ public class TitleIntroAnimation : MonoBehaviour
     [SerializeField] private float buttonMoveDistance = 18f;
 
     [SerializeField] private float logoDuration = 0.25f;
-    [SerializeField] private float buttonDuration = 0.34f;
+    [SerializeField] private float buttonDuration = 0.45f;
 
-    [SerializeField] private float buttonInterval = 0.16f;
+    [SerializeField] private float buttonInterval = 0.24f;
 
     [Header("Title menu layout (reference canvas pixels)")]
     [SerializeField, Min(0f)] private float menuTopGapAdjustment = 0f;
@@ -192,6 +192,7 @@ public class TitleIntroAnimation : MonoBehaviour
             buttonDuration
         );
         PlayButtonReveal(2);
+        if(RuruMenuMotion.Effects)yield return new WaitForSecondsRealtime(.10f);
 
         if (menuController != null)
         {
@@ -222,7 +223,7 @@ public class TitleIntroAnimation : MonoBehaviour
             }
             PlayReturnLandings(elapsed,effects);
             yield return null;
-            elapsed+=Time.unscaledDeltaTime;
+            elapsed+=Time.unscaledDeltaTime/(effects?1.30f:1f);
         }
         for(int i=0;i<groups.Length;i++)
         {
@@ -233,6 +234,7 @@ public class TitleIntroAnimation : MonoBehaviour
         }
         PlayReturnLandings(duration,effects);
         while(SceneLoadingTransition.IsLoading)yield return null;
+        if(effects)yield return new WaitForSecondsRealtime(.10f);
         if(menuController!=null)
         {
             menuController.SetInputEnabled(true);

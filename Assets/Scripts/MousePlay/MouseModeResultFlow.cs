@@ -39,6 +39,9 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private TMP_Text scoreLabel;
     private float perfectScoreSweep=-1f;
     public const float PerfectScoreSweepSeconds=1.10f;
+    public const float ResultPresentationStretch=1.30f;
+    public static float ResultPresentationElapsed(float realElapsed,bool effects)
+        =>Mathf.Max(0f,realElapsed)/(effects?ResultPresentationStretch:1f);
     private TMP_Text rankLabel;
     private Image rankArt, rankHalo;
     private Material rankArtMaterial, rankHaloMaterial;
@@ -147,7 +150,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
         if(!finished || resultPanel==null || !resultPanel.activeInHierarchy ||
             SceneLoadingTransition.IsLoading)return;
         if(revealStart<0f)revealStart=Time.unscaledTime;
-        float elapsed=Mathf.Max(0f,Time.unscaledTime-revealStart);
+        float elapsed=ResultPresentationElapsed(Time.unscaledTime-revealStart,fullMotion);
         if(!revealComplete)
         {
             bool skip=Application.isFocused &&
@@ -419,7 +422,7 @@ public sealed class MouseModeResultFlow : MonoBehaviour
     private float OutcomeStart()=>RankStart()+RankDuration()*.65f;
     // The score reward follows the stamp and Pino's entrance, not the count-up.
     public static float PerfectScoreSweepStart(float rankStart,float rankDuration,float portraitDuration,bool effects)
-        =>rankStart+Mathf.Max(rankDuration,portraitDuration)+(effects?.08f:0f);
+        =>rankStart+Mathf.Max(rankDuration,portraitDuration)+(effects?.115f:0f);
 
     private float PerfectScoreStart()=>PerfectScoreSweepStart(RankStart(),RankDuration(),
         fullMotion?PortraitSlideSeconds:0f,fullMotion);
@@ -956,9 +959,9 @@ public sealed class MouseModeResultFlow : MonoBehaviour
 
     public static Color PerfectScoreVertexColor(float phase,float x,float y)
     {
-        // Deepen the violet end for the requested stronger contrast; retain the light mint.
+        // Deep violet and near-white mint, with a deliberately wide lightness range.
         // The independent ink keyline provides contrast on the cream sheet.
-        Color final=Color.Lerp(new Color32(210,249,229,255),new Color32(96,42,177,255),Mathf.Clamp01(y));
+        Color final=Color.Lerp(new Color32(229,255,243,255),new Color32(67,23,134,255),Mathf.Clamp01(y));
         if(phase<0f)return ResultInk;
         if(phase>=1f)return final;
         float front=Mathf.Lerp(-.12f,1.12f,Mathf.Clamp01(phase));
