@@ -663,6 +663,46 @@ public sealed class MouseModeResultFlowEditModeTests
         finally { UnityEngine.Object.DestroyImmediate(host); }
     }
 
+    [Test]
+    public void ResultMusicSeparatesOutcomeAndUsesMusicVolume()
+    {
+        var libraryType=Type.GetType("RuruResultMusicLibrary, Assembly-CSharp",true);
+        var musicType=Type.GetType("RuruResultMusic, Assembly-CSharp",true);
+        var library=ScriptableObject.CreateInstance(libraryType);
+        var success=AudioClip.Create("곡_성공",100,1,44100,false);
+        var failure=AudioClip.Create("곡_실패",100,1,44100,false);
+        var host=new GameObject("ResultMusicQA");
+        host.SetActive(false);
+        try
+        {
+            libraryType.GetField("success").SetValue(library,success);
+            libraryType.GetField("failure").SetValue(library,failure);
+            var select=libraryType.GetMethod("Select");
+            Assert.AreSame(success,select.Invoke(library,new object[]{false}));
+            Assert.AreSame(failure,select.Invoke(library,new object[]{true}));
+            var mix=musicType.GetMethod("MixGain");
+            Assert.AreEqual(.25f,(float)mix.Invoke(null,new object[]{.5f,.5f}),.00001f);
+            Assert.AreEqual(0f,(float)mix.Invoke(null,new object[]{1f,0f}));
+            var music=host.AddComponent(musicType);
+            var voice=host.GetComponent<AudioSource>();
+            Assert.IsNotNull(voice);
+            musicType.GetMethod("Prepare").Invoke(music,new object[]{false});
+            Assert.IsFalse(voice.playOnAwake);
+            Assert.IsTrue(voice.loop);
+            Assert.AreEqual(0f,voice.spatialBlend);
+            voice.clip=success;
+            musicType.GetMethod("StopMusic").Invoke(music,null);
+            Assert.IsNull(voice.clip);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(host);
+            UnityEngine.Object.DestroyImmediate(library);
+            UnityEngine.Object.DestroyImmediate(success);
+            UnityEngine.Object.DestroyImmediate(failure);
+        }
+    }
+
     [TestCase(768261,"B",true)]
     [TestCase(1000000,"SS",true)]
     [TestCase(768261,"B",false)]

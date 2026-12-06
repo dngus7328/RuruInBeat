@@ -1023,3 +1023,6 @@
 
 ## 2026-12-06 / RESULT-NEW-RECORD-FINAL-BANNER
 - 사용자 승인: NEW RECORD!를 CLEAR 등 달성 배너 바로 위에 별도 표시하고 결과 연출 제일 마지막에 등장. 기준 main 43e2e21ff9af4510b8738b670765a05aead04881. 기존 SCORE 행 문구를 stats의 Outcome 독립 sibling으로 이동(동일 가로 영역 .63~1, y .997~1.052, 기존 먹녹색/폰트 유지, 최대 29/최소 22, 중앙 정렬). 기존 outcome·점수·랭크·피노·통계 배치 보존. 기존 !failed&&newBest 판정 그대로 사용(저장 이후 bestScore 재비교 금지). MainRevealDuration과 최종 완료 구분, 기존 모든 연출 종료 후 효과 ON 실제 .15초 대기+.33초 페이드/작은 팝, OFF 대기 없음+.08초 페이드, 신기록 없으면 기존 전체 시간 유지. 만점 sweep 종료 뒤에만 등장, 생략 시 최종 알파/배율 및 입력 잠금 기존 규칙 유지. 다른 UI·BGM·저장·판정·채보 보존. 좌표/시간은 제작 판단. 레이아웃/순서/스킵/비신기록/저효과 회귀 추가. Unity 실제 실행/시각 검수 NOT_RUN. 원복 43e2e21ff9af4510b8738b670765a05aead04881.
+
+## 2026-12-06 / RESULT-SUCCESS-FAILURE-MUSIC
+- 사용자 요청: 곡_성공/곡_실패를 각 결과창 BGM으로 연결. 기준 main 012992b52fcf860664061366a5d89dec28f6d9bd; 전체 Assets 트리 및 현재 첨부에서 두 실제 음원 없음 확인(미푸시 가능, 원인 미확정). 기존 결과 음악 재생 경로 없음, Finish의 실제 failed 판정 및 monitor 종료 후 resultPanel 활성/Update 확인. RuruResultMusicLibrary 및 editor 자동 참조 생성(import/reload/build; 정확 파일명, 원본/GUID/import 설정/위치 보존) 추가. 실제 결과 표시 첫 프레임 단일 전용 AudioSource 반복재생, 전체×음악 음량, 2D, 원래 채보 source와 분리, 스킵 재시작 없음, 재도전/선곡/스토리 전환 승인 시/비활성/파괴 종료. 누락은 명시적 경고 및 무음, 다른 음악 임의 대체 없음. 현재 원격 음원 미등록으로 자동 참조 asset 생성·실제 연결/청취 불가; 파일이 로컬 Assets에 있으면 자동 연결, 없으면 원본 import 필요. 기존 UI/판정/저장/채보/효과음/연출 보존. 루프 및 즉시 재생/종료는 제작 판단. 분기/음량/컴포넌트/정지 EditMode 회귀 추가, Unity 실행/빌드/청취 NOT_RUN.
